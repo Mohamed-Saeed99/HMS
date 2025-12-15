@@ -7,6 +7,7 @@ using mogaHMS.Domain.Interfaces.Appointments;
 using mogaHMS.Domain.Interfaces.Auth;
 using mogaHMS.Domain.Interfaces.Emergency;
 using mogaHMS.Domain.Interfaces.EncGenerator;
+using mogaHMS.Domain.Interfaces.HMS;
 using mogaHMS.Domain.Interfaces.Labs;
 using mogaHMS.Domain.Interfaces.Patients;
 using mogaHMS.Domain.Interfaces.Radiology;
@@ -16,6 +17,7 @@ using mogaHMS.Services.Services.AppointmentModule;
 using mogaHMS.Services.Services.Auth;
 using mogaHMS.Services.Services.EmergencyModule;
 using mogaHMS.Services.Services.EncGeneratorFunction;
+using mogaHMS.Services.Services.HMS;
 using mogaHMS.Services.Services.LabModule;
 using mogaHMS.Services.Services.PatientModule;
 using mogaHMS.Services.Services.RaiologyModule;
@@ -41,6 +43,9 @@ public static class ServicesModuleDependencies
         services.AddScoped<IDoctorService, DoctorService>();
         services.AddScoped<IDepartmentService, DepartmentService>();
         services.AddScoped<IMedicalService, MedicalServiceService>();
+        services.AddScoped<IWardService, WardService>();
+        services.AddScoped<IRoomService, RoomService>();
+        services.AddScoped<IBedService, BedService>();
 
         services.AddMapsterConfig();
 

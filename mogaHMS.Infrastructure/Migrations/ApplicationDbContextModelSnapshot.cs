@@ -765,9 +765,6 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<double?>("Price")
                         .HasColumnType("float");
 
-                    b.Property<int?>("SpecialtyId")
-                        .HasColumnType("int");
-
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date");
 
@@ -785,8 +782,6 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("DepartmentId");
-
-                    b.HasIndex("SpecialtyId");
 
                     b.HasIndex("UpdatedById");
 
@@ -1886,16 +1881,21 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<DateTime?>("UpdatedOn")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("WardId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("UpdatedById");
 
+                    b.HasIndex("WardId");
+
                     b.ToTable("Rooms");
                 });
 
-            modelBuilder.Entity("mogaHMS.Domain.Enums.Specialty", b =>
+            modelBuilder.Entity("mogaHMS.Domain.Entities.Ward", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1903,16 +1903,32 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("UpdatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("Id");
 
-                    b.ToTable("Specialty");
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("UpdatedById");
+
+                    b.ToTable("Ward");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -2195,10 +2211,6 @@ namespace mogaHMS.Infrastructure.Migrations
                         .WithMany("Doctors")
                         .HasForeignKey("DepartmentId");
 
-                    b.HasOne("mogaHMS.Domain.Enums.Specialty", "Specialty")
-                        .WithMany("Doctors")
-                        .HasForeignKey("SpecialtyId");
-
                     b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
                         .WithMany()
                         .HasForeignKey("UpdatedById");
@@ -2206,8 +2218,6 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("CreatedBy");
 
                     b.Navigation("Department");
-
-                    b.Navigation("Specialty");
 
                     b.Navigation("UpdatedBy");
                 });
@@ -2745,6 +2755,29 @@ namespace mogaHMS.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("UpdatedById");
 
+                    b.HasOne("mogaHMS.Domain.Entities.Ward", "Ward")
+                        .WithMany("Rooms")
+                        .HasForeignKey("WardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("UpdatedBy");
+
+                    b.Navigation("Ward");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.Ward", b =>
+                {
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById");
+
                     b.Navigation("CreatedBy");
 
                     b.Navigation("UpdatedBy");
@@ -2845,9 +2878,9 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("Beds");
                 });
 
-            modelBuilder.Entity("mogaHMS.Domain.Enums.Specialty", b =>
+            modelBuilder.Entity("mogaHMS.Domain.Entities.Ward", b =>
                 {
-                    b.Navigation("Doctors");
+                    b.Navigation("Rooms");
                 });
 #pragma warning restore 612, 618
         }

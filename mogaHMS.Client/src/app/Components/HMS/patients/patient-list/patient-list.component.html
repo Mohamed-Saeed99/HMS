@@ -1,0 +1,551 @@
+<main id="list-patients">
+  <div class="container-fluid">
+    <app-breadcrumb [TitleList]="TitleList"></app-breadcrumb>
+
+    <!-- كروت الحالة -->
+    <div class="row mt-4 mb-3">
+      <div class="col-lg-2" *ngFor="let status of patientStatuses">
+        <div
+          class="card text-white p-3 text-center"
+          (click)="ApplyCardFilter(status)"
+          [ngStyle]="{ 'background-image': status.color }"
+          style="cursor: pointer"
+        >
+          <h4>{{ status.name }}</h4>
+          <p class="mt-0">{{ status.count }} مريض</p>
+          <div
+            class="percentage d-flex align-items-center justify-content-center gap-1"
+          >
+            <p class="m-0">12%</p>
+            <i class="fa-regular fa-circle-arrow-up"></i>
+          </div>
+          <img src="{{ status.img }}" class="vector" alt="" />
+        </div>
+      </div>
+    </div>
+
+    <!-- جدول المرضى والفلاتر -->
+    <div class="table-card border radius-10 overflow-hidden shadow-sm">
+      <div
+        class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+      >
+        <div class="col-md-8 mb-2">
+          <button
+            class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+            (click)="isFilter = !isFilter"
+            [attr.aria-expanded]="!isFilter"
+          >
+            <i class="uil uil-filter"></i>
+            <span class="navbar-brand m-0"
+              >{{ isFilter ? "عرض" : "اخفاء" }} الفلاتر</span
+            >
+          </button>
+        </div>
+
+        <div class="col-md-4 mb-2" *ngIf="total > 0">
+          <app-pagination
+            (pageChanged)="onPageChange($event)"
+            [currentPage]="pagingFilterModel.currentPage"
+            [pageSize]="pagingFilterModel.pageSize"
+            [totalCount]="total"
+          ></app-pagination>
+        </div>
+
+        <div
+          class="col-md-12 mt-3"
+          #collapse="ngbCollapse"
+          [(ngbCollapse)]="isFilter"
+        >
+          <app-filters
+            [filterData]="patientStatuses"
+            [filterPlaceholder]="'الحالة'"
+            [searchPlaceholder]="'أدخل إسم المريض أو رقم الهاتف ...'"
+            [categoryName]="'Status'"
+            (filterChanged)="filterChecked($event)"
+          ></app-filters>
+        </div>
+      </div>
+
+      <div class="p-3 bg-white">
+        <div class="table-responsive shadow-sm radius-10">
+          <table
+            class="table table-card-table table-borderless table-hover bg-transparent m-0"
+          >
+            <thead>
+              <tr>
+                <th>الرقم</th>
+                <th>الاسم</th>
+                <th>الهاتف</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let patient of patients"
+                (click)="openPatientDetails(patient.id)"
+                data-bs-toggle="modal"
+                data-bs-target="#inpatientDetailsModal"
+                style="cursor: pointer"
+              >
+                <td>{{ patient.id }}</td>
+                <td>
+                  <div
+                    class="d-flex align-items-center gap-2 justify-content-start"
+                  >
+                    <span class="fw-bold">{{ patient.fullName }}</span>
+                  </div>
+                </td>
+                <td>{{ patient.phone }}</td>
+                <td>
+                  <p
+                    class="text-white status-pill"
+                    *ngIf="patient.status"
+                    [ngStyle]="{
+                      backgroundColor: getStatusColor(patient.status)
+                    }"
+                  >
+                    {{ patient.status }}
+                  </p>
+                </td>
+              </tr>
+
+              <tr *ngIf="!patients?.length">
+                <td colspan="12" class="text-right">
+                  <app-empty-data
+                    [showEmptyData]="!patients?.length"
+                  ></app-empty-data>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div
+          class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+        >
+          <div class="col-md-8 mb-2"></div>
+          <div class="col-md-4 mb-2" *ngIf="total > 0">
+            <app-pagination
+              (pageChanged)="onPageChange($event)"
+              [currentPage]="pagingFilterModel.currentPage"
+              [pageSize]="pagingFilterModel.pageSize"
+              [totalCount]="total"
+            ></app-pagination>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- تفاصيل المريض Modal -->
+<div
+  class="modal fade"
+  id="inpatientDetailsModal"
+  tabindex="-1"
+  aria-labelledby="inpatientDetailsLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <img
+        src="assets/vendors/imgs/pattern.png"
+        alt="pattern"
+        class="pattern img-fluid"
+      />
+      <div class="modal-header justify-content-center text-center">
+        <h5 class="modal-title" id="inpatientDetailsLabel">
+          بيانات {{ patientDetails?.fullName || "---" }}
+        </h5>
+      </div>
+      <div class="modal-body p-4">
+        <!-- بيانات المريض -->
+        <h4 class="mb-3">👤 بيانات المريض</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong class="strong">الاسم:</strong>
+            {{ patientDetails?.fullName || "---" }}
+          </div>
+          <div class="col-lg-4">
+            <strong class="strong">الرقم الطبي:</strong>
+            {{ patientDetails?.id || "---" }}
+          </div>
+          <div class="col-lg-4">
+            <strong class="strong">النوع:</strong>
+            {{ patientDetails?.patientGender || "---" }}
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong class="strong">تاريخ الميلاد:</strong>
+            {{ patientDetails?.dateOfBirth | date : "yyyy-MM-dd" }}
+          </div>
+          <div class="col-lg-4">
+            <strong class="strong">الهاتف:</strong>
+            {{ patientDetails?.phone || "---" }}
+          </div>
+          <div class="col-lg-4">
+            <strong class="strong">البلد:</strong>
+            {{ patientDetails?.address || "مصر - القاهرة" }}
+          </div>
+        </div>
+
+        <!-- بيانات الإقامة أو العيادات الخارجية -->
+        <div *ngIf="patientDetails">
+          <!-- بيانات الإقامة الداخلية -->
+          <div *ngIf="patientDetails?.patientStatus !== 'عيادات خارجية'">
+            <hr />
+            <h4 class="mb-3">🏥 بيانات الإقامة</h4>
+            <div
+              *ngFor="
+                let admission of medicalHistory?.admissions;
+                let i = index
+              "
+            >
+              <div class="row mb-3">
+                <div class="col-lg-4">
+                  <strong class="strong">تاريخ الدخول:</strong>
+                  {{ admission.admissionDate | date : "yyyy-MM-dd" }}
+                </div>
+                <div class="col-lg-4">
+                  <strong class="strong">القسم:</strong>
+                  {{ admission.departmentName || "---" }}
+                </div>
+                <div class="col-lg-4">
+                  <strong class="strong">الطبيب:</strong>
+                  {{ admission.doctorName || "---" }}
+                </div>
+              </div>
+              <div class="row mb-3">
+                <div class="col-lg-4">
+                  <strong class="strong">الغرفة:</strong>
+                  {{ admission.roomNumber || "---" }}
+                </div>
+                <div class="col-lg-4">
+                  <strong class="strong">السرير:</strong>
+                  {{ admission.bedNumber || "---" }}
+                </div>
+              </div>
+              <hr *ngIf="i < medicalHistory?.admissions.length - 1" />
+            </div>
+          </div>
+
+          <!-- بيانات العيادات الخارجية -->
+          <div *ngIf="patientDetails?.patientStatus === 'عيادات خارجية'">
+            <hr />
+            <h4 class="mb-3">📅 العيادات الخارجية</h4>
+            <div
+              *ngFor="
+                let appointment of medicalHistory?.appointments;
+                let i = index
+              "
+            >
+              <div class="row mb-3">
+                <div class="col-lg-4">
+                  <strong class="strong">التاريخ:</strong>
+                  {{ appointment.appointmentDate | date : "yyyy-MM-dd" }}
+                </div>
+                <div class="col-lg-4">
+                  <strong class="strong">الطبيب:</strong>
+                  {{ appointment.doctorName || "---" }}
+                </div>
+                <div class="col-lg-4">
+                  <strong class="strong">الخدمة الطبية:</strong>
+                  {{ appointment.medicalServiceName || "---" }}
+                </div>
+              </div>
+              <div class="row mb-3">
+                <div class="col-lg-4">
+                  <strong class="strong">نوع الموعد:</strong>
+                  {{ mapTypeToArabic(appointment.type) || "---" }}
+                </div>
+                <div class="col-lg-4">
+                  <strong class="strong">الحالة:</strong>
+                  {{ mapStatusToArabic(appointment.status) || "---" }}
+                </div>
+              </div>
+              <hr *ngIf="i < medicalHistory?.appointments.length - 1" />
+            </div>
+          </div>
+        </div>
+
+        <!-- بيانات التأمين -->
+        <div class="row mb-3" *ngIf="patientDetails?.insurance">
+          <h4 class="mb-3">🛡بيانات التأمين</h4>
+          <div class="col-lg-4">
+            <strong class="strong">شركة التأمين:</strong>
+            {{ patientDetails?.insurance?.companyName }}
+          </div>
+          <div class="col-lg-4">
+            <strong class="strong">فئة التأمين:</strong>
+            {{ patientDetails?.insurance?.planType }}
+          </div>
+          <div class="col-lg-4">
+            <strong class="strong">رقم التأمين:</strong>
+            {{ patientDetails?.insurance?.insuranceNumber }}
+          </div>
+          <hr class="mt-3" />
+        </div>
+
+        <!-- جهات الاتصال
+        <h4 class="mb-3">📞جهات الاتصال</h4>
+        <div class="row mb-2">
+          <div class="col-lg-6">
+            <strong class="strong">اسم جهة الاتصال:</strong>
+            {{ patientDetails?.fullName }}
+          </div>
+          <div class="col-lg-6">
+            <strong class="strong">رقم الهاتف:</strong>
+            {{ patientDetails?.phone }}
+          </div>
+        </div> -->
+
+        <!-- بيانات إضافية -->
+        <hr />
+        <h4 class="mb-3">📋بيانات إضافية</h4>
+        <div class="row mb-3">
+          <div class="col-lg-12">
+            <strong class="strong">تاريخ التسجيل:</strong>
+            {{ patientDetails?.createdOn | date : "yyyy-MM-dd" }}
+          </div>
+        </div>
+      </div>
+
+      <!-- أزرار المودال -->
+      <div class="modal-footer row">
+        <div class="col-2">
+          <button
+            class="btn col-12 btn-outline-success"
+            data-bs-toggle="modal"
+            data-bs-target="#patientModal"
+            (click)="openStatusUpdateModal()"
+          >
+            تحديث الحالة
+          </button>
+        </div>
+        <div class="col-2">
+          <button
+            class="btn col-12 btn-outline-info"
+            data-bs-toggle="modal"
+            data-bs-target="#medicalHistoryModal"
+          >
+            التاريخ الطبي
+          </button>
+        </div>
+        <div class="col-2">
+          <button
+            class="btn col-12 btn-outline-primary"
+            (click)="goToAppointments(patientDetails)"
+          >
+            ترتيب مواعيد
+          </button>
+        </div>
+        <div class="col-2" routerLink="/hms/fin-tree/treasury/supply-receipt">
+          <button class="btn col-12 btn-outline-warning">إضافة مدفوعات</button>
+        </div>
+        <div class="col-2" routerLink="/hms/reports/ledger-report">
+          <button class="btn col-12 btn-outline-secondary">كشف حساب</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- تحديث الحالة Modal -->
+<div
+  class="modal fade"
+  id="patientModal"
+  tabindex="-1"
+  aria-labelledby="patientModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-between align-items-center">
+        <h5 class="modal-title" id="patientModalLabel">تحديث حالة المريض</h5>
+      </div>
+      <div class="modal-body">
+        <div *ngIf="patientDetails">
+          <strong class="strong">الاسم:</strong>
+          <span class="span"> {{ patientDetails.fullName }}</span
+          ><br />
+          <strong class="strong">رقم المريض:</strong>
+          <span class="span"> {{ patientDetails.id }}</span>
+        </div>
+        <form [formGroup]="statusForm" (ngSubmit)="updateStatus()">
+          <div class="mb-3">
+            <strong class="strong">الحالة الحالية:</strong>
+            <span class="span">{{
+              mapStatusToArabic(patientDetails?.patientStatus)
+            }}</span>
+          </div>
+          <div class="mb-3">
+            <label for="statusSelect" class="form-label">الحالة الجديدة</label>
+            <select
+              id="statusSelect"
+              class="form-select shadow-none"
+              formControlName="newStatus"
+            >
+              <option value="">اختار الحالة</option>
+              <option *ngFor="let status of Statues" [value]="status.value">
+                {{ status.name }}
+              </option>
+            </select>
+            <div
+              *ngIf="
+                statusForm.get('newStatus')?.invalid &&
+                statusForm.get('newStatus')?.touched
+              "
+              class="text-danger"
+            >
+              يرجى اختيار حالة
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="newNote" class="form-label">إضافة ملاحظة جديدة</label>
+            <textarea
+              id="newNote"
+              class="form-control"
+              rows="3"
+              formControlName="notes"
+            ></textarea>
+          </div>
+          <div class="d-flex justify-content-center">
+            <button
+              type="submit"
+              class="btn-blue"
+              [disabled]="statusForm.invalid"
+            >
+              حفظ التغييرات
+            </button>
+            <button
+              type="button"
+              class="btn-red mx-2"
+              (click)="backToMainModal('patientModal')"
+            >
+              رجوع
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- السجل الطبي Modal -->
+<div
+  class="modal fade"
+  id="medicalHistoryModal"
+  tabindex="-1"
+  aria-labelledby="medicalHistoryModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content custom-modal">
+      <div class="modal-header justify-content-between align-items-center">
+        <h5 class="modal-title" id="medicalHistoryModalLabel">السجل الطبي</h5>
+      </div>
+      <div class="modal-body">
+        <div class="patient-info mb-4">
+          <strong class="strong">👤 الاسم:</strong>
+          <span class="span"> {{ patientDetails?.patientName }}</span
+          ><br />
+          <strong class="strong">📞 الهاتف:</strong>
+          <span class="span"> {{ patientDetails?.phone }}</span>
+        </div>
+
+        <!-- العيادات الداخلية -->
+        <h4 class="section-title">🛏️ العيادات الداخلية</h4>
+        <div class="table-responsive mb-4">
+          <table class="table table-hover text-center">
+            <thead class="table-primary">
+              <tr class="text-start">
+                <th>التاريخ</th>
+                <th>الطبيب</th>
+                <th>الغرفة</th>
+                <th>السرير</th>
+                <th>القسم</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody *ngIf="medicalHistory?.admissions?.length > 0">
+              <tr *ngFor="let history of medicalHistory?.admissions">
+                <td>{{ history.admissionDate | date : "yyyy-MM-dd" }}</td>
+                <td>{{ history.doctorName }}</td>
+                <td>{{ history.roomNumber }}</td>
+                <td>{{ history.bedNumber }}</td>
+                <td>{{ history.departmentName }}</td>
+                <td>{{ mapStatusToArabic(history.patientStatus) }}</td>
+              </tr>
+            </tbody>
+            <tbody *ngIf="medicalHistory?.admissions?.length === 0">
+              <tr>
+                <td colspan="6" class="text-center text-muted">
+                  لا يوجد سجل عيادات داخلية لهذا الشخص
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- العيادات الخارجية -->
+        <h4 class="section-title">📅 العيادات الخارجية</h4>
+        <div class="table-responsive">
+          <table class="table table-hover text-center">
+            <thead class="table-secondary">
+              <tr class="text-start">
+                <th>التاريخ</th>
+                <th>الطبيب</th>
+                <th>الخدمة الطبية</th>
+                <th>الحالة</th>
+                <th>النوع</th>
+              </tr>
+            </thead>
+            <tbody *ngIf="medicalHistory?.appointments?.length > 0">
+              <tr *ngFor="let history of medicalHistory?.appointments">
+                <td>{{ history.appointmentDate | date : "yyyy-MM-dd" }}</td>
+                <td>{{ history.doctorName }}</td>
+                <td>{{ mapTypeToArabic(history.type) }}</td>
+                <td
+                  [ngClass]="{
+                    'text-warning': history.status === 'Pending',
+                    'text-success': history.status === 'Completed',
+                    'text-danger': history.status === 'Cancelled'
+                  }"
+                >
+                  {{ mapStatusToArabic(history.status) }}
+                </td>
+                <td>{{ history.gender || "ذكر" }}</td>
+              </tr>
+            </tbody>
+            <tbody *ngIf="medicalHistory?.appointments?.length === 0">
+              <tr>
+                <td colspan="5" class="text-center text-muted">
+                  لا يوجد سجل عيادات خارجية لهذا الشخص
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="text-center pt-3">
+          <button
+            type="button"
+            class="btn-red"
+            (click)="backToMainModal('medicalHistoryModal')"
+          >
+            رجوع
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<p-toast></p-toast>

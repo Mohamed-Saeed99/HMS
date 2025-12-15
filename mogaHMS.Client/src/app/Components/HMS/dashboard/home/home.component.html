@@ -1,0 +1,116 @@
+<main dir="rtl" id="home" @fadeIn>
+  <div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+          <div class="card p-4 border-0 shadow" routerLink="/hms/appointments/list">
+              <h6 class="mb-2">عدد المواعيد</h6>
+              <h4>{{home?.appointmentsCount}}</h4>
+              <div class="d-flex align-items-center justify-content-start gap-1">
+                <p class="m-0"> 12%</p>
+              <i class="fa-regular fa-circle-arrow-up"></i>
+              </div>
+            <img src="assets/vendors/imgs/line.png" alt="">
+          </div>
+        </div>
+        <div class="col-lg-3 mb-4">
+          <div class="card p-4 border-0 shadow" routerLink="/hms/patients/list">
+              <h6 class="mb-2">المرضى الحاليين </h6>
+              <h4>{{home?.currentPatients}}</h4>
+              <div class="d-flex align-items-center justify-content-start gap-1">
+                <p class="m-0"> 20%</p>
+              <i class="fa-regular fa-circle-arrow-up"></i>
+              </div>
+            <img src="assets/vendors/imgs/line.png" alt="">
+          </div>
+        </div>
+        <div class="col-lg-3 mb-4">
+          <div class="card p-4 border-0 shadow" routerLink="/hms/settings/doctors-list">
+              <h6 class="mb-2">الأطباء النشطين</h6>
+              <h4>{{home?.activeDoctors}}</h4>
+              <div class="d-flex align-items-center justify-content-start gap-1">
+                <p class="m-0"> 12%</p>
+              <i class="fa-regular fa-circle-arrow-up"></i>
+              </div>
+            <img src="assets/vendors/imgs/line.png" alt="">
+          </div>
+        </div>
+        <div class="col-lg-3 mb-4">
+          <div class="card p-4 border-0 shadow" routerLink="/hms/rooms/list">
+              <h6 class="mb-2">نسبة إشغال الأسرّة</h6>
+              <h4>{{home?.bedOccupancyRate}}%</h4>
+              <div class="d-flex align-items-center justify-content-start gap-1">
+                <p class="m-0"> 12%</p>
+              <i class="fa-regular fa-circle-arrow-up"></i>
+              </div>
+            <img src="assets/vendors/imgs/line.png" alt="">
+          </div>
+        </div>
+      
+        <div class="col-lg-12 mb-4">
+          <div class="bg-white p-3 shadow">
+            <div class="row align-items-center">
+              <div class="col-lg-10">
+                <h4 class="mb-2 fw-bold">أعداد الحجوزات</h4>
+                <p class="mb-0" style="color: #7C8FAC; font-weight: 500;">مقارنة بين الشهر الحالي والماضي</p>
+              </div>
+              <div class="col-lg-2">
+                <select name="month" class="form-select shadow-none" (change)="onMonthChange($event)">
+                  <option *ngFor="let month of months" [value]="month.value" [selected]="month.value === selectedMonth">
+                    {{month.name + ' ' + selectedYear}}
+                  </option>
+                </select>
+              </div>
+            </div>
+            
+            <div [chart]="appointmentNumsChart"></div>
+          </div>
+        </div>
+
+        <div class="col-lg-3 mb-4">
+          <div class="bg-white p-3 shadow">
+            <div class="row align-items-center">
+              <div class="col-lg-12">
+                <div class="text-center">
+                  <h4 class="mb-2 fw-bold">المواعيد المنجزة</h4>
+                  <p class="mb-0" style="color: #7C8FAC; font-weight: 500;">نسبة إنجاز المواعيد</p>
+                </div>
+                <!-- <p class="mb-0" style="color: #7C8FAC; font-weight: 500;">عدد الحالات اللتي أنجزها الطبيب</p> -->
+              </div>
+              <!-- <div class="col-lg-2">
+                <select name="month" class="form-select shadow-none" (change)="onMonthChange($event)">
+                  <option *ngFor="let month of months" [value]="month.value" [selected]="month.value === selectedMonth">
+                    {{month.name + ' ' + selectedYear}}
+                  </option>
+                </select>
+              </div> -->
+            </div>
+            <div [chart]="completedAppsChart"></div>
+          </div>
+        </div>
+        <div class="col-lg-9 mb-4">
+          <div class="bg-white p-3 shadow">
+            <div class="row align-items-center">
+              <div class="col-lg-9">
+                <h4 class="mb-2 fw-bold">أفضل الأطباء</h4>
+                <p class="mb-0" style="color: #7C8FAC; font-weight: 500;">عدد الحالات اللتي أنجزها الطبيب</p>
+              </div>
+              <div class="col-lg-3">
+                <select name="month" class="form-select shadow-none" (change)="onMonthChange($event)">
+                  <option *ngFor="let month of months" [value]="month.value" [selected]="month.value === selectedMonth">
+                    {{month.name + ' ' + selectedYear}}
+                  </option>
+                </select>
+              </div>
+            </div>
+            
+            <div [chart]="doctorsChart"></div>
+          </div>
+        </div>
+        <div class="col-lg-12 mb-4">
+          <div class="bg-white p-3 shadow">
+            <div [chart]="clinicChart"></div>
+          </div>
+        </div>
+    </div>  
+  </div>
+</main>

@@ -1,0 +1,49 @@
+#home {
+  min-height: 100vh;
+}
+.card {
+  position: relative;
+  background: linear-gradient(180deg, #445CA4 0%, #3E4F81 100%) !important;
+  box-shadow: 0px 12px 24px -4px #919EAB1F !important;
+  color: white;
+  border-radius: 20px !important;
+  overflow: hidden;
+  cursor: pointer;
+  h6{
+    font-size: 18px;
+    font-weight: 700;
+  }
+  h4 {
+    font-size: 30px;
+  font-weight: 700;
+  }
+  p{
+font-weight: 700;
+font-size: 18px;
+line-height: 100%;
+letter-spacing: 0%;
+
+  }
+}
+img{
+  position: absolute;
+  bottom: -2px;
+  left: -10px;
+  width: 100%;
+  height: 60px;
+}
+/* 
+.card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  background: linear-gradient(337deg, #FF7BBD 13.75%, #D94A91 43.8%);
+  border: 2px solid linear-gradient(249.81deg, #BFD1FF 7.56%, #4676F0 100.24%);
+  clip-path: ellipse(80% 100% at 50% 100%);
+} */
+.bg-white{
+  border-radius: 20px;
+}

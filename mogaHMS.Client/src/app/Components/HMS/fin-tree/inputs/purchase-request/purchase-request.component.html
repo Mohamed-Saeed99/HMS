@@ -1,0 +1,671 @@
+<main id="list-purchase-request">
+  <div class="container-fluid">
+    <app-breadcrumb [TitleList]="TitleList"></app-breadcrumb>
+    <p-toast position="top-left"></p-toast>
+    <div class="row">
+      <div
+        class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+      >
+        <div class="col-md-8 mb-2">
+          <div class="d-flex align-items-center gap-2">
+            <button
+              class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+              data-bs-toggle="modal"
+              data-bs-target="#addPurchaseRequestModal"
+            >
+              <i class="fas fa-plus-circle"></i>
+              <span>إضافة طلب شراء</span>
+            </button>
+            <button
+              class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+              (click)="isFilter = !isFilter"
+              [attr.aria-expanded]="!isFilter"
+            >
+              <i class="uil uil-filter"></i>
+              <span class="navbar-brand m-0"
+                >{{ isFilter ? "عرض" : "اخفاء" }} الفلاتر</span
+              >
+            </button>
+          </div>
+        </div>
+        <div class="col-md-4 mb-2" *ngIf="total > 0">
+          <app-pagination
+            (pageChanged)="onPageChange($event)"
+            [currentPage]="pagingFilterModel.currentPage"
+            [pageSize]="pagingFilterModel.pageSize"
+            [totalCount]="total"
+          ></app-pagination>
+        </div>
+        <div
+          class="col-md-12 mt-3"
+          #collapse="ngbCollapse"
+          [(ngbCollapse)]="isFilter"
+        >
+          <div class="d-flex align-items-center">
+            <ng-container>
+              <app-filters
+                [filterData]="allItems"
+                [filterPlaceholder]="'الحالة'"
+                [searchPlaceholder]="
+                  'ابحث بإستخدام رقم الطلب أو رقم الفاتورة ...'
+                "
+                [categoryName]="'Type'"
+                (filterChanged)="onSearchInputChanged($event)"
+              ></app-filters>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 mt-3">
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>رقم الطلب</th>
+                <th>تاريخ الطلب</th>
+                <th>اسم المخزن</th>
+                <th>الغرض</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody *ngIf="purchaseRequests">
+              <tr
+                *ngFor="
+                  let order of purchaseRequests
+                    | paginate
+                      : {
+                          id: 'paginate',
+                          itemsPerPage: pagingFilterModel.pageSize,
+                          currentPage: pagingFilterModel.currentPage,
+                          totalItems: total
+                        }
+                "
+              >
+                <td class="fw-bold">{{ order.requestNumber }}</td>
+                <td>{{ order.requestDate | date : "yyyy-MM-dd" }}</td>
+                <!-- <td>{{ order.expiryDate | date: 'yyyy-MM-dd – HH:mm' }}</td> -->
+                <td>{{ order.storeName }}</td>
+                <td>{{ order.purpose || "-" }}</td>
+                <!-- <td [ngStyle]="{  'background-color': order.status === 'Approved' ? 'green' : order.status === 'Pending' ? 'yellow' : 'red', 'color': order.status === 'Approved' ? 'white' : order.status === 'Pending' ? 'black' : 'white' }">{{ order.status || '-' }}</td> -->
+                <td>
+                  <p
+                    class="text-white status-pill fw-bold"
+                    *ngIf="order.status"
+                    [ngStyle]="{
+                      backgroundColor: getStatusColor(order.status)
+                    }"
+                  >
+                    {{ getStatusName(order.status) }}
+                  </p>
+                </td>
+                <!-- <td>{{ order.items }}</td> -->
+                <td>
+                  <button
+                    class="btn btn-primary mx-1"
+                    (click)="generatePurchaseRequestPDFById(order.id)"
+                  >
+                    <i class="fa fa-print"></i>
+                  </button>
+                  <button
+                    class="btn btn-warning mx-1"
+                    (click)="editPurchaseRequest(order.id)"
+                  >
+                    <i class="fa fa-edit"></i>
+                  </button>
+                  <button
+                    class="btn btn-danger mx-1"
+                    (click)="deletePurchaseRequest(order.id)"
+                  >
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+            <tbody *ngIf="purchaseRequests.length === 0">
+              <td class="text-center" colspan="6">
+                لا يوجد طلبات شراء حتى الان
+              </td>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addPurchaseRequestModal"
+  tabindex="-1"
+  aria-labelledby="addPurchaseRequestModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addPurchaseRequestModalLabel">
+          {{ isEditMode ? "تعديل طلب شراء" : "إضافة طلب شراء" }}
+        </h5>
+      </div>
+      <div
+        class="modal-body"
+        style="
+          background-image: url('assets/vendors/imgs/pattern.png');
+          background-size: cover;
+        "
+      >
+        <form
+          [formGroup]="purchaseRequestForm"
+          (ngSubmit)="addPurchaseRequest()"
+        >
+          <div class="row p-3 mb-3">
+            <div class="col-md-4">
+              <div class="form-group">
+                <label class="form-label"
+                  >الغرض<span class="text-danger">*</span></label
+                >
+                <input
+                  type="text"
+                  formControlName="purpose"
+                  class="form-control shadow-none text-end"
+                />
+                <div
+                  *ngIf="
+                    purchaseRequestForm.get('purpose')?.invalid &&
+                    purchaseRequestForm.get('purpose')?.touched
+                  "
+                  class="text-danger"
+                >
+                  الغرض مطلوب
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-group">
+                <label class="form-label"
+                  >تاريخ الطلب<span class="text-danger">*</span></label
+                >
+                <input
+                  type="date"
+                  formControlName="requestDate"
+                  class="form-control shadow-none text-end"
+                />
+
+                <div
+                  class="text-danger"
+                  *ngIf="purchaseRequestForm.get('requestDate')?.touched"
+                >
+                  <div
+                    *ngIf="purchaseRequestForm.get('requestDate')?.errors?.['pastDate']"
+                  >
+                    لا يمكن اختيار تاريخ سابق
+                  </div>
+
+                  <div
+                    *ngIf="purchaseRequestForm.get('requestDate')?.errors?.['futureDate']"
+                  >
+                    لا يمكن اختيار تاريخ لم يأتِ بعد
+                  </div>
+
+                  <div
+                    *ngIf="purchaseRequestForm.get('requestDate')?.errors?.['required']"
+                  >
+                    التاريخ مطلوب
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="form-group">
+                <label class="form-label"
+                  >اسم المخزن<span class="text-danger">*</span></label
+                >
+                <select
+                  class="form-select shadow-none"
+                  formControlName="storeId"
+                >
+                  <option disabled selected value="">اختر المخزن</option>
+                  <option *ngFor="let i of stores" [value]="i.id">
+                    {{ i.name }}
+                  </option>
+                </select>
+                <div
+                  *ngIf="
+                    purchaseRequestForm.get('storeId')?.invalid &&
+                    purchaseRequestForm.get('storeId')?.touched
+                  "
+                  class="text-danger"
+                >
+                  المخزن مطلوب
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-12 mt-3">
+              <div class="form-group">
+                <label class="form-label">ملاحظات</label>
+                <input
+                  type="text"
+                  formControlName="notes"
+                  class="form-control shadow-none text-end"
+                />
+              </div>
+            </div>
+
+            <div formArrayName="items" class="mt-3">
+              <div
+                class="row mb-3"
+                *ngFor="let item of items.controls; let i = index"
+                [formGroupName]="i"
+              >
+                <div class="col-md-4">
+                  <label class="form-label"
+                    >الصنف
+                    <div
+                      class="fa-solid fa-plus"
+                      data-bs-toggle="modal"
+                      data-bs-target="#addItemModal"
+                    ></div>
+                  </label>
+                  <select
+                    class="form-select shadow-none"
+                    formControlName="itemId"
+                  >
+                    <option disabled selected value="">اختر الصنف</option>
+                    <option *ngFor="let i of allItems" [value]="i.id">
+                      {{ i.nameAr }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="form-label"
+                    >الكمية<span class="text-danger">*</span></label
+                  >
+                  <input
+                    type="number"
+                    class="form-control shadow-none"
+                    formControlName="quantity"
+                  />
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label">ملاحظات</label>
+                  <input
+                    type="text"
+                    class="form-control shadow-none"
+                    formControlName="notes"
+                  />
+                </div>
+
+                <div class="col-md-1 d-flex align-items-end">
+                  <button
+                    type="button"
+                    class="btn btn-danger"
+                    (click)="removeItemRow(i)"
+                    *ngIf="items.length > 1"
+                  >
+                    <i class="fa fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="text-start mb-3">
+                <button
+                  type="button"
+                  class="btn btn-success"
+                  (click)="addItemRow()"
+                >
+                  <i class="fa fa-plus"></i> إضافة صنف
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center">
+            <button
+              type="submit"
+              class="btn-blue px-4"
+              [disabled]="purchaseRequestForm.invalid"
+            >
+              {{ isEditMode ? "حفظ التعديلات" : "إضافة طلب شراء" }}
+            </button>
+            <button
+              type="button"
+              class="btn-red mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetForm()"
+            >
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  id="printablePurchaseRequest"
+  dir="rtl"
+  class="container border rounded p-4"
+>
+  <div class="d-flex justify-content-around align-items-center mb-2">
+    <img src="assets/vendors/imgs/logo.png" alt="logo" style="height: 100px" />
+    <div class="text-center">
+      <h5 class="fw-bold mb-1">
+        طلب شراء <span class="text-primary"> {{ purNumber }}</span>
+      </h5>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-2">
+      <strong>تاريخ الطلب:</strong>
+      {{ purchaseRequestForm.value.requestDate | date : "yyyy-MM-dd" }}
+    </div>
+    <div class="col-md-6 mb-2">
+      <strong>المخزن:</strong>
+      {{ getStoreName(purchaseRequestForm.value.storeId) }}
+    </div>
+    <div class="col-md-6 mb-2">
+      <strong>الغرض:</strong> {{ purchaseRequestForm.value.purpose }}
+    </div>
+    <div class="col-md-6 mb-2">
+      <strong>الملاحظات:</strong>
+      {{ purchaseRequestForm.value.notes || "----" }}
+    </div>
+  </div>
+
+  <table class="table table-bordered mt-4">
+    <thead>
+      <tr>
+        <th>الصنف</th>
+        <th>الكمية</th>
+        <th>ملاحظات</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of purchaseRequestForm.value.items">
+        <td>{{ getItemName(item.itemId) }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>{{ item.notes || "----" }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <table class="table mt-4">
+    <thead>
+      <tr>
+        <th>الإدارة الطالبة</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>--------------------</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="row mt-4">
+    <div class="col-md-6"><strong>إسم المستخدم:</strong> {{ userName }}</div>
+    <div class="col-md-6 text-end"><strong>التاريخ:</strong> {{ today }}</div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="addItemModal"
+  tabindex="-1"
+  aria-labelledby="addItemModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addItemModalLabel">
+          {{ isEditMode ? "تعديل صنف" : "إضافة صنف جديد" }}
+        </h5>
+      </div>
+      <div
+        class="modal-body"
+        style="
+          background-image: url('assets/vendors/imgs/pattern.png');
+          background-size: cover;
+        "
+      >
+        <form [formGroup]="itemForm" (ngSubmit)="addItem()">
+          <div class="row">
+            <div class="col-md-6 mb-2">
+              <label for="nameAr" class="form-label"
+                >اسم الصنف<span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                class="form-control shadow-none"
+                formControlName="nameAr"
+                id="nameAr"
+                placeholder="اسم الصنف"
+              />
+              <div
+                *ngIf="
+                  itemForm.get('nameAr')?.invalid &&
+                  itemForm.get('nameAr')?.touched
+                "
+                class="text-danger"
+              >
+                <ng-container
+                  *ngIf="itemForm.get('nameAr')?.errors?.['required']"
+                  >هذا الحقل مطلوب</ng-container
+                >
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-2">
+              <label for="nameEn" class="form-label"
+                >اسم الصنف بالإنجليزية<span class="text-danger">*</span></label
+              >
+              <input
+                type="text"
+                class="form-control shadow-none"
+                formControlName="nameEn"
+                id="nameEn"
+                placeholder="الاسم بالإنجليزية"
+              />
+              <div
+                *ngIf="
+                  itemForm.get('nameEn')?.invalid &&
+                  itemForm.get('nameEn')?.touched
+                "
+                class="text-danger"
+              >
+                <ng-container
+                  *ngIf="itemForm.get('nameEn')?.errors?.['required']"
+                  >هذا الحقل مطلوب</ng-container
+                >
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-2">
+              <label for="groupId" class="form-label"
+                >المجموعة<span class="text-danger">*</span></label
+              >
+              <!-- <select class="form-select shadow-none" formControlName="groupId" id="groupId">
+                <option selected disabled value="">اختر المجموعة</option>
+                <option [value]="1">خامات</option>
+                <option [value]="2">مواد</option>
+                <option [value]="3">خدمات</option>
+              </select> -->
+              <ng-select
+                [items]="groups"
+                formControlName="groupId"
+                placeholder="اختر المجموعة"
+                bindLabel="name"
+                bindValue="id"
+                class="text-end shadow-none w-100"
+                [searchable]="true"
+              >
+              </ng-select>
+              <div
+                *ngIf="
+                  itemForm.get('groupId')?.invalid &&
+                  itemForm.get('groupId')?.touched
+                "
+                class="text-danger"
+              >
+                <ng-container
+                  *ngIf="itemForm.get('groupId')?.errors?.['required']"
+                  >هذا الحقل مطلوب</ng-container
+                >
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-2">
+              <label for="unit" class="form-label"
+                >الوحدة<span class="text-danger">*</span></label
+              >
+              <!-- <select class="form-select shadow-none" formControlName="unit" id="unit">
+                <option selected disabled value="">اختر الوحدة</option>
+                <option value="كجم">كجم</option>
+                <option value="قطعة">قطعة</option>
+                <option value="لتر">لتر</option>
+
+              </select> -->
+              <ng-select
+                [items]="units"
+                formControlName="unitId"
+                placeholder="اختر الوحدة"
+                bindLabel="name"
+                bindValue="id"
+                class="text-end shadow-none w-100"
+                [searchable]="true"
+              >
+              </ng-select>
+              <div
+                *ngIf="
+                  itemForm.get('unitId')?.invalid &&
+                  itemForm.get('unitId')?.touched
+                "
+                class="text-danger"
+              >
+                <ng-container
+                  *ngIf="itemForm.get('unitId')?.errors?.['required']"
+                  >هذا الحقل مطلوب</ng-container
+                >
+              </div>
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="orderLimit" class="form-label"
+                >حد الطلب<span class="text-danger">*</span></label
+              >
+              <input
+                type="number"
+                class="form-control shadow-none"
+                formControlName="orderLimit"
+                id="orderLimit"
+                placeholder="حد الطلب"
+              />
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="cost" class="form-label"
+                >التكلفة<span class="text-danger">*</span></label
+              >
+              <input
+                type="number"
+                class="form-control shadow-none"
+                formControlName="cost"
+                id="cost"
+                placeholder="التكلفة"
+              />
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="openingBalance" class="form-label"
+                >الرصيد الافتتاحي<span class="text-danger">*</span></label
+              >
+              <input
+                type="number"
+                class="form-control shadow-none"
+                formControlName="openingBalance"
+                id="openingBalance"
+                placeholder="الرصيد الافتتاحي"
+              />
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="salesTax" class="form-label"
+                >ضريبة المبيعات<span class="text-danger">*</span></label
+              >
+              <input
+                type="number"
+                class="form-control shadow-none"
+                formControlName="salesTax"
+                id="salesTax"
+                placeholder="الضريبة %"
+              />
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="price" class="form-label"
+                >السعر<span class="text-danger">*</span></label
+              >
+              <input
+                type="number"
+                class="form-control shadow-none"
+                formControlName="price"
+                id="price"
+                placeholder="السعر"
+              />
+            </div>
+
+            <div class="col-md-4 mb-2">
+              <label for="hasBarcode" class="form-label"
+                >له باركود؟<span class="text-danger">*</span></label
+              >
+              <select
+                class="form-select shadow-none"
+                formControlName="hasBarcode"
+                id="hasBarcode"
+              >
+                <option [value]="true">نعم</option>
+                <option [value]="false">لا</option>
+              </select>
+            </div>
+
+            <!-- <div class="col-md-6 mb-2">
+              <label for="typeId" class="form-label">نوع الصنف</label>
+              <select class="form-select shadow-none" formControlName="typeId" id="typeId">
+                <option selected disabled value="">اختر نوع الصنف</option>
+                <option [value]="1">منتج</option>
+                <option [value]="2">خدمة</option>
+              </select>
+              <div *ngIf="itemForm.get('typeId')?.invalid && itemForm.get('typeId')?.touched" class="text-danger">
+                <ng-container *ngIf="itemForm.get('typeId')?.errors?.['required']">هذا الحقل مطلوب</ng-container>
+              </div>
+            </div> -->
+          </div>
+
+          <div class="text-center mt-3">
+            <button
+              type="submit"
+              class="btn-blue"
+              [disabled]="itemForm.invalid"
+            >
+              {{ isEditMode ? "حفظ التعديلات" : "إضافة الصنف" }}
+            </button>
+            <button type="button" class="btn-red mx-2" data-bs-dismiss="modal">
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

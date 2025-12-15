@@ -1,0 +1,35 @@
+<header class="dashboard-header mb-3">
+  <div class="header-left">
+    <span class="route">{{routeNow}}</span>
+  </div>
+  <div class="header-right">
+    <div class="header-icons">
+      <!-- <i class="fa-regular fa-gear"></i> -->
+      <div class="position-relative d-inline-block p-2 rounded-circle" [ngClass]="{ 'bg-light': showNotifications }">
+      <i
+        class="fa-regular fa-bell"
+        (click)="toggleNotifications()"
+        [ngClass]="{ 'text-primary': showNotifications }"
+        style="cursor: pointer; font-size: 20px;"
+      ></i>
+
+      <div class="notification-box shadow p-3" *ngIf="showNotifications" (click)="$event.stopPropagation()">
+        <div class="fw-bold mb-2">الإشعارات</div>
+        <div *ngFor="let notification of notifications" 
+            class="notification-item border-bottom py-2">
+          {{ notification.title }} - {{ notification.message }}
+        </div>
+        <div *ngIf="!notifications.length" class="text-muted">
+          لا توجد إشعارات جديدة
+        </div>
+      </div>
+    </div>
+      <div class="user-profile">
+        <img [src]="userProfileImage" alt="User Profile" />
+      </div>
+    </div>
+  </div>
+</header>
+<div class="container-fluid mb-3">
+  <span class="date">{{currentDate}}</span>
+</div>

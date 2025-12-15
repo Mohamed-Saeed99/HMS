@@ -1,0 +1,81 @@
+﻿using mogaHMS.Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace mogaHMS.Domain.Contracts.Patients;
+
+public class PatientListResponse
+{
+    public int Id { get; set; }
+    public string FullName { get; set; } = default!;
+    public string? Phone { get; set; }
+    public string? NationalId { get; set; }
+
+    public string? Gender { get; set; }
+    public string? Status { get; set; }
+
+    public DateOnly? DateOfBirth { get; set; }
+    public DateTime CreatedOn { get; set; }
+}
+public class PatientDetailsResponse
+{
+    public int Id { get; set; }
+    public string FullName { get; set; } = default!;
+    public string ? NationalId { get; set; }
+    public string? Phone { get; set; }
+    public string? Address { get; set; }
+    public DateOnly? DateOfBirth { get; set; }
+    public string? Gender { get; set; }
+    public string? Status { get; set; }
+    public string? Nation { get; set; }
+    public string? InsuranceCompany { get; set; }
+    public string? InsuranceCategory { get; set; }
+
+    public DateTime CreatedOn { get; set; }
+    public ApplicationUser? CreatedBy { get; set; }
+
+    public DateTime? UpdatedOn { get; set; }
+    public ApplicationUser? UpdatedBy { get; set; }
+}
+
+public class PatientMedicalTimelineResponse
+{
+    public IReadOnlyList<PatientAdmissionResponse> Admissions { get; set; } = [];
+    public IReadOnlyList<PatientAppointmentResponse> Appointments { get; set; } = [];
+}
+
+
+public class PatientAdmissionResponse
+{
+    public DateTime AdmissionDate { get; set; }
+    public string? DepartmentName { get; set; }
+    public string? DoctorName { get; set; }
+    public int? RoomNumber { get; set; }
+    public int? BedNumber { get; set; }
+    public string? HealthStatus { get; set; }
+    public string? Notes { get; set; }
+}
+
+public class PatientAppointmentResponse
+{
+    public int AppointmentId { get; set; }
+    public DateTime? AppointmentDate { get; set; }
+    public string? DoctorName { get; set; }
+    public string? ClinicName { get; set; }
+    public string? MedicalServiceName { get; set; }
+    public string? Status { get; set; }
+    public string? Type { get; set; }
+}
+
+public class PatientSummaryResponse
+{
+    public int TotalPatients { get; set; }
+    public int ActivePatients { get; set; }
+    public int Inpatients { get; set; }
+    public int EmergencyToday { get; set; }
+    public int LabOrdersToday { get; set; }
+    public int RadiologyOrdersToday { get; set; }
+}

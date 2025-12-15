@@ -1,0 +1,119 @@
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using mogaHMS.Domain.Entities;
+using mogaHMS.Domain.Interfaces.Common;
+
+namespace mogaHMS.Infrastructure._Data;
+
+public class ApplicationDbContext
+    : IdentityDbContext<ApplicationUser>
+{
+    private readonly ICurrentUserService? _currentUserService;
+
+    public ApplicationDbContext(
+        DbContextOptions<ApplicationDbContext> options,
+        ICurrentUserService? currentUserService = null)
+        : base(options)
+    {
+        _currentUserService = currentUserService;
+    }
+
+    public DbSet<AccountTree> AccountTree => Set<AccountTree>();
+    public DbSet<Admission> Admissions => Set<Admission>();
+    public DbSet<AdmissionCharge> AdmissionCharges => Set<AdmissionCharge>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
+    public DbSet<Bed> Beds => Set<Bed>();
+    public DbSet<CostCenterTree> CostCenterTree => Set<CostCenterTree>();
+    public DbSet<Department> Departments => Set<Department>();
+    public DbSet<Doctor> Doctors => Set<Doctor>();
+    public DbSet<DoctorMedicalService> DoctorMedicalService => Set<DoctorMedicalService>();
+    public DbSet<EmergencyVisit> EmergencyVisits => Set<EmergencyVisit>();
+    public DbSet<Encounter> Encounters => Set<Encounter>();
+    public DbSet<InsuranceCompany> InsuranceCompanies => Set<InsuranceCompany>();
+    public DbSet<InsuranceCategory> InsuranceCategories => Set<InsuranceCategory>();
+    public DbSet<MedicalService> MedicalServices => Set<MedicalService>();
+    public DbSet<LabOrder> LabOrders => Set<LabOrder>();
+    public DbSet<LabOrderItem> LabOrderItems => Set<LabOrderItem>();
+    public DbSet<LabTest> LabTests => Set<LabTest>();
+    public DbSet<Patient> Patients => Set<Patient>();
+    public DbSet<PatientMedicalHistory> PatientMedicalHistory => Set<PatientMedicalHistory>();
+    public DbSet<Prescription> Prescriptions => Set<Prescription>();
+    public DbSet<RadiologyOrder> RadiologyOrders => Set<RadiologyOrder>();
+    public DbSet<Room> Rooms => Set<Room>();
+
+    public override Task<int> SaveChangesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var entries = ChangeTracker.Entries<BaseEntity>();
+
+        foreach (var entry in entries)
+        {
+            var userId = _currentUserService?.UserId;
+
+            if (entry.State == EntityState.Added)
+            {
+                if (!string.IsNullOrWhiteSpace(userId))
+                    entry.Property(e => e.CreatedById).CurrentValue = userId;
+            }
+            else if (entry.State == EntityState.Modified)
+            {
+                if (!string.IsNullOrWhiteSpace(userId))
+                    entry.Property(e => e.UpdatedById).CurrentValue = userId;
+
+                entry.Property(e => e.UpdatedOn).CurrentValue = DateTime.UtcNow;
+            }
+        }
+
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.Entity<Admission>()
+            .HasOne(a => a.Encounter)
+            .WithOne(e => e.Admission)
+            .HasForeignKey<Admission>(a => a.EncounterId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Admission>()
+            .HasOne(a => a.Patient)
+            .WithMany(p => p.Admissions)
+            .HasForeignKey(a => a.PatientId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Admission>()
+            .HasOne(a => a.Room)
+            .WithMany()
+            .HasForeignKey(a => a.RoomId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Admission>()
+            .HasOne(a => a.Bed)
+            .WithMany()
+            .HasForeignKey(a => a.BedId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Admission>()
+            .HasOne(a => a.Doctor)
+            .WithMany()
+            .HasForeignKey(a => a.DoctorId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Invoice>()
+            .HasOne(i => i.Patient)
+            .WithMany()
+            .HasForeignKey(i => i.PatientId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<Invoice>()
+            .HasOne(i => i.Appointment)
+            .WithMany()
+            .HasForeignKey(i => i.AppointmentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+
+    }
+
+}

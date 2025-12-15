@@ -1,0 +1,59 @@
+﻿using FluentValidation;
+using Hospital_MS.Services.Common;
+using Mapster;
+using Microsoft.Extensions.DependencyInjection;
+using mogaHMS.Domain.Interfaces.Admisson;
+using mogaHMS.Domain.Interfaces.Appointments;
+using mogaHMS.Domain.Interfaces.Auth;
+using mogaHMS.Domain.Interfaces.Emergency;
+using mogaHMS.Domain.Interfaces.EncGenerator;
+using mogaHMS.Domain.Interfaces.Labs;
+using mogaHMS.Domain.Interfaces.Patients;
+using mogaHMS.Domain.Interfaces.Radiology;
+using mogaHMS.Domain.Interfaces.Settings;
+using mogaHMS.Services.Services.AdmissionModule;
+using mogaHMS.Services.Services.AppointmentModule;
+using mogaHMS.Services.Services.Auth;
+using mogaHMS.Services.Services.EmergencyModule;
+using mogaHMS.Services.Services.EncGeneratorFunction;
+using mogaHMS.Services.Services.LabModule;
+using mogaHMS.Services.Services.PatientModule;
+using mogaHMS.Services.Services.RaiologyModule;
+using mogaHMS.Services.Services.Settings;
+using System.Reflection;
+
+namespace mogaHMS.Services;
+
+public static class ServicesModuleDependencies
+{
+    public static IServiceCollection AddServicesModuleDependencies(this IServiceCollection services)
+    {
+        services.AddScoped<IAuthService, AuthService>();
+
+        services.AddScoped<IPatientService, PatientService>();
+        services.AddScoped<IAdmissionService, AdmissionService>();
+        services.AddScoped<IAppointmentService, AppointmentService>();
+        services.AddScoped<IEmergencyService, EmergencyService>();
+        services.AddScoped<ILabOrderService, LabOrderService>();
+        services.AddScoped<IRadiologyOrderService, RadiologyOrderService>();
+        services.AddScoped<IEncounterCodeGenerator, EncounterCodeGenerator>();
+        services.AddScoped<IFileService, FileService>();
+        services.AddScoped<IDoctorService, DoctorService>();
+        services.AddScoped<IDepartmentService, DepartmentService>();
+        services.AddScoped<IMedicalService, MedicalServiceService>();
+
+        services.AddMapsterConfig();
+
+        return services;
+    }
+
+    private static IServiceCollection AddMapsterConfig(this IServiceCollection services)
+    {
+        var mappingConfig = TypeAdapterConfig.GlobalSettings;
+        mappingConfig.Scan(Assembly.GetExecutingAssembly());
+
+        services.AddSingleton<IMapper>(new Mapper(mappingConfig));
+
+        return services;
+    }
+}

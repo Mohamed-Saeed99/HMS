@@ -23,7 +23,8 @@ namespace mogaHMS.Domain.Wrappers
         public static readonly ErrorModel TransactionFailed = new("لقد حدث خطأ", AppStatusCode.Failed);
         public static readonly ErrorModel NotFound = new("هذا العنصر غير موجود", AppStatusCode.NotFound);
         public static readonly ErrorModel AlreadyExists = new("هذا العنصر موجود بالفعل", AppStatusCode.Conflict);
-
+        public static readonly ErrorModel NoDataFound = new("لا يوجد بيانات", AppStatusCode.NotFound);
+        public static readonly ErrorModel UseDischargeEndpoint = new("استخدم الزر الخاص بخروج المريض", AppStatusCode.Failed);
         // Validation Errors
         public static readonly ErrorModel InvalidInput = new("البيانات المدخلة غير صحيحة", AppStatusCode.Failed);
         public static readonly ErrorModel InvalidStatus = new("هذه الحالة غير صالحة", AppStatusCode.Failed);

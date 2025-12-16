@@ -38,5 +38,22 @@ namespace mogaHMS.Domain.Contracts.Admissions
         public int BedNumber { get; set; } = default!;
         public string? PaymentMethod { get; set; }
         public int? EncounterId { get; set; }
+        public ICollection<AdmissionChargeResponse> Charges { get; set; } = new List<AdmissionChargeResponse>();
+        public decimal TotalPrice { get; set; }
+        public decimal TotalDoctorAmount { get; set; }
+
+
     }
+    public class AdmissionChargeResponse
+    {
+        public int Id { get; set; }
+        public int? MedicalServiceId { get; set; }
+        public string? MedicalServiceName { get; set; }
+        public string Description { get; set; } = string.Empty;
+        public decimal Price { get; set; }
+        public int? DoctorId { get; set; }
+        public string? DoctorName { get; set; }
+        public DateTime CreatedOn { get; set; }
+    }
+
 }

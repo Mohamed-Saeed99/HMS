@@ -1,23 +1,26 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace mogaHMS.Domain.Entities;
+﻿namespace mogaHMS.Domain.Entities;
 
 public class MedicalService : BaseEntity
 {
     public string Name { get; set; } = string.Empty;
     public decimal? Price { get; set; } = 0M;
-    public string Type { get; set; } = string.Empty;
 
     public int? DepartmentId { get; set; }
     public Department? Department { get; set; }
     public ICollection<DoctorMedicalService> DoctorMedicalServices { get; set; } = new HashSet<DoctorMedicalService>();
     public ICollection<MedicalServiceSchedule> Schedules { get; set; } = new HashSet<MedicalServiceSchedule>();
+    public MedicalServiceScope Scope { get; set; }
 }
+
+public enum MedicalServiceScope
+{
+    Outpatient,
+    Emergency,
+    Inpatient,
+    Surgery
+}
+
+
 
 public class MedicalServiceSchedule : BaseEntity
 {

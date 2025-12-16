@@ -41,7 +41,14 @@ public class Admission : BaseEntity
 public class AdmissionCharge : BaseEntity
 {
     public int AdmissionId { get; set; }
-    public string Description { get; set; } = default!;
+    public Admission Admission { get; set; } = default!;
+
+    public int? MedicalServiceId { get; set; }
+    public MedicalService? MedicalService { get; set; }
+
+    public int? DoctorId { get; set; }
+    public Doctor? Doctor { get; set; }
+
     public decimal Price { get; set; }
-    public DateTime ChargeDate { get; set; } = DateTime.UtcNow;
+    public string Description { get; set; } = string.Empty;
 }

@@ -353,9 +353,6 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<int>("AdmissionId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("ChargeDate")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("CreatedById")
                         .HasColumnType("nvarchar(450)");
 
@@ -366,8 +363,14 @@ namespace mogaHMS.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("DoctorId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<int?>("MedicalServiceId")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
@@ -383,6 +386,10 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.HasIndex("AdmissionId");
 
                     b.HasIndex("CreatedById");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("MedicalServiceId");
 
                     b.HasIndex("UpdatedById");
 
@@ -761,9 +768,6 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     b.Property<string>("PhotoUrl")
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<double?>("Price")
-                        .HasColumnType("float");
 
                     b.Property<DateOnly>("StartDate")
                         .HasColumnType("date");
@@ -1402,9 +1406,8 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<decimal?>("Price")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Scope")
+                        .HasColumnType("int");
 
                     b.Property<string>("UpdatedById")
                         .HasColumnType("nvarchar(450)");
@@ -2082,7 +2085,7 @@ namespace mogaHMS.Infrastructure.Migrations
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.AdmissionCharge", b =>
                 {
-                    b.HasOne("mogaHMS.Domain.Entities.Admission", null)
+                    b.HasOne("mogaHMS.Domain.Entities.Admission", "Admission")
                         .WithMany("Charges")
                         .HasForeignKey("AdmissionId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2092,11 +2095,25 @@ namespace mogaHMS.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("CreatedById");
 
+                    b.HasOne("mogaHMS.Domain.Entities.Doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId");
+
+                    b.HasOne("mogaHMS.Domain.Entities.MedicalService", "MedicalService")
+                        .WithMany()
+                        .HasForeignKey("MedicalServiceId");
+
                     b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
                         .WithMany()
                         .HasForeignKey("UpdatedById");
 
+                    b.Navigation("Admission");
+
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("MedicalService");
 
                     b.Navigation("UpdatedBy");
                 });

@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace mogaHMS.Domain.Entities;
+﻿namespace mogaHMS.Domain.Entities;
 
 public class Doctor : BaseEntity
 {
@@ -18,7 +12,6 @@ public class Doctor : BaseEntity
     public string Phone { get; set; } = string.Empty;
     public string? Email { get; set; }
     public string? Address { get; set; }
-    public double? Price { get; set; }
     public int? DepartmentId { get; set; }
     public DateOnly StartDate { get; set; }
     public string? Notes { get; set; }
@@ -48,6 +41,35 @@ public class DoctorSchedule : BaseEntity
 
     public int Capacity { get; set; } = 0;
     public int CurrentAppointments { get; set; } = 0;
+
+    public Doctor Doctor { get; set; } = default!;
+}
+
+public class DoctorFinancialSetting : BaseEntity
+{
+    public int DoctorId { get; set; }
+
+    public decimal Percentage { get; set; }
+
+    public Doctor Doctor { get; set; } = default!;
+}
+
+public class DoctorMonthlyStatement : BaseEntity
+{
+    public int DoctorId { get; set; }
+
+    public int Year { get; set; }
+    public int Month { get; set; }
+
+    public decimal GrossAmount { get; set; }   // إجمالي الخدمات
+    public decimal Expenses { get; set; }       // المستهلكات
+    public decimal NetAmount { get; set; }      // بعد الخصم
+
+    public decimal DoctorShare { get; set; }
+    public decimal HospitalShare { get; set; }
+
+    public bool IsPaid { get; set; }
+    public DateTime? PaidAt { get; set; }
 
     public Doctor Doctor { get; set; } = default!;
 }

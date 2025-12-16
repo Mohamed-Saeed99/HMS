@@ -5,6 +5,7 @@ using mogaHMS.Domain.Interfaces.EncGenerator;
 using mogaHMS.Domain.Interfaces.Patients;
 using mogaHMS.Services.Specifications;
 using mogaHMS.Services.Validators;
+using System.Runtime.InteropServices;
 
 namespace mogaHMS.Services.Services.AdmissionModule;
 
@@ -48,30 +49,36 @@ public class AdmissionService : IAdmissionService
         return ApiResponse<AdmissionResponse>.Success(AppErrors.Success, MapToResponse(admission));
     }
 
-    public async Task<ApiResponse<string>> CreateAsync( CreateAdmissionRequest request,CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<string>> CreateAsync(
+        CreateAdmissionRequest request,
+        CancellationToken cancellationToken = default)
     {
         await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
         try
         {
             var patientRepo = _unitOfWork.Repository<Patient>();
-
             Patient? patient = null;
-
+            
             if (!string.IsNullOrWhiteSpace(request.PatientNationalId))
             {
-                patient = await patientRepo.Query(p => p.NationalId == request.PatientNationalId).FirstOrDefaultAsync(cancellationToken);
+                patient = await patientRepo
+                    .Query(p => p.NationalId == request.PatientNationalId)
+                    .FirstOrDefaultAsync(cancellationToken);
             }
-            var hasOpenAdmission = await _unitOfWork.Repository<Admission>()
-            .AnyAsync(a =>
-                a.PatientId == patient.Id &&
-                a.Status != AdmissionStatus.Discharged &&
-                a.Status != AdmissionStatus.Deceased,
-                cancellationToken);
 
-            if (hasOpenAdmission)
-                return ApiResponse<string>.Failure(AppErrors.PatientAlreadyAdmitted);
+            if (patient != null)
+            {
+                var hasOpenAdmission = await _unitOfWork.Repository<Admission>()
+                    .AnyAsync(a =>
+                        a.PatientId == patient.Id &&
+                        a.Status != AdmissionStatus.Discharged &&
+                        a.Status != AdmissionStatus.Deceased,
+                        cancellationToken);
 
+                if (hasOpenAdmission)
+                    return ApiResponse<string>.Failure(AppErrors.PatientAlreadyAdmitted);
+            }
 
             if (patient == null)
             {
@@ -112,27 +119,32 @@ public class AdmissionService : IAdmissionService
 
             await _unitOfWork.CompleteAsync(cancellationToken);
 
-            var bed = await _unitOfWork.Repository<Bed>().GetByIdAsync(request.BedId, cancellationToken);
+            var bed = await _unitOfWork.Repository<Bed>()
+                .GetByIdAsync(request.BedId, cancellationToken);
 
             if (bed == null || bed.Status != BedStatus.Available)
                 return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-            var encounterCode = await _encService.GenerateAsync(EncounterType.Inpatient, cancellationToken);
+            var encounterCode =
+                await _encService.GenerateAsync(EncounterType.Inpatient, cancellationToken);
 
             var encounter = new Encounter
             {
                 PatientId = patient.Id,
-                DoctorId = request.DoctorId,
+                DoctorId = null,
                 Type = EncounterType.Inpatient,
                 EncounterCode = encounterCode
             };
 
-            await _unitOfWork.Repository<Encounter>().AddAsync(encounter, cancellationToken);
+            await _unitOfWork.Repository<Encounter>()
+                .AddAsync(encounter, cancellationToken);
+
+            await _unitOfWork.CompleteAsync(cancellationToken);
 
             var admission = new Admission
             {
                 PatientId = patient.Id,
-                DoctorId = request.DoctorId,
+                DoctorId = null,
                 DepartmentId = request.DepartmentId,
                 RoomId = request.RoomId,
                 BedId = request.BedId,
@@ -152,7 +164,8 @@ public class AdmissionService : IAdmissionService
                 EncounterId = encounter.Id
             };
 
-            await _unitOfWork.Repository<Admission>().AddAsync(admission, cancellationToken);
+            await _unitOfWork.Repository<Admission>()
+                .AddAsync(admission, cancellationToken);
 
             bed.Status = BedStatus.NotAvailable;
             _unitOfWork.Repository<Bed>().Update(bed);
@@ -169,32 +182,81 @@ public class AdmissionService : IAdmissionService
         }
     }
 
-    public async Task<ApiResponse<string>> UpdateStatusAsync(int admissionId,UpdateAdmissionStatusRequest request,CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<string>> AssignDoctorAsync(
+    AssignDoctorToAdmissionRequest request,
+    CancellationToken cancellationToken = default)
     {
-        var spec = new AdmissionByIdSpecification(admissionId);
-
-        var admission = await _unitOfWork
-            .Repository<Admission>()
-            .GetEntityWithSpecAsync(spec, cancellationToken);
+        var admission = await _unitOfWork.Repository<Admission>()
+            .GetByIdAsync(request.AdmissionId, cancellationToken);
 
         if (admission == null)
             return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-        if (admission.Status == AdmissionStatus.Discharged ||
-            admission.Status == AdmissionStatus.Deceased)
+        admission.DoctorId = request.DoctorId;
+        _unitOfWork.Repository<Admission>().Update(admission);
+
+        await _unitOfWork.CompleteAsync(cancellationToken);
+        return ApiResponse<string>.Success(AppErrors.Success);
+    }
+
+    public async Task<ApiResponse<string>> AddServiceAsync(
+        AddAdmissionServiceRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        var admission = await _unitOfWork.Repository<Admission>()
+            .GetByIdAsync(request.AdmissionId, cancellationToken);
+
+        if (admission == null)
+            return ApiResponse<string>.Failure(AppErrors.NotFound);
+
+        if (admission.Status is AdmissionStatus.Discharged or AdmissionStatus.Deceased)
             return ApiResponse<string>.Failure(AppErrors.AlreadyClosed);
 
-        if (!AdmissionStatusValidator.CanTransition(admission.Status, request.Status))
-            return ApiResponse<string>.Failure(AppErrors.InvalidStatusTransition);
+        var medicalService = await _unitOfWork.Repository<MedicalService>()
+            .GetByIdAsync(request.MedicalServiceId, cancellationToken);
 
-        admission.Status = request.Status;
-        admission.Notes = request.Notes;
+        if (medicalService == null)
+            return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-        if (request.Status is AdmissionStatus.Discharged
-            or AdmissionStatus.LAMA
-            or AdmissionStatus.Deceased)
+        var charge = new AdmissionCharge
         {
-            admission.DischargeDate = request.DischargeDate ?? DateTime.UtcNow;
+            AdmissionId = admission.Id,
+            MedicalServiceId = medicalService.Id,
+            Description = medicalService.Name,
+            Price = medicalService.Price ?? 0,
+            DoctorId = request.DoctorId 
+        };
+
+        await _unitOfWork.Repository<AdmissionCharge>()
+            .AddAsync(charge, cancellationToken);
+
+        await _unitOfWork.CompleteAsync(cancellationToken);
+
+        return ApiResponse<string>.Success(AppErrors.Success);
+    }
+
+
+    public async Task<ApiResponse<string>> DischargeAsync(
+        DischargeAdmissionRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
+        try
+        {
+            var spec = new AdmissionByIdSpecification(request.AdmissionId);
+
+            var admission = await _unitOfWork.Repository<Admission>()
+                .GetEntityWithSpecAsync(spec, cancellationToken);
+
+            if (admission == null)
+                return ApiResponse<string>.Failure(AppErrors.NotFound);
+
+            if (admission.Status is AdmissionStatus.Discharged or AdmissionStatus.Deceased)
+                return ApiResponse<string>.Failure(AppErrors.AlreadyClosed);
+
+            admission.Status = AdmissionStatus.Discharged;
+            admission.DischargeDate = DateTime.UtcNow;
             admission.DischargeSummary = request.DischargeSummary;
 
             if (admission.Bed != null)
@@ -209,13 +271,75 @@ public class AdmissionService : IAdmissionService
                 admission.Encounter.EndDate = DateTime.UtcNow;
                 _unitOfWork.Repository<Encounter>().Update(admission.Encounter);
             }
+            
+            var room = admission.Room
+                ?? await _unitOfWork.Repository<Room>()
+                    .GetByIdAsync(admission.RoomId, cancellationToken);
+
+            var days =
+                (admission.DischargeDate.Value.Date - admission.AdmissionDate.Date).Days;
+
+            if (days <= 0) days = 1;
+
+            var roomCharge = new AdmissionCharge
+            {
+                AdmissionId = admission.Id,
+                Description = $"إقامة غرفة رقم {room.Number} ({days} أيام)",
+                Price = room.DailyPrice * days
+            };
+
+            await _unitOfWork.Repository<AdmissionCharge>()
+                .AddAsync(roomCharge, cancellationToken);
+
+            _unitOfWork.Repository<Admission>().Update(admission);
+
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            await _unitOfWork.CommitTransactionAsync(cancellationToken);
+
+            return ApiResponse<string>.Success(AppErrors.Success);
         }
+        catch
+        {
+            await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+            return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
+        }
+    }
+
+
+    public async Task<ApiResponse<string>> UpdateStatusAsync(
+    int admissionId,
+    UpdateAdmissionStatusRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        var spec = new AdmissionByIdSpecification(admissionId);
+
+        var admission = await _unitOfWork
+            .Repository<Admission>()
+            .GetEntityWithSpecAsync(spec, cancellationToken);
+
+        if (admission == null)
+            return ApiResponse<string>.Failure(AppErrors.NotFound);
+
+        if (admission.Status is AdmissionStatus.Discharged or AdmissionStatus.Deceased)
+            return ApiResponse<string>.Failure(AppErrors.AlreadyClosed);
+
+        if (request.Status is AdmissionStatus.Discharged
+            or AdmissionStatus.LAMA
+            or AdmissionStatus.Deceased)
+            return ApiResponse<string>.Failure(AppErrors.UseDischargeEndpoint);
+
+        if (!AdmissionStatusValidator.CanTransition(admission.Status, request.Status))
+            return ApiResponse<string>.Failure(AppErrors.InvalidStatusTransition);
+
+        admission.Status = request.Status;
+        admission.Notes = request.Notes;
 
         _unitOfWork.Repository<Admission>().Update(admission);
         await _unitOfWork.CompleteAsync(cancellationToken);
 
         return ApiResponse<string>.Success(AppErrors.UpdateSuccess);
     }
+
 
     public async Task<ApiResponse<string>> CreateFromEmergencyAsync(CreateAdmissionFromEmergencyRequest request,CancellationToken cancellationToken = default)
     {
@@ -290,6 +414,18 @@ public class AdmissionService : IAdmissionService
 
     private static AdmissionResponse MapToResponse(Admission a)
     {
+        var charges = a.Charges.Select(c => new AdmissionChargeResponse
+        {
+            Id = c.Id,
+            MedicalServiceId = c.MedicalServiceId,
+            MedicalServiceName = c.MedicalService?.Name,
+            Description = c.Description,
+            Price = c.Price,
+            DoctorId = c.DoctorId,
+            DoctorName = c.Doctor?.FullName,
+            CreatedOn = c.CreatedOn
+        }).ToList();
+
         return new AdmissionResponse
         {
             Id = a.Id,
@@ -327,7 +463,11 @@ public class AdmissionService : IAdmissionService
 
             PaymentMethod = a.PaymentMethod?.GetArabicValue(),
 
-            EncounterId = a.EncounterId
+            EncounterId = a.EncounterId,
+
+            Charges = charges,
+            TotalPrice = charges.Sum(c => c.Price),
+            TotalDoctorAmount = charges.Where(c => c.DoctorId != null).Sum(c => c.Price)
         };
     }
 }

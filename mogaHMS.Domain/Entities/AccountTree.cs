@@ -24,6 +24,9 @@ public class AccountTree : BaseEntity
     public int? CostCenterId { get; set; }
     public CostCenterTree? CostCenterTree { get; set; }
 
+    public Double? PreDebit { get; set; }
+    public Double? PreCredit { get; set; }
+
     // no need for AccountId or audit fields because they're inherited from BaseEntity
     // no need for IsGroup or IsReadOnly
     // no need for IsLocked because of IsActive

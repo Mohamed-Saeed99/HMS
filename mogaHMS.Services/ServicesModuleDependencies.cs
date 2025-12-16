@@ -2,22 +2,28 @@
 using Hospital_MS.Services.Common;
 using Mapster;
 using Microsoft.Extensions.DependencyInjection;
+using mogaHMS.Domain.Interfaces.AccountingGuidance;
+using mogaHMS.Domain.Interfaces.AccountingModule;
 using mogaHMS.Domain.Interfaces.Admisson;
 using mogaHMS.Domain.Interfaces.Appointments;
 using mogaHMS.Domain.Interfaces.Auth;
 using mogaHMS.Domain.Interfaces.Emergency;
 using mogaHMS.Domain.Interfaces.EncGenerator;
 using mogaHMS.Domain.Interfaces.HMS;
+using mogaHMS.Domain.Interfaces.Inventory;
 using mogaHMS.Domain.Interfaces.Labs;
+using mogaHMS.Domain.Interfaces.Notifications;
 using mogaHMS.Domain.Interfaces.Patients;
 using mogaHMS.Domain.Interfaces.Radiology;
 using mogaHMS.Domain.Interfaces.Settings;
+using mogaHMS.Services.Services.AccountingModule;
 using mogaHMS.Services.Services.AdmissionModule;
 using mogaHMS.Services.Services.AppointmentModule;
 using mogaHMS.Services.Services.Auth;
 using mogaHMS.Services.Services.EmergencyModule;
 using mogaHMS.Services.Services.EncGeneratorFunction;
 using mogaHMS.Services.Services.HMS;
+using mogaHMS.Services.Services.InventoryModule;
 using mogaHMS.Services.Services.LabModule;
 using mogaHMS.Services.Services.PatientModule;
 using mogaHMS.Services.Services.RaiologyModule;
@@ -46,6 +52,35 @@ public static class ServicesModuleDependencies
         services.AddScoped<IWardService, WardService>();
         services.AddScoped<IRoomService, RoomService>();
         services.AddScoped<IBedService, BedService>();
+
+        ///
+        services.AddScoped<IStoreTypeService, StoreTypeService>();
+        services.AddScoped<IStoreService, StoreService>();
+
+
+        services.AddScoped<IReceiptPermissionService, ReceiptPermissionService>();
+        services.AddScoped<IMaterialIssuePermissionService, MaterialIssuePermissionService>();
+        services.AddScoped<IMainGroupService, MainGroupService>();
+        services.AddScoped<IItemUnitService, ItemUnitService>();
+        services.AddScoped<IItemService, ItemService>();
+        services.AddScoped<IItemGroupService, ItemGroupService>();
+        services.AddScoped<IInventoryMonitoringService, InventoryMonitoringService>();
+        services.AddScoped<IDisbursementRequestService, DisbursementRequestService>();
+
+        //
+        services.AddScoped<IAccountingGuidanceService, AccountingGuidanceService>();
+        services.AddScoped<IAccountTreeService, AccountTreeService>();
+        services.AddScoped<IAccountTypeService, AccountTypeService>();
+        services.AddScoped<IBankService, BankService>();
+        services.AddScoped<ICostCenterTreeService, CostCenterTreeService>();
+        services.AddScoped<IDailyRestrictionService, DailyRestrictionService>();
+        services.AddScoped<IDebitNoticeService, DebitNoticeService>();
+        services.AddScoped<IDispensePermissionService, DispensePermissionService>();
+        services.AddScoped<IRestrictionTypeService, RestrictionTypeService>();
+        services.AddScoped<ISupplyReceiptService, SupplyReceiptService>();
+        services.AddScoped<ITreasuryService, TreasuryService>();
+
+
 
         services.AddMapsterConfig();
 

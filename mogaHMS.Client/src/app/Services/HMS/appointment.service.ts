@@ -17,12 +17,12 @@ export class AppointmentService {
 
   getAllAppointments(pagingFilter: PagingFilterModel): Observable<PagedResponseModel<any>> {
     const params = new HttpParams({ fromObject: pagingFilter as any });
-    return this.http.get<PagedResponseModel<any>>(`${this.baseUrl}Appointments`, { params });
+    return this.http.get<PagedResponseModel<any>>(`${this.baseUrl}appointments`, { params });
   }
 
 
-  getAppointmentById(id: number): Observable<ErrorResponseModel<Patients>> {
-    return this.http.get<ErrorResponseModel<Patients>>(`${this.baseUrl}Appointments/${id}`);
+  getAppointmentById(id: number): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}appointments/${id}`);
   }
 
   createAppointment(appointment: any): Observable<ErrorResponseModel<string>> {
@@ -32,8 +32,13 @@ export class AppointmentService {
     return this.http.put<ErrorResponseModel<string>>(`${this.baseUrl}Appointments/${id}`, appointment);
   }
   deleteAppointment(id: number): Observable<ErrorResponseModel<string>> {
-    return this.http.delete<ErrorResponseModel<string>>(`${this.baseUrl}Appointments?id=${id}`);
+    return this.http.post<ErrorResponseModel<string>>(
+      `${this.baseUrl}appointments/${id}/cancel`,
+      null,
+      { responseType: 'json' }
+    );
   }
+
   getAllShifts() {
     return this.http.get(`${this.baseUrl}Appointments/all-shifts`);
   }
@@ -69,11 +74,11 @@ export class AppointmentService {
       .set('SearchText', searchText)
       .set('FilterList', JSON.stringify(filterList));
 
-    return this.http.get<any>(`${this.baseUrl}MedicalService`, { params });
+    return this.http.get<any>(`${this.baseUrl}medical-services`, { params });
   }
 
   GetMedicalService(pagingFilter: PagingFilterModel) {
-    return this.http.post<any>(`${this.baseUrl}MedicalService/GetMedicalService`, pagingFilter);
+    return this.http.post<any>(`${this.baseUrl}medical-services`, pagingFilter);
   }
 
   GetRadiologyBodyTypes() {
@@ -81,7 +86,7 @@ export class AppointmentService {
   }
 
   addService(service: any) {
-    return this.http.post<any>(`${this.baseUrl}MedicalService`, service);
+    return this.http.post<any>(`${this.baseUrl}medical-services`, service);
   }
 
   CreateRadiologyBodyType(service: any) {
@@ -89,7 +94,10 @@ export class AppointmentService {
   }
 
   editService(id: number, service: any) {
-    return this.http.put<any>(`${this.baseUrl}MedicalService/${id}`, service);
+    return this.http.put<any>(`${this.baseUrl}medical-services/${id}`, service);
+  }
+  DeleteService(id: number, service: any) {
+    return this.http.delete<any>(`${this.baseUrl}medical-services/${id}`, service);
   }
   //
   getWards() {

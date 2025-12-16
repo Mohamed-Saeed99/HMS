@@ -1,5 +1,6 @@
 
 export interface ErrorResponseModel<T> {
+    [x: string]: any;
     isSuccess: boolean | null;
     message: string | null;
     errorCode: Status | null;

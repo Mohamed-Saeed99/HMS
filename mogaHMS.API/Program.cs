@@ -75,18 +75,18 @@ app.UseSwaggerUI();
 
 app.UseStaticFiles();
 
-var uploadsPath = Path.Combine(app.Environment.WebRootPath, "uploads");
+//var uploadsPath = Path.Combine(app.Environment.WebRootPath, "uploads");
 
-if (!Directory.Exists(uploadsPath))
-{
-    Directory.CreateDirectory(uploadsPath);
-}
+//if (!Directory.Exists(uploadsPath))
+//{
+//    Directory.CreateDirectory(uploadsPath);
+//}
 
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(uploadsPath),
-    RequestPath = "/uploads"
-});
+//app.UseStaticFiles(new StaticFileOptions
+//{
+//    FileProvider = new PhysicalFileProvider(uploadsPath),
+//    RequestPath = "/uploads"
+//});
 
 
 app.UseHttpsRedirection();

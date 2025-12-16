@@ -205,13 +205,15 @@
           <div class="col-lg-4">
             <strong class="strong">تاريخ الحجز:</strong>
             <span class="span">
-              {{ selectedAppointment?.createdOn | date : "yyyy-MM-dd" }}</span
+              {{
+                selectedAppointment?.appointmentDate | date : "yyyy-MM-dd"
+              }}</span
             >
           </div>
           <div class="col-lg-4">
             <strong class="strong">الوقت:</strong>
             <span class="span">
-              {{ selectedAppointment?.createdOn | time12 }}</span
+              {{ selectedAppointment?.appointmentDate | time12 }}</span
             >
           </div>
           <div class="col-lg-4">

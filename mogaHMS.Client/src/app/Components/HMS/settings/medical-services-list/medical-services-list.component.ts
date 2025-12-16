@@ -109,8 +109,9 @@ export class MedicalServicesListComponent implements OnInit {
         this.pagingFilterModel.filterList
       )
       .subscribe({
-        next: (data) => {
-          this.services = data.results?.map((service: any) => {
+        next: (res) => {
+          console.log("rees", res)
+          this.services = res.result.data.map((service: any) => {
             switch (service.type) {
               case 'General':
                 service.serviceType = 'كشف';
@@ -149,7 +150,7 @@ export class MedicalServicesListComponent implements OnInit {
             return service;
           });
           this.services.sort((a, b) => b.id - a.id);
-          this.total = data.totalCount;
+          this.total = res.result.totalCount;
           this.services.forEach((item) => {
             item.days = item.medicalServiceSchedules
               .map((schedule) => schedule.weekDay)
@@ -167,7 +168,7 @@ export class MedicalServicesListComponent implements OnInit {
   getDeps() {
     this.admissionService.getDepartments().subscribe({
       next: (res: any) => {
-        this.deps = res.results;
+        this.deps = res.result.data;
         console.log('Deps : ', this.deps);
       },
       error: (err) => {
@@ -184,8 +185,9 @@ export class MedicalServicesListComponent implements OnInit {
 
   openServiceDetails(serviceId: number) {
     this.appointmentService.getServices().subscribe({
-      next: (data) => {
-        this.serviceDetails = data.results.find(
+      next: (res) => {
+        console.log("res", res)
+        this.serviceDetails = res.result.data.find(
           (service: any) => service.id === serviceId
         );
         console.log(this.serviceDetails);

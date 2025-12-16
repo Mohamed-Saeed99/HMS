@@ -39,7 +39,8 @@ export class AppointmentListComponent implements OnInit {
     filterList: []
   };
   isFilter = true;
-  pagedResponseModel: PagedResponseModel<any> = {};
+  pagedResponseModel: PagedResponseModel<any> = {
+  };
   patients: Patients[] = [];
   patientServices: any[] = [];
   filterForm!: FormGroup;
@@ -163,11 +164,13 @@ export class AppointmentListComponent implements OnInit {
 
   getPatients() {
     this.appointmentService.getAllAppointments(this.pagingFilterModel).subscribe({
-      next: (data) => {
+      next: (res) => {
         debugger;
-        this.patients = data.results;
+        console.log(res)
+        this.patients = (res as any).result.data;
+        this.total = (res as any).result.totalCount;
+
         console.log('Patients : ', this.patients);
-        this.total = data.totalCount;
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -218,8 +221,10 @@ export class AppointmentListComponent implements OnInit {
   openAppointmentModal(id: number) {
     this.appointmentService.getAppointmentById(id).subscribe({
       next: (data) => {
-        this.selectedAppointment = data.results;
-        this.totalPrice = this.selectedAppointment.medicalServices.reduce((sum: number, item: any) => sum + item.medicalServicePrice, 0);
+        console.log("res1", data)
+        this.selectedAppointment = data.result;
+        console.log("res2", this.selectedAppointment)
+        // this.totalPrice = this.selectedAppointment.medicalServices.reduce((sum: number, item: any) => sum + item.medicalServicePrice, 0);
       },
       error: (err) => {
         console.error('Failed to fetch appointment', err);

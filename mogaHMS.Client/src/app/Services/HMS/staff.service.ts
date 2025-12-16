@@ -17,7 +17,7 @@ import { ErrorResponseModel } from '../../Models/Generics/ErrorResponseModel';
 })
 export class StaffService {
   baseUrl = environment.baseUrl;
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
   getStaff() {
     return this.http.get<any>(`${this.baseUrl}Staff`);
   }
@@ -86,27 +86,27 @@ export class StaffService {
       SearchText: paging.searchText || '',
     };
 
-    return this.http.get<PagedResponseModel<any>>(
-      `${this.baseUrl}Doctors/all`,
+    return this.http.get<any>(
+      `${this.baseUrl}doctors`,
       { params }
     );
   }
 
   getDoctorById(id: any) {
-    return this.http.get<any>(`${this.baseUrl}Doctors/${id}`);
+    return this.http.get<any>(`${this.baseUrl}doctors/${id}`);
   }
   postDoctor(doctor: any) {
-    return this.http.post<any>(`${this.baseUrl}Doctors`, doctor);
+    return this.http.post<any>(`${this.baseUrl}doctors`, doctor);
   }
   putDoctor(doctor: any, id: number) {
-    return this.http.put<any>(`${this.baseUrl}Doctors/${id}`, doctor);
+    return this.http.put<any>(`${this.baseUrl}doctors/${id}`, doctor);
   }
   deleteDoctor(id: number) {
-    return this.http.delete<any>(`${this.baseUrl}Doctors/${id}`);
+    return this.http.delete<any>(`${this.baseUrl}doctors/${id}`);
   }
   getDoctorsCount() {
     return this.http.get<PagedResponseModel<any>>(
-      `${this.baseUrl}Doctors/counts`
+      `${this.baseUrl}doctors/counts`
     );
   }
   // ===========================================================================
@@ -224,8 +224,8 @@ export class StaffService {
   GetPenaltiesByEmployeeId(employeeId, model: PagingFilterModel) {
     return this.http.post<PagedResponseModel<EmployeePenaltyModel[]>>(
       this.baseUrl +
-        'Penalty/GetPenaltiesByEmployeeId?EmployeeId=' +
-        employeeId,
+      'Penalty/GetPenaltiesByEmployeeId?EmployeeId=' +
+      employeeId,
       model
     );
   }
@@ -233,8 +233,8 @@ export class StaffService {
   GetEmployeeContractDetails(EmployeeId: number) {
     return this.http.get<EmployeeContractModel>(
       this.baseUrl +
-        'Penalty/GetEmployeeContractDetails?EmployeeId=' +
-        EmployeeId
+      'Penalty/GetEmployeeContractDetails?EmployeeId=' +
+      EmployeeId
     );
   }
 
@@ -275,8 +275,8 @@ export class StaffService {
   GetVacationsByEmployeeId(employeeId, model: PagingFilterModel) {
     return this.http.post<PagedResponseModel<EmployeeVacationModel[]>>(
       this.baseUrl +
-        'Vacation/GetVacationsByEmployeeId?EmployeeId=' +
-        employeeId,
+      'Vacation/GetVacationsByEmployeeId?EmployeeId=' +
+      employeeId,
       model
     );
   }
@@ -312,8 +312,8 @@ export class StaffService {
   GetAdvancesByEmployeeId(employeeId, model: PagingFilterModel) {
     return this.http.post<PagedResponseModel<EmployeeAdvanceModel[]>>(
       this.baseUrl +
-        'EmployeeAdvances/GetAdvancesByEmployeeId?EmployeeId=' +
-        employeeId,
+      'EmployeeAdvances/GetAdvancesByEmployeeId?EmployeeId=' +
+      employeeId,
       model
     );
   }
@@ -321,8 +321,8 @@ export class StaffService {
   AddNewEmployeeAdvance(employeeId: number, model: EmployeeAdvanceModel) {
     return this.http.post<any>(
       this.baseUrl +
-        'EmployeeAdvances/AddNewEmployeeAdvance?EmployeeId=' +
-        employeeId,
+      'EmployeeAdvances/AddNewEmployeeAdvance?EmployeeId=' +
+      employeeId,
       model
     );
   }
@@ -330,8 +330,8 @@ export class StaffService {
   EditEmployeeAdvance(employeeId: number, model: EmployeeAdvanceModel) {
     return this.http.post<any>(
       this.baseUrl +
-        'EmployeeAdvances/EditEmployeeAdvance?EmployeeId=' +
-        employeeId,
+      'EmployeeAdvances/EditEmployeeAdvance?EmployeeId=' +
+      employeeId,
       model
     );
   }
@@ -339,8 +339,8 @@ export class StaffService {
   DeleteEmployeeAdvance(employeeAdvanceId: number) {
     return this.http.get<any>(
       this.baseUrl +
-        'EmployeeAdvances/DeleteEmployeeAdvance?EmployeeAdvanceId=' +
-        employeeAdvanceId
+      'EmployeeAdvances/DeleteEmployeeAdvance?EmployeeAdvanceId=' +
+      employeeAdvanceId
     );
   }
 
@@ -350,7 +350,7 @@ export class StaffService {
   ) {
     return this.http.get<any>(
       this.baseUrl +
-        `EmployeeAdvances/ApproveEmployeeAdvance?EmployeeAdvanceId=${employeeAdvanceId}&IsApproved=${isApproved}`
+      `EmployeeAdvances/ApproveEmployeeAdvance?EmployeeAdvanceId=${employeeAdvanceId}&IsApproved=${isApproved}`
     );
   }
 
@@ -369,10 +369,10 @@ export class StaffService {
     month = month ?? new Date().getMonth() + 1;
     return this.http.post<PagedResponseModel<EmployeeSalarySummaryModel[]>>(
       this.baseUrl +
-        'Attendance/GetEmployeeSalarySummary?Year=' +
-        year +
-        '&Month=' +
-        month,
+      'Attendance/GetEmployeeSalarySummary?Year=' +
+      year +
+      '&Month=' +
+      month,
       model
     );
   }

@@ -69,7 +69,7 @@ export class AdmissionService {
     return this.http.post(this.baseUrl + 'Departments', department)
   }
   getDepartments() {
-    return this.http.get<any>(`${this.baseUrl}Departments`);
+    return this.http.get<any>(`${this.baseUrl}departments`);
   }
   getDepartmentsById(id: number) {
     return this.http.get<any>(`${this.baseUrl}Departments/${id}`);

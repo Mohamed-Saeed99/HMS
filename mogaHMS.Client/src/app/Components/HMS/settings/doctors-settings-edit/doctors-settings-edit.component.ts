@@ -35,7 +35,7 @@ export class DoctorsSettingsEditComponent implements OnInit {
     private router: Router
   ) {
     const minBirthDate = new Date(1920, 0, 1);
-    const maxBirthDate = new Date(2025 , 0 , 1);
+    const maxBirthDate = new Date(2025, 0, 1);
 
     this.doctorId = this.activ.snapshot.queryParamMap.get('id');
 
@@ -66,31 +66,31 @@ export class DoctorsSettingsEditComponent implements OnInit {
     if (this.doctorId)
       this.getDoctorById(this.doctorId);
   }
-  
-    minDateValidator(minDate: Date): ValidatorFn {
-      return (control: AbstractControl): { [key: string]: any } | null => {
-        if (!control.value) {
-          return null;
-        }
-        const inputDate = new Date(control.value);
-        if (inputDate < minDate) {
-          return { minDate: { value: control.value } };
-        }
+
+  minDateValidator(minDate: Date): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      if (!control.value) {
         return null;
-      };
-    }
-    maxDateValidator(maxDate: Date): ValidatorFn {
-      return (control: AbstractControl): { [key: string]: any } | null => {
-        if (!control.value) {
-          return null;
-        }
-        const inputDate = new Date(control.value);
-        if (inputDate > maxDate) {
-          return { maxDate: { value: control.value } };
-        }
+      }
+      const inputDate = new Date(control.value);
+      if (inputDate < minDate) {
+        return { minDate: { value: control.value } };
+      }
+      return null;
+    };
+  }
+  maxDateValidator(maxDate: Date): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      if (!control.value) {
         return null;
-      };
-    }
+      }
+      const inputDate = new Date(control.value);
+      if (inputDate > maxDate) {
+        return { maxDate: { value: control.value } };
+      }
+      return null;
+    };
+  }
   get schedules(): FormArray {
     return this.doctorForm.get('DoctorSchedules') as FormArray;
   }
@@ -120,14 +120,14 @@ export class DoctorsSettingsEditComponent implements OnInit {
 
   getDeps() {
     this.admissionService.getDepartments().subscribe((res) => {
-      this.departments = res.results;
+      this.departments = res.result.data;
       console.log(this.departments);
     });
   }
 
   getDoctorById(id: number) {
-    this.staffService.getDoctorById(id).subscribe((data) => {
-      let doctor = data.results;
+    this.staffService.getDoctorById(id).subscribe((res) => {
+      let doctor = res.result;
       console.log(doctor);
       this.doctorForm.patchValue({
         FullName: doctor.fullName,
@@ -213,7 +213,7 @@ export class DoctorsSettingsEditComponent implements OnInit {
       this.staffService.putDoctor(formData, this.doctorId).subscribe({
         next: (res: any) => {
           console.log(res);
-          console.log('Sent Data:' , formData);
+          console.log('Sent Data:', formData);
           this.messageService.add({
             severity: 'success',
             summary: 'عملية ناجحة',

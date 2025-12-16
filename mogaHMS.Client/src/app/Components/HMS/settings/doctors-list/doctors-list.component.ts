@@ -41,7 +41,7 @@ export class DoctorsListComponent implements OnInit {
   pagingFilterModel: PagingFilterModel = {
     searchText: '',
     currentPage: 1,
-    pageSize: 1,
+    pageSize: 16,
     filterList: [],
   };
   pagedResponseModel: PagedResponseModel<any> = {};
@@ -76,8 +76,9 @@ export class DoctorsListComponent implements OnInit {
   getDoctors() {
     this.doctorService.getDoctors(this.pagingFilterModel).subscribe({
       next: (res) => {
-        this.doctors = res.results.map((doctor: any) => {
-          if (doctor.status === 'Active') {
+        console.log("doc", res)
+        this.doctors = res.result.data.map((doctor: any) => {
+          if (doctor.status === 'نشط') {
             doctor.status = 'متاح';
           } else {
             doctor.status = 'غير متاح';
@@ -87,7 +88,7 @@ export class DoctorsListComponent implements OnInit {
 
         this.total = res.totalCount;
       },
-      error: () => {},
+      error: () => { },
     });
   }
 
@@ -117,12 +118,13 @@ export class DoctorsListComponent implements OnInit {
   }
   getDoctorById(id: number) {
     this.doctorService.getDoctorById(id).subscribe((res) => {
+      console.log("res", res)
       this.selectedDoctor = {
-        ...res.results,
-        gender: this.translateGender(res.results.gender),
-        maritalStatus: this.translateMaritalStatus(res.results.maritalStatus),
-        degree: this.translateDegree(res.results.degree),
-        doctorSchedules: res.results.doctorSchedules?.map((schedule: any) => ({
+        ...res.result,
+        gender: this.translateGender(res.result.gender),
+        maritalStatus: this.translateMaritalStatus(res.result.maritalStatus),
+        degree: this.translateDegree(res.result.degree),
+        doctorSchedules: res.result.doctorSchedules?.map((schedule: any) => ({
           ...schedule,
           weekDay: this.translateWeekDay(schedule.weekDay),
         })),
@@ -136,7 +138,7 @@ export class DoctorsListComponent implements OnInit {
       next: (data: any) => {
         this.doctorsData = data.results;
       },
-      error: (err) => {},
+      error: (err) => { },
     });
   }
   getDoctorColor(type: string): string {
@@ -155,7 +157,7 @@ export class DoctorsListComponent implements OnInit {
 
     this.router.navigate(['/hms/settings/doctors', doctorId]);
   }
-  print() {}
+  print() { }
   exportToPDF() {
     if (!this.printSection) return;
 
@@ -173,7 +175,7 @@ export class DoctorsListComponent implements OnInit {
 
     html2pdf().from(element).set(options).save();
   }
-  susbendDoctor() {}
+  susbendDoctor() { }
   //
   onPageChange(page: number) {
     this.pagingFilterModel.currentPage = page;

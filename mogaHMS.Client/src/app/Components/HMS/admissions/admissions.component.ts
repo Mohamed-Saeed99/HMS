@@ -1,29 +1,27 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AdmissionService } from '../../../Services/HMS/admission.service';
-import { FilterModel, PagingFilterModel } from '../../../Models/Generics/PagingFilterModel';
-import { PagedResponseModel } from '../../../Models/Generics/PagedResponseModel';
-import { ReactiveFormsModule } from '@angular/forms';
+import { PagingFilterModel } from '../../../Models/Generics/PagingFilterModel';
 import { StaffService } from '../../../Services/HMS/staff.service';
 import { MessageService } from 'primeng/api';
+import { AppointmentService } from '../../../Services/HMS/appointment.service';
+import { getLocaleMonthNames } from '@angular/common';
 declare var bootstrap: any;
-
 
 @Component({
   selector: 'app-admissions',
   templateUrl: './admissions.component.html',
-  styleUrls: ['./admissions.component.css']
+  styleUrls: ['./admissions.component.css'],
 })
 export class AdmissionsComponent implements OnInit {
-
   admissions: any[] = [];
 
   totalRecords = 0;
-  pagingFilter: PagingFilterModel = {
+  pagingFilterModel: PagingFilterModel = {
     searchText: '',
     currentPage: 1,
     pageSize: 10,
-    filterList: []
+    filterList: [],
   };
 
   loading = false;
@@ -38,80 +36,53 @@ export class AdmissionsComponent implements OnInit {
   medicalHistory: any = null;
 
   admissionForm!: FormGroup;
+  assignDoctorForm!: FormGroup;
+  addServiceToAddmisssionForm!: FormGroup;
+  updateStatusForm!: FormGroup;
+  dischargeForm!: FormGroup;
   total: number;
   selectedAdmissionId!: number;
-  admissionStatusList = [
-    { value: 1, label: 'تم تنويمه' },
-    { value: 2, label: 'تحت العلاج' },
-    { value: 3, label: 'في العمليات' },
-    { value: 4, label: 'في العناية المركزة' },
-    { value: 5, label: 'تم نقله' },
-    { value: 6, label: 'خرج من المستشفى' },
-    { value: 7, label: 'خرج ضد التعليمات الطبية' },
-    { value: 8, label: 'متوفي' }
-  ];
   paymentMethods = [
-    { value: 0, label: 'كاش' },
-    { value: 1, label: 'تأمين' }
+    { value: 'Cash', label: 'كاش' },
+    { value: 'Visa', label: 'فيزا' },
+    { value: 'Insurance', label: 'تأمين' },
   ];
   admissionTypes = [
-    { value: 0, label: 'طوارئ' },
-    { value: 1, label: 'دخول مخطط' },
-    { value: 2, label: 'جراحة' },
-    { value: 3, label: 'باطنة' },
-    { value: 4, label: 'أطفال' },
-    { value: 5, label: 'ولادة' },
-    { value: 6, label: 'تحويل من العناية المركزة' },
-    { value: 7, label: 'تحويل من الطوارئ' },
-    { value: 8, label: 'ملاحظة' }
+    { value: 'Elective', label: 'دخول مخطط' },
+    { value: 'ERTransfer', label: 'تحويل من الطوارئ' },
+    { value: 'FromOutpatientClinic', label: 'دخول من العيادة الخارجية' },
+    { value: 'Readmission', label: 'إعادة دخول للعيادة' },
+    { value: 'ExternalTransfer', label: 'تحويل من مستشفى آخر' },
+    { value: 'SurgicalAdmission', label: 'دخول جراحي' },
   ];
 
-
-
-  constructor(private admissionService: AdmissionService, private fb: FormBuilder, private doctorService: StaffService, private messageService: MessageService,) {
+  constructor(
+    private admissionService: AdmissionService,
+    private appointmentService: AppointmentService,
+    private fb: FormBuilder,
+    private doctorService: StaffService,
+    private messageService: MessageService
+  ) {
     this.admissionForm = this.fb.group({
       patientName: ['', [Validators.required, Validators.minLength(3)]],
-      patientPhone: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern(/^\d{11}$/)
-        ]
-      ],
+      patientPhone: ['', [Validators.required, Validators.pattern(/^\d{11}$/)]],
       patientBirthDate: ['', Validators.required],
       patientNationalId: [
         '',
-        [
-          Validators.required,
-          Validators.pattern(/^\d{14}$/)
-        ]
+        [Validators.required, Validators.pattern(/^\d{14}$/)],
       ],
       patientAddress: ['', Validators.required],
-      patientStatus: [1, Validators.required],
-      patientGender: [0, Validators.required],
+      patientGender: ['Male', Validators.required],
 
-      emergencyContact01: [
-        '',
-        Validators.pattern(/^\d{11}$/)
-      ],
-      emergencyPhone01: [
-        '',
-        Validators.pattern(/^\d{11}$/)
-      ],
-      emergencyContact02: [
-        '',
-        Validators.pattern(/^\d{11}$/)
-      ],
-      emergencyPhone02: [
-        '',
-        Validators.pattern(/^\d{11}$/)
-      ],
+      emergencyContact01: ['', Validators.pattern(/^\d{11}$/)],
+      emergencyPhone01: ['', Validators.pattern(/^\d{11}$/)],
+      emergencyContact02: ['', Validators.pattern(/^\d{11}$/)],
+      emergencyPhone02: ['', Validators.pattern(/^\d{11}$/)],
 
       admissionType: [0, Validators.required],
       paymentMethod: [1, Validators.required],
 
       departmentId: [null, Validators.required],
-      doctorId: [null],
       roomId: [null],
       bedId: [null],
 
@@ -127,13 +98,27 @@ export class AdmissionsComponent implements OnInit {
       companionNationalId: ['', Validators.pattern(/^\d{14}$/)],
       companionPhone: ['', Validators.pattern(/^\d{11}$/)],
 
-      notes: ['']
+      notes: [''],
     });
 
+    this.assignDoctorForm = this.fb.group({
+      doctorId: ['', Validators.required],
+    });
 
+    this.addServiceToAddmisssionForm = this.fb.group({
+      medicalServiceId: ['', Validators.required],
+      doctorId: [null],
+    });
 
+    this.updateStatusForm = this.fb.group({
+      status: ['', Validators.required],
+      notes: [''],
+    });
+
+    this.dischargeForm = this.fb.group({
+      dischargeSummary: [''],
+    });
   }
-
 
   ngOnInit(): void {
     this.loadAdmissions();
@@ -141,52 +126,64 @@ export class AdmissionsComponent implements OnInit {
     this.loadRoomsBeds();
     this.loadCounts();
     this.getDoctors();
+    this.geteMdicalServices();
   }
 
   loadAdmissions(): void {
     this.loading = true;
-    this.admissionService.getAdmissions(this.pagingFilter).subscribe({
-      next: res => {
-        this.admissions = Array.isArray(res.results) ? res.results : [res.results];
-        this.totalRecords = res.totalCount;
-        this.loading = false;
-      },
-      error: () => this.loading = false
-    });
+    this.admissionService
+      .getAdmissions(
+        this.pagingFilterModel.searchText,
+        this.pagingFilterModel.currentPage,
+        this.pagingFilterModel.pageSize
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.admissions = res.result.data;
+          console.log('res', this.admissions);
 
+          this.totalRecords = res.totalCount;
+          this.loading = false;
+        },
+        error: () => (this.loading = false),
+      });
   }
 
   onSearch(searchText: string): void {
-    this.pagingFilter.searchText = searchText;
-    this.pagingFilter.currentPage = 1;
+    this.pagingFilterModel.searchText = searchText;
+    this.pagingFilterModel.currentPage = 1;
     this.loadAdmissions();
   }
 
   changePage(page: number): void {
-    this.pagingFilter.currentPage = page;
+    this.pagingFilterModel.currentPage = page;
     this.loadAdmissions();
   }
 
-
   loadDepartments(): void {
-
-    this.admissionService.getDepartments().subscribe(res => {
-      console.log("res", res)
-      this.departments = res.results
+    this.admissionService.getDepartments().subscribe((res) => {
+      this.departments = res.result.data;
+      console.log('res', this.doctors);
     });
   }
 
   loadRoomsBeds(): void {
-    this.admissionService.getRooms().subscribe(res => this.rooms = res.results);
-    this.admissionService.getBeds().subscribe(res => this.beds = res.results);
+    this.admissionService
+      .getRooms()
+      .subscribe((res) => (this.rooms = res.result.data));
+    this.admissionService
+      .getBeds()
+      .subscribe((res) => (this.beds = res.result.data));
   }
 
   loadCounts(): void {
-    this.admissionService.getCounts().subscribe(res => this.counts = res.results);
+    this.admissionService
+      .getCounts()
+      .subscribe((res) => (this.counts = res.results));
   }
 
   getAdmissionById(id: number): void {
-    this.admissionService.getAdmissionById(id).subscribe(res => {
+    this.admissionService.getAdmissionById(id).subscribe((res) => {
       this.admissionForm.patchValue(res.results);
     });
   }
@@ -202,81 +199,83 @@ export class AdmissionsComponent implements OnInit {
         this.messageService.add({
           severity: 'success',
           summary: 'تمت الإضافة',
-          detail: 'تم إضافة الدخول بنجاح'
+          detail: 'تم إضافة الدخول بنجاح',
         });
         this.loadAdmissions();
         this.admissionForm.reset();
       },
       error: (err) => {
-        console.error(" API ERROR:", err);
+        console.error(' API ERROR:', err);
         this.messageService.add({
           severity: 'error',
           summary: 'فشل الإضافة',
-          detail: 'حدث خطأ أثناء إضافة البيانات'
+          detail: 'حدث خطأ أثناء إضافة البيانات',
         });
-
-      }
+      },
     });
   }
 
-
-
-
   updateAdmission(): void {
     const formData = new FormData();
-    Object.keys(this.admissionForm.value).forEach(key =>
+    Object.keys(this.admissionForm.value).forEach((key) =>
       formData.append(key, this.admissionForm.value[key])
     );
 
-    this.admissionService.updateAdmission(this.selectedAdmissionId, formData)
+    this.admissionService
+      .updateAdmission(this.selectedAdmissionId, formData)
       .subscribe(() => {
         this.loadAdmissions();
         this.admissionForm.reset();
       });
   }
 
-
   deleteAdmission(id: number): void {
-    this.admissionService.deleteAdmission(id).subscribe(() => this.loadAdmissions());
+    this.admissionService
+      .deleteAdmission(id)
+      .subscribe(() => this.loadAdmissions());
   }
 
   getMedicalHistory(patientId: number): void {
-    this.admissionService.getMedicalHistory(patientId).subscribe(res => console.log(res));
+    this.admissionService
+      .getMedicalHistory(patientId)
+      .subscribe((res) => console.log(res));
   }
   getDoctors() {
-    this.doctorService.getDoctors(this.pagingFilter).subscribe({
-      next: (res) => {
-        console.log("doc", res.results)
-        this.doctors = res.results.map((doctor: any) => {
-          if (doctor.status === 'Active') {
-            doctor.status = 'متاح';
-          } else {
-            doctor.status = 'غير متاح';
-          }
-          return doctor;
-        });
-
+    this.doctorService.getDoctors('', 1, 10000).subscribe({
+      next: (res: any) => {
+        this.doctors = res.result.data;
+        console.log('doc', this.doctors);
         this.total = res.totalCount;
       },
-      error: () => { },
+      error: () => {},
+    });
+  }
+  medicalServices!: any;
+  geteMdicalServices() {
+    this.appointmentService.getServices(1, 10000).subscribe({
+      next: (res) => {
+        this.medicalServices = res.result.data;
+        console.log(this.medicalServices);
+      },
+      error: () => {},
     });
   }
   openPatientDetails(admission: any) {
-    this.admissionService.getAdmissionById(admission.id).subscribe(res => {
-      this.patientDetails = res.results;
-      this.admissionService.getMedicalHistory(admission.patientId).subscribe(hist => {
-        this.medicalHistory = hist;
-        const modal = new bootstrap.Modal(
-          document.getElementById('inpatientDetailsModal') as HTMLElement
-        );
-        modal.show();
-      });
+    this.admissionService.getAdmissionById(admission.id).subscribe((res) => {
+      this.patientDetails = res.result;
+      console.log(this.patientDetails);
+      this.selectedAdmissionId = this.patientDetails.id;
+      console.log(this.selectedAdmissionId);
+
+      const modal = new bootstrap.Modal(
+        document.getElementById('inpatientDetailsModal') as HTMLElement
+      );
+      modal.show();
     });
   }
 
   // edit
   editAdmission(data: any) {
-
     this.selectedAdmissionId = data.id;
     this.admissionForm.patchValue({
       patientName: data.patientName,
@@ -294,7 +293,7 @@ export class AdmissionsComponent implements OnInit {
       companionName: data.companionName,
       companionNationalId: data.companionNationalId,
       companionPhone: data.companionPhone,
-      notes: data.notes
+      notes: data.notes,
     });
     const modalElement = document.getElementById('editAdmissionModal');
     const modal = new bootstrap.Modal(modalElement);
@@ -302,31 +301,196 @@ export class AdmissionsComponent implements OnInit {
   }
   mapStatusToArabic(status: string): string {
     switch (status) {
-      case 'Admitted': return 'تم تنويمه';
-      case 'UnderTreatment': return 'تحت العلاج';
-      case 'InSurgery': return 'في غرفة العمليات';
-      case 'InICU': return 'في العناية المركزة';
-      case 'Transferred': return 'تم نقله';
-      case 'Discharged': return 'خرج من المستشفى';
-      case 'LAMA': return 'خرج ضد النصيحة الطبية';
-      case 'Deceased': return 'متوفى';
-      default: return status;
+      case 'Admitted':
+        return 'محجوز';
+      case 'UnderTreatment':
+        return 'تحت العلاج';
+      case 'InSurgery':
+        return 'داخل غرفة العمليات';
+      case 'InICU':
+        return 'في العناية المركزة';
+      case 'Transferred':
+        return 'تم النقل';
+      case 'Discharged':
+        return 'تم الخروج';
+      case 'LAMA':
+        return 'خرج ضد النصيحة الطبية';
+      case 'Deceased':
+        return 'متوفّى';
+      default:
+        return 'غير معروف';
     }
   }
+
   getStatusColor(status: string): string {
     switch (status) {
-      case 'Admitted': return '#3A86FF';
-      case 'UnderTreatment': return '#FFA500';
-      case 'InSurgery': return '#FF006E';
-      case 'InICU': return '#6A00F4';
-      case 'Transferred': return '#8338EC';
-      case 'Discharged': return '#06D6A0';
-      case 'LAMA': return '#FFBE0B';
-      case 'Deceased': return '#000000';
-      default: return '#999999';
+      case 'Admitted':
+        return '#3A86FF';
+      case 'UnderTreatment':
+        return '#4CC9F0';
+      case 'InSurgery':
+        return '#FF9F1C';
+      case 'InICU':
+        return '#EF233C';
+      case 'Transferred':
+        return '#6C757D';
+      case 'Discharged':
+        return '#2ECC71';
+      case 'LAMA':
+        return '#FFC107';
+      case 'Deceased':
+        return '#212529';
+      default:
+        return '#ADB5BD';
     }
   }
 
+  admissionStatusMap: Record<string, { label: string; class: string }> = {
+    Admitted: {
+      label: 'محجوز',
+      class: 'text-primary',
+    },
+    UnderTreatment: {
+      label: 'تحت العلاج',
+      class: 'text-info',
+    },
+    InSurgery: {
+      label: 'داخل العمليات',
+      class: 'text-warning',
+    },
+    InICU: {
+      label: 'العناية المركزة',
+      class: 'text-danger',
+    },
+    Transferred: {
+      label: 'تم النقل',
+      class: 'text-secondary',
+    },
+    Discharged: {
+      label: 'تم الخروج',
+      class: 'text-success',
+    },
+    LAMA: {
+      label: 'خرج ضد النصيحة الطبية',
+      class: 'text-warning',
+    },
+    Deceased: {
+      label: 'متوفّى',
+      class: 'text-dark',
+    },
+  };
 
+  getStatusLabel(status?: string): string {
+    return status && this.admissionStatusMap[status]
+      ? this.admissionStatusMap[status].label
+      : 'غير معروف';
+  }
+
+  getStatusClass(status?: string): string {
+    return status && this.admissionStatusMap[status]
+      ? this.admissionStatusMap[status].class
+      : 'text-dark';
+  }
+  canEditAdmission(): boolean {
+    return (
+      this.patientDetails &&
+      !['Discharged', 'Deceased'].includes(this.patientDetails.status)
+    );
+  }
+
+  assignDoctor() {
+    this.admissionService
+      .assignDoctor(this.selectedAdmissionId, this.assignDoctorForm.value)
+      .subscribe({
+        next: (res) => {
+          console.log(res);
+          this.messageService.add({
+            severity: 'success',
+            summary: 'تم التعيين',
+            detail: 'تم تعيين الطبيب بنجاح',
+          });
+        },
+        error: (err) => {
+          console.log(err);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'فشل التعيين',
+            detail: 'حدث خطأ أثناء إضافة البيانات',
+          });
+        },
+      });
+  }
+  addService() {
+    this.admissionService
+      .addServiceToAddmisssion(
+        this.selectedAdmissionId,
+        this.addServiceToAddmisssionForm.value
+      )
+      .subscribe({
+        next: (res) => {
+          console.log(res);
+          this.messageService.add({
+            severity: 'success',
+            summary: 'تم الاضافة',
+            detail: 'تم اضافة الخدمة بنجاح',
+          });
+        },
+        error: (err) => {
+          console.log(err);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'فشل الاضافة',
+            detail: 'حدث خطأ أثناء إضافة البيانات',
+          });
+        },
+      });
+  }
+  addStatus() {
+    this.admissionService
+      .updateStatus(this.selectedAdmissionId, this.updateStatusForm.value)
+      .subscribe({
+        next: (res) => {
+          console.log(res);
+          this.messageService.add({
+            severity: 'success',
+            summary: 'تم التحديث',
+            detail: 'تم تحديث البيانات بنجاح',
+          });
+        },
+        error: (err) => {
+          console.log(err);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'فشل التحديث',
+            detail: 'حدث خطأ أثناء إضافة البيانات',
+          });
+        },
+      });
+  }
+
+  addDischarge() {
+    this.admissionService
+      .dischargeAddmission(
+        this.selectedAdmissionId,
+        this.updateStatusForm.value
+      )
+      .subscribe({
+        next: (res) => {
+          console.log(res);
+          this.messageService.add({
+            severity: 'success',
+            summary: 'تم التحديث',
+            detail: 'تم تحديث البيانات بنجاح',
+          });
+        },
+        error: (err) => {
+          console.log(err);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'فشل التحديث',
+            detail: 'حدث خطأ أثناء إضافة البيانات',
+          });
+        },
+      });
+  }
 }
-

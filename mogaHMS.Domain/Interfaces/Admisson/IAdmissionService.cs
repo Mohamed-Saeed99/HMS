@@ -25,15 +25,15 @@ public interface IAdmissionService
         UpdateAdmissionStatusRequest request,
         CancellationToken cancellationToken = default);
 
-    Task<ApiResponse<string>> AssignDoctorAsync(
+    Task<ApiResponse<string>> AssignDoctorAsync(int admissionId,
         AssignDoctorToAdmissionRequest request,
         CancellationToken cancellationToken = default);
     
-    Task<ApiResponse<string>> AddServiceAsync(
+    Task<ApiResponse<string>> AddServiceAsync(int admissionId,
         AddAdmissionServiceRequest request,
         CancellationToken cancellationToken = default);
 
-    Task<ApiResponse<string>> DischargeAsync(
+    Task<ApiResponse<string>> DischargeAsync(int admissionId,
         DischargeAdmissionRequest request,
         CancellationToken cancellationToken = default);
 }

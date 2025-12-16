@@ -73,7 +73,7 @@ public class PatientAppointmentResponse
 public class PatientSummaryResponse
 {
     public int TotalPatients { get; set; }
-    public int ActivePatients { get; set; }
+    public int Outpatients { get; set; }
     public int Inpatients { get; set; }
     public int EmergencyToday { get; set; }
     public int LabOrdersToday { get; set; }

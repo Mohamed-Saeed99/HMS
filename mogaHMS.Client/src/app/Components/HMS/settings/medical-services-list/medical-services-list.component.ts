@@ -9,6 +9,12 @@ import { MessageService } from 'primeng/api';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { AdmissionService } from '../../../../Services/HMS/admission.service';
 declare var bootstrap: any;
+export enum MedicalServiceScope {
+  Outpatient = 0,
+  Emergency = 1,
+  Inpatient = 2,
+  Surgery = 3,
+}
 @Component({
   selector: 'app-medical-services-list',
   templateUrl: './medical-services-list.component.html',
@@ -37,6 +43,14 @@ export class MedicalServicesListComponent implements OnInit {
     { day: 'الجمعة', value: 'Friday' },
     { day: 'السبت', value: 'Saturday' },
   ];
+
+  serviceScopes = [
+    { label: 'عيادات خارجية', value: MedicalServiceScope.Outpatient },
+    { label: 'طوارئ', value: MedicalServiceScope.Emergency },
+    { label: 'إقامة داخلية', value: MedicalServiceScope.Inpatient },
+    { label: 'جراحة', value: MedicalServiceScope.Surgery },
+  ];
+
   isFilter = true;
   constructor(
     private appointmentService: AppointmentService,
@@ -58,17 +72,10 @@ export class MedicalServicesListComponent implements OnInit {
 
     this.serviceForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
-      price: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern('^[0-9]*$'),
-          Validators.min(1),
-        ],
-      ],
-      type: ['', Validators.required],
-      weekDays: this.fb.array([this.createSchedule()]),
-      departmentId: ['', Validators.required],
+      price: [null, [Validators.required, Validators.min(1)]],
+      departmentId: [null],
+      scope: [null, Validators.required],
+      weekDays: this.fb.array([this.fb.control(null, Validators.required)]),
     });
   }
 
@@ -79,14 +86,8 @@ export class MedicalServicesListComponent implements OnInit {
   get weekDays(): FormArray {
     return this.serviceForm.get('weekDays') as FormArray;
   }
-  createSchedule(weekDay: string = ''): FormGroup {
-    return this.fb.group({
-      weekDay: [weekDay, Validators.required],
-    });
-  }
-
   addSchedule() {
-    this.weekDays.push(this.createSchedule());
+    this.weekDays.push(this.fb.control(null, Validators.required));
   }
 
   removeSchedule(index: number) {
@@ -100,6 +101,7 @@ export class MedicalServicesListComponent implements OnInit {
       });
     }
   }
+
   getServices() {
     this.appointmentService
       .getServices(
@@ -110,41 +112,20 @@ export class MedicalServicesListComponent implements OnInit {
       )
       .subscribe({
         next: (res) => {
-          console.log("rees", res)
+          console.log('rees', res);
           this.services = res.result.data.map((service: any) => {
-            switch (service.type) {
-              case 'General':
-                service.serviceType = 'كشف';
+            switch (service.scope) {
+              case 'Outpatient':
+                service.scope = 'عيادة خارجية';
                 break;
-              case 'Consultation':
-                service.serviceType = 'استشارة';
+              case 'Inpatient':
+                service.scope = 'اقامة داخلية';
                 break;
-              case 'Screening':
-                service.serviceType = 'تحاليل';
-                break;
-              case 'MRI':
-                service.serviceType = 'أشعة رنين';
-                break;
-              case 'Panorama':
-                service.serviceType = 'أشعة بانوراما';
-                break;
-              case 'XRay':
-                service.serviceType = 'أشعة عادية';
-                break;
-              case 'CTScan':
-                service.serviceType = 'أشعة مقطعية';
-                break;
-              case 'Ultrasound':
-                service.serviceType = 'أشعة سونار';
-                break;
-              case 'Echo':
-                service.serviceType = 'أشعة إيكو';
-                break;
-              case 'Mammogram':
-                service.serviceType = 'أشعة ماموجرام';
+              case 'Emergency':
+                service.scope = 'طوارئ';
                 break;
               case 'Surgery':
-                service.serviceType = 'عمليات';
+                service.scope = 'عمليات';
                 break;
             }
             return service;
@@ -186,7 +167,7 @@ export class MedicalServicesListComponent implements OnInit {
   openServiceDetails(serviceId: number) {
     this.appointmentService.getServices().subscribe({
       next: (res) => {
-        console.log("res", res)
+        console.log('res', res);
         this.serviceDetails = res.result.data.find(
           (service: any) => service.id === serviceId
         );
@@ -194,10 +175,10 @@ export class MedicalServicesListComponent implements OnInit {
         this.weekDays.clear();
         const schedules = this.serviceDetails.medicalServiceSchedules || [];
         if (schedules.length === 0) {
-          this.weekDays.push(this.createSchedule());
+          // this.weekDays.push(this.createSchedule());
         } else {
           schedules.forEach((schedule: any) => {
-            this.weekDays.push(this.createSchedule(schedule.weekDay));
+            // this.weekDays.push(this.createSchedule(schedule.weekDay));
           });
         }
         this.serviceForm.patchValue({
@@ -220,6 +201,7 @@ export class MedicalServicesListComponent implements OnInit {
       },
     });
   }
+
   onPageChange(page: number) {
     this.pagingFilterModel.currentPage = page;
     this.getServices();
@@ -229,14 +211,17 @@ export class MedicalServicesListComponent implements OnInit {
       this.serviceForm.markAllAsTouched();
       return;
     }
+
     const formValue = this.serviceForm.getRawValue();
-    formValue.weekDays = formValue.weekDays
-      .filter((s: any) => s.weekDay && s.weekDay.trim() !== '')
-      .map((s: any) => s.weekDay);
+
+    formValue.weekDays = formValue.weekDays.filter(
+      (d: number | null) => d !== null
+    );
 
     this.appointmentService.addService(formValue).subscribe({
       next: (data) => {
         this.getServices();
+
         console.log('Sent Data:', formValue);
         console.log('Response:', data);
 
@@ -246,13 +231,12 @@ export class MedicalServicesListComponent implements OnInit {
           detail: 'تم إضافة الخدمة بنجاح',
         });
 
-        this.serviceForm.reset();
-        this.weekDays.clear();
-        this.weekDays.push(this.createSchedule());
+        this.resetFormOnClose();
       },
       error: (err) => {
         console.log('Sent Data:', formValue);
         console.log('Error:', err);
+
         this.messageService.add({
           severity: 'error',
           summary: 'حدث خطأ',
@@ -320,6 +304,6 @@ export class MedicalServicesListComponent implements OnInit {
   resetFormOnClose() {
     this.serviceForm.reset();
     this.weekDays.clear();
-    this.weekDays.push(this.createSchedule());
+    this.weekDays.push(this.fb.control(null, Validators.required));
   }
 }

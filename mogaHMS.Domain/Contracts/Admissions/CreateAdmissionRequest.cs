@@ -37,20 +37,17 @@
 
     public class AssignDoctorToAdmissionRequest
     {
-        public int AdmissionId { get; set; }
         public int DoctorId { get; set; }
     }
 
     public class AddAdmissionServiceRequest
     {
-        public int AdmissionId { get; set; }
         public int MedicalServiceId { get; set; }
-        public int DoctorId { get; set; }
+        public int? DoctorId { get; set; }
     }
 
     public class DischargeAdmissionRequest
     {
-        public int AdmissionId { get; set; }
         public string? DischargeSummary { get; set; }
     }
 

@@ -45,28 +45,28 @@ public class AdmissionController : ControllerBase
     [HttpPut("{id:int}/assign-doctor")]
     public async Task<IActionResult> AssignDoctor(
         int id,
-        [FromBody] AssignDoctorToAdmissionRequest request)
+        [FromBody] AssignDoctorToAdmissionRequest request,
+        CancellationToken cancellationToken)
     {
-        request.AdmissionId = id;
-        return Ok(await _service.AssignDoctorAsync(request));
+        return Ok(await _service.AssignDoctorAsync(id, request, cancellationToken));
     }
 
 
     [HttpPost("{id:int}/services")]
     public async Task<IActionResult> AddService(
         int id,
-        [FromBody] AddAdmissionServiceRequest request)
+        [FromBody] AddAdmissionServiceRequest request,
+        CancellationToken cancellationToken)
     {
-        request.AdmissionId = id;
-        return Ok(await _service.AddServiceAsync(request));
+        return Ok(await _service.AddServiceAsync(id, request, cancellationToken));
     }
 
     [HttpPost("{id:int}/discharge")]
     public async Task<IActionResult> Discharge(
         int id,
-        [FromBody] DischargeAdmissionRequest request)
+        [FromBody] DischargeAdmissionRequest request,
+        CancellationToken cancellationToken)
     {
-        request.AdmissionId = id;
-        return Ok(await _service.DischargeAsync(request));
+        return Ok(await _service.DischargeAsync(id, request, cancellationToken));
     }
 }

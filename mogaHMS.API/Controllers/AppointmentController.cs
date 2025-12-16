@@ -40,5 +40,33 @@ public class AppointmentController : ControllerBase
     [HttpPost("{id:int}/cancel")]
     public async Task<IActionResult> Cancel(int id, [FromQuery] string? reason)
         => Ok(await _service.CancelAsync(id, reason));
+
+    [HttpGet("summary")]
+    public async Task<IActionResult> Get(CancellationToken cancellationToken)
+    {
+        var result = await _service.GetSummaryAsync(cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpPost("close-shift")]
+    public async Task<IActionResult> CloseShift(CancellationToken cancellationToken)
+    {
+        var result = await _service.CloseShiftAsync(cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("all-shifts")]
+    public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+    {
+        var result = await _service.GetAllShiftsAsync(cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("shift-{id:int}")]
+    public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
+    {
+        var result = await _service.GetShiftByIdAsync(id, cancellationToken);
+        return Ok(result);
+    }
 }
 

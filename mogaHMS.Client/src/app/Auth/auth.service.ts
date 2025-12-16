@@ -16,24 +16,25 @@ export class AuthService {
 
   constructor(private http: HttpClient) { }
 
-  login(data: { email: string; password: string }): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}Auth/Login`, data).pipe(
-      tap(response => {
-        if (response && response.results) {
-          sessionStorage.setItem('userId', response.results.userId ?? '');
-          sessionStorage.setItem('token', response.results.token ?? '');
-          sessionStorage.setItem('firstName', response.results.firstName ?? '');
-          sessionStorage.setItem('lastName', response.results.lastName ?? '');
-          sessionStorage.setItem('role', response.results.role ?? '');
-          sessionStorage.setItem('pages', response.results.pages ?? '');
-          sessionStorage.setItem('branchId', response.results.branchId ?? '');
-          sessionStorage.setItem('branchName', response.results.branchName ?? '');
-        } else {
-          console.error("Login API response is invalid:", response);
-        }
-      })
-    );
-  }  
+login(data: { email: string; password: string }): Observable<any> {
+  return this.http.post<any>(`${this.baseUrl}Auth/Login`, data).pipe(
+    tap(response => {
+      if (response?.isSuccess && response.result?.token) {
+        const user = response.result;
+
+        sessionStorage.setItem('userId', user.userId);
+        sessionStorage.setItem('token', user.token);
+        sessionStorage.setItem('userName', user.userName ?? '');
+        sessionStorage.setItem('fullName', user.fullName ?? '');
+        sessionStorage.setItem('roles', JSON.stringify(user.roles ?? []));
+
+      } else {
+        console.error('Login API response is invalid:', response);
+      }
+    })
+  );
+}
+
 
   register(data: any) {
     return this.http.post<ErrorResponseModel<string>>(`${this.baseUrl}Auth/register`, data);
@@ -102,10 +103,11 @@ export class AuthService {
     return sessionStorage.getItem('token');
   }
 
-  CheckUserAllowed(pageName: string): boolean {
-    let pages = sessionStorage.getItem('pages').split(',');
-    return pages ? pages.some(i => i == pageName) : false;
-  }
+CheckUserAllowed(pageName: string): boolean {
+  let pages = sessionStorage.getItem('pages').split(',');
+  return pages ? pages.some(i => i == pageName) : false;
+}
+
 
   isInRole(roles: string[]): boolean {
     let role = sessionStorage.getItem('role');

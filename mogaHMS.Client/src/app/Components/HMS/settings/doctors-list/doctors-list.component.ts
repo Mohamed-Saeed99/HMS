@@ -74,33 +74,30 @@ export class DoctorsListComponent implements OnInit {
     this.getCounts();
   }
   getDoctors() {
-    this.doctorService.getDoctors(this.pagingFilterModel).subscribe({
-      next: (res) => {
-        console.log("doc", res)
-        this.doctors = res.result.data.map((doctor: any) => {
-          if (doctor.status === 'نشط') {
-            doctor.status = 'متاح';
-          } else {
-            doctor.status = 'غير متاح';
-          }
-          return doctor;
-        });
+    this.doctorService
+      .getDoctors(
+        this.pagingFilterModel.searchText,
+        this.pagingFilterModel.currentPage,
+        this.pagingFilterModel.pageSize
+      )
+      .subscribe({
+        next: (res: any) => {
+          console.log('doc', res);
+          this.doctors = res.result.data;
 
-        this.total = res.totalCount;
-      },
-      error: () => { },
-    });
+          this.total = res.totalCount;
+        },
+        error: () => {},
+      });
   }
 
   filterChecked(filters: FilterModel[]) {
-    debugger;
     this.pagingFilterModel.filterList = filters;
     this.pagingFilterModel.currentPage = 1;
     this.getDoctors();
   }
 
   ApplyCardFilter(item: any) {
-    debugger;
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = this.sharedService.CreateFilterList(
       'Type',
@@ -118,7 +115,7 @@ export class DoctorsListComponent implements OnInit {
   }
   getDoctorById(id: number) {
     this.doctorService.getDoctorById(id).subscribe((res) => {
-      console.log("res", res)
+      console.log('res', res);
       this.selectedDoctor = {
         ...res.result,
         gender: this.translateGender(res.result.gender),
@@ -138,7 +135,7 @@ export class DoctorsListComponent implements OnInit {
       next: (data: any) => {
         this.doctorsData = data.results;
       },
-      error: (err) => { },
+      error: (err) => {},
     });
   }
   getDoctorColor(type: string): string {
@@ -157,7 +154,7 @@ export class DoctorsListComponent implements OnInit {
 
     this.router.navigate(['/hms/settings/doctors', doctorId]);
   }
-  print() { }
+  print() {}
   exportToPDF() {
     if (!this.printSection) return;
 
@@ -175,7 +172,7 @@ export class DoctorsListComponent implements OnInit {
 
     html2pdf().from(element).set(options).save();
   }
-  susbendDoctor() { }
+  susbendDoctor() {}
   //
   onPageChange(page: number) {
     this.pagingFilterModel.currentPage = page;

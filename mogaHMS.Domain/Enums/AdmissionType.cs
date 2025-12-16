@@ -9,17 +9,23 @@ namespace mogaHMS.Domain.Enums
 {
     public enum AdmissionType
     {
-        [EnumMember(Value = "طوارئ")]
-        Emergency,
-
         [EnumMember(Value = "دخول مخطط")]
         Elective,
 
         [EnumMember(Value = "تحويل من الطوارئ")]
         ERTransfer,
 
-        [EnumMember(Value = "تحويل من العناية المركزة")]
-        ICUTransfer,
+        [EnumMember(Value = "دخول من العيادة الخارجية")]
+        FromOutpatientClinic,
+
+        [EnumMember(Value = "إعادة دخول للعيادة")]
+        Readmission,
+
+        [EnumMember(Value = "تحويل من مستشفى آخر")]
+        ExternalTransfer,
+
+        [EnumMember(Value = "دخول جراحي")]
+        SurgicalAdmission,
 
         [EnumMember(Value = "ملاحظة")]
         Observation

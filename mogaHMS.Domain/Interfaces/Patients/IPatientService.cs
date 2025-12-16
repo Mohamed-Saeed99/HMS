@@ -14,5 +14,7 @@ public interface IPatientService
     Task<ApiResponse<PatientDetailsResponse>> GetByIdAsync( int id, CancellationToken cancellationToken = default);
 
     Task<ApiResponse<PatientSummaryResponse>> GetPatientsSummaryAsync( CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<PatientMedicalTimelineResponse>> GetPatientMedicalTimelineAsync(int patientId, CancellationToken cancellationToken = default);
 }
 

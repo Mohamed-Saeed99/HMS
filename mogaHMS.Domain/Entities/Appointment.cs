@@ -5,8 +5,6 @@ public class Appointment : BaseEntity
     public int? EncounterId { get; set; }
     public int PatientId { get; set; }
     public int? DoctorId { get; set; }
-    public int? ClinicId { get; set; }
-    public int? MedicalServiceId { get; set; }
 
     public DateTime? AppointmentDate { get; set; }
     public int DurationInMinutes { get; set; } = 15;
@@ -30,7 +28,6 @@ public class Appointment : BaseEntity
     public Encounter? Encounter { get; set; }
     public Patient Patient { get; set; } = default!;
     public Doctor? Doctor { get; set; }
-    public MedicalService? MedicalService { get; set; }
 
     public ICollection<MedicalServiceDetail> MedicalServiceDetails { get; set; } = new HashSet<MedicalServiceDetail>();
 

@@ -7,33 +7,48 @@ import { MenuSidebarItem } from '../Models/Generics/MenuSidebarItem';
 export class MenueService {
   menus: MenuSidebarItem[] = [
     {
-      displayName: 'المرضى',
+      displayName: 'قائمة المرضى',
       icon: 'fa-solid fa-users',
       route: '/hms/patients/list',
       pageName: 'PatientList',
       isGroup: false,
     },
     {
-      displayName: 'المرضى الداخليين',
-      icon: 'fa-solid fa-users',
+      displayName: 'الإقامة الداخلية',
+      icon: 'fa-solid fa-bed-pulse',
       route: '/hms/admission',
-      pageName: 'admission',
-      isGroup: false
+      pageName: 'Admissions',
+      isGroup: false,
     },
     {
-      displayName: 'المواعيد والحجز',
+      displayName: 'العيادات الخارجية',
       icon: 'fa-solid fa-calendar-check',
       route: '/hms/appointments/list',
       pageName: 'AppointmentList',
       isGroup: false,
     },
     {
-      displayName: 'الطوارئ والإستقبال',
-      icon: 'fa-solid fa-hospital-user',
-      route: '/hms/emergency/emergency-reception',
-      pageName: 'EmergencyReception',
+      displayName: 'قسم الطوارئ',
+      icon: 'fa-solid fa-truck-medical',
+      route: '/hms/emergency',
+      pageName: 'Emergency',
       isGroup: false,
     },
+    {
+      displayName: 'معمل التحاليل',
+      icon: 'fa-solid fa-flask-vial',
+      route: '/hms/lab',
+      pageName: 'Laboratory',
+      isGroup: false,
+    },
+    {
+      displayName: 'مركز الأشعة',
+      icon: 'fa-solid fa-x-ray',
+      route: '/hms/radiology',
+      pageName: 'Radiology',
+      isGroup: false,
+    },
+
     {
       displayName: 'المشتريات',
       icon: 'fa-solid fa-boxes-stacked',

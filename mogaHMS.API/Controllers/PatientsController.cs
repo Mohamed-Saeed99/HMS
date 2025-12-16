@@ -24,9 +24,9 @@ namespace mogaHMS.API.Controllers
         public async Task<IActionResult> GetById(int id)
             => Ok(await _service.GetByIdAsync(id));
 
-        //[HttpGet("{id:int}/timeline")]
-        //public async Task<IActionResult> Timeline(int id)
-        //    => Ok(await _service.GetPatientMedicalTimelineAsync(id));
+        [HttpGet("{id:int}/medical-timeline")]
+        public async Task<IActionResult> Timeline(int id)
+            => Ok(await _service.GetPatientMedicalTimelineAsync(id));
 
         [HttpGet("summary")]
         public async Task<IActionResult> Summary()

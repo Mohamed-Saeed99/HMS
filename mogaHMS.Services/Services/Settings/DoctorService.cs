@@ -94,8 +94,6 @@ public class DoctorService : IDoctorService
                 StartDate = request.StartDate,
                 Degree = request.Degree,
                 Notes = request.Notes,
-                Price = request.Price,
-
                 Status = status,
                 MaritalStatus = maritalStatus
             };
@@ -188,7 +186,6 @@ public class DoctorService : IDoctorService
             doctor.StartDate = request.StartDate;
             doctor.Degree = request.Degree;
             doctor.Notes = request.Notes;
-            doctor.Price = request.Price;
 
             doctor.Status = status;
             doctor.MaritalStatus = maritalStatus;
@@ -282,7 +279,6 @@ public class DoctorService : IDoctorService
             StartDate = doctor.StartDate,
             Degree = doctor.Degree,
             Notes = doctor.Notes,
-            Price = doctor.Price,
 
             Status = doctor.Status.GetArabicValue(),
             MaritalStatus = doctor.MaritalStatus.GetArabicValue(),
@@ -296,7 +292,7 @@ public class DoctorService : IDoctorService
                     Id = x.MedicalServiceId,
                     Name = x.MedicalService!.Name,
                     Price = x.MedicalService!.Price,
-                    Type = x.MedicalService!.Type
+                    //Type = x.MedicalService!.Type
                 })
                 .ToList(),
 

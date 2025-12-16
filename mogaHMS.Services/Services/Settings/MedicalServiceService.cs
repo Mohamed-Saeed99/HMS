@@ -76,7 +76,6 @@ public class MedicalServiceService : IMedicalService
             var exists = await _unitOfWork.Repository<MedicalService>()
                 .AnyAsync(x =>
                     x.Name == request.Name &&
-                    x.Type == request.Type &&
                     !x.IsDeleted,
                     cancellationToken);
 
@@ -87,7 +86,7 @@ public class MedicalServiceService : IMedicalService
             {
                 Name = request.Name,
                 Price = request.Price,
-                Type = request.Type,
+                Scope = request.Scope,
                 DepartmentId = request.DepartmentId
             };
 
@@ -142,7 +141,6 @@ public class MedicalServiceService : IMedicalService
                 .AnyAsync(x =>
                     x.Id != id &&
                     x.Name == request.Name &&
-                    x.Type == request.Type &&
                     !x.IsDeleted,
                     cancellationToken);
 
@@ -151,7 +149,7 @@ public class MedicalServiceService : IMedicalService
 
             service.Name = request.Name;
             service.Price = request.Price;
-            service.Type = request.Type;
+            service.Scope = request.Scope;
             service.DepartmentId = request.DepartmentId;
 
             _unitOfWork.Repository<MedicalService>().Update(service);
@@ -216,8 +214,7 @@ public class MedicalServiceService : IMedicalService
             Id = service.Id,
             Name = service.Name,
             Price = service.Price ?? 0,
-            Type = service.Type,
-
+            Scope = service.Scope,
             DepartmentId = service.DepartmentId,
             DepartmentName = service.Department?.Name,
 

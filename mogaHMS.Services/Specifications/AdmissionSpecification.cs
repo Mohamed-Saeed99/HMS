@@ -38,7 +38,10 @@ public class AdmissionSpecification : BaseSpecification<Admission>
         AddInclude(a => a.Department);
         AddInclude(a => a.Room);
         AddInclude(a => a.Bed);
+        AddInclude(a => a.Encounter);
         AddInclude(a => a.Charges);
+        AddInclude("Charges.MedicalService");
+        AddInclude("Charges.Doctor");
     }
 }
 
@@ -47,7 +50,14 @@ public class AdmissionByIdSpecification : BaseSpecification<Admission>
     public AdmissionByIdSpecification(int admissionId)
         : base(a => a.Id == admissionId && !a.IsDeleted)
     {
+        AddInclude(a => a.Patient);
+        AddInclude(a => a.Doctor);
+        AddInclude(a => a.Department);
+        AddInclude(a => a.Room);
         AddInclude(a => a.Bed);
         AddInclude(a => a.Encounter);
+        AddInclude(a => a.Charges);
+        AddInclude("Charges.MedicalService");
+        AddInclude("Charges.Doctor");
     }
 }

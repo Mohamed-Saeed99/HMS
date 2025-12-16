@@ -1,4 +1,6 @@
-﻿using mogaHMS.Domain.Contracts.Appointments;
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using mogaHMS.Domain.Contracts.Appointments;
 using mogaHMS.Domain.Extensions;
 using mogaHMS.Domain.Interfaces.Appointments;
 using mogaHMS.Domain.Interfaces.EncGenerator;
@@ -15,13 +17,19 @@ namespace mogaHMS.Services.Services.AppointmentModule
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IEncounterCodeGenerator _encounterCodeGenerator;
-
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IHttpContextAccessor _httpContextAccessor;
         public AppointmentService(
             IUnitOfWork unitOfWork,
-            IEncounterCodeGenerator encounterCodeGenerator)
+            IEncounterCodeGenerator encounterCodeGenerator,
+            UserManager<ApplicationUser> userManager,
+            IHttpContextAccessor httpContextAccessor
+            )
         {
             _unitOfWork = unitOfWork;
             _encounterCodeGenerator = encounterCodeGenerator;
+            _userManager = userManager;
+            _httpContextAccessor = httpContextAccessor;
         }
         public async Task<ApiResponse<PagedResponse<AppointmentResponse>>> GetAllAsync( SearchRequest request, CancellationToken cancellationToken = default)
         {
@@ -193,6 +201,199 @@ namespace mogaHMS.Services.Services.AppointmentModule
             await _unitOfWork.CompleteAsync(cancellationToken);
 
             return ApiResponse<string>.Success(AppErrors.StatusChangedSuccess);
+        }
+
+        public async Task<ApiResponse<ClosedShiftResponse>> CloseShiftAsync(CancellationToken cancellationToken = default)
+        {
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
+            try
+            {
+                // 1️⃣ Get appointments to close
+                var appointments = await _unitOfWork.Repository<Appointment>()
+                    .Query(a =>
+                        a.AppointmentDate <= DateTime.UtcNow &&
+                        !a.IsClosed &&
+                        a.Status != AppointmentStatus.Cancelled)
+                    .Include(a => a.MedicalServiceDetails)
+                        .ThenInclude(d => d.MedicalService)
+                    .ToListAsync(cancellationToken);
+
+                if (!appointments.Any())
+                    return ApiResponse<ClosedShiftResponse>
+                        .Failure(AppErrors.NoDataFound);
+
+                // 2️⃣ Aggregate medical services
+                var medicalServices = appointments
+                    .SelectMany(a => a.MedicalServiceDetails)
+                    .GroupBy(d => new
+                    {
+                        d.MedicalServiceId,
+                        d.MedicalService.Name,
+                        d.MedicalService.Price
+                    })
+                    .Select(g => new MedicalServiceCountResponse
+                    {
+                        MedicalServiceId = g.Key.MedicalServiceId,
+                        MedicalServiceName = g.Key.Name,
+                        Count = g.Count(),
+                        Price = g.Key.Price,
+                        TotalPrice = g.Count() * (g.Key.Price ?? 0)
+                    })
+                    .ToList();
+
+                var totalAmount = medicalServices.Sum(x => x.TotalPrice);
+
+                // 3️⃣ Current user
+                var user = _httpContextAccessor.HttpContext?.User;
+                var appUser = await _userManager.GetUserAsync(user);
+                var closedBy = appUser?.UserName ?? "غير معرف";
+
+                // 4️⃣ Create closed shift
+                var closedShift = new Shift
+                {
+                    TotalAmount = totalAmount,
+                    ClosedAt = DateTime.UtcNow,
+                    ClosedBy = closedBy,
+                    OpenedAt = appointments.Min(a => a.AppointmentDate) ?? DateTime.UtcNow
+                };
+
+                await _unitOfWork.Repository<Shift>().AddAsync(closedShift, cancellationToken);
+                await _unitOfWork.CompleteAsync(cancellationToken);
+
+                // 5️⃣ Save shift medical services
+                foreach (var ms in medicalServices)
+                {
+                    await _unitOfWork.Repository<ShiftMedicalService>().AddAsync(
+                        new ShiftMedicalService
+                        {
+                            ShiftId = closedShift.Id,
+                            MedicalServiceId = ms.MedicalServiceId,
+                            MedicalServiceName = ms.MedicalServiceName,
+                            Count = ms.Count,
+                            Price = ms.Price,
+                            TotalPrice = ms.TotalPrice
+                        },
+                        cancellationToken);
+                }
+
+                // 6️⃣ Close appointments
+                foreach (var appointment in appointments)
+                {
+                    appointment.IsClosed = true;
+                    _unitOfWork.Repository<Appointment>().Update(appointment);
+                }
+
+                // 7️⃣ Open new shift
+                await _unitOfWork.Repository<Shift>().AddAsync(
+                    new Shift
+                    {
+                        OpenedAt = DateTime.UtcNow,
+                        TotalAmount = 0
+                    },
+                    cancellationToken);
+
+                await _unitOfWork.CompleteAsync(cancellationToken);
+                await _unitOfWork.CommitTransactionAsync(cancellationToken);
+
+                // 8️⃣ Response
+                return ApiResponse<ClosedShiftResponse>.Success(
+                    AppErrors.Success,
+                    new ClosedShiftResponse
+                    {
+                        ClosedAt = closedShift.ClosedAt,
+                        ClosedBy = closedShift.ClosedBy,
+                        TotalAmount = totalAmount,
+                        MedicalServices = medicalServices
+                    });
+            }
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+                return ApiResponse<ClosedShiftResponse>
+                    .Failure(AppErrors.TransactionFailed);
+            }
+        }
+
+        public async Task<ApiResponse<IReadOnlyList<ShiftResponse>>> GetAllShiftsAsync(
+    CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var shifts = await _unitOfWork.Repository<Shift>()
+                    .Query()
+                    .Include(s => s.MedicalServices)
+                    .OrderByDescending(s => s.Id)
+                    .AsNoTracking()
+                    .ToListAsync(cancellationToken);
+
+                var result = shifts.Select(s => new ShiftResponse
+                {
+                    Id = s.Id,
+                    OpenedAt = s.OpenedAt,
+                    ClosedAt = s.ClosedAt,
+                    ClosedBy = s.ClosedBy,
+                    TotalAmount = s.TotalAmount,
+                    MedicalServices = s.MedicalServices.Select(ms => new ShiftMedicalServiceResponse
+                    {
+                        MedicalServiceId = ms.MedicalServiceId,
+                        MedicalServiceName = ms.MedicalServiceName,
+                        Count = ms.Count,
+                        Price = ms.Price,
+                        TotalPrice = ms.TotalPrice
+                    }).ToList()
+                }).ToList();
+
+                return ApiResponse<IReadOnlyList<ShiftResponse>>
+                    .Success(AppErrors.Success, result);
+            }
+            catch
+            {
+                return ApiResponse<IReadOnlyList<ShiftResponse>>
+                    .Failure(AppErrors.TransactionFailed);
+            }
+        }
+
+
+        public async Task<ApiResponse<ShiftResponse>> GetShiftByIdAsync(
+    int id,
+    CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var shift = await _unitOfWork.Repository<Shift>()
+                    .Query(s => s.Id == id)
+                    .Include(s => s.MedicalServices)
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (shift == null)
+                    return ApiResponse<ShiftResponse>.Failure(AppErrors.NotFound);
+
+                return ApiResponse<ShiftResponse>.Success(
+                    AppErrors.Success,
+                    new ShiftResponse
+                    {
+                        Id = shift.Id,
+                        OpenedAt = shift.OpenedAt,
+                        ClosedAt = shift.ClosedAt,
+                        ClosedBy = shift.ClosedBy,
+                        TotalAmount = shift.TotalAmount,
+                        MedicalServices = shift.MedicalServices.Select(ms => new ShiftMedicalServiceResponse
+                        {
+                            MedicalServiceId = ms.MedicalServiceId,
+                            MedicalServiceName = ms.MedicalServiceName,
+                            Count = ms.Count,
+                            Price = ms.Price,
+                            TotalPrice = ms.TotalPrice
+                        }).ToList()
+                    });
+            }
+            catch
+            {
+                return ApiResponse<ShiftResponse>
+                    .Failure(AppErrors.TransactionFailed);
+            }
         }
 
         private static AppointmentResponse MapToResponse(Appointment a)

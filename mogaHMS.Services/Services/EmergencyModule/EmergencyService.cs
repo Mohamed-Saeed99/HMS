@@ -17,9 +17,12 @@ public class EmergencyService : IEmergencyService
         _encService = encounterCodeGenerator;
     }
 
-    public async Task<ApiResponse<string>> CreateAsync(EmergencyVisitCreateDto request, CancellationToken cancellationToken)
+    public async Task<ApiResponse<string>> CreateAsync(
+        EmergencyVisitCreateDto request,
+        CancellationToken cancellationToken)
     {
         await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
         try
         {
             var patientRepo = _unitOfWork.Repository<Patient>();
@@ -41,6 +44,7 @@ public class EmergencyService : IEmergencyService
                 };
 
                 await patientRepo.AddAsync(patient, cancellationToken);
+                await _unitOfWork.CompleteAsync(cancellationToken);
             }
 
             var encounterCode = await _encService
@@ -53,8 +57,10 @@ public class EmergencyService : IEmergencyService
                 EncounterCode = encounterCode
             };
 
-            await _unitOfWork.Repository<Encounter>().AddAsync(encounter, cancellationToken);
+            await _unitOfWork.Repository<Encounter>()
+                .AddAsync(encounter, cancellationToken);
 
+            await _unitOfWork.CompleteAsync(cancellationToken);
             var visit = new EmergencyVisit
             {
                 PatientId = patient.Id,
@@ -70,6 +76,7 @@ public class EmergencyService : IEmergencyService
                 .AddAsync(visit, cancellationToken);
 
             await _unitOfWork.CompleteAsync(cancellationToken);
+
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
             return ApiResponse<string>.Success(AppErrors.Success);

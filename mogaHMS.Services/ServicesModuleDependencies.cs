@@ -25,6 +25,7 @@ using mogaHMS.Services.Services.EncGeneratorFunction;
 using mogaHMS.Services.Services.HMS;
 using mogaHMS.Services.Services.InventoryModule;
 using mogaHMS.Services.Services.LabModule;
+using mogaHMS.Services.Services.Notifications;
 using mogaHMS.Services.Services.PatientModule;
 using mogaHMS.Services.Services.RaiologyModule;
 using mogaHMS.Services.Services.Settings;
@@ -59,12 +60,12 @@ public static class ServicesModuleDependencies
 
 
         services.AddScoped<IReceiptPermissionService, ReceiptPermissionService>();
-        services.AddScoped<IMaterialIssuePermissionService, MaterialIssuePermissionService>();
+        //services.AddScoped<IMaterialIssuePermissionService, MaterialIssuePermissionService>();
         services.AddScoped<IMainGroupService, MainGroupService>();
         services.AddScoped<IItemUnitService, ItemUnitService>();
         services.AddScoped<IItemService, ItemService>();
         services.AddScoped<IItemGroupService, ItemGroupService>();
-        services.AddScoped<IInventoryMonitoringService, InventoryMonitoringService>();
+        //services.AddScoped<IInventoryMonitoringService, InventoryMonitoringService>();
         services.AddScoped<IDisbursementRequestService, DisbursementRequestService>();
 
         //
@@ -79,6 +80,7 @@ public static class ServicesModuleDependencies
         services.AddScoped<IRestrictionTypeService, RestrictionTypeService>();
         services.AddScoped<ISupplyReceiptService, SupplyReceiptService>();
         services.AddScoped<ITreasuryService, TreasuryService>();
+        services.AddScoped<INotificationService, NotificationService>();
 
 
 

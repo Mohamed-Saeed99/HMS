@@ -1,26 +1,12 @@
-#emergency-reception{
-    min-height: 90vh;
+#list-emergency {
+  min-height: 90vh;
 }
-.form-select option[value="حرجة"] {
-    background-color: red;
-    color: white;
-  }
-  
-  .form-select option[value="متوسطة"] {
-    background-color: yellow;
-    color: black;
-  }
-  
-  .form-select option[value="خفيفة"] {
-    background-color: green;
-    color: white;
-  }
-  h5 {
-    color: black;
-    font-size: 22px;
+h5 {
+  color: black;
+  font-size: 22px;
+  font-weight: 700;
+  span {
+    color: #576cab;
     font-weight: 700;
-    span {
-      color: #576CAB;
-      font-weight: 700;
-    }
   }
+}

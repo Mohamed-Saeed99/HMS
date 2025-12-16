@@ -30,7 +30,7 @@ export class MenueService {
     {
       displayName: 'قسم الطوارئ',
       icon: 'fa-solid fa-truck-medical',
-      route: '/hms/emergency',
+      route: '/hms/emergency/emergency-reception',
       pageName: 'Emergency',
       isGroup: false,
     },

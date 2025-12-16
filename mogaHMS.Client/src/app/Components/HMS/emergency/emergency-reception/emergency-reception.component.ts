@@ -4,6 +4,11 @@ import { MessageService } from 'primeng/api';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { AppointmentService } from '../../../../Services/HMS/appointment.service';
 import { InsuranceService } from '../../../../Services/HMS/insurance.service';
+import { PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel';
+import { EmergencyService } from '../../../../Services/HMS/emergency.service';
+import { StaffService } from '../../../../Services/HMS/staff.service';
+declare var bootstrap: any;
+
 @Component({
   selector: 'app-emergency-reception',
   templateUrl: './emergency-reception.component.html',
@@ -14,68 +19,208 @@ import { InsuranceService } from '../../../../Services/HMS/insurance.service';
         style({ opacity: 0 }),
         animate('200ms ease-in', style({ opacity: 1 })),
       ]),
-      transition(':leave', [
-        animate('200ms ease-out', style({ opacity: 0 })),
-      ])
-    ])
+      transition(':leave', [animate('200ms ease-out', style({ opacity: 0 }))]),
+    ]),
   ],
 })
 export class EmergencyReceptionComponent {
-  emergencyForm: FormGroup;
-  TitleList = ['الطوارئ والإستقبال'];
-  insuranceCompanies: any;
-  showAdditionalInfo: boolean = false;
-  constructor(private fb: FormBuilder, private appointmentService: AppointmentService, private messageService: MessageService, private insuranceService: InsuranceService) {
-    this.emergencyForm = this.fb.group({
-      patientName: ['', Validators.required],
-      patientPhone: ['', [Validators.required, Validators.pattern(/^01[0125][0-9]{8}$/)]],
-      emergencyLevel: ['', Validators.required],
-      companionName: ['', Validators.required],
-      appointmentDate: [new Date().toISOString().substring(0, 10)],
-      appointmentType: ['Emergency'],
-      gender: ['', Validators.required],
-      companionNationalId: ['', [Validators.required, Validators.pattern(/^[0-9]{14}$/)]],
-      companionPhone: ['', [Validators.required, Validators.pattern(/^01[0125][0-9]{8}$/)]],
-      notes: [''],
-      insuranceCompanyId: [''],
-      insuranceCategoryId: [''],
-      insuranceNumber: [''],
-      referred: [''],
-      referredClinic: [''],
-      paymentMethod: [''],
-      medicalServices: this.fb.array([
-        this.fb.group({
-          appointmentDate: [new Date().toISOString().substring(0, 10)],
-          medicalServiceIds: [[]],
-          appointmentType: ['Emergency']
-        })
-      ])
+  TitleList = ['الطوارئ'];
+  //
+  activeEmergencies!: any;
+  total!: any;
+  //
+  pagingFilterModel: PagingFilterModel = {
+    searchText: '',
+    currentPage: 1,
+    pageSize: 16,
+    filterList: [],
+  };
+  isFilter = true;
+  //
+  userName = sessionStorage.getItem('fullName');
+  get today(): string {
+    const date = new Date();
+    const dateStr = date.toLocaleDateString('ar-EG', {
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
     });
-    this.insuranceService.getAllInsurances().subscribe({
-      next: (data) => {
-        this.insuranceCompanies = data.results;
-        console.log(this.insuranceCompanies);
+
+    const timeStr = date.toLocaleTimeString('ar-EG', {
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    });
+
+    return `${dateStr} - الساعة ${timeStr}`;
+  }
+  assignDoctorForm!: FormGroup;
+  triageForm!: FormGroup;
+  updateStatusForm!: FormGroup;
+  //
+  doctors!: any[];
+  constructor(
+    private emergencyService: EmergencyService,
+    private doctorService: StaffService,
+    private fb: FormBuilder,
+    private messageService: MessageService
+  ) {
+    this.assignDoctorForm = this.fb.group({
+      doctorId: [null, Validators.required],
+    });
+    this.triageForm = this.fb.group({
+      severity: [null, Validators.required],
+      bloodPressure: [null, Validators.required],
+      heartRate: [null, Validators.required],
+      respiratoryRate: [null, Validators.required],
+      temperature: [null, Validators.required],
+      oxygenSaturation: [null, Validators.required],
+      painScore: [null, Validators.required],
+      allergies: [null, Validators.required],
+    });
+    this.updateStatusForm = this.fb.group({
+      status: [null, Validators.required],
+      notes: [null],
+    });
+  }
+  ngOnInit() {
+    this.getActiveEmergencies();
+    this.getDoctors();
+  }
+  getActiveEmergencies() {
+    this.emergencyService.getEmergencyApps().subscribe({
+      next: (res: any) => {
+        this.activeEmergencies = res.result;
+        this.total = (res as any).result.totalCount;
       },
-      error: (err) => {
-        console.log(err);
-      }
-    })
+    });
+  }
+  getDoctors() {
+    this.doctorService.getDoctors('', 1, 10000).subscribe({
+      next: (res: any) => {
+        this.doctors = res.result.data;
+        console.log('doc', this.doctors);
+        this.total = res.totalCount;
+      },
+      error: () => {},
+    });
+  }
+  onPageChange(page: any) {
+    this.pagingFilterModel.currentPage = page.page;
+    this.getActiveEmergencies();
   }
 
-  submitForm() {
-    this.appointmentService.createAppointment(this.emergencyForm.value).subscribe({
-      next: (data) => {
-        this.emergencyForm.reset();
-        this.messageService.add({ severity: 'success', summary: 'تم الحجز', detail: 'تم إنشاء الحجز بنجاح' });
-      },
-      error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'فشل الحجز', detail: 'حدث خطأ أثناء إنشاء الحجز' });
-        console.log(this.emergencyForm.value);
-      }
-    })
+  getSeverityText(severity: string): string {
+    switch (severity) {
+      case 'Level1_Resuscitation':
+        return 'إنعاش فوري';
+      case 'Level2_Emergent':
+        return 'طارئ جدًا';
+      case 'Level3_Urgent':
+        return 'طارئ';
+      case 'Level4_LessUrgent':
+        return 'أقل طوارئ';
+      case 'Level5_NonUrgent':
+        return 'غير طارئ';
+      default:
+        return 'غير معروف';
+    }
   }
 
-  additionalData() {
-    this.showAdditionalInfo = !this.showAdditionalInfo
+  getSeverityClass(severity: string): string {
+    switch (severity) {
+      case 'Level1_Resuscitation':
+        return 'text-danger fs-6';
+      case 'Level2_Emergent':
+        return 'text-warning fs-6';
+      case 'Level3_Urgent':
+        return 'text-info fs-6';
+      case 'Level4_LessUrgent':
+        return 'text-primary fs-6';
+      case 'Level5_NonUrgent':
+        return 'text-secondary  fs-6';
+      default:
+        return 'text-dark';
+    }
+  }
+
+  getStatusText(status: string): string {
+    switch (status) {
+      case 'Waiting':
+        return 'في الانتظار';
+      case 'InProgress':
+        return 'قيد الفحص';
+      case 'Completed':
+        return 'تم الانتهاء';
+      case 'Admitted':
+        return 'تم نقله إلى العيادات الداخلية';
+      case 'Discharged':
+        return 'تم الخروج';
+      default:
+        return 'غير معروف';
+    }
+  }
+  //
+  emergencyDetails!: any;
+  openEmergencyDetails(id: number) {
+    this.emergencyService.getEmergencyById(id).subscribe({
+      next: (res: any) => {
+        this.emergencyDetails = res.result;
+        const modalElement = document.getElementById('emergencyDetailsModal');
+        if (modalElement) {
+          const modal = new bootstrap.Modal(modalElement);
+          modal.show();
+        }
+      },
+    });
+  }
+
+  assignDoctor() {
+    this.emergencyService
+      .assignDoctorToEmergency(
+        this.emergencyDetails.id,
+        this.assignDoctorForm.value
+      )
+      .subscribe({
+        next: (res) => {
+          console.log(res);
+          this.messageService.add({
+            severity: 'success',
+            summary: 'تم التعيين',
+            detail: 'تم تعيين الطبيب بنجاح',
+          });
+        },
+        error: (err) => {
+          console.log(err);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'فشل التعيين',
+            detail: 'حدث خطأ أثناء إضافة البيانات',
+          });
+        },
+      });
+  }
+  addTriage() {
+    this.emergencyService
+      .addTriageToEmergency(this.emergencyDetails.id, this.triageForm.value)
+      .subscribe({
+        next: (res) => {
+          console.log(res);
+          this.messageService.add({
+            severity: 'success',
+            summary: 'تم التعيين',
+            detail: 'تم تعيين الطبيب بنجاح',
+          });
+        },
+        error: (err) => {
+          console.log(err);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'فشل التعيين',
+            detail: 'حدث خطأ أثناء إضافة البيانات',
+          });
+        },
+      });
   }
 }

@@ -20,12 +20,29 @@
             AddInclude(a => a.Patient);
             AddInclude(a => a.Doctor);
             AddInclude(a => a.Encounter);
+            AddInclude(a => a.MedicalServiceDetails);
+            AddInclude("MedicalServiceDetails.MedicalService");
         }
+
+        public class AppointmentWithServicesSpecification: BaseSpecification<Appointment>
+        {
+            public AppointmentWithServicesSpecification(int id)
+                : base(a => a.Id == id && !a.IsDeleted)
+            {
+                AddInclude(a => a.Patient);
+                AddInclude(a => a.Doctor);
+                AddInclude(a => a.MedicalServiceDetails);
+                AddInclude("MedicalServiceDetails.MedicalService");
+            }
+        }
+
 
         public AppointmentSpecification(int id)
             : base(a => a.Id == id && !a.IsDeleted)
         {
             AddInclude(a => a.Patient);
+            AddInclude(a => a.MedicalServiceDetails);
+            AddInclude("MedicalServiceDetails.MedicalService");
             AddInclude(a => a.Doctor);
             AddInclude(a => a.Encounter);
         }

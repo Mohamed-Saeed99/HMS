@@ -660,9 +660,6 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<DateTime?>("CheckInTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("ClinicId")
-                        .HasColumnType("int");
-
                     b.Property<string>("CreatedById")
                         .HasColumnType("nvarchar(450)");
 
@@ -686,9 +683,6 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
-
-                    b.Property<int?>("MedicalServiceId")
-                        .HasColumnType("int");
 
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
@@ -723,8 +717,6 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.HasIndex("EncounterId")
                         .IsUnique()
                         .HasFilter("[EncounterId] IS NOT NULL");
-
-                    b.HasIndex("MedicalServiceId");
 
                     b.HasIndex("PatientId");
 
@@ -3018,9 +3010,6 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<int>("MedicalServiceId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("RadiologyBodyTypeId")
-                        .HasColumnType("int");
-
                     b.Property<string>("UpdatedById")
                         .HasColumnType("nvarchar(450)");
 
@@ -5155,10 +5144,6 @@ namespace mogaHMS.Infrastructure.Migrations
                         .WithOne("Appointment")
                         .HasForeignKey("mogaHMS.Domain.Entities.Appointment", "EncounterId");
 
-                    b.HasOne("mogaHMS.Domain.Entities.MedicalService", "MedicalService")
-                        .WithMany()
-                        .HasForeignKey("MedicalServiceId");
-
                     b.HasOne("mogaHMS.Domain.Entities.Patient", "Patient")
                         .WithMany("Appointments")
                         .HasForeignKey("PatientId")
@@ -5174,8 +5159,6 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("Doctor");
 
                     b.Navigation("Encounter");
-
-                    b.Navigation("MedicalService");
 
                     b.Navigation("Patient");
 
@@ -7096,6 +7079,44 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("TreasuryMovement");
                 });
 
+            modelBuilder.Entity("mogaHMS.Domain.Entities.Shift", b =>
+                {
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("UpdatedBy");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.ShiftMedicalService", b =>
+                {
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("mogaHMS.Domain.Entities.Shift", "Shift")
+                        .WithMany("MedicalServices")
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("Shift");
+
+                    b.Navigation("UpdatedBy");
+                });
+
             modelBuilder.Entity("mogaHMS.Domain.Entities.Ward", b =>
                 {
                     b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
@@ -7304,6 +7325,11 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("Items");
 
                     b.Navigation("PaymentTerms");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.Shift", b =>
+                {
+                    b.Navigation("MedicalServices");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.Ward", b =>

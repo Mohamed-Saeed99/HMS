@@ -4,7 +4,10 @@ import { trigger, transition, style, animate } from '@angular/animations';
 import { MessageService } from 'primeng/api';
 import { AppointmentService } from '../../../../Services/HMS/appointment.service';
 import { Patients } from '../../../../Models/HMS/patient';
-import { FilterModel, PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel';
+import {
+  FilterModel,
+  PagingFilterModel,
+} from '../../../../Models/Generics/PagingFilterModel';
 import { PagedResponseModel } from '../../../../Models/Generics/PagedResponseModel';
 import { SharedService } from '../../../../Services/shared.service';
 declare var html2pdf: any;
@@ -23,28 +26,24 @@ import { FormDropdownModel } from '../../../../Models/Generics/FormDropdownModel
         style({ opacity: 0 }),
         animate('200ms ease-in', style({ opacity: 1 })),
       ]),
-      transition(':leave', [
-        animate('200ms ease-out', style({ opacity: 0 })),
-      ])
-    ])
+      transition(':leave', [animate('200ms ease-out', style({ opacity: 0 }))]),
+    ]),
   ],
 })
 export class AppointmentListComponent implements OnInit {
-  TitleList = ['المواعيد والحجز'];
-  doctorTypes = ['General', 'Surgery', 'Consultation', 'Radiology', 'Screening', 'Emergency'];
+  TitleList = ['العيادات الخارجية'];
   pagingFilterModel: PagingFilterModel = {
     searchText: '',
     currentPage: 1,
     pageSize: 16,
-    filterList: []
+    filterList: [],
   };
   isFilter = true;
-  pagedResponseModel: PagedResponseModel<any> = {
-  };
+  pagedResponseModel: PagedResponseModel<any> = {};
   patients: Patients[] = [];
   patientServices: any[] = [];
   filterForm!: FormGroup;
-  updateEmergencyForm!: FormGroup
+  updateEmergencyForm!: FormGroup;
   total = 0;
   //
   selectedAppointment: any;
@@ -53,39 +52,40 @@ export class AppointmentListComponent implements OnInit {
   AppointmentTypes: FormDropdownModel[] = [
     { name: 'كشف', value: 'General' },
     { name: 'استشارة', value: 'Consultation' },
-    { name: 'عمليات', value: 'Surgery' },
-    { name: 'تحاليل', value: 'Screening' },
-    { name: 'أشعة', value: 'CTScan' },
-    { name: 'طوارئ', value: 'Emergency' },
-  ]
-  userName = sessionStorage.getItem('firstName') + ' ' + sessionStorage.getItem('lastName')
+  ];
+  userName = sessionStorage.getItem('fullName');
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
-      day: 'numeric'
+      day: 'numeric',
     });
 
     const timeStr = date.toLocaleTimeString('ar-EG', {
       hour: 'numeric',
       minute: '2-digit',
-      hour12: true
+      hour12: true,
     });
 
     return `${dateStr} - الساعة ${timeStr}`;
   }
-  constructor(private appointmentService: AppointmentService, private fb: FormBuilder, private messageService: MessageService,
-    private sharedService: SharedService, private cdr: ChangeDetectorRef) { }
+  constructor(
+    private appointmentService: AppointmentService,
+    private fb: FormBuilder,
+    private messageService: MessageService,
+    private sharedService: SharedService,
+    private cdr: ChangeDetectorRef
+  ) {}
   ngOnInit() {
     this.filterForm = this.fb.group({
       Type: [''],
-      Search: ['']
+      Search: [''],
     });
     this.updateEmergencyForm = this.fb.group({
       newStatus: ['', Validators.required],
-      notes: ['']
+      notes: [''],
     });
     this.getPatients();
     this.getCounts();
@@ -96,50 +96,6 @@ export class AppointmentListComponent implements OnInit {
     return serviceObj ? serviceObj.back : '#000';
   }
 
-  print() {
-    const printContent = document.getElementById('pdfContent');
-    if (!printContent) return;
-
-    const content = printContent.outerHTML;
-    const printWindow = window.open('', '', 'width=800,height=600');
-    if (!printWindow) return;
-
-    printWindow.document.open();
-    printWindow.document.write(`
-    <html dir="rtl">
-      <head>
-        <title>تفاصيل الحجز</title>
-        <style>
-          body { font-family: Arial; padding: 20px; direction: rtl; }
-          .strong { font-weight: bold; }
-          .span { margin-right: 5px; }
-        </style>
-      </head>
-      <body>${content}</body>
-    </html>
-  `);
-    printWindow.document.close();
-    printWindow.focus();
-    printWindow.onafterprint = () => {
-      printWindow.close();
-    };
-    printWindow.print();
-  }
-
-  // exportToPDF() {
-  //   const element = document.getElementById('pdfContent');
-
-  //   const opt = {
-  //     margin: 0.5,
-  //     filename: 'booking-details.pdf',
-  //     image: { type: 'jpeg', quality: 1 },
-  //     html2canvas: { scale: 2 },
-  //     jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
-  //   };
-
-  //   html2pdf().set(opt).from(element).save();
-  // }
-  // ==================================================================
   exportToPDF() {
     const pdfDiv = document.getElementById('printablePDFContent');
 
@@ -150,53 +106,64 @@ export class AppointmentListComponent implements OnInit {
       filename: 'تفاصيل حجز رقم ' + this.selectedAppointment.id + '.pdf',
       image: { type: 'jpeg', quality: 1 },
       html2canvas: { scale: 2 },
-      jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
     };
 
     const clonedDiv = pdfDiv.cloneNode(true) as HTMLElement;
     clonedDiv.style.display = 'block';
     document.body.appendChild(clonedDiv);
 
-    html2pdf().set(opt).from(clonedDiv).save().then(() => {
-      document.body.removeChild(clonedDiv);
-    });
+    html2pdf()
+      .set(opt)
+      .from(clonedDiv)
+      .save()
+      .then(() => {
+        document.body.removeChild(clonedDiv);
+      });
   }
 
   getPatients() {
-    this.appointmentService.getAllAppointments(this.pagingFilterModel).subscribe({
-      next: (res) => {
-        debugger;
-        console.log(res)
-        this.patients = (res as any).result.data;
-        this.total = (res as any).result.totalCount;
+    this.appointmentService
+      .getAllAppointments(
+        this.pagingFilterModel.searchText,
+        this.pagingFilterModel.currentPage,
+        this.pagingFilterModel.pageSize
+      )
+      .subscribe({
+        next: (res) => {
+          console.log(res);
+          this.patients = (res as any).result.data;
+          this.total = (res as any).result.totalCount;
 
-        console.log('Patients : ', this.patients);
-        this.cdr.detectChanges();
-      },
-      error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'فشل', detail: 'حدث خطأ أثناء جلب البيانات' });
-      }
-    });
+          console.log('Patients : ', this.patients);
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'فشل',
+            detail: 'حدث خطأ أثناء جلب البيانات',
+          });
+        },
+      });
   }
 
   filterChecked(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = filters;
-    if (filters.some(i => i.categoryName == 'SearchText'))
-      this.pagingFilterModel.searchText = filters.find(i => i.categoryName == 'SearchText')?.itemValue;
-    else
-      this.pagingFilterModel.searchText = '';
-    this.getPatients();
-  }
-
-  ApplyCardFilter(item: any) {
-    this.pagingFilterModel.currentPage = 1;
-    this.pagingFilterModel.filterList = this.sharedService.CreateFilterList('Type', item.value);
+    if (filters.some((i) => i.categoryName == 'SearchText'))
+      this.pagingFilterModel.searchText = filters.find(
+        (i) => i.categoryName == 'SearchText'
+      )?.itemValue;
+    else this.pagingFilterModel.searchText = '';
     this.getPatients();
   }
 
   SearchTextChange() {
-    if (this.filterForm.value.Search.length > 2 || this.filterForm.value.Search.length == 0) {
+    if (
+      this.filterForm.value.Search.length > 2 ||
+      this.filterForm.value.Search.length == 0
+    ) {
       this.pagingFilterModel.searchText = this.filterForm.value.Search;
       this.pagingFilterModel.currentPage = 1;
       this.getPatients();
@@ -221,118 +188,153 @@ export class AppointmentListComponent implements OnInit {
   openAppointmentModal(id: number) {
     this.appointmentService.getAppointmentById(id).subscribe({
       next: (data) => {
-        console.log("res1", data)
+        console.log('res1', data);
         this.selectedAppointment = data.result;
-        console.log("res2", this.selectedAppointment)
-        // this.totalPrice = this.selectedAppointment.medicalServices.reduce((sum: number, item: any) => sum + item.medicalServicePrice, 0);
+        console.log('res2', this.selectedAppointment);
       },
       error: (err) => {
         console.error('Failed to fetch appointment', err);
-        this.messageService.add({ severity: 'error', summary: 'فشل', detail: 'حدث خطأ أثناء جلب البيانات' });
-      }
-    });
-  }
-  getCounts() {
-    this.appointmentService.getCounts(this.pagingFilterModel).subscribe({
-      next: (data) => {
-        this.patientServices = data.results.map((service: any) => {
-          let imgPath: string;
-          switch (service.name) {
-            case 'كشف':
-              imgPath = '../../../../../assets/vendors/imgs/blue.png';
-              break;
-            case 'استشارة':
-              imgPath = '../../../../../assets/vendors/imgs/yellow.png';
-              break;
-            case 'عمليات':
-              imgPath = '../../../../../assets/vendors/imgs/red.png';
-              break;
-            case 'تحاليل':
-              imgPath = '../../../../../assets/vendors/imgs/redd.png';
-              break;
-            case 'أشعة':
-              imgPath = '../../../../../assets/vendors/imgs/bluee.png';
-              break;
-            case 'طوارئ':
-              imgPath = '../../../../../assets/vendors/imgs/reddd.png';
-              break;
-            default:
-              imgPath = '';
-          }
-          return {
-            ...service,
-            img: imgPath
-          };
+        this.messageService.add({
+          severity: 'error',
+          summary: 'فشل',
+          detail: 'حدث خطأ أثناء جلب البيانات',
         });
-
       },
-      error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'فشل', detail: 'حدث خطأ أثناء جلب البيانات' });
-      }
     });
   }
-  onSubmit() {
-    if (this.updateEmergencyForm.invalid || !this.selectedAppointment) return;
+  appStatus!: any;
+  getCounts() {
+    this.appointmentService.getCounts().subscribe({
+      next: (res) => {
+        if (!res.isSuccess || !res.result) return;
 
-    const id = this.selectedAppointment.id;
+        const summary = res.result;
 
-    this.appointmentService.updateEmergency(id, this.updateEmergencyForm).subscribe({
-      next: (updatedPatient) => {
-        if (updatedPatient.isSuccess) {
-          this.messageService.add({ severity: 'success', summary: 'تم التحديث', detail: 'تم التحديث بنجاح' });
-          this.getPatients();
-          this.getCounts();
-          this.updateEmergencyForm.reset();
-        } else
-          this.messageService.add({ severity: 'error', summary: 'فشل التحديث', detail: 'لا يمكن تحديث إلا صاحب الخدمة الطبية طوارئ' });
-
-        this.sharedService.closeModal('updateEmergencyModal');
+        this.appStatus = [
+          {
+            name: 'إجمالي الكشوفات',
+            count: summary.totalGeneral,
+            color: 'linear-gradient(237.82deg, #3A86FF 30.69%, #87BFFF 105.5%)',
+            back: '#3A86FF',
+          },
+          {
+            name: 'الاستشارات',
+            count: summary.totalConsultation,
+            color: 'linear-gradient(243.59deg, #FFBE0B 33.41%, #FFE8A3 96.19%)',
+            back: '#FFBE0B',
+          },
+          {
+            name: 'قيد الانتظار',
+            count: summary.pending,
+            color: 'linear-gradient(236.62deg, #FB8500 30.14%, #FFD199 83.62%)',
+            back: '#FB8500',
+          },
+          {
+            name: 'داخل العيادة',
+            count: summary.checkedIn,
+            color: 'linear-gradient(236.62deg, #8338EC 30.14%, #CDB4DB 83.62%)',
+            back: '#8338EC',
+          },
+          {
+            name: 'مكتملة',
+            count: summary.completed,
+            color: 'linear-gradient(236.62deg, #06D6A0 30.14%, #C4F8E2 83.62%)',
+            back: '#06D6A0',
+          },
+          {
+            name: 'ملغية',
+            count: summary.cancelled,
+            color: 'linear-gradient(236.62deg, #EF233C 30.14%, #F8B4B4 83.62%)',
+            back: '#EF233C',
+          },
+        ];
       },
-      error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'فشل التحديث', detail: 'حدث خطأ أثناء التحديث' });
-      }
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'فشل التحميل',
+          detail: 'حدث خطأ أثناء تحميل ملخص الحجوزات',
+        });
+      },
     });
   }
+
   getServiceName(type: string): string {
     const map: { [key: string]: string } = {
-      Emergency: 'طوارئ',
-      Radiology: 'أشعة',
-      Screening: 'تحاليل',
-      Surgery: 'عمليات',
       Consultation: 'استشارة',
-      General: 'كشف'
+      General: 'كشف',
     };
     return map[type] || type;
   }
   //
+  checkInAppointment(id: number) {
+    this.appointmentService.checkInAppointment(id).subscribe({
+      next: (data) => {
+        this.getPatients();
+        this.getCounts();
+        this.openAppointmentModal(id);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'تم تغيير الحالة',
+          detail: 'تم تغيير الحالة بنجاح',
+        });
+        this.sharedService.closeModal('deleteAppointmentModal');
+      },
+      error: (err) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'فشل',
+          detail: 'حدث خطأ أثناء تغيير الحالة',
+        });
+      },
+    });
+  }
+  completeAppointment(id: number) {
+    this.appointmentService.cmpleteAppointment(id).subscribe({
+      next: (data) => {
+        this.getPatients();
+        this.getCounts();
+        this.openAppointmentModal(id);
+        this.messageService.add({
+          severity: 'success',
+          summary: 'تم تغيير الحالة',
+          detail: 'تم تغيير الحالة بنجاح',
+        });
+        this.sharedService.closeModal('deleteAppointmentModal');
+      },
+      error: (err) => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'فشل',
+          detail: 'حدث خطأ أثناء تغيير الحالة',
+        });
+      },
+    });
+  }
   deleteAppointment(id: number) {
     this.appointmentService.deleteAppointment(id).subscribe({
       next: (data) => {
         this.getPatients();
         this.getCounts();
         this.openAppointmentModal(id);
-        this.messageService.add({ severity: 'success', summary: 'تم الإلغاء', detail: 'تم الإلغاء بنجاح' });
+        this.messageService.add({
+          severity: 'success',
+          summary: 'تم الإلغاء',
+          detail: 'تم الإلغاء بنجاح',
+        });
         this.sharedService.closeModal('deleteAppointmentModal');
       },
       error: (err) => {
-        this.messageService.add({ severity: 'error', summary: 'فشل', detail: 'حدث خطأ أثناء الإلغاء' });
-      }
+        this.messageService.add({
+          severity: 'error',
+          summary: 'فشل',
+          detail: 'حدث خطأ أثناء الإلغاء',
+        });
+      },
     });
   }
   //
-  displayCashMovement = false;
-  cashMovementData: any[] = [];
-  ashMovementData = [
-    { day: '2025-06-18', count: 10, total: 1500 },
-    { day: '2025-06-17', count: 8, total: 1200 },
-    // ...
-  ];
 
-  clinicCount = 5;
-  clinicTotal = 700;
-
-  totalCount = this.cashMovementData.reduce((sum, i) => sum + i.count, 0) + this.clinicCount;
-  totalAmount = this.cashMovementData.reduce((sum, i) => sum + i.total, 0) + this.clinicTotal;
   closeShift() {
     Swal.fire({
       title: 'هل أنت متأكد أنك تريد إغلاق الشيفت؟',
@@ -340,16 +342,24 @@ export class AppointmentListComponent implements OnInit {
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'نعم، أغلق الشيفت',
-      cancelButtonText: 'لا، إلغاء'
+      cancelButtonText: 'لا، إلغاء',
     }).then((result) => {
       if (result.isConfirmed) {
         this.appointmentService.closeShift().subscribe({
           next: () => {
-            this.messageService.add({ severity: 'success', summary: 'تم الإغلاق', detail: 'تم إغلاق الشيفت بنجاح' });
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم الإغلاق',
+              detail: 'تم إغلاق الشيفت بنجاح',
+            });
           },
           error: () => {
-            this.messageService.add({ severity: 'error', summary: 'فشل', detail: 'حدث خطأ أثناء إغلاق الشيفت' });
-          }
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل',
+              detail: 'حدث خطأ أثناء إغلاق الشيفت',
+            });
+          },
         });
       } else if (result.dismiss === Swal.DismissReason.cancel) {
         const modalElement = document.getElementById('cashMovementModal');
@@ -359,9 +369,6 @@ export class AppointmentListComponent implements OnInit {
         }
       }
     });
-  }
-  showCashMovementModal() {
-    this.displayCashMovement = true;
   }
   //
   medicalServices: any[];
@@ -373,10 +380,10 @@ export class AppointmentListComponent implements OnInit {
   getAllShifts() {
     this.appointmentService.getAllShifts().subscribe({
       next: (data: any) => {
-        this.shifts = data.results
+        this.shifts = data.results;
         console.log('Shifts : ', this.shifts);
-      }
-    })
+      },
+    });
   }
   confirmShiftClose() {
     Swal.fire({
@@ -388,27 +395,30 @@ export class AppointmentListComponent implements OnInit {
       cancelButtonText: 'إلغاء',
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
-    }).then(result => {
+    }).then((result) => {
       if (result.isConfirmed) {
-        this.appointmentService.closeShift().subscribe(res => {
-          console.log(res);
+        this.appointmentService.closeShift().subscribe(
+          (res) => {
+            console.log(res);
 
-          if (res?.isSuccess) {
-            const data = res.results;
-            this.medicalServices = data.medicalServices;
-            this.totalAmountForShift = data.totalAmount;
-            this.closedBy = data.closedBy;
-            this.closedAt = data.closedAt;
+            if (res?.isSuccess) {
+              const data = res.results;
+              this.medicalServices = data.medicalServices;
+              this.totalAmountForShift = data.totalAmount;
+              this.closedBy = data.closedBy;
+              this.closedAt = data.closedAt;
 
-            const modalElement = document.getElementById('shiftReportModal');
-            const modal = new bootstrap.Modal(modalElement);
-            modal.show();
-          } else {
-            Swal.fire('خطأ', res.message || 'حدث خطأ ما', 'error');
+              const modalElement = document.getElementById('shiftReportModal');
+              const modal = new bootstrap.Modal(modalElement);
+              modal.show();
+            } else {
+              Swal.fire('خطأ', res.message || 'حدث خطأ ما', 'error');
+            }
+          },
+          () => {
+            Swal.fire('خطأ', 'فشل الاتصال بالسيرفر', 'error');
           }
-        }, () => {
-          Swal.fire('خطأ', 'فشل الاتصال بالسيرفر', 'error');
-        });
+        );
       }
     });
   }
@@ -416,15 +426,20 @@ export class AppointmentListComponent implements OnInit {
     const element = document.getElementById('printableShiftModal');
     const opt = {
       margin: 0.5,
-      filename: `تقرير-إيرادات-الشيفت-${new Date().toLocaleDateString('ar-EG')}.pdf`,
+      filename: `تقرير-إيرادات-الشيفت-${new Date().toLocaleDateString(
+        'ar-EG'
+      )}.pdf`,
       image: { type: 'jpeg', quality: 0.98 },
       html2canvas: { scale: 2 },
-      jsPDF: { unit: 'cm', format: 'a4', orientation: 'portrait' }
+      jsPDF: { unit: 'cm', format: 'a4', orientation: 'portrait' },
     };
     html2pdf().set(opt).from(element).save();
   }
   //
-  backToMainModal(currentModalId: string, mainModalId: string = 'bookingDetailsModal') {
+  backToMainModal(
+    currentModalId: string,
+    mainModalId: string = 'bookingDetailsModal'
+  ) {
     const currentModalEl = document.getElementById(currentModalId);
     const mainModalEl = document.getElementById(mainModalId);
 
@@ -434,7 +449,9 @@ export class AppointmentListComponent implements OnInit {
     if (currentModal) {
       currentModal.hide();
       setTimeout(() => {
-        document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+        document
+          .querySelectorAll('.modal-backdrop')
+          .forEach((el) => el.remove());
         document.body.classList.add('modal-open');
         mainModal.show();
       }, 100);
@@ -465,9 +482,13 @@ export class AppointmentListComponent implements OnInit {
           this.closedAt = data.closedAt;
           this.shiftDay = data.day;
           this.userName = data.closedBy;
-          const chooseModal = bootstrap.Modal.getInstance(document.getElementById('chooseShiftModal')!);
+          const chooseModal = bootstrap.Modal.getInstance(
+            document.getElementById('chooseShiftModal')!
+          );
           chooseModal?.hide();
-          const reportModal = new bootstrap.Modal(document.getElementById('shiftReportModal')!);
+          const reportModal = new bootstrap.Modal(
+            document.getElementById('shiftReportModal')!
+          );
           reportModal.show();
         } else {
           Swal.fire('خطأ', res.message || 'حدث خطأ ما', 'error');
@@ -475,12 +496,20 @@ export class AppointmentListComponent implements OnInit {
       },
       error: () => {
         Swal.fire('خطأ', 'فشل الاتصال بالسيرفر', 'error');
-      }
+      },
     });
   }
   getDayName(dateString: string): string {
     const date = new Date(dateString);
-    const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const days = [
+      'الأحد',
+      'الإثنين',
+      'الثلاثاء',
+      'الأربعاء',
+      'الخميس',
+      'الجمعة',
+      'السبت',
+    ];
     return days[date.getDay()];
   }
   //   getStatusColor(status: string): string {
@@ -496,19 +525,26 @@ export class AppointmentListComponent implements OnInit {
 
   mapStatusToArabic(status: string): string {
     switch (status) {
-      case 'Pending': return 'معلق';
-      case 'Rejected': return 'ملغي';
-      case 'Completed': return 'Completed';
-      default: return status;
+      case 'Pending':
+        return 'معلق';
+      case 'Rejected':
+        return 'ملغي';
+      case 'Completed':
+        return 'Completed';
+      default:
+        return status;
     }
   }
   getStatusColor(status: string): string {
     switch (status) {
-      case 'Pending': return '#3A86FF';
-      case 'Rejected': return '#FFA500';
-      case 'Completed': return '#FF006E';
-      default: return '#999999';
+      case 'Pending':
+        return '#3A86FF';
+      case 'Rejected':
+        return '#FFA500';
+      case 'Completed':
+        return '#FF006E';
+      default:
+        return '#999999';
     }
   }
-
 }

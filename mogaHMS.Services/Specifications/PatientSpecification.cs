@@ -69,7 +69,6 @@ public class PatientMedicalTimelineSpecification : BaseSpecification<Patient>
 
         AddInclude(p => p.Appointments);
         AddInclude("Appointments.Doctor");
-        AddInclude("Appointments.Clinic");
         AddInclude("Appointments.MedicalService");
     }
 }

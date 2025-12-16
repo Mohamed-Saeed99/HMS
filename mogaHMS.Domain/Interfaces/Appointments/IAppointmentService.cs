@@ -17,7 +17,7 @@ namespace mogaHMS.Domain.Interfaces.Appointments
             int id,
             CancellationToken cancellationToken = default);
 
-        Task<ApiResponse<string>> CreateAsync(
+        Task<ApiResponse<AppointmentResponse>> CreateAsync(
             CreateAppointmentRequest request,
             CancellationToken cancellationToken = default);
 
@@ -32,6 +32,19 @@ namespace mogaHMS.Domain.Interfaces.Appointments
         Task<ApiResponse<string>> CancelAsync(
             int appointmentId,
             string? reason,
+            CancellationToken cancellationToken = default);
+
+        Task<ApiResponse<AppointmentSummaryResponse>> GetSummaryAsync(
+            CancellationToken cancellationToken = default);
+
+        Task<ApiResponse<ClosedShiftResponse>> CloseShiftAsync(
+            CancellationToken cancellationToken = default);
+
+        Task<ApiResponse<IReadOnlyList<ShiftResponse>>> GetAllShiftsAsync(
+            CancellationToken cancellationToken = default);
+
+        Task<ApiResponse<ShiftResponse>> GetShiftByIdAsync(
+            int id,
             CancellationToken cancellationToken = default);
     }
 

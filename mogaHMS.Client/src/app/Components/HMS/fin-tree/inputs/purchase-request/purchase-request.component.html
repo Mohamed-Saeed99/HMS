@@ -28,14 +28,7 @@
             </button>
           </div>
         </div>
-        <div class="col-md-4 mb-2" *ngIf="total > 0">
-          <app-pagination
-            (pageChanged)="onPageChange($event)"
-            [currentPage]="pagingFilterModel.currentPage"
-            [pageSize]="pagingFilterModel.pageSize"
-            [totalCount]="total"
-          ></app-pagination>
-        </div>
+
         <div
           class="col-md-12 mt-3"
           #collapse="ngbCollapse"

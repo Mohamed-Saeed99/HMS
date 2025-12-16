@@ -182,12 +182,12 @@ public class AdmissionService : IAdmissionService
         }
     }
 
-    public async Task<ApiResponse<string>> AssignDoctorAsync(
+    public async Task<ApiResponse<string>> AssignDoctorAsync(int admissionId,
     AssignDoctorToAdmissionRequest request,
     CancellationToken cancellationToken = default)
     {
         var admission = await _unitOfWork.Repository<Admission>()
-            .GetByIdAsync(request.AdmissionId, cancellationToken);
+            .GetByIdAsync(admissionId, cancellationToken);
 
         if (admission == null)
             return ApiResponse<string>.Failure(AppErrors.NotFound);
@@ -199,12 +199,12 @@ public class AdmissionService : IAdmissionService
         return ApiResponse<string>.Success(AppErrors.Success);
     }
 
-    public async Task<ApiResponse<string>> AddServiceAsync(
+    public async Task<ApiResponse<string>> AddServiceAsync(int admissionId,
         AddAdmissionServiceRequest request,
         CancellationToken cancellationToken = default)
     {
         var admission = await _unitOfWork.Repository<Admission>()
-            .GetByIdAsync(request.AdmissionId, cancellationToken);
+            .GetByIdAsync(admissionId, cancellationToken);
 
         if (admission == null)
             return ApiResponse<string>.Failure(AppErrors.NotFound);
@@ -224,7 +224,7 @@ public class AdmissionService : IAdmissionService
             MedicalServiceId = medicalService.Id,
             Description = medicalService.Name,
             Price = medicalService.Price ?? 0,
-            DoctorId = request.DoctorId 
+            DoctorId = request.DoctorId ?? null
         };
 
         await _unitOfWork.Repository<AdmissionCharge>()
@@ -236,7 +236,7 @@ public class AdmissionService : IAdmissionService
     }
 
 
-    public async Task<ApiResponse<string>> DischargeAsync(
+    public async Task<ApiResponse<string>> DischargeAsync(int admissionId,
         DischargeAdmissionRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -244,7 +244,7 @@ public class AdmissionService : IAdmissionService
 
         try
         {
-            var spec = new AdmissionByIdSpecification(request.AdmissionId);
+            var spec = new AdmissionByIdSpecification(admissionId);
 
             var admission = await _unitOfWork.Repository<Admission>()
                 .GetEntityWithSpecAsync(spec, cancellationToken);

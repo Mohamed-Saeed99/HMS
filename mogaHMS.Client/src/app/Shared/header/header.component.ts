@@ -1,4 +1,10 @@
-import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  HostListener,
+  Input,
+  Output,
+} from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { Notifications } from '../../Models/HMS/notifications';
@@ -8,7 +14,7 @@ import { NotificationHubService } from '../../Services/HMS/notification-hub.serv
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
-  styleUrls: ['./header.component.css']
+  styleUrls: ['./header.component.css'],
 })
 export class HeaderComponent {
   currentDate: string = '';
@@ -19,15 +25,18 @@ export class HeaderComponent {
   @Output() sidebarToggled = new EventEmitter<boolean>();
   activeMenu: string | null = null;
   activeSubmenuRoute: string = '';
-  // 
+  //
   notifications: Notifications[] = [];
   private subscriptions: Subscription[] = [];
 
-  // 
+  //
   showNotifications = false;
 
-
-  constructor(private router: Router ,  private notificationsService: NotificationsService, private notificationHubService: NotificationHubService) {}
+  constructor(
+    private router: Router
+  ) // private notificationsService: NotificationsService,
+  // private notificationHubService: NotificationHubService
+  {}
 
   ngOnInit(): void {
     this.setCurrentDate();
@@ -37,18 +46,18 @@ export class HeaderComponent {
         this.routeNow = this.getArabicRouteName(event.url);
       }
     });
-    const sub1 = this.notificationsService.getNotifications().subscribe(data => {
-      this.notifications = data;
-    });
+    // const sub1 = this.notificationsService.getNotifications().subscribe(data => {
+    //   this.notifications = data;
+    // });
     const userId = Number(sessionStorage.getItem('userId'));
-    if (userId) {
-      this.notificationHubService.startConnection(userId);
-    }
-    const sub2 = this.notificationHubService.notifications$.subscribe(latestList => {
-      this.notifications = latestList;
-    });
+    // if (userId) {
+    //   this.notificationHubService.startConnection(userId);
+    // }
+    // const sub2 = this.notificationHubService.notifications$.subscribe(latestList => {
+    //   this.notifications = latestList;
+    // });
 
-    this.subscriptions.push(sub1, sub2);
+    // this.subscriptions.push(sub1, sub2);
   }
 
   setCurrentDate(): void {
@@ -91,7 +100,7 @@ export class HeaderComponent {
       case '/hms/appointments/settings':
         return 'إعدادات الحجوزات';
       case '/hms/emergency/emergency-reception':
-        return 'الطوارئ والاستقبال' ;
+        return 'الطوارئ والاستقبال';
       case '/hms/staff/list':
         return 'إدارة الموظفين';
       case '/hms/staff/add':
@@ -115,11 +124,11 @@ export class HeaderComponent {
       case '/hms/settings/medical-departments-list':
         return 'إدارة الأقسام';
       case '/hms/settings/account-tree':
-        return 'شجرة الحسابات'
+        return 'شجرة الحسابات';
       case 'hms/settings/cost-center-tree':
-        return 'مراكز التكلفة'
+        return 'مراكز التكلفة';
       case 'hms/fin-tree/year-fin-settings':
-        return 'إعدادات السنة المالية'
+        return 'إعدادات السنة المالية';
       case '/hms/staff/progression':
         return 'إدارة التدرج الوظيفي';
       case '/hms/staff/classification':
@@ -178,7 +187,7 @@ export class HeaderComponent {
         return 'المخازن';
       case '/hms/fin-tree/stores-types':
         return 'أنواع المخازن';
-      
+
       default:
         console.warn('No matching route found for:', path);
         return 'Infinity Clinic';
@@ -194,7 +203,7 @@ export class HeaderComponent {
     this.activeMenu = menu;
     this.activeSubmenuRoute = this.router.url;
   }
-  // 
+  //
   toggleNotifications() {
     this.showNotifications = !this.showNotifications;
   }
@@ -209,7 +218,7 @@ export class HeaderComponent {
     }
   }
   ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
-    this.notificationHubService.stopConnection();
+    this.subscriptions.forEach((s) => s.unsubscribe());
+    // this.notificationHubService.stopConnection();
   }
 }

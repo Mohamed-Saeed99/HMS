@@ -3,7 +3,10 @@ import { FormDropdownModel } from '../../../../Models/Generics/FormDropdownModel
 import { EmployeeContractModel } from '../../../../Models/HMS/Staff/EmployeeContractModel';
 import { EmployeePenaltyModel } from '../../../../Models/HMS/Staff/EmployeePenaltyModel';
 import { PagedResponseModel } from '../../../../Models/Generics/PagedResponseModel';
-import { FilterModel, PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel';
+import {
+  FilterModel,
+  PagingFilterModel,
+} from '../../../../Models/Generics/PagingFilterModel';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgbModal, NgbOffcanvas } from '@ng-bootstrap/ng-bootstrap';
 import { DatePipe } from '@angular/common';
@@ -13,10 +16,10 @@ import { StaffService } from '../../../../Services/HMS/staff.service';
 @Component({
   selector: 'app-hr-penalty',
   templateUrl: './hr-penalty.component.html',
-  styleUrl: './hr-penalty.component.css'
+  styleUrl: './hr-penalty.component.css',
 })
 export class HrPenaltyComponent implements OnInit {
-  TitleList = ['الموارد البشرية','الجزاءات'];
+  TitleList = ['الموارد البشرية', 'الجزاءات'];
   VacationData: any[] = [];
   employeeSelectorData: FormDropdownModel[] = [];
   penaltyTypeSelectorData: FormDropdownModel[] = [];
@@ -32,10 +35,10 @@ export class HrPenaltyComponent implements OnInit {
     filterList: [],
     pageSize: 10,
     currentPage: 1,
-    searchText: ''
+    searchText: '',
   };
   employeePenaltyResponse: PagedResponseModel<EmployeePenaltyModel[]> = {
-    results: []
+    results: [],
   };
 
   public formGroup: FormGroup;
@@ -47,43 +50,56 @@ export class HrPenaltyComponent implements OnInit {
     deductionByDays: '',
     deductionAmount: '',
     totalDeduction: '',
-    reason: ''
+    reason: '',
   };
 
-  constructor(private modalService: NgbModal, private form: FormBuilder, private datePipe: DatePipe, private offcanvasService: NgbOffcanvas,
+  constructor(
+    private modalService: NgbModal,
+    private form: FormBuilder,
+    private datePipe: DatePipe,
+    private offcanvasService: NgbOffcanvas,
     private staffService: StaffService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.getActiveEmployeesSelector();
   }
 
   getPenaltiesByEmployeeId() {
-    if (!this.checkEmployee())
-      return;
+    if (!this.checkEmployee()) return;
 
     this.showLoader = true;
-    this.staffService.GetPenaltiesByEmployeeId(this.selectedEmployeeId, this.employeePenaltyFilter).subscribe(data => {
-      this.employeePenaltyResponse.results = data.results;
-      this.employeePenaltyResponse.totalCount = data.totalCount;
-      this.showLoader = false;
-    }, err => {
-      this.showLoader = false;
-    }, () => {
-      this.showLoader = false;
-    });
+    this.staffService
+      .GetPenaltiesByEmployeeId(
+        this.selectedEmployeeId,
+        this.employeePenaltyFilter
+      )
+      .subscribe(
+        (data) => {
+          this.employeePenaltyResponse.results = data.results;
+          this.employeePenaltyResponse.totalCount = data.totalCount;
+          this.showLoader = false;
+        },
+        (err) => {
+          this.showLoader = false;
+        },
+        () => {
+          this.showLoader = false;
+        }
+      );
 
     this.getEmployeeContractSalary();
   }
 
   getEmployeeContractSalary() {
-    this.staffService.GetEmployeeContractDetails(this.selectedEmployeeId).subscribe(data => {
-      this.employeeContract = data;
-    });
+    this.staffService
+      .GetEmployeeContractDetails(this.selectedEmployeeId)
+      .subscribe((data) => {
+        this.employeeContract = data;
+      });
   }
 
   checkEmployee() {
-    debugger;
     if (!this.selectedEmployeeId) {
       alert('من فضلك اختر من قائمة الموظفين');
       return false;
@@ -92,32 +108,47 @@ export class HrPenaltyComponent implements OnInit {
   }
 
   openNewSidePanel(content: any, penaltyModel: EmployeePenaltyModel = null) {
-    if (!this.checkEmployee())
-      return;
+    if (!this.checkEmployee()) return;
     this.isUpdate = false;
     this.buildForm();
-    if (penaltyModel)
-      this.fillEditForm(penaltyModel);
+    if (penaltyModel) this.fillEditForm(penaltyModel);
 
     this.formGroup.patchValue({ employeeId: this.selectedEmployeeId });
     this.getPenaltyTypesSelector();
-    this.offcanvasService.open(content, { panelClass: 'add-new-panel', position: 'end' });
+    this.offcanvasService.open(content, {
+      panelClass: 'add-new-panel',
+      position: 'end',
+    });
   }
 
   buildForm() {
-    this.formGroup = this.form.group({
-      penaltyId: [null],
-      employeeId: [null],
-      penaltyTypeId: [null, [Validators.required]],
-      executionDate: [null, [Validators.required]],
-      deductionByDays: [null, [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9])?$/)]],
-      deductionAmount: [null],
-      totalDeduction: [null, [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9])?$/)]],
-      reason: [null, [Validators.required]],
-    }, {
-      validators: [CustomValidators.endDateGreaterThanStartDate('lastDayWork', 'fromDate'),
-      CustomValidators.endDateGreaterThanStartDate('fromDate', 'toDate')],
-    });
+    this.formGroup = this.form.group(
+      {
+        penaltyId: [null],
+        employeeId: [null],
+        penaltyTypeId: [null, [Validators.required]],
+        executionDate: [null, [Validators.required]],
+        deductionByDays: [
+          null,
+          [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9])?$/)],
+        ],
+        deductionAmount: [null],
+        totalDeduction: [
+          null,
+          [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9])?$/)],
+        ],
+        reason: [null, [Validators.required]],
+      },
+      {
+        validators: [
+          CustomValidators.endDateGreaterThanStartDate(
+            'lastDayWork',
+            'fromDate'
+          ),
+          CustomValidators.endDateGreaterThanStartDate('fromDate', 'toDate'),
+        ],
+      }
+    );
 
     this.formGroup.get('deductionByDays').valueChanges.subscribe(() => {
       this.calculateTotalDeduction();
@@ -131,52 +162,62 @@ export class HrPenaltyComponent implements OnInit {
   saveEmployeePenalty() {
     this.employeePenaltyModel = this.formGroup.value;
 
-    if (this.employeePenaltyModel?.penaltyId)
-      this.editEmployeePenalty();
-    else
-      this.addNewEmployeePenalty();
+    if (this.employeePenaltyModel?.penaltyId) this.editEmployeePenalty();
+    else this.addNewEmployeePenalty();
   }
 
   addNewEmployeePenalty() {
     this.showAddLoader = true;
-    this.staffService.AddNewEmployeePenalty(this.selectedEmployeeId, this.employeePenaltyModel).subscribe(data => {
-      if (data?.isSuccess) {
-        this.formGroup?.reset();
-        this.offcanvasService?.dismiss();
-        this.getPenaltiesByEmployeeId();
-      }
-      else {
-      }
-      this.showAddLoader = false;
-    }, err => {
-      this.showAddLoader = false;
-    }, () => {
-      this.showAddLoader = false;
-    });
+    this.staffService
+      .AddNewEmployeePenalty(this.selectedEmployeeId, this.employeePenaltyModel)
+      .subscribe(
+        (data) => {
+          if (data?.isSuccess) {
+            this.formGroup?.reset();
+            this.offcanvasService?.dismiss();
+            this.getPenaltiesByEmployeeId();
+          } else {
+          }
+          this.showAddLoader = false;
+        },
+        (err) => {
+          this.showAddLoader = false;
+        },
+        () => {
+          this.showAddLoader = false;
+        }
+      );
   }
 
   editEmployeePenalty() {
     this.showAddLoader = true;
-    this.staffService.EditEmployeePenalty(this.selectedEmployeeId, this.employeePenaltyModel).subscribe(data => {
-      if (data?.isSuccess) {
-        this.formGroup?.reset();
-        this.offcanvasService?.dismiss();
-        this.getPenaltiesByEmployeeId();
-      }
-      else {
-      }
-      this.showAddLoader = false;
-    }, err => {
-      this.showAddLoader = false;
-    }, () => {
-      this.showAddLoader = false;
-    });
+    this.staffService
+      .EditEmployeePenalty(this.selectedEmployeeId, this.employeePenaltyModel)
+      .subscribe(
+        (data) => {
+          if (data?.isSuccess) {
+            this.formGroup?.reset();
+            this.offcanvasService?.dismiss();
+            this.getPenaltiesByEmployeeId();
+          } else {
+          }
+          this.showAddLoader = false;
+        },
+        (err) => {
+          this.showAddLoader = false;
+        },
+        () => {
+          this.showAddLoader = false;
+        }
+      );
   }
 
   getPenaltyTypesSelector() {
-    this.staffService.GetPenaltyTypesSelector().subscribe((data: FormDropdownModel[]) => {
-      this.penaltyTypeSelectorData = data;
-    });
+    this.staffService
+      .GetPenaltyTypesSelector()
+      .subscribe((data: FormDropdownModel[]) => {
+        this.penaltyTypeSelectorData = data;
+      });
   }
 
   fillEditForm(penaltyModel: EmployeePenaltyModel) {
@@ -185,11 +226,14 @@ export class HrPenaltyComponent implements OnInit {
       penaltyId: penaltyModel.penaltyId,
       employeeId: this.selectedEmployeeId,
       penaltyTypeId: penaltyModel.penaltyTypeId,
-      executionDate: this.datePipe.transform(penaltyModel.executionDate, 'yyyy-MM-dd'),
+      executionDate: this.datePipe.transform(
+        penaltyModel.executionDate,
+        'yyyy-MM-dd'
+      ),
       deductionByDays: penaltyModel.deductionByDays,
       moneyAmount: penaltyModel.moneyAmount,
       deductionAmount: penaltyModel.deductionAmount,
-      reason: penaltyModel.reason
+      reason: penaltyModel.reason,
     });
   }
 
@@ -199,9 +243,11 @@ export class HrPenaltyComponent implements OnInit {
   }
 
   getActiveEmployeesSelector() {
-    this.staffService.GetActiveEmployeesSelector().subscribe((data: FormDropdownModel[]) => {
-      this.employeeSelectorData = data;
-    });
+    this.staffService
+      .GetActiveEmployeesSelector()
+      .subscribe((data: FormDropdownModel[]) => {
+        this.employeeSelectorData = data;
+      });
   }
 
   filterChecked(filterItems: FilterModel[]) {
@@ -216,31 +262,39 @@ export class HrPenaltyComponent implements OnInit {
 
   deleteEmployeePenalty() {
     this.showAddLoader = true;
-    this.staffService.DeleteEmployeePenalty(this.selectedPenaltyId).subscribe(data => {
-      if (data?.isSuccess) {
-        this.modalService?.dismissAll();
-        this.getPenaltiesByEmployeeId();
+    this.staffService.DeleteEmployeePenalty(this.selectedPenaltyId).subscribe(
+      (data) => {
+        if (data?.isSuccess) {
+          this.modalService?.dismissAll();
+          this.getPenaltiesByEmployeeId();
+        } else {
+        }
+        this.showAddLoader = false;
+      },
+      (err) => {
+        this.showAddLoader = false;
+      },
+      () => {
+        this.showAddLoader = false;
       }
-      else {
-      }
-      this.showAddLoader = false;
-    }, err => {
-      this.showAddLoader = false;
-    }, () => {
-      this.showAddLoader = false;
-    });
+    );
   }
 
   calculateTotalDeduction() {
     let deductionByDays = this.formGroup.get('deductionByDays').value;
     let deductionAmount = this.formGroup.get('deductionAmount').value;
     let salaryPerHour = 0;
-    if (deductionByDays == null)
-      deductionByDays = 0;
-    if (deductionAmount == null)
-      deductionAmount = 0;
+    if (deductionByDays == null) deductionByDays = 0;
+    if (deductionAmount == null) deductionAmount = 0;
     if (this.employeeContract && this.employeeContract?.basicSalary)
       salaryPerHour = this.employeeContract?.basicSalary / 30;
-    this.formGroup.get('totalDeduction').setValue(Math.round(Number(deductionByDays) * Number(salaryPerHour) + Number(deductionAmount)));
+    this.formGroup
+      .get('totalDeduction')
+      .setValue(
+        Math.round(
+          Number(deductionByDays) * Number(salaryPerHour) +
+            Number(deductionAmount)
+        )
+      );
   }
 }

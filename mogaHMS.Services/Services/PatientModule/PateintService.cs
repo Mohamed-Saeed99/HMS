@@ -63,7 +63,8 @@ public class PatientService : IPatientService
         return ApiResponse<PatientDetailsResponse>.Success(AppErrors.Success, response);
     }
 
-    public async Task<ApiResponse<PatientMedicalTimelineResponse>> GetPatientMedicalTimelineAsync(int id,CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PatientMedicalTimelineResponse>>
+    GetPatientMedicalTimelineAsync(int id, CancellationToken cancellationToken = default)
     {
         var spec = new PatientMedicalTimelineSpecification(id);
 
@@ -87,14 +88,22 @@ public class PatientService : IPatientService
                 Notes = a.Notes
             }).ToList(),
 
-            Appointments = patient.Appointments.Select(ap => new PatientAppointmentResponse
+            Appointments = patient.Appointments.Select(ap =>
             {
-                AppointmentId = ap.Id,
-                AppointmentDate = ap.AppointmentDate,
-                DoctorName = ap.Doctor?.FullName,
-                MedicalServiceName = ap.MedicalService?.Name,
-                Status = ap.Status.GetArabicValue(),
-                Type = ap.Type.GetArabicValue()
+                var serviceNames = ap.MedicalServiceDetails
+                    .Where(ms => ms.MedicalService != null)
+                    .Select(ms => ms.MedicalService!.Name)
+                    .ToList();
+
+                return new PatientAppointmentResponse
+                {
+                    AppointmentId = ap.Id,
+                    AppointmentDate = ap.AppointmentDate,
+                    DoctorName = ap.Doctor?.FullName,
+                    MedicalServiceName = serviceNames.Any()? string.Join(" ، ", serviceNames): "—",
+                    Status = ap.Status.GetArabicValue(),
+                    Type = ap.Type.GetArabicValue()
+                };
             }).ToList()
         };
 
@@ -102,23 +111,22 @@ public class PatientService : IPatientService
             .Success(AppErrors.Success, response);
     }
 
-    public async Task<ApiResponse<PatientSummaryResponse>> GetPatientsSummaryAsync(CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PatientSummaryResponse>> GetPatientsSummaryAsync(
+    CancellationToken cancellationToken = default)
     {
         var today = DateTime.UtcNow.Date;
 
         var totalPatients = await _unitOfWork.Repository<Patient>()
             .CountAsync(p => !p.IsDeleted, cancellationToken);
 
-        var activePatients = await _unitOfWork.Repository<Patient>()
-            .CountAsync(p =>
-                !p.IsDeleted &&
-                p.Status == PatientStatus.Active,
+        var outpatient = await _unitOfWork.Repository<Appointment>()
+            .CountAsync(a =>
+                !a.IsDeleted,
                 cancellationToken);
 
         var inpatients = await _unitOfWork.Repository<Admission>()
             .CountAsync(a =>
-                !a.IsDeleted &&
-                a.Status != AdmissionStatus.Discharged,
+                !a.IsDeleted ,
                 cancellationToken);
 
         var emergencyToday = await _unitOfWork.Repository<EmergencyVisit>()
@@ -133,7 +141,8 @@ public class PatientService : IPatientService
                 l.CreatedOn.Date == today,
                 cancellationToken);
 
-        var radiologyToday = await _unitOfWork.Repository<RadiologyOrder>().CountAsync(r =>
+        var radiologyToday = await _unitOfWork.Repository<RadiologyOrder>()
+            .CountAsync(r =>
                 !r.IsDeleted &&
                 r.CreatedOn.Date == today,
                 cancellationToken);
@@ -141,14 +150,14 @@ public class PatientService : IPatientService
         var response = new PatientSummaryResponse
         {
             TotalPatients = totalPatients,
-            ActivePatients = activePatients,
+            Outpatients = outpatient,
             Inpatients = inpatients,
             EmergencyToday = emergencyToday,
             LabOrdersToday = labOrdersToday,
             RadiologyOrdersToday = radiologyToday
         };
 
-        return ApiResponse<PatientSummaryResponse>.Success(AppErrors.Success, response);
+        return ApiResponse<PatientSummaryResponse>
+            .Success(AppErrors.Success, response);
     }
-
 }

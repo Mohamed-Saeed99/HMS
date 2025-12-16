@@ -2,7 +2,6 @@
   <div class="container-fluid">
     <app-breadcrumb [TitleList]="TitleList"></app-breadcrumb>
 
-    <!-- كروت الحالة -->
     <div class="row mt-4 mb-3">
       <div class="col-lg-2" *ngFor="let status of patientStatuses">
         <div
@@ -24,7 +23,6 @@
       </div>
     </div>
 
-    <!-- جدول المرضى والفلاتر -->
     <div class="table-card border radius-10 overflow-hidden shadow-sm">
       <div
         class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
@@ -40,15 +38,6 @@
               >{{ isFilter ? "عرض" : "اخفاء" }} الفلاتر</span
             >
           </button>
-        </div>
-
-        <div class="col-md-4 mb-2" *ngIf="total > 0">
-          <app-pagination
-            (pageChanged)="onPageChange($event)"
-            [currentPage]="pagingFilterModel.currentPage"
-            [pageSize]="pagingFilterModel.pageSize"
-            [totalCount]="total"
-          ></app-pagination>
         </div>
 
         <div
@@ -174,7 +163,7 @@
           </div>
           <div class="col-lg-4">
             <strong class="strong">النوع:</strong>
-            {{ patientDetails?.patientGender || "---" }}
+            {{ patientDetails?.gender || "---" }}
           </div>
         </div>
 
@@ -193,9 +182,7 @@
           </div>
         </div>
 
-        <!-- بيانات الإقامة أو العيادات الخارجية -->
         <div *ngIf="patientDetails">
-          <!-- بيانات الإقامة الداخلية -->
           <div *ngIf="patientDetails?.patientStatus !== 'عيادات خارجية'">
             <hr />
             <h4 class="mb-3">🏥 بيانات الإقامة</h4>

@@ -1,4 +1,10 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { SettingService } from '../../../../../Services/HMS/setting.service';
 import { AccountTreeModel } from '../../../../../Models/HMS/AccountTree';
@@ -6,7 +12,7 @@ import { AccountTreeModel } from '../../../../../Models/HMS/AccountTree';
 @Component({
   selector: 'app-account-tree',
   templateUrl: './account-tree.component.html',
-  styleUrl: './account-tree.component.css'
+  styleUrl: './account-tree.component.css',
 })
 export class AccountTreeComponent {
   @ViewChild('deleteModal') deleteModal: HTMLElement;
@@ -22,10 +28,16 @@ export class AccountTreeComponent {
   isSearchMode = false;
   parentAccountsList: any[] = [];
   accountTypes: any[] = [];
-  currencyType: any[] = [{ currencyId: 1, nameAR: 'جنيه' }, { currencyId: 1, nameAR: 'ريال' }]
+  currencyType: any[] = [
+    { currencyId: 1, nameAR: 'جنيه' },
+    { currencyId: 1, nameAR: 'ريال' },
+  ];
   accountTreeModel: AccountTreeModel = {} as AccountTreeModel;
 
-  constructor(private modalService: NgbModal, private settingService: SettingService) { }
+  constructor(
+    private modalService: NgbModal,
+    private settingService: SettingService
+  ) {}
 
   ngOnInit(): void {
     this.loadData();
@@ -40,23 +52,28 @@ export class AccountTreeComponent {
   selectAccount(account: AccountTreeModel) {
     if (account.isDeleteAction) {
       this.openDeleteModal(account.accountId);
-      return
+      return;
     }
     this.selectedAccount.emit(account);
   }
 
   loadData() {
-    debugger;
     this.showLoader = true;
-    this.settingService.GetAccountTreeHierarchicalData(this.searchText).subscribe(data => {
-      this.showLoader = false;
-      this.isSearchMode = true;
-      this.accountTreeData = data;
-    }, (error) => {
-      this.showLoader = false;
-    }, () => {
-      this.showLoader = false;
-    });
+    this.settingService
+      .GetAccountTreeHierarchicalData(this.searchText)
+      .subscribe(
+        (data) => {
+          this.showLoader = false;
+          this.isSearchMode = true;
+          this.accountTreeData = data;
+        },
+        (error) => {
+          this.showLoader = false;
+        },
+        () => {
+          this.showLoader = false;
+        }
+      );
   }
 
   openDeleteModal(accountId: number) {
@@ -66,20 +83,22 @@ export class AccountTreeComponent {
 
   deleteAccount() {
     this.showDeleteLoader = true;
-    this.settingService.DeleteAccountTree(this.selectedAccountId).subscribe(data => {
-
-      if (data?.isSuccess) {
-        this.modalService?.dismissAll();
-        this.loadData();
+    this.settingService.DeleteAccountTree(this.selectedAccountId).subscribe(
+      (data) => {
+        if (data?.isSuccess) {
+          this.modalService?.dismissAll();
+          this.loadData();
+        } else {
+        }
+        this.showDeleteLoader = false;
+      },
+      (err) => {
+        this.showDeleteLoader = false;
+      },
+      () => {
+        this.showDeleteLoader = false;
       }
-      else {
-      }
-      this.showDeleteLoader = false;
-    }, err => {
-      this.showDeleteLoader = false;
-    }, () => {
-      this.showDeleteLoader = false;
-    });
+    );
   }
 
   dataUpdated(isUpdate: boolean) {

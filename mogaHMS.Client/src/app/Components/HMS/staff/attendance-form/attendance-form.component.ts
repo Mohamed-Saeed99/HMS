@@ -1,19 +1,29 @@
-import { Component, ElementRef, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import * as XLSX from 'xlsx';
 import * as ExcelJS from 'exceljs';
 import * as FileSaver from 'file-saver';
-import { FilterModel, PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel';
+import {
+  FilterModel,
+  PagingFilterModel,
+} from '../../../../Models/Generics/PagingFilterModel';
 import { NgbOffcanvas } from '@ng-bootstrap/ng-bootstrap';
 import { StaffService } from '../../../../Services/HMS/staff.service';
 
 @Component({
   selector: 'app-attendance-form',
   templateUrl: './attendance-form.component.html',
-  styleUrl: './attendance-form.component.css'
+  styleUrl: './attendance-form.component.css',
 })
 export class AttendanceFormComponent implements OnInit {
   @ViewChild('fileInput') fileInput: ElementRef;
-  @ViewChild('AttendanceSidePanel', { static: true }) attendanceSidePanel!: TemplateRef<any>;
+  @ViewChild('AttendanceSidePanel', { static: true })
+  attendanceSidePanel!: TemplateRef<any>;
   TitleList = ['الموارد البشرية', 'الحضور والانصراف'];
   data: any[] = [];
   headers: string[] = [];
@@ -28,23 +38,25 @@ export class AttendanceFormComponent implements OnInit {
     filterList: [],
     currentPage: 1,
     pageSize: 16,
-    searchText: ''
-  }
+    searchText: '',
+  };
 
   branchPagingFilterModel: PagingFilterModel = {
     filterList: [],
     currentPage: 1,
     pageSize: 100,
-    searchText: ''
-  }
+    searchText: '',
+  };
 
-  constructor(private offcanvasService: NgbOffcanvas, private staffService: StaffService) { }
+  constructor(
+    private offcanvasService: NgbOffcanvas,
+    private staffService: StaffService
+  ) {}
 
   ngOnInit(): void {
     this.roleName = sessionStorage.getItem('role') || '';
     this.GetAllAttendanceSalaries();
-    if (this.roleName === 'SystemAdmin')
-      this.GetAllBranches();
+    if (this.roleName === 'SystemAdmin') this.GetAllBranches();
     else {
       this.branchId = sessionStorage.getItem('branchId');
       this.selectedBranch = sessionStorage.getItem('branchName');
@@ -52,7 +64,10 @@ export class AttendanceFormComponent implements OnInit {
   }
 
   openNewSidePanel() {
-    this.offcanvasService.open(this.attendanceSidePanel, { panelClass: 'add-new-panel', position: 'end' });
+    this.offcanvasService.open(this.attendanceSidePanel, {
+      panelClass: 'add-new-panel',
+      position: 'end',
+    });
   }
 
   triggerFileInput(input: HTMLInputElement): void {
@@ -61,20 +76,23 @@ export class AttendanceFormComponent implements OnInit {
   }
 
   GetAllAttendanceSalaries() {
-    this.staffService.GetAllAttendanceSalaries(this.pagingFilterModel).subscribe(data => {
-      this.AttendanceList = data?.results ?? [];
-      this.total = data?.totalCount ?? 0;
-    });
+    this.staffService
+      .GetAllAttendanceSalaries(this.pagingFilterModel)
+      .subscribe((data) => {
+        this.AttendanceList = data?.results ?? [];
+        this.total = data?.totalCount ?? 0;
+      });
   }
 
   GetAllBranches() {
-    this.staffService.GetBranches(this.branchPagingFilterModel).subscribe(data => {
-      this.BranchData = data?.results ?? [];
-    });
+    this.staffService
+      .GetBranches(this.branchPagingFilterModel)
+      .subscribe((data) => {
+        this.BranchData = data?.results ?? [];
+      });
   }
 
   filterChecked(filters: FilterModel[]) {
-    debugger;
     this.pagingFilterModel.filterList = filters;
     this.pagingFilterModel.currentPage = 1;
     this.GetAllAttendanceSalaries();
@@ -94,14 +112,27 @@ export class AttendanceFormComponent implements OnInit {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('الحضور و الانصراف');
     worksheet.views = [{ rightToLeft: true }];
-    const headers = ['رقم البصمة', 'الاسم', 'عدد الساعات', 'ايام العمل', 'الساعات المطلوبة', 'إجمالي ساعات البصمة', 'الايام الفعلية', 'اخرى', 'ايام الجمع', 'إجمالي الأيام', 'الاضافي']; const headerRow = worksheet.addRow(headers);
+    const headers = [
+      'رقم البصمة',
+      'الاسم',
+      'عدد الساعات',
+      'ايام العمل',
+      'الساعات المطلوبة',
+      'إجمالي ساعات البصمة',
+      'الايام الفعلية',
+      'اخرى',
+      'ايام الجمع',
+      'إجمالي الأيام',
+      'الاضافي',
+    ];
+    const headerRow = worksheet.addRow(headers);
     headerRow.eachCell((cell) => {
       cell.protection = { locked: true };
       cell.font = { bold: true };
       cell.fill = {
         type: 'pattern',
         pattern: 'solid',
-        fgColor: { argb: 'FFDDDDDD' }
+        fgColor: { argb: 'FFDDDDDD' },
       };
     });
 
@@ -112,27 +143,29 @@ export class AttendanceFormComponent implements OnInit {
       }
     }
 
-    worksheet.protect('', {
-      selectLockedCells: true,
-      selectUnlockedCells: true,
-      formatCells: false,
-      formatColumns: true,
-      formatRows: false,
-      insertColumns: false,
-      insertRows: false,
-      deleteColumns: false,
-      deleteRows: true,
-      sort: false,
-      autoFilter: false,
-      pivotTables: false
-    }).then(() => {
-      workbook.xlsx.writeBuffer().then((buffer) => {
-        const blob = new Blob([buffer], {
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    worksheet
+      .protect('', {
+        selectLockedCells: true,
+        selectUnlockedCells: true,
+        formatCells: false,
+        formatColumns: true,
+        formatRows: false,
+        insertColumns: false,
+        insertRows: false,
+        deleteColumns: false,
+        deleteRows: true,
+        sort: false,
+        autoFilter: false,
+        pivotTables: false,
+      })
+      .then(() => {
+        workbook.xlsx.writeBuffer().then((buffer) => {
+          const blob = new Blob([buffer], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          });
+          FileSaver.saveAs(blob, 'الحضور_و_الانصراف.xlsx');
         });
-        FileSaver.saveAs(blob, 'الحضور_و_الانصراف.xlsx');
       });
-    });
   }
 
   onFileUpload(event: any) {
@@ -149,26 +182,28 @@ export class AttendanceFormComponent implements OnInit {
 
     if (extension === 'csv') {
       reader.onload = (e: any) => {
-        debugger;
         const csv = e.target.result;
-        const lines = csv.split('\n').map(line => line.trim()).filter(line => line);
-        const allRows = lines.map(line => line.split(','));
+        const lines = csv
+          .split('\n')
+          .map((line) => line.trim())
+          .filter((line) => line);
+        const allRows = lines.map((line) => line.split(','));
 
-        let headerRowIndex = allRows.findIndex(row =>
-          row.some(cell =>
-            typeof cell === 'string' &&
-            (cell.includes('رقم البصمة') ||
-              cell.includes('الاسم') ||
-              cell.includes('عدد الساعات') ||
-              cell.includes('ايام العمل')
-              || cell.includes('الساعات المطلوبة')
-              || cell.includes('إجمالي ساعات البصمة')
-              || cell.includes('الايام الفعلية')
-              || cell.includes('اخرى')
-              || cell.includes('ايام الجمع')
-              || cell.includes('إجمالي الأيام')
-              || cell.includes('الاضافي')
-            )
+        let headerRowIndex = allRows.findIndex((row) =>
+          row.some(
+            (cell) =>
+              typeof cell === 'string' &&
+              (cell.includes('رقم البصمة') ||
+                cell.includes('الاسم') ||
+                cell.includes('عدد الساعات') ||
+                cell.includes('ايام العمل') ||
+                cell.includes('الساعات المطلوبة') ||
+                cell.includes('إجمالي ساعات البصمة') ||
+                cell.includes('الايام الفعلية') ||
+                cell.includes('اخرى') ||
+                cell.includes('ايام الجمع') ||
+                cell.includes('إجمالي الأيام') ||
+                cell.includes('الاضافي'))
           )
         );
         if (headerRowIndex === -1) headerRowIndex = 0;
@@ -183,24 +218,19 @@ export class AttendanceFormComponent implements OnInit {
         });
         this.headers.push('الفرع');
         this.headers.push('التاريخ');
-        this.data = allRows.slice(headerRowIndex + 1).map(row => {
+        this.data = allRows.slice(headerRowIndex + 1).map((row) => {
           const obj: any = {};
           this.headers.forEach((header, index) => {
-            if (header === 'الفرع')
-              obj[header] = this.selectedBranch;
-            else
-              obj[header] = row[index]?.trim() ?? '';
+            if (header === 'الفرع') obj[header] = this.selectedBranch;
+            else obj[header] = row[index]?.trim() ?? '';
           });
           return obj;
         });
       };
       reader.readAsText(file);
       this.openNewSidePanel();
-    }
-
-    else if (extension === 'xlsx' || extension === 'xls') {
+    } else if (extension === 'xlsx' || extension === 'xls') {
       reader.onload = (e: any) => {
-        debugger;
         const binary = new Uint8Array(e.target.result);
         const workbook = XLSX.read(binary, { type: 'array' });
 
@@ -211,23 +241,23 @@ export class AttendanceFormComponent implements OnInit {
           defval: '',
         });
 
-        const rows = rawData.filter(row => row.some(cell => cell !== ''));
+        const rows = rawData.filter((row) => row.some((cell) => cell !== ''));
 
-        let headerRowIndex = rows.findIndex(row =>
-          row.some(cell =>
-            typeof cell === 'string' &&
-            (cell.includes('رقم البصمة') ||
-              cell.includes('الاسم') ||
-              cell.includes('عدد الساعات') ||
-              cell.includes('ايام العمل')
-              || cell.includes('الساعات المطلوبة')
-              || cell.includes('إجمالي ساعات البصمة')
-              || cell.includes('الايام الفعلية')
-              || cell.includes('اخرى')
-              || cell.includes('ايام الجمع')
-              || cell.includes('إجمالي الأيام')
-              || cell.includes('الاضافي')
-            )
+        let headerRowIndex = rows.findIndex((row) =>
+          row.some(
+            (cell) =>
+              typeof cell === 'string' &&
+              (cell.includes('رقم البصمة') ||
+                cell.includes('الاسم') ||
+                cell.includes('عدد الساعات') ||
+                cell.includes('ايام العمل') ||
+                cell.includes('الساعات المطلوبة') ||
+                cell.includes('إجمالي ساعات البصمة') ||
+                cell.includes('الايام الفعلية') ||
+                cell.includes('اخرى') ||
+                cell.includes('ايام الجمع') ||
+                cell.includes('إجمالي الأيام') ||
+                cell.includes('الاضافي'))
           )
         );
         if (headerRowIndex === -1) headerRowIndex = 0;
@@ -244,28 +274,24 @@ export class AttendanceFormComponent implements OnInit {
         this.headers.push('الفرع');
         this.headers.push('التاريخ');
 
-        this.data = rows.slice(headerRowIndex + 1).map(row => {
+        this.data = rows.slice(headerRowIndex + 1).map((row) => {
           const obj: any = {};
           this.headers.forEach((header: string, index: number) => {
-            if (header === 'الفرع')
-              obj[header] = this.selectedBranch;
-            else
-              obj[header] = row[index] ?? '';
+            if (header === 'الفرع') obj[header] = this.selectedBranch;
+            else obj[header] = row[index] ?? '';
           });
           return obj;
         });
       };
       reader.readAsArrayBuffer(file);
       this.openNewSidePanel();
-    }
-
-    else {
+    } else {
       alert('صيغة غير مدعومة. الرجاء اختيار ملف بصيغة CSV أو XLSX.');
     }
   }
 
   SaveAttendanceFile() {
-    const mappedData = this.data.map(row => this.mapArabicToEnglish(row));
+    const mappedData = this.data.map((row) => this.mapArabicToEnglish(row));
     if (mappedData.length == 0) {
       alert('برجاء إدخال ملف يحتوي على بيانات');
       return;
@@ -276,19 +302,32 @@ export class AttendanceFormComponent implements OnInit {
       return;
     }
 
-    if (mappedData.some(item => item.staffId == null || item.name == null || item.workHours == null ||
-      item.workDays == null || item.requiredHours == null || item.totalFingerprintHours == null || item.sickDays == null || item.otherDays == null
-      || item.fridays == null || item.totalDays == null || item.overtime == null)) {
+    if (
+      mappedData.some(
+        (item) =>
+          item.staffId == null ||
+          item.name == null ||
+          item.workHours == null ||
+          item.workDays == null ||
+          item.requiredHours == null ||
+          item.totalFingerprintHours == null ||
+          item.sickDays == null ||
+          item.otherDays == null ||
+          item.fridays == null ||
+          item.totalDays == null ||
+          item.overtime == null
+      )
+    ) {
       alert('برجاء إدخال ملف صالح ,قم بتحميل القالب وملئه ببيانات صالحة');
       return;
     }
 
-    if (mappedData.some(item => item.date == '')) {
+    if (mappedData.some((item) => item.date == '')) {
       alert('برجاء إدخال التاريخ لكل صف');
       return;
     }
 
-    this.staffService.AddAttendaceSalaries(mappedData).subscribe(data => {
+    this.staffService.AddAttendaceSalaries(mappedData).subscribe((data) => {
       this.GetAllAttendanceSalaries();
       if (this.roleName === 'SystemAdmin') {
         this.selectedBranch = 'اختر فرع';
@@ -301,19 +340,19 @@ export class AttendanceFormComponent implements OnInit {
   mapArabicToEnglish(row: any): any {
     return {
       Id: 0,
-      staffId: row["رقم البصمة"],
-      name: row["الاسم"],
-      workHours: row["عدد الساعات"],
-      workDays: row["ايام العمل"],
-      requiredHours: row["الساعات المطلوبة"],
-      totalFingerprintHours: row["إجمالي ساعات البصمة"],
-      sickDays: row["الايام الفعلية"],
-      otherDays: row["اخرى"],
-      fridays: row["ايام الجمع"],
-      totalDays: row["إجمالي الأيام"],
-      overtime: row["الاضافي"],
-      date: row["التاريخ"],
-      branchId: this.branchId || 0
+      staffId: row['رقم البصمة'],
+      name: row['الاسم'],
+      workHours: row['عدد الساعات'],
+      workDays: row['ايام العمل'],
+      requiredHours: row['الساعات المطلوبة'],
+      totalFingerprintHours: row['إجمالي ساعات البصمة'],
+      sickDays: row['الايام الفعلية'],
+      otherDays: row['اخرى'],
+      fridays: row['ايام الجمع'],
+      totalDays: row['إجمالي الأيام'],
+      overtime: row['الاضافي'],
+      date: row['التاريخ'],
+      branchId: this.branchId || 0,
     };
   }
 }

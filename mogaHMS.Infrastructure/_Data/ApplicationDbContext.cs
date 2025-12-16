@@ -24,6 +24,9 @@ public class ApplicationDbContext
     public DbSet<AdmissionCharge> AdmissionCharges => Set<AdmissionCharge>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<Bed> Beds => Set<Bed>();
+    public DbSet<Shift> Shifts => Set<Shift>();
+    public DbSet<ShiftMedicalService> ShiftMedicalServices => Set<ShiftMedicalService>();
+
     public DbSet<CostCenterTree> CostCenterTree => Set<CostCenterTree>();
     public DbSet<Department> Departments => Set<Department>();
     public DbSet<Doctor> Doctors => Set<Doctor>();

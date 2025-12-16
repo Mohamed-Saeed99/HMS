@@ -48,7 +48,7 @@
                 <th>الحالة</th>
               </tr>
             </thead>
-            <!-- <tbody>
+            <tbody>
               <tr
                 *ngFor="let admission of admissions"
                 (click)="openPatientDetails(admission)"
@@ -62,11 +62,11 @@
                   <p
                     class="text-white status-pill ng-star-inserted"
                     [ngStyle]="{
-                      backgroundColor: getStatusColor(admission.patientStatus),
+                      backgroundColor: getStatusColor(admission.status),
                       width: 'fit-content'
                     }"
                   >
-                    {{ mapStatusToArabic(admission.patientStatus) }}
+                    {{ mapStatusToArabic(admission.status) }}
                   </p>
                 </td>
               </tr>
@@ -76,7 +76,7 @@
                   لا يوجد بيانات
                 </td>
               </tr>
-            </tbody> -->
+            </tbody>
           </table>
         </div>
 
@@ -87,8 +87,8 @@
           <div class="col-md-4 mb-2" *ngIf="totalRecords > 0">
             <app-pagination
               (pageChanged)="changePage($event)"
-              [currentPage]="pagingFilter.currentPage"
-              [pageSize]="pagingFilter.pageSize"
+              [currentPage]="pagingFilterModel.currentPage"
+              [pageSize]="pagingFilterModel.pageSize"
               [totalCount]="totalRecords"
             ></app-pagination>
           </div>
@@ -210,10 +210,7 @@
                 تاريخ الميلاد مطلوب
               </div>
             </div>
-          </div>
 
-          <div class="row">
-            <!-- الرقم القومي -->
             <div class="col-lg-3 mb-3">
               <label class="form-label"
                 >الرقم القومي<span class="text-danger">*</span></label
@@ -261,7 +258,10 @@
                 العنوان مطلوب
               </div>
             </div>
+          </div>
+          <h4 class="mt-4">🏥 بيانات الاقامة</h4>
 
+          <div class="row">
             <!-- القسم -->
             <div class="col-lg-3 mb-3">
               <label class="form-label"
@@ -286,23 +286,6 @@
                 القسم مطلوب
               </div>
             </div>
-
-            <!-- الدكتور -->
-            <div class="col-lg-3 mb-3">
-              <label class="form-label">الدكتور</label>
-              <select
-                formControlName="doctorId"
-                class="form-select shadow-none"
-              >
-                <option value="" disabled selected>اختر الدكتور</option>
-                <option *ngFor="let doctor of doctors" [value]="doctor.id">
-                  {{ doctor.fullName }}
-                </option>
-              </select>
-            </div>
-          </div>
-
-          <div class="row">
             <!-- الغرفة -->
             <div class="col-lg-3 mb-3">
               <label class="form-label">الغرفة</label>
@@ -362,37 +345,10 @@
                 </option>
               </select>
             </div>
-
-            <div class="col-lg-3 mb-3">
-              <label class="form-label">
-                حالة المريض <span class="text-danger">*</span>
-              </label>
-              <select
-                formControlName="patientStatus"
-                class="form-select shadow-none"
-              >
-                <option
-                  *ngFor="let st of admissionStatusList"
-                  [value]="st.value"
-                >
-                  {{ st.label }}
-                </option>
-              </select>
-
-              <div
-                *ngIf="
-                  admissionForm.get('patientStatus')?.invalid &&
-                  admissionForm.get('patientStatus')?.touched
-                "
-                class="text-danger"
-              >
-                الحالة مطلوبة
-              </div>
-            </div>
           </div>
 
           <!-- بيانات المرافق -->
-          <h5 class="mt-4">👨‍👩‍👧 بيانات المرافق</h5>
+          <h4 class="mt-4">👨‍👩‍👧 بيانات المرافق</h4>
           <div class="row">
             <div class="col-lg-4 mb-3">
               <label class="form-label">إسم المرافق</label>
@@ -453,8 +409,6 @@
   </div>
 </div>
 
-<!-- details-modal -->
-
 <!-- تفاصيل المريض Modal -->
 <div
   class="modal fade"
@@ -474,67 +428,187 @@
       </div>
       <div class="modal-body p-4">
         <h4 class="mb-3">👤 بيانات المريض</h4>
+
         <div class="row mb-3">
           <div class="col-lg-4">
             <strong>الاسم:</strong> {{ patientDetails?.patientName || "---" }}
           </div>
           <div class="col-lg-4">
-            <strong>الرقم الطبي:</strong> {{ patientDetails?.id || "---" }}
-          </div>
-          <div class="col-lg-4">
-            <strong>النوع:</strong> {{ patientDetails?.patientGender || "---" }}
-          </div>
-        </div>
-
-        <div class="row mb-3">
-          <div class="col-lg-4">
-            <strong>تاريخ الميلاد:</strong>
-            {{ patientDetails?.patientBirthDate | date }}
+            <strong>رقم الهوية:</strong>
+            {{ patientDetails?.patientNationalId || "---" }}
           </div>
           <div class="col-lg-4">
             <strong>الهاتف:</strong> {{ patientDetails?.patientPhone || "---" }}
           </div>
+        </div>
+
+        <hr />
+        <h4 class="mb-3">🏥 بيانات الإقامة</h4>
+
+        <div class="row mb-3">
           <div class="col-lg-4">
-            <strong>العنوان:</strong>
-            {{ patientDetails?.patientAddress || "---" }}
+            <strong>تاريخ الدخول:</strong>
+            {{ patientDetails?.admissionDate | date : "yyyy/MM/dd HH:mm" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>تاريخ الخروج:</strong>
+            {{
+              patientDetails?.dischargeDate
+                ? (patientDetails.dischargeDate | date : "yyyy/MM/dd HH:mm")
+                : "— لم يتم الخروج بعد —"
+            }}
+          </div>
+          <div class="col-lg-4">
+            <strong>الحالة:</strong>
+            <span
+              class="badge"
+              [ngClass]="getStatusClass(patientDetails?.status)"
+            >
+              {{ getStatusLabel(patientDetails?.status) }}
+            </span>
           </div>
         </div>
 
-        <!-- بيانات إضافية -->
-        <hr />
-        <h4 class="mb-3">📋 بيانات إضافية</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>نوع الدخول:</strong> {{ patientDetails?.admissionType }}
+          </div>
+          <div class="col-lg-4">
+            <strong>التشخيص المبدئي:</strong>
+            {{ patientDetails?.initialDiagnosis }}
+          </div>
+          <div class="col-lg-4">
+            <strong>الحالة الصحية:</strong> {{ patientDetails?.healthStatus }}
+          </div>
+        </div>
+
         <div class="row mb-3">
           <div class="col-lg-12">
-            <strong>تاريخ التسجيل:</strong>
-            {{ patientDetails?.createdOn | date }}
+            <strong>ملاحظات:</strong> {{ patientDetails?.notes || "—" }}
           </div>
         </div>
+        <hr />
+        <h4 class="mb-3">🧑‍⚕️ الطبيب والقسم</h4>
+
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>الطبيب المعالج:</strong>
+            {{ patientDetails?.doctorName || "—" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>القسم:</strong> {{ patientDetails?.departmentName || "—" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>طريقة الدفع:</strong> {{ patientDetails?.paymentMethod }}
+          </div>
+        </div>
+
+        <hr />
+        <h4 class="mb-3">🛏️ بيانات الغرفة</h4>
+
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>رقم الغرفة:</strong> {{ patientDetails?.roomNumber || "—" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>رقم السرير:</strong> {{ patientDetails?.bedNumber || "—" }}
+          </div>
+        </div>
+
+        <hr />
+        <h4 class="mb-3">👥 بيانات المرافق</h4>
+
+        <div *ngIf="patientDetails?.hasCompanion; else noCompanion">
+          <div class="row mb-3">
+            <div class="col-lg-4">
+              <strong>الاسم:</strong> {{ patientDetails?.companionName }}
+            </div>
+            <div class="col-lg-4">
+              <strong>الهاتف:</strong> {{ patientDetails?.companionPhone }}
+            </div>
+            <div class="col-lg-4">
+              <strong>الرقم القومي:</strong>
+              {{ patientDetails?.companionNationalId }}
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noCompanion>
+          <p class="text-muted">لا يوجد مرافق</p>
+        </ng-template>
+
+        <hr />
+        <h4 class="mb-3">💰 الخدمات والتكاليف</h4>
+
+        <table class="table table-bordered table-sm">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>الخدمة</th>
+              <th>الطبيب</th>
+              <th>التكلفة</th>
+              <th>التاريخ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of patientDetails?.charges; let i = index">
+              <td>{{ i + 1 }}</td>
+              <td>{{ c.medicalServiceName || c.description }}</td>
+              <td>{{ c.doctorName || "—" }}</td>
+              <td>{{ c.price | number }} ج</td>
+              <td>{{ c.createdOn | date : "yyyy/MM/dd HH:mm" }}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="text-end mt-2">
+          <strong>إجمالي التكلفة:</strong>
+          {{ patientDetails?.totalPrice | number }} ج
+        </div>
       </div>
-      <div class="modal-footer">
-        <!-- <button
-          type="button"
-          class="btn btn-outline-success"
-          (click)="openStatusUpdateModal(patientDetails)"
-        >
-          تحديث الحالة
-        </button> -->
+      <div class="modal-footer row justify-content-center">
         <button
-          type="button"
-          class="btn btn-outline-primary"
-          (click)="editAdmission(patientDetails)"
+          *ngIf="!patientDetails?.doctorId"
+          class="btn col-lg-3 btn-outline-primary"
+          data-bs-toggle="modal"
+          data-bs-target="#assignDoctorModal"
+          data-bs-dismiss="modal"
         >
-          تعديل
+          <i class="fa fa-user-doctor me-1"></i>
+          تعيين طبيب
         </button>
 
         <button
-          type="button"
-          class="btn btn-outline-danger"
-          (click)="deleteAdmission(patientDetails.id)"
+          *ngIf="canEditAdmission()"
+          class="btn col-lg-3 btn-outline-success"
+          data-bs-toggle="modal"
+          data-bs-target="#addServiceModal"
+          data-bs-dismiss="modal"
         >
-          حذف
+          <i class="fa fa-plus me-1"></i>
+          إضافة خدمة
         </button>
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          إغلاق
+
+        <button
+          *ngIf="canEditAdmission()"
+          class="btn col-lg-3 btn-outline-warning"
+          data-bs-toggle="modal"
+          data-bs-target="#updateStatusModal"
+          data-bs-dismiss="modal"
+        >
+          <i class="fa fa-rotate me-1"></i>
+          تحديث الحالة
+        </button>
+
+        <button
+          *ngIf="canEditAdmission()"
+          class="btn col-lg-3 btn-outline-danger"
+          data-bs-toggle="modal"
+          data-bs-target="#dischargeModal"
+          data-bs-dismiss="modal"
+        >
+          <i class="fa fa-right-from-bracket me-1"></i>
+          خروج الحالة
         </button>
       </div>
     </div>
@@ -741,20 +815,6 @@
                 القسم مطلوب
               </div>
             </div>
-
-            <!-- الدكتور -->
-            <div class="col-lg-3 mb-3">
-              <label class="form-label">الدكتور</label>
-              <select
-                formControlName="doctorId"
-                class="form-select shadow-none"
-              >
-                <option value="" disabled selected>اختر الدكتور</option>
-                <option *ngFor="let doctor of doctors" [value]="doctor.id">
-                  {{ doctor.fullName }}
-                </option>
-              </select>
-            </div>
           </div>
 
           <div class="row">
@@ -863,3 +923,201 @@
   </div>
 </div>
 <p-toast></p-toast>
+
+<div
+  class="modal fade"
+  id="assignDoctorModal"
+  tabindex="-1"
+  aria-labelledby="assignDoctorModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="assignDoctorModalLabel">تعيين طبيب</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <form
+          [formGroup]="assignDoctorForm"
+          class="form p-2"
+          (ngSubmit)="assignDoctor()"
+        >
+          <div class="form-group">
+            <label class="form-label">اختر الطبيب</label>
+            <select class="form-select" formControlName="doctorId">
+              <option [value]="null" disabled>اختر الطبيب</option>
+              <option *ngFor="let d of doctors" [value]="d.id">
+                {{ d.fullName }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer row">
+        <div class="col-lg-6" (click)="assignDoctor()">
+          <button class="btn-blue col-12">تعيين</button>
+        </div>
+        <div class="col-lg-6">
+          <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="addServiceModal"
+  tabindex="-1"
+  aria-labelledby="addServiceModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addServiceModalLabel">إضافة خدمة طبية</h5>
+      </div>
+
+      <div class="modal-body">
+        <form
+          [formGroup]="addServiceToAddmisssionForm"
+          class="form p-2"
+          (ngSubmit)="addService()"
+        >
+          <div class="form-group mt-3">
+            <label class="form-label">الخدمة الطبية</label>
+            <select class="form-select" formControlName="medicalServiceId">
+              <option [value]="null" disabled>اختر الخدمة الطبية</option>
+              <option *ngFor="let m of medicalServices" [value]="m.id">
+                {{ m.name }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group mt-3">
+            <label class="form-label">الطبيب</label>
+
+            <select class="form-select" formControlName="doctorId">
+              <option [value]="null" disabled>اختر الطبيب</option>
+              <option *ngFor="let d of doctors" [value]="d.id">
+                {{ d.fullName }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer row">
+        <div class="col-lg-6" (click)="addService()">
+          <button class="btn-blue">اضافة</button>
+        </div>
+        <div class="col-lg-6">
+          <button class="btn-red" data-bs-dismiss="modal">خروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="updateStatusModal"
+  tabindex="-1"
+  aria-labelledby="updateStatusModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="updateStatusModalLabel">تحديث الحالة</h5>
+      </div>
+
+      <div class="modal-body">
+        <form
+          [formGroup]="updateStatusForm"
+          class="form p-2"
+          (ngSubmit)="addStatus()"
+        >
+          <div class="form-group mt-3">
+            <label class="form-label">الحالة الحالية</label>
+            <select class="form-select" formControlName="status">
+              <option [ngValue]="null" disabled>اختر الحالة الحالية</option>
+
+              <option value="Admitted">منوّم</option>
+              <option value="UnderTreatment">تحت العلاج</option>
+              <option value="InSurgery">داخل العمليات</option>
+              <option value="InICU">في العناية المركزة</option>
+              <option value="Transferred">تم النقل</option>
+              <option value="LAMA">خروج رغمًا عن الطبيب</option>
+            </select>
+          </div>
+
+          <div class="form-group mt-3">
+            <label class="form-label">ملاحظات</label>
+            <input
+              type="text"
+              class="form-control shadow-none"
+              formControlName="notes"
+            />
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer row">
+        <div class="col-lg-6" (click)="addStatus()">
+          <button class="btn-blue">اضافة</button>
+        </div>
+        <div class="col-lg-6">
+          <button class="btn-red" data-bs-dismiss="modal">خروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="dischargeModal"
+  tabindex="-1"
+  aria-labelledby="dischargeModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="dischargeModalLabel">خروج الحالة</h5>
+      </div>
+
+      <div class="modal-body">
+        <form
+          [formGroup]="dischargeForm"
+          class="form p-2"
+          (ngSubmit)="addDischarge()"
+        >
+          <div class="form-group mt-3">
+            <label class="form-label">ملاحظات</label>
+            <input
+              type="text"
+              class="form-control shadow-none"
+              formControlName="dischargeSummary"
+            />
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer row">
+        <div class="col-lg-6" (click)="addDischarge()">
+          <button class="btn-blue">اضافة</button>
+        </div>
+        <div class="col-lg-6">
+          <button class="btn-red" data-bs-dismiss="modal">خروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

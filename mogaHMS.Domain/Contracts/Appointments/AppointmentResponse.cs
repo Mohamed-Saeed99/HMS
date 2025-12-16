@@ -11,6 +11,7 @@ namespace mogaHMS.Domain.Contracts.Appointments
         public int Id { get; set; }
         public DateTime? AppointmentDate { get; set; }
         public string AppointmentTime { get; set; } = string.Empty;
+        public int AppointmentNumber { get; set; }
         public string Type { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public string? Reason { get; set; }
@@ -21,7 +22,7 @@ namespace mogaHMS.Domain.Contracts.Appointments
         public int? DoctorId { get; set; }
         public string? DoctorName { get; set; } = string.Empty;
         public string MedicalServiceName { get; set; } = default!;
-        public decimal MedicalServicePrice { get; set; }
+        public decimal? MedicalServicePrice { get; set; }
         public DateTime? CheckInTime { get; set; }
         public DateTime? StartTime { get; set; }
         public DateTime? EndTime { get; set; }

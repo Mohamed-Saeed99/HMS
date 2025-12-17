@@ -147,7 +147,7 @@ public class LabService : ILabOrderService
         }
     }
 
-    public async Task<ApiResponse<string>> UpdateStatusAsync( int id, LabStatus status,CancellationToken cancellationToken)
+    public async Task<ApiResponse<string>> CheckInAsync(int id, CancellationToken cancellationToken)
     {
         var order = await _unitOfWork.Repository<LabOrder>()
             .GetByIdAsync(id, cancellationToken);
@@ -155,8 +155,30 @@ public class LabService : ILabOrderService
         if (order == null)
             return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-        order.Status = status;
+        if (order.Status != LabStatus.Pending)
+            return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
 
+        order.Status = LabStatus.CheckedIn;
+        order.CheckInTime = DateTime.UtcNow;
+
+        _unitOfWork.Repository<LabOrder>().Update(order);
+        await _unitOfWork.CompleteAsync(cancellationToken);
+
+        return ApiResponse<string>.Success(AppErrors.StatusChangedSuccess);
+    }
+
+    public async Task<ApiResponse<string>> AnalyseOrderAsync(int id, CancellationToken cancellationToken)
+    {
+        var order = await _unitOfWork.Repository<LabOrder>()
+            .GetByIdAsync(id, cancellationToken);
+
+        if (order == null)
+            return ApiResponse<string>.Failure(AppErrors.NotFound);
+        if (order.Status != LabStatus.CheckedIn)
+            return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
+
+
+        order.Status = LabStatus.AnalysisSamples;
         _unitOfWork.Repository<LabOrder>().Update(order);
         await _unitOfWork.CompleteAsync(cancellationToken);
 
@@ -181,21 +203,82 @@ public class LabService : ILabOrderService
         return ApiResponse<string>.Success(AppErrors.StatusChangedSuccess);
     }
 
-    public async Task<ApiResponse<string>> CompleteAsync(int id,CancellationToken cancellationToken)
+    public async Task<ApiResponse<string>> AddOrUpdateResultAsync(AddLabResultRequest request,int performedById, CancellationToken cancellationToken)
     {
         var order = await _unitOfWork.Repository<LabOrder>()
-            .GetByIdAsync(id, cancellationToken);
+            .GetEntityWithSpecAsync(
+                new LabOrderSpecification(request.LabOrderId),
+                cancellationToken);
 
         if (order == null)
             return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-        if (!order.Results.Any())
+        if (order.Status == LabStatus.Cancelled || order.Status == LabStatus.Completed)
+            return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
+
+        var detailExists = order.MedicalServiceDetails
+            .Any(d => d.Id == request.MedicalServiceDetailId);
+
+        if (!detailExists)
             return ApiResponse<string>.Failure(
-                AppErrors.TransactionFailed,
-                "لا يمكن إنهاء الطلب بدون نتائج");
+                AppErrors.InvalidInput,
+                "الخدمة غير موجودة ضمن الطلب");
+
+        var existingResult = order.Results
+            .FirstOrDefault(r => r.MedicalServiceDetailId == request.MedicalServiceDetailId);
+
+        if (existingResult == null)
+        {
+            existingResult = new LabResult
+            {
+                LabOrderId = order.Id,
+                MedicalServiceDetailId = request.MedicalServiceDetailId,
+                PerformedById = performedById
+            };
+
+            await _unitOfWork.Repository<LabResult>()
+                .AddAsync(existingResult, cancellationToken);
+        }
+
+        existingResult.ResultValue = request.ResultValue;
+        existingResult.Unit = request.Unit;
+        existingResult.ReferenceRange = request.ReferenceRange;
+        existingResult.IsAbnormal = request.IsAbnormal;
+        existingResult.ResultDate = DateTime.UtcNow;
+
+        order.Status = LabStatus.Completed;
+
+        await _unitOfWork.CompleteAsync(cancellationToken);
+
+        return ApiResponse<string>.Success(AppErrors.Success , "تم حفظ النتيجة بنجاح");
+    }
+
+
+    public async Task<ApiResponse<string>> CompleteAsync(
+        int labOrderId,
+        CancellationToken cancellationToken)
+    {
+        var order = await _unitOfWork.Repository<LabOrder>()
+            .GetEntityWithSpecAsync(
+                new LabOrderSpecification(labOrderId),
+                cancellationToken);
+
+        if (order == null)
+            return ApiResponse<string>.Failure(AppErrors.NotFound);
 
         if (order.Status == LabStatus.Cancelled)
             return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
+
+        var requiredCount = order.MedicalServiceDetails.Count;
+        var resultCount = order.Results
+            .Select(r => r.MedicalServiceDetailId)
+            .Distinct()
+            .Count();
+
+        if (requiredCount == 0 || resultCount < requiredCount)
+            return ApiResponse<string>.Failure(
+                AppErrors.TransactionFailed,
+                "لم يتم إدخال نتائج جميع التحاليل");
 
         order.Status = LabStatus.Completed;
         order.EndTime = DateTime.UtcNow;
@@ -205,6 +288,7 @@ public class LabService : ILabOrderService
 
         return ApiResponse<string>.Success(AppErrors.StatusChangedSuccess);
     }
+
 
     public async Task<ApiResponse<PagedResponse<LabOrderResponse>>> GetAllAsync(SearchRequest request, CancellationToken cancellationToken = default)
     {
@@ -243,6 +327,12 @@ public class LabService : ILabOrderService
 
             PatientName = o.Patient.FullName,
             PatientPhone = o.Patient.Phone,
+            Services = o.MedicalServiceDetails.Select(d => new LabOrderServiceDto
+            {
+                MedicalServiceDetailId = d.Id,
+                MedicalServiceId = d.MedicalServiceId,
+                ServiceName = d.MedicalService.Name
+            }).ToList(),
 
             Status = o.Status.GetArabicValue(),
 

@@ -20,6 +20,7 @@ namespace mogaHMS.Domain.Contracts.Labs
 
         public PaymentMethodType? PaymentMethod { get; set; }
         public BillingStatus BillingStatus { get; set; }
+        public List<LabOrderServiceDto> Services { get; set; } = new();
 
         public DateTime CreatedOn { get; set; }
     }

@@ -10,8 +10,12 @@ namespace mogaHMS.Domain.Interfaces.Labs
 
         Task<ApiResponse<LabOrderResponse>> CreateAsync(CreateLabOrderRequest request, CancellationToken cancellationToken);
 
-        Task<ApiResponse<string>> UpdateStatusAsync(int id, LabStatus status, CancellationToken cancellationToken);
+        Task<ApiResponse<string>> CheckInAsync(int id, CancellationToken cancellationToken);
+        Task<ApiResponse<string>> AnalyseOrderAsync(int id, CancellationToken cancellationToken);
+
         Task<ApiResponse<string>> CancelAsync(int id, string? reason, CancellationToken cancellationToken);
+        Task<ApiResponse<string>> AddOrUpdateResultAsync(AddLabResultRequest? request, int performedById , CancellationToken cancellationToken);
+
         Task<ApiResponse<string>> CompleteAsync(int id, CancellationToken cancellationToken);
     }
 }

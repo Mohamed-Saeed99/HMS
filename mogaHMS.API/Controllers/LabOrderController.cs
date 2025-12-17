@@ -53,15 +53,23 @@ public class LabOrderController : ControllerBase
     // =========================
     // Update Status
     // =========================
-    [HttpPut("{id:int}/status")]
+    [HttpPut("{id:int}/check-in")]
     public async Task<IActionResult> UpdateStatus(
         int id,
-        [FromBody] UpdateLabStatusRequest request,
         CancellationToken cancellationToken)
     {
-        return Ok(await _service.UpdateStatusAsync(
+        return Ok(await _service.CheckInAsync(
             id,
-            request.Status,
+            cancellationToken));
+    }
+
+    [HttpPut("{id:int}/analyse")]
+    public async Task<IActionResult> AnalyseOrderAsync(
+    int id,
+    CancellationToken cancellationToken)
+    {
+        return Ok(await _service.AnalyseOrderAsync(
+            id,
             cancellationToken));
     }
 
@@ -79,6 +87,22 @@ public class LabOrderController : ControllerBase
             request.CancellationReason,
             cancellationToken));
     }
+
+    // =========================
+    // Add / Update Lab Result
+    // =========================
+    [HttpPost("{id:int}/results")]
+    public async Task<IActionResult> AddResult(
+        int id,
+        [FromBody] AddLabResultRequest request,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _service.AddOrUpdateResultAsync(
+            request,
+            id,
+            cancellationToken));
+    }
+
 
     // =========================
     // Complete Order

@@ -1,1 +1,145 @@
-<p>list works!</p>
+<main id="list-radiology" @fadeIn>
+  <!-- <p-toast position="top-left"></p-toast> -->
+  <div class="container-fluid">
+    <!-- <app-breadcrumb [TitleList]="TitleList"></app-breadcrumb> -->
+    <!-- <div class="row mt-4 mb-3">
+      <div class="col-lg-2" *ngFor="let status of emergencyStatus">
+        <div
+          class="card text-white p-3 text-center"
+          [ngStyle]="{ 'background-image': status.color }"
+          style="cursor: pointer"
+        >
+          <h4>{{ status.name }}</h4>
+          <p class="mt-0">{{ status.count }}</p>
+
+          <div
+            class="percentage d-flex align-items-center justify-content-center gap-1"
+          >
+            <p class="m-0">—</p>
+          </div>
+        </div>
+      </div>
+    </div> -->
+
+    <div class="table-card border radius-10 overflow-hidden shadow-sm">
+      <div
+        class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+      >
+        <div class="col-md-8 mb-2">
+          <div class="d-flex align-items-center gap-2 btn-parent">
+            <button
+              class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+              routerLink="/hms/lab/add-lab-order"
+            >
+              <i class="fas fa-plus-circle"></i>
+              <span>إضافة حجز</span>
+            </button>
+            <button
+              class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+              (click)="isFilter = !isFilter"
+              [attr.aria-expanded]="!isFilter"
+            >
+              <i class="uil uil-filter"></i>
+              <span class="navbar-brand m-0"
+                >{{ isFilter ? "عرض" : "اخفاء" }} الفلاتر</span
+              >
+            </button>
+          </div>
+        </div>
+        <!-- <div class="col-md-4 mb-2" *ngIf="total > 0">
+          <app-pagination
+            (pageChanged)="onPageChange($event)"
+            [currentPage]="pagingFilterModel.currentPage"
+            [pageSize]="pagingFilterModel.pageSize"
+            [totalCount]="total"
+          ></app-pagination>
+        </div> -->
+        <!-- <div
+          class="col-md-12 mt-3"
+          #collapse="ngbCollapse"
+          [(ngbCollapse)]="isFilter"
+        >
+          <div class="d-flex align-items-center">
+            <ng-container>
+              <app-filters
+                [filterData]="AppointmentTypes"
+                [filterPlaceholder]="'النوع'"
+                [searchPlaceholder]="'أدخل إسم المريض أو رقم الهاتف ...'"
+                [categoryName]="'Type'"
+                (filterChanged)="filterChecked($event)"
+              ></app-filters>
+            </ng-container>
+          </div>
+        </div> -->
+      </div>
+      <div class="p-3 bg-white">
+        <div class="table-responsive shadow-sm radius-10">
+          <table
+            class="table table-card-table table-borderless table-hover bg-transparent m-0"
+          >
+            <thead>
+              <tr>
+                <th>رقم الحالة</th>
+                <th>اسم المريض</th>
+                <th>وقت الوصول</th>
+                <th>نوع التحليل</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+
+            <tbody *ngIf="radiologyOrders">
+              <tr
+                *ngFor="let order of radiologyOrders"
+                (click)="openOrderDetails(order.id)"
+              >
+                <td class="fw-bold">
+                  {{ order.labNumber }}
+                </td>
+
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="avatar-circle">
+                      {{ order.patientName?.charAt(0) }}
+                    </div>
+                    <span class="fw-bold">{{ order.patientName }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  {{ order.createdOn | date : "shortTime" }}
+                </td>
+
+                <td>
+                  {{ order.services[0]?.serviceName || "غير محدد" }}
+                </td>
+                <td>
+                  {{ order.status || "غير محدد" }}
+                </td>
+              </tr>
+            </tbody>
+            <tbody *ngIf="radiologyOrders?.length == 0">
+              <tr>
+                <td colspan="6" class="text-center">
+                  لا يوجد حالات طوارئ حاليًا
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div
+          class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+        >
+          <div class="col-md-8 mb-2"></div>
+          <div class="col-md-4 mb-2" *ngIf="total > 0">
+            <app-pagination
+              (pageChanged)="onPageChange($event)"
+              [currentPage]="pagingFilterModel.currentPage"
+              [pageSize]="pagingFilterModel.pageSize"
+              [totalCount]="total"
+            ></app-pagination>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

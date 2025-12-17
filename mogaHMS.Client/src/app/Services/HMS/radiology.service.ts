@@ -10,10 +10,10 @@ export class RadiologyService {
 
   constructor(private http: HttpClient) {}
 
-  getLabOrders() {
+  getRadiologyOrders() {
     return this.http.get(`${this.baseUrl}radiology`);
   }
-  getLabOrderById(id: number) {
+  getRadiologyOrderById(id: number) {
     return this.http.get(`${this.baseUrl}radiology/${id}`);
   }
   checkIn(id: number) {

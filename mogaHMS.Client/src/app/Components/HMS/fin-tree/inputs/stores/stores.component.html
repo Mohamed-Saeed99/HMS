@@ -193,23 +193,23 @@
         <form [formGroup]="accountForm" (ngSubmit)="addStore()">
           <div class="row">
             <div class="col-md-12 mb-2">
-              <label for="code" class="form-label">تكويد الحسابات</label>
-              <input
-                type="text"
-                class="form-control shadow-none"
-                formControlName="code"
-                id="code"
-                placeholder="تكويد الحسابات"
-              />
+              <label class="form-label" for="name">اسم الحساب</label>
+              <ng-select
+                formControlName="accountId"
+                [items]="accounts"
+                bindLabel="nameAR"
+                bindValue="id"
+                placeholder="أدخل اسم الحساب"
+              ></ng-select>
               <div
                 *ngIf="
-                  accountForm.get('code')?.invalid &&
-                  accountForm.get('code')?.touched
+                  accountForm.get('accountId')?.invalid &&
+                  accountForm.get('accountId')?.touched
                 "
                 class="text-danger"
               >
                 <ng-container
-                  *ngIf="accountForm.get('code')?.errors?.['required']"
+                  *ngIf="accountForm.get('accountId')?.errors?.['required']"
                   >هذا الحقل مطلوب</ng-container
                 >
               </div>

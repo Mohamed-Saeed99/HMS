@@ -18,6 +18,7 @@ export class StoresComponent {
   //
   items: any[] = [];
   total: number = 0;
+  accounts: any[] = [];
   pagingFilterModel: any = {
     pageSize: 16,
     currentPage: 1,
@@ -28,12 +29,13 @@ export class StoresComponent {
       SearchText: [],
     })
     this.accountForm = this.fb.group({
-      code: ['', Validators.required],
+      accountId: ['', Validators.required],
       name: ['', Validators.required],
       storeTypeId: ['', Validators.required]
     });
   }
   ngOnInit(): void {
+    this.loadAccounts();
     this.getStores();
     this.getStoreTypes();
   }
@@ -53,6 +55,26 @@ export class StoresComponent {
   //
   openItem(id: number) {
 
+  }
+  loadAccounts() {
+    this.financialService.getAllAccounts().subscribe((res) => {
+      this.accounts = this.extractLeafAccounts(res.result);
+      console.log(this.accounts);
+    });
+  }
+
+  extractLeafAccounts(nodes: any[]): any[] {
+    let result: any[] = [];
+
+    for (const node of nodes) {
+      if (node.isParent === false) {
+        result.push(node);
+      }
+      if (node.children && node.children.length > 0) {
+        result = result.concat(this.extractLeafAccounts(node.children));
+      }
+    }
+    return result;
   }
   //
   isEditMode: boolean = false;
@@ -123,10 +145,10 @@ export class StoresComponent {
 
     this.financialService.getStoresById(id).subscribe({
       next: (data) => {
-        this.store = data.results;
+        this.store = data.result;
         this.accountForm.patchValue({
           name: this.store.name,
-          code: this.store.code,
+          accountId: this.store.accountId,
           storeTypeId: this.store.storeTypeId,
         });
 

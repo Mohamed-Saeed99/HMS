@@ -52,12 +52,16 @@ export class SettingService {
   // =================================== CostCenterTree ===================================
 
   CreateNewCostCenter(model: CostCenterTreeModel) {
-    return this.http.post<any>(this.baseUrl + 'CostCenterTree/CreateNewCostCenter', model);
+    return this.http.post<any>(this.baseUrl + 'CostCenterTree', model);
   }
 
   UpdateCostCenterTree(costCenterId: number, model: CostCenterTreeModel) {
-    return this.http.post<any>(this.baseUrl + 'CostCenterTree/UpdateCostCenterTree?CostCenterId=' + costCenterId, model);
+    return this.http.put<any>(
+      `${this.baseUrl}CostCenterTree/${costCenterId}`,
+      model
+    );
   }
+
 
   GenerateCostCenterNumber(parentCostCenterId: number) {
     return this.http.get<string>(this.baseUrl + 'CostCenterTree/GenerateCostCenterNumber?ParentCostCenterId=' + parentCostCenterId);
@@ -67,11 +71,15 @@ export class SettingService {
     return this.http.get<any>(this.baseUrl + 'CostCenterTree/GetCostCenterTreeHierarchicalData?SearchText=' + SearchText);
   }
 
+  getCostCenterById(id: number) {
+    return this.http.get<any>(`${this.baseUrl}CostCenterTree/${id}`);
+  }
+
   DeleteCostCenterTree(costCenterId: number) {
     return this.http.get<any>(this.baseUrl + 'CostCenterTree/DeleteCostCenterTree?CostCenterId=' + costCenterId);
   }
 
   GetCostCenterTreeData(SearchText: string) {
-    return this.http.get<any>(this.baseUrl + 'CostCenterTree/GetCostCenterTreeData?SearchText=' + SearchText);
+    return this.http.get<any>(this.baseUrl + 'CostCenterTree?SearchText=' + SearchText);
   }
 }

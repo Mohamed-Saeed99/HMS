@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using mogaHMS.Domain.Contracts.ProcurementModule.Supplier;
+using mogaHMS.Domain.Interfaces.ProcurementModule;
 using mogaHMS.Domain.Wrappers;
 
 namespace mogaHMS.API.Controllers

@@ -70,7 +70,7 @@
     <table class="table table-hover mt-4">
       <thead>
         <tr>
-          <th>كود الحساب</th>
+          <th>الرقم</th>
           <th>إسم المورد</th>
           <th>إسم المسئول</th>
           <th>رقم الهاتف</th>
@@ -89,10 +89,11 @@
                     totalItems: total
                   }
           "
+          [ngClass]="{ isDeleted: provider.isDeleted }"
           (click)="openMainGroup(provider.id)"
           style="cursor: pointer"
         >
-          <td class="text-secondary">{{ provider.accountId }}</td>
+          <td class="text-secondary">{{ provider.id }}</td>
           <td>
             <div class="d-flex align-items-center gap-2 justify-content-start">
               <div class="avatar-circle">{{ provider.name.charAt(0) }}</div>
@@ -103,16 +104,25 @@
           <td>{{ provider.phone1 }}</td>
           <td>
             <button
+              *ngIf="provider.isDeleted == false"
               class="btn btn-primary mx-1"
               (click)="editProvider(provider.id)"
             >
               <i class="fa fa-edit"></i>
             </button>
             <button
+              *ngIf="provider.isDeleted == false"
               class="btn btn-danger mx-1"
               (click)="deleteProvider(provider.id)"
             >
               <i class="fa fa-trash"></i>
+            </button>
+            <button
+              *ngIf="provider.isDeleted == true"
+              class="btn btn-danger mx-1"
+              (click)="restoreProvider(provider.id)"
+            >
+              <i class="fa fa-undo"></i>
             </button>
           </td>
         </tr>
@@ -199,6 +209,15 @@
                   class="form-control shadow-none text-end"
                   placeholder="أدخل اسم المورد"
                 />
+                <ng-container
+                  *ngIf="
+                    providerForm.get('name')?.hasError('required') &&
+                    (providerForm.get('name')?.touched ||
+                      providerForm.get('name')?.dirty)
+                  "
+                >
+                  <small class="text-danger">اسم المورد مطلوب</small>
+                </ng-container>
               </div>
             </div>
 
@@ -210,6 +229,15 @@
                   formControlName="address"
                   class="form-control shadow-none text-end"
                 />
+                <ng-container
+                  *ngIf="
+                    providerForm.get('address')?.hasError('required') &&
+                    (providerForm.get('address')?.touched ||
+                      providerForm.get('address')?.dirty)
+                  "
+                >
+                  <small class="text-danger">العنوان مطلوب</small>
+                </ng-container>
               </div>
             </div>
 
@@ -221,6 +249,17 @@
                   formControlName="responsibleName1"
                   class="form-control shadow-none text-end"
                 />
+                <ng-container
+                  *ngIf="
+                    providerForm
+                      .get('responsibleName1')
+                      ?.hasError('required') &&
+                    (providerForm.get('responsibleName1')?.touched ||
+                      providerForm.get('responsibleName1')?.dirty)
+                  "
+                >
+                  <small class="text-danger">اسم المسئول مطلوب</small>
+                </ng-container>
               </div>
             </div>
 
@@ -243,6 +282,24 @@
                   formControlName="phone1"
                   class="form-control shadow-none text-end"
                 />
+                <ng-container
+                  *ngIf="
+                    providerForm.get('phone1')?.hasError('required') &&
+                    (providerForm.get('phone1')?.touched ||
+                      providerForm.get('phone1')?.dirty)
+                  "
+                >
+                  <small class="text-danger">هاتف العميل مطلوب</small>
+                </ng-container>
+                <ng-container
+                  *ngIf="
+                    providerForm.get('phone1')?.hasError('pattern') &&
+                    (providerForm.get('phone1')?.touched ||
+                      providerForm.get('phone1')?.dirty)
+                  "
+                >
+                  <small class="text-danger">رقم الهاتف غير صحيح</small>
+                </ng-container>
               </div>
             </div>
 
@@ -254,6 +311,15 @@
                   formControlName="phone2"
                   class="form-control shadow-none text-end"
                 />
+                <ng-container
+                  *ngIf="
+                    providerForm.get('phone2')?.hasError('pattern') &&
+                    (providerForm.get('phone2')?.touched ||
+                      providerForm.get('phone2')?.dirty)
+                  "
+                >
+                  <small class="text-danger">رقم الهاتف غير صحيح</small>
+                </ng-container>
               </div>
             </div>
 
@@ -265,6 +331,28 @@
                   formControlName="taxNumber"
                   class="form-control shadow-none text-end"
                 />
+
+                <ng-container
+                  *ngIf="
+                    providerForm.get('taxNumber')?.hasError('required') &&
+                    (providerForm.get('taxNumber')?.touched ||
+                      providerForm.get('taxNumber')?.dirty)
+                  "
+                >
+                  <small class="text-danger">هذا الحقل مطلوب</small>
+                </ng-container>
+
+                <ng-container
+                  *ngIf="
+                    providerForm.get('taxNumber')?.hasError('pattern') &&
+                    (providerForm.get('taxNumber')?.touched ||
+                      providerForm.get('taxNumber')?.dirty)
+                  "
+                >
+                  <small class="text-danger"
+                    >الرقم خاطئ من فضلك تأكد من صحته</small
+                  >
+                </ng-container>
               </div>
             </div>
 
@@ -282,7 +370,7 @@
               <div class="form-group">
                 <label class="form-label">الفاكس 1</label>
                 <input
-                  type="number"
+                  type="text"
                   formControlName="fax1"
                   class="form-control shadow-none text-end"
                 />
@@ -293,8 +381,40 @@
               <div class="form-group">
                 <label class="form-label">الفاكس 2</label>
                 <input
-                  type="number"
+                  type="text"
                   formControlName="fax2"
+                  class="form-control shadow-none text-end"
+                />
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <div class="form-group">
+                <label class="form-label">طريقة الدفع</label>
+                <span class="text-danger fw-bold fs-5">*</span>
+                <select
+                  formControlName="paymentType"
+                  class="form-select shadow-none text-end"
+                >
+                  <option value="Cash">كاش</option>
+                  <option value="Credit">آجل</option>
+                </select>
+                <ng-container
+                  *ngIf="
+                    providerForm.get('paymentType')?.hasError('required') &&
+                    (providerForm.get('paymentType')?.touched ||
+                      providerForm.get('paymentType')?.dirty)
+                  "
+                >
+                  <small class="text-danger">طريقة الدفع مطلوبة</small>
+                </ng-container>
+              </div>
+            </div>
+            <div class="col-md-6 mt-3">
+              <div class="form-group">
+                <label class="form-label">حد الإئتمان</label>
+                <input
+                  type="number"
+                  formControlName="creditLimit"
                   class="form-control shadow-none text-end"
                 />
               </div>

@@ -3,162 +3,282 @@ import { CostCenterTreeModel } from '../../../../../Models/Generics/CostCenter';
 import { FormDropdownModel } from '../../../../../Models/Generics/FormDropdownModel';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { SettingService } from '../../../../../Services/HMS/setting.service';
+import { MessageService } from 'primeng/api';
+import Swal from 'sweetalert2';
+import { animate, state, style, transition, trigger } from '@angular/animations';
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-add-edit-cost-center-tree',
   templateUrl: './add-edit-cost-center-tree.component.html',
-  styleUrl: './add-edit-cost-center-tree.component.css'
+  styleUrl: './add-edit-cost-center-tree.component.css',
+  animations: [
+    trigger('slideToggle', [
+      state('collapsed', style({ height: '0px', opacity: 0, padding: '0px' })),
+      state('expanded', style({ height: '*', opacity: 1, padding: '*' })),
+      transition('collapsed <=> expanded', animate('300ms ease')),
+    ]),
+  ],
 })
-export class AddEditCostCenterTreeComponent implements OnInit, OnChanges {
+
+export class AddEditCostCenterTreeComponent implements OnInit {
+  //
+  allExpanded: boolean = false;
+  //
+  hierarchicalCostCenters: any[] = [];
+  costCenters: any[] = [];
+  searchText: string = '';
+  isEditMode: boolean = false;
+  costCenterForm!: FormGroup;
+  //
+  currentCostCenterId: number | null = null;
+  costCenterData: any;
+  selectedParent: any;
+
   @Input() isUpdate: boolean = false;
   @Input() costCenterModel: CostCenterTreeModel = {} as CostCenterTreeModel;
   @Output() dataUpdated = new EventEmitter<boolean>();
-
-  showLoader: boolean = false;
-  parentCostCenterSelectorData: FormDropdownModel[] = [];
-  selectedCostCenterId: number = null;
-  public formGroup: FormGroup;
-
-  public formErrors = {
-    costCenterId: '',
-    costCenterNumber: '',
-    nameAR: '',
-    nameEN: '',
-    // parentId: '',
-    isPost: '',
-    isActive: '',
-    notes: '',
-  };
-  constructor(private settingService: SettingService, private form: FormBuilder) { }
-
-
+  constructor(
+    private settingService: SettingService,
+    private messageService: MessageService,
+    private fb: FormBuilder
+  ) {
+    this.costCenterForm = this.fb.group({
+      parentCostCenterId: [null],
+      nameAR: ['', [Validators.required]],
+      nameEN: ['', [Validators.required]],
+      costLevel: [0, [Validators.required]],
+      isActive: [true, [Validators.required]],
+      isParent: [true, Validators.required],
+      allowPosting: true,
+      isExpenses: true,
+      displayOrder: 0,
+    });
+  }
 
   ngOnInit(): void {
-    this.initNewForm();
-    // this.loadSelectors();
+    this.loadCostCenters();
+  }
+  loadCostCenters() {
+    this.settingService
+      .GetCostCenterTreeHierarchicalData(this.searchText)
+      .subscribe((res: any) => {
+        const mapCostCenters = (list: any[]): any[] =>
+          list.map((costCenter) => ({
+            ...costCenter,
+            expanded: false,
+            children: costCenter.children
+              ? mapCostCenters(costCenter.children)
+              : [],
+          }));
 
+        this.hierarchicalCostCenters = mapCostCenters(res.result);
+        console.log('CostCenters tree:', this.hierarchicalCostCenters);
+      });
   }
 
-  ngOnChanges(changes): void {
-    if (changes && !changes.costCenterModel.firstChange) {
-      if (this.costCenterModel && this.costCenterModel != null) {
-        this.initNewForm(this.costCenterModel);
+  search() {
+    let found = false;
+
+    const searchLower = this.searchText?.toLowerCase() || '';
+
+    const traverse = (costCenter: any) => {
+      costCenter.highlight = false;
+      if (costCenter.nameAR.toLowerCase().includes(searchLower)) {
+        costCenter.highlight = true;
+        found = true;
       }
+      if (costCenter.children?.length) {
+        costCenter.expanded = true;
+        costCenter.children.forEach((child: any) => traverse(child));
+      }
+    };
+
+    this.hierarchicalCostCenters.forEach((costCenter: any) =>
+      traverse(costCenter)
+    );
+
+    if (!found) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'حدث خطأ',
+        detail: 'لا يوجد مركز تكلفة بهذا الإسم',
+      });
+    }
+    if (searchLower === '') {
+      this.loadCostCenters();
     }
   }
 
+  toggle(costCenter: any) {
+    costCenter.expanded = !costCenter.expanded;
+  }
 
-  initNewForm(costCenterModel: CostCenterTreeModel = null) {
-    this.isUpdate = false;
-    this.buildForm();
-    if (costCenterModel)
-      this.fillEditForm(costCenterModel);
-    else {
-      this.costCenterModel = {} as CostCenterTreeModel;
-      this.generateCostCenterNumber();
+  createCostCenter(parent: any) {
+    this.isEditMode = false;
+
+    const newLevel = parent ? (parent.costLevel || 0) + 1 : 1;
+
+    this.costCenterForm.reset({
+      nameAR: '',
+      nameEN: '',
+      costCenterNumber: '',
+      isParent: false,
+      isActive: true,
+      parentCostCenterId: parent?.id || null,
+      costLevel: newLevel,
+      allowPosting: true,
+      isExpenses: true,
+      displayOrder: 0,
+    });
+
+    this.selectedParent = parent;
+
+    const modalElement = document.getElementById('addCostCenterModal');
+    if (modalElement) {
+      const modal = new bootstrap.Modal(modalElement);
+      modal.show();
     }
-
   }
-  buildForm() {
-    this.formGroup = this.form.group({
-      costCenterId: [null],
-      costCenterNumber: [null],
-      nameAR: [null, [Validators.required]],
-      nameEN: [null, [Validators.required]],
-      // parentId: [null],
-      isPost: [false, [Validators.required]],
-      isActive: [false, [Validators.required]],
-      // isGroup: [false, [Validators.required]],
-      notes: [null],
 
+  addCostCenter() {
+    if (this.costCenterForm.invalid) {
+      this.costCenterForm.markAllAsTouched();
+      return;
+    }
+    const formData = { ...this.costCenterForm.getRawValue() };
+    console.log(formData);
+
+    if (this.isEditMode && this.currentCostCenterId) {
+      this.settingService
+        .UpdateCostCenterTree(this.currentCostCenterId, formData)
+        .subscribe({
+          next: (res: any) => {
+            console.log("res", res)
+            if (res.isSuccess === true) {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'تم التعديل',
+                detail: `${res.message}`,
+              });
+              this.loadCostCenters();
+            } else {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'فشل التعديل',
+                detail: `${res.message}`,
+              });
+            }
+          },
+          error: (err) => console.error('فشل التعديل:', err),
+        });
+    } else {
+      this.settingService.CreateNewCostCenter(formData).subscribe({
+        next: (res: any) => {
+          this.costCenterData = res.result;
+          if (res.isSuccess === true) {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم الإضافة',
+              detail: `${res.message}`,
+            });
+            this.costCenterForm.reset();
+            this.loadCostCenters();
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل الإضافة',
+              detail: `${res.message}`,
+            });
+            console.log(res);
+          }
+        },
+        error: (err) => {
+          console.error('فشل الإضافة:', err);
+          console.log(formData);
+        },
+      });
+    }
+  }
+  editCostCenter(id: number) {
+    this.isEditMode = true;
+    this.currentCostCenterId = id;
+
+    this.settingService.getCostCenterById(id).subscribe({
+      next: (res: any) => {
+        this.costCenterData = res.result;
+        console.log(this.costCenterData);
+        this.costCenterForm.patchValue({
+          nameAR: this.costCenterData.nameAR,
+          nameEN: this.costCenterData.nameEN,
+          costCenterNumber: this.costCenterData.costCenterNumber,
+          isParent: this.costCenterData.isParent,
+          parentAccountId: this.costCenterData.parentAccountId,
+          isActive: this.costCenterData.isActive,
+          allowPosting: this.costCenterData.allowPosting,
+          isExpenses: this.costCenterData.isExpenses,
+          displayOrder: this.costCenterData.displayOrder,
+        });
+
+        const modal = new bootstrap.Modal(
+          document.getElementById('addCostCenterModal')!
+        );
+        modal.show();
+      },
+      error: (err) => {
+        console.error('فشل تحميل بيانات مركز التكلفة:', err);
+      },
     });
-
-    // this.formGroup.get('parentId').valueChanges.subscribe((parentId: number) => {
-    //   if (!this.isUpdate) {
-    //     this.generateCostCenterNumber(parentId ? parentId : 0);
-    //   }
-    // });
   }
-
-  saveCostCenter() {
-    this.costCenterModel = this.formGroup.value;
-    if (this.costCenterModel?.costCenterId)
-      this.editCostCenter();
-    else
-      this.addNewCostCenter();
-  }
-
-  addNewCostCenter() {
-    this.showLoader = true;
-    this.settingService.CreateNewCostCenter(this.costCenterModel).subscribe(data => {
-      if (data?.isSuccess) {
-        this.formGroup?.reset();
-        this.generateCostCenterNumber();
-        // this.loadSelectors();
-        this.dataUpdated.emit(true);
+  deleteCostCenter(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      background: 'var(--sidebar-bg)',
+      color: 'var(--text-color-2)',
+      text: 'هل أنت متأكد من حذف هذا مركز التكلفة',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، حذف',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.settingService.DeleteCostCenterTree(id).subscribe({
+          next: () => {
+            this.loadCostCenters();
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم الحذف',
+              detail: 'تم حذف مركز التكلفة بنجاح',
+            });
+          },
+          error: (err) => {
+            console.error('فشل حذف مركز التكلفة:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل الحذف',
+              detail: 'فشل حذف مركز التكلفة',
+            });
+          },
+        });
       }
-      else {
-      }
-      this.showLoader = false;
-    }, err => {
-      this.showLoader = false;
-    }, () => {
-      this.showLoader = false;
-    });
-
-
-
-  }
-
-  editCostCenter() {
-    this.showLoader = true;
-    this.settingService.UpdateCostCenterTree(this.costCenterModel.costCenterId, this.costCenterModel).subscribe(data => {
-      if (data?.isSuccess) {
-        this.initNewForm();
-        // this.loadSelectors();
-        this.dataUpdated.emit(true);
-      }
-      else {
-      }
-      this.showLoader = false;
-    }, err => {
-      this.showLoader = false;
-    }, () => {
-      this.showLoader = false;
-    });
-
-
-  }
-
-  generateCostCenterNumber(parentCostCenterId: number = 0) {
-    this.settingService.GenerateCostCenterNumber(parentCostCenterId).subscribe(data => {
-      if (data) {
-        this.formGroup?.patchValue({ costCenterNumber: data });
-      }
-
-    }, err => {
-
-    }, () => {
-
     });
   }
 
-  fillEditForm(costCenterModel: CostCenterTreeModel) {
-    this.isUpdate = true;
-    this.formGroup.patchValue({
-      costCenterId: costCenterModel.costCenterId,
-      costCenterNumber: costCenterModel.costCenterNumber,
-      nameAR: costCenterModel.nameAR,
-      nameEN: costCenterModel.nameEN,
-      // parentId: costCenterModel.parentId,
-      isPost: costCenterModel.isPost,
-      isActive: costCenterModel.isActive,
-      // isGroup: costCenterModel.isGroup
-    });
+  toggleAll() {
+    this.allExpanded = !this.allExpanded;
+    this.hierarchicalCostCenters.forEach((costCenter) =>
+      this.setExpandRecursive(costCenter, this.allExpanded)
+    );
   }
-  loadSelectors() {
-    this.settingService.GetCostCenterSelector(true).subscribe(data => {
-      this.parentCostCenterSelectorData = data;
-    });
+  setExpandRecursive(costCenter: any, expand: boolean) {
+    costCenter.expanded = expand;
+    if (costCenter.children && costCenter.children.length > 0) {
+      costCenter.children.forEach((child: any) =>
+        this.setExpandRecursive(child, expand)
+      );
+    }
   }
+  resetForm() { }
 }

@@ -6,7 +6,7 @@ import { FinancialService } from '../../../../../Services/HMS/financial.service'
 import { BanksService } from '../../../../../Services/HMS/banks.service';
 import { SettingService } from '../../../../../Services/HMS/setting.service';
 import { todayDateValidator } from '../../../../../validators/today-date.validator';
-export declare var bootstrap : any;
+export declare var bootstrap: any;
 
 @Component({
   selector: 'app-restrictions',
@@ -14,29 +14,29 @@ export declare var bootstrap : any;
   styleUrl: './restrictions.component.css'
 })
 export class RestrictionsComponent {
-  TitleList = ['الإدارة المالية','القيود اليومية'];
-  filterForm!:FormGroup;
-  restrictionForm!:FormGroup
-  // 
-  restrictions:any[]=[];
-  restrictionTypes:any[]=[];
-  accountingGuidance:any[]=[];
-  total:number=0;
-  pagingFilterModel:any={
-    pageSize:16,
-    currentPage:1,
+  TitleList = ['الإدارة المالية', 'القيود اليومية'];
+  filterForm!: FormGroup;
+  restrictionForm!: FormGroup
+  //
+  restrictions: any[] = [];
+  restrictionTypes: any[] = [];
+  accountingGuidance: any[] = [];
+  total: number = 0;
+  pagingFilterModel: any = {
+    pageSize: 16,
+    currentPage: 1,
   }
-  isFilter:boolean=true;
-  // 
+  isFilter: boolean = true;
+  //
   totalDebit = 0;
   totalCredit = 0;
   isBalanced = true;
-  constructor(private fb:FormBuilder , private financialService:FinancialService , private settingService : SettingService){
-    this.filterForm=this.fb.group({
-      SearchText:[],
+  constructor(private fb: FormBuilder, private financialService: FinancialService, private settingService: SettingService) {
+    this.filterForm = this.fb.group({
+      SearchText: [],
     })
     this.restrictionForm = this.fb.group({
-      restrictionDate: [new Date().toISOString().substring(0, 10) , [todayDateValidator]],
+      restrictionDate: [new Date().toISOString().substring(0, 10), [todayDateValidator]],
       restrictionTypeId: ['', Validators.required],
       accountingGuidanceId: ['', Validators.required],
       description: ['', Validators.required],
@@ -54,7 +54,7 @@ export class RestrictionsComponent {
       costCenterId: [null, Validators.required],
       note: ['']
     });
-  
+
     group.get('debit')?.valueChanges.subscribe(value => {
       if (value && value > 0) {
         group.get('credit')?.setValue(0);
@@ -64,7 +64,7 @@ export class RestrictionsComponent {
       }
       this.calculateTotals();
     });
-  
+
     group.get('credit')?.valueChanges.subscribe(value => {
       if (value && value > 0) {
         group.get('debit')?.setValue(0);
@@ -74,30 +74,30 @@ export class RestrictionsComponent {
       }
       this.calculateTotals();
     });
-  
+
     return group;
   }
-  
+
   get details(): FormArray {
     return this.restrictionForm.get('details') as FormArray;
   }
-  
+
   addItemRow() {
     this.details.push(this.createdetilsGroup());
     this.calculateTotals();
   }
-  
+
   removeItemRow(index: number) {
     if (this.details.length > 1) {
       this.details.removeAt(index);
       this.calculateTotals();
     }
   }
-  
+
   calculateTotals() {
     this.totalDebit = 0;
     this.totalCredit = 0;
-  
+
     this.details.controls.forEach((group: AbstractControl) => {
       const debit = +group.get('debit')?.value || 0;
       const credit = +group.get('credit')?.value || 0;
@@ -106,42 +106,50 @@ export class RestrictionsComponent {
     });
     this.isBalanced = this.totalDebit === this.totalCredit;
   }
-  
-  
+
+
   ngOnInit(): void {
     this.getDailyRestrictions();
     this.getRestrictionsTypes();
     this.getAccountingGuidance();
-    this.getAccounts();
+    this.loadAccounts();
     this.getCostCenters();
+    this.restrictionForm.valueChanges.subscribe(value => {
+      console.log("Form Value:", value);
+      console.log("Form Valid:", this.restrictionForm.valid);
+    });
+
+
   }
-  applyFilters(){
-    this.total=this.restrictions.length;
+
+
+  applyFilters() {
+    this.total = this.restrictions.length;
   }
-  resetFilters(){
+  resetFilters() {
     this.filterForm.reset();
     this.applyFilters();
   }
-  // 
-  onPageChange(event:any){
-    this.pagingFilterModel.currentPage=event.page;
-    this.pagingFilterModel.pageSize=event.itemsPerPage;
+  //
+  onPageChange(event: any) {
+    this.pagingFilterModel.currentPage = event.page;
+    this.pagingFilterModel.pageSize = event.itemsPerPage;
     this.applyFilters();
   }
-  // 
-  openRestriction(id:number){
-    
+  //
+  openRestriction(id: number) {
+
   }
-  // 
+  //
   isEditMode: boolean = false;
   currentRestrictionId: number | null = null;
-  
+
   addRestriction() {
     if (this.restrictionForm.invalid) {
       this.restrictionForm.markAllAsTouched();
       return;
     }
-  
+
     const formData = this.restrictionForm.getRawValue();
     formData.restrictionNumber = String(formData.restrictionNumber);
     formData.ledgerNumber = String(formData.ledgerNumber);
@@ -153,6 +161,7 @@ export class RestrictionsComponent {
       costCenterId: Number(item.costCenterId),
       note: item.note
     }));
+    console.log("formData", formData)
     if (this.isEditMode && this.currentRestrictionId !== null) {
       this.financialService.updateDailyRestriction(this.currentRestrictionId, formData).subscribe({
         next: () => {
@@ -168,7 +177,7 @@ export class RestrictionsComponent {
       });
     } else {
       this.financialService.addDailyRestriction(formData).subscribe({
-        next: (res:any) => {
+        next: (res: any) => {
           console.log(res);
           console.log(formData);
           this.getDailyRestrictions();
@@ -181,14 +190,14 @@ export class RestrictionsComponent {
       });
     }
   }
-  restriction!:any;
+  restriction!: any;
   editRestriction(id: number) {
     this.isEditMode = true;
     this.currentRestrictionId = id;
-  
+
     this.financialService.getDailyRestrictionsById(id).subscribe({
       next: (data) => {
-        this.restriction=data.results;
+        this.restriction = data.result;
         console.log(this.restriction);
         this.restrictionForm.patchValue({
           restrictionNumber: this.restriction.restrictionNumber,
@@ -196,7 +205,7 @@ export class RestrictionsComponent {
           restrictionTypeId: this.restriction.restrictionTypeId,
           ledgerNumber: this.restriction.ledgerNumber,
           details: this.restriction.details,
-          
+
         });
         this.restriction.details.forEach(item => {
           this.details.push(this.fb.group({
@@ -207,7 +216,7 @@ export class RestrictionsComponent {
             note: [item.note || '']
           }));
         });
-  
+
         const modal = new bootstrap.Modal(document.getElementById('addRestrictionModal')!);
         modal.show();
       },
@@ -239,6 +248,29 @@ export class RestrictionsComponent {
       }
     });
   }
+  restoreRestriction(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل تريد استعادة هذا القيد؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.financialService.deleteDailyRestriction(id).subscribe({
+          next: () => {
+            this.getDailyRestrictions();
+          },
+          error: (err) => {
+            console.error('فشل الاستعادة:', err);
+          }
+        });
+      }
+    });
+  }
   closeModal() {
     const modalElement = document.getElementById('addRestrictionModal')!;
     const modalInstance = bootstrap.Modal.getInstance(modalElement);
@@ -247,13 +279,13 @@ export class RestrictionsComponent {
     if (backdrop) {
       backdrop.remove();
     }
-  
+
     document.body.classList.remove('modal-open');
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
   }
-  // 
-  filterChecked(filters: FilterModel[]){
+  //
+  filterChecked(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = filters;
     if (filters.some(i => i.categoryName == 'SearchText'))
@@ -262,53 +294,48 @@ export class RestrictionsComponent {
       this.pagingFilterModel.searchText = '';
     this.getDailyRestrictions();
   }
-  getDailyRestrictions(){
-    this.financialService.getDailyRestrictions(this.pagingFilterModel).subscribe((res:any)=>{
-      this.restrictions=res.results;
-      this.total=res.totalCount;
-      console.log('Restrictions:',this.restrictions);
+  getDailyRestrictions() {
+    this.financialService.getDailyRestrictions(this.pagingFilterModel).subscribe((res: any) => {
+      this.restrictions = res.result.data;
+      this.total = res.totalCount;
+      console.log('Restrictions:', this.restrictions);
       this.applyFilters();
     })
   }
-  getRestrictionsTypes(){
+  getRestrictionsTypes() {
     this.financialService.getDailyRestrictionsTypes(this.pagingFilterModel).subscribe({
-      next:(res)=>{
+      next: (res) => {
         this.restrictionTypes = res.results;
         this.total = res.totalCount;
-        console.log('Types:' , this.restrictionTypes)
+        console.log('Types:', this.restrictionTypes)
       }
     })
   }
-  getAccountingGuidance(){
+  getAccountingGuidance() {
     this.financialService.getAccountingGuidance(this.pagingFilterModel).subscribe({
-      next:(res)=>{
+      next: (res) => {
         this.accountingGuidance = res.results;
         this.total = res.totalCount;
-        console.log('Accounting Guidance:' , this.accountingGuidance)
+        console.log('Accounting Guidance:', this.accountingGuidance)
       }
     })
   }
-  // 
-  accounts!:any;
+  //
+  accounts: any[] = [];
   costCenters: any;
   searchText = '';
-  getAccounts() {
-    this.settingService.GetAccountTreeHierarchicalData('').subscribe({
-      next: (res: any[]) => {
-        this.accounts = this.extractLeafAccounts(res);
-        console.log("Filterated Accounts:", this.accounts);
-      },
-      error: (err: any) => {
-        console.log(err);
-      }
+  loadAccounts() {
+    this.financialService.getAllAccounts().subscribe((res) => {
+      this.accounts = this.extractLeafAccounts(res.result);
+      console.log(this.accounts);
     });
   }
-  
+
   extractLeafAccounts(nodes: any[]): any[] {
     let result: any[] = [];
-  
+
     for (const node of nodes) {
-      if (node.isGroup === false) {
+      if (node.isParent === false) {
         result.push(node);
       }
       if (node.children && node.children.length > 0) {
@@ -317,21 +344,25 @@ export class RestrictionsComponent {
     }
     return result;
   }
-  
   getCostCenters() {
     this.settingService.GetCostCenterTreeHierarchicalData('').subscribe({
-      next: (res: any[]) => {
-        this.costCenters = this.extractLeafCostCenter(res); 
-        console.log("Filterated Cost Centers:", this.costCenters);
+      next: (res: any) => {
+        if (res.isSuccess && res.result) {
+          this.costCenters = this.extractLeafCostCenter(res.result);
+          console.log("Filterated Cost Centers:", this.costCenters);
+        } else {
+          console.log("No cost centers found");
+        }
       },
       error: (err: any) => {
         console.log(err);
       }
     });
   }
+
   extractLeafCostCenter(nodes: any[]): any[] {
     let result: any[] = [];
-  
+
     for (const node of nodes) {
       if (node.isParent === false) {
         result.push(node);
@@ -342,7 +373,7 @@ export class RestrictionsComponent {
     }
     return result;
   }
-  // 
+  //
   getStatusColor(status: string): string {
     switch (status) {
       case 'Approved': return 'green';
@@ -350,7 +381,7 @@ export class RestrictionsComponent {
       default: return 'gray';
     }
   }
-  
+
   getStatusName(status: string): string {
     switch (status) {
       case 'Approved': return 'غير مرحل';
@@ -358,9 +389,9 @@ export class RestrictionsComponent {
       default: return 'غير محدد';
     }
   }
-  // 
-  printRestriction(id:number){}
-  resetForm(){
+  //
+  printRestriction(id: number) { }
+  resetForm() {
     this.restrictionForm.reset();
     this.currentRestrictionId = null;
     this.isEditMode = false;

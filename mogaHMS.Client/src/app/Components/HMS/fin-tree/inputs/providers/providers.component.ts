@@ -3,6 +3,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { FinancialService } from '../../../../../Services/HMS/financial.service';
 import Swal from 'sweetalert2';
 import { FilterModel } from '../../../../../Models/Generics/PagingFilterModel';
+import { MessageService } from 'primeng/api';
 declare var bootstrap: any;
 
 @Component({
@@ -27,25 +28,33 @@ export class ProvidersComponent {
   isEditMode = false;
   currentProviderId: number | null = null;
 
-  constructor(private fb: FormBuilder, private financialService: FinancialService) {
+  constructor(private fb: FormBuilder, private financialService: FinancialService, private messageService: MessageService) {
     this.filterForm = this.fb.group({
       SearchText: [],
     })
     this.providerForm = this.fb.group({
-      accountId: ['', Validators.required],
-      name: ['', Validators.required],
-      address: [''],
-      responsibleName1: ['', [Validators.required]],
-      responsibleName2: ['', [Validators.required]],
-      phone1: ['', [Validators.required]],
-      phone2: ['', [Validators.required]],
-      taxNumber: ['', [Validators.required]],
-      job: ['', [Validators.required]],
-      fax1: [''],
-      fax2: [''],
-      email: ['', [Validators.email]],
-      website: [''],
-      notes: [''],
+      accountId: [null, Validators.required],
+      name: [null, Validators.required],
+      address: [null, Validators.required],
+      responsibleName1: [null, Validators.required],
+      responsibleName2: [null],
+      phone1: [
+        null,
+        [Validators.required, Validators.pattern('^\\+?[0-9]{11}$')],
+      ],
+      phone2: [null, [Validators.pattern('^\\+?[0-9]{11}$')]],
+      taxNumber: [
+        null,
+        [Validators.required, Validators.pattern('^[0-9]{9}$')],
+      ],
+      job: [null],
+      fax1: [null],
+      fax2: [null],
+      email: ['', [Validators.required, Validators.email]],
+      website: [null],
+      notes: [null],
+      paymentType: ['Cash', Validators.required],
+      creditLimit: [null],
     });
   }
   ngOnInit(): void {
@@ -54,7 +63,7 @@ export class ProvidersComponent {
   }
   getProviders() {
     this.financialService.getSuppliers(this.pagingFilterModel).subscribe((res: any) => {
-      this.providers = res.results;
+      this.providers = res.result.data;
       console.log(this.providers);
 
       this.total = res.total;
@@ -120,12 +129,26 @@ export class ProvidersComponent {
       });
     } else {
       this.financialService.addSupplier(formData).subscribe({
-        next: () => {
+        next: (res: any) => {
           this.getProviders();
           this.providerForm.reset();
+          if (res.isSuccess == true) {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم الإضافة بنجاح',
+              detail: 'تم إضافة الوحدة بنجاح',
+            });
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل الإضافة',
+              detail: 'فشل إضافة الوحدة',
+            });
+          }
         },
         error: (err) => {
           console.error('فشل الإضافة:', err);
+          console.log(err.error.errors);
         }
       });
     }
@@ -138,7 +161,7 @@ export class ProvidersComponent {
     this.financialService.getSuppliersById(id).subscribe({
       next: (data: any) => {
         console.log(data);
-        this.providerData = data.results;
+        this.providerData = data.result;
         this.providerForm.patchValue(this.providerData);
         const modal = new bootstrap.Modal(document.getElementById('addProviderModal')!);
         modal.show();
@@ -161,11 +184,61 @@ export class ProvidersComponent {
     }).then((result) => {
       if (result.isConfirmed) {
         this.financialService.deleteSupplier(id).subscribe({
-          next: () => {
+          next: (res: any) => {
             this.getProviders();
+            if (res.isSuccess == true) {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'تم الحذف بنجاح',
+                detail: 'تم حذف النوع بنجاح',
+              });
+            } else {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'فشل الحذف',
+                detail: 'فشل حذف النوع',
+              });
+            }
           },
           error: (err) => {
             console.error('فشل الحذف:', err);
+          }
+        });
+      }
+    });
+  }
+
+  restoreProvider(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل أنت متأكد من استعادة هذا المورد؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم',
+      cancelButtonText: 'إلغاء'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.financialService.deleteSupplier(id).subscribe({
+          next: (res: any) => {
+            this.getProviders();
+            if (res.isSuccess == true) {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'تم الاستعادة بنجاح',
+                detail: 'تم استعادة النوع بنجاح',
+              });
+            } else {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'فشل الاستعادة',
+                detail: 'فشل استعادة النوع',
+              });
+            }
+          },
+          error: (err) => {
+            console.error('فشل الاستعادة:', err);
           }
         });
       }

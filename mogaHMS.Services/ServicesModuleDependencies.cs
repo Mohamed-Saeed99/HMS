@@ -14,6 +14,7 @@ using mogaHMS.Domain.Interfaces.Inventory;
 using mogaHMS.Domain.Interfaces.Labs;
 using mogaHMS.Domain.Interfaces.Notifications;
 using mogaHMS.Domain.Interfaces.Patients;
+using mogaHMS.Domain.Interfaces.ProcurementModule;
 using mogaHMS.Domain.Interfaces.Radiology;
 using mogaHMS.Domain.Interfaces.Settings;
 using mogaHMS.Services.Services.AccountingModule;
@@ -27,6 +28,7 @@ using mogaHMS.Services.Services.InventoryModule;
 using mogaHMS.Services.Services.LabModule;
 using mogaHMS.Services.Services.Notifications;
 using mogaHMS.Services.Services.PatientModule;
+using mogaHMS.Services.Services.ProcurementModule;
 using mogaHMS.Services.Services.RaiologyModule;
 using mogaHMS.Services.Services.Settings;
 using System.Reflection;
@@ -82,6 +84,8 @@ public static class ServicesModuleDependencies
         services.AddScoped<ITreasuryService, TreasuryService>();
         services.AddScoped<INotificationService, NotificationService>();
 
+        //
+        services.AddScoped<ISupplierService, SupplierService>();
 
 
         services.AddMapsterConfig();

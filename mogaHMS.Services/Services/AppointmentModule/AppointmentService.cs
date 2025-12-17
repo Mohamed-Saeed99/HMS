@@ -161,7 +161,7 @@ namespace mogaHMS.Services.Services.AppointmentModule
                     {
                         AppointmentId = appointment.Id,
                         MedicalServiceId = serviceId,
-                        AppointmentDate = DateTime.UtcNow
+                        ServiceDate = DateTime.UtcNow,
                     }).ToList();
 
                 await _unitOfWork.Repository<MedicalServiceDetail>()

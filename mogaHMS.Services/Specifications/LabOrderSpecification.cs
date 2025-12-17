@@ -14,9 +14,20 @@ namespace mogaHMS.Services.Specifications
             AddIncludes();
         }
 
-        public LabOrderSpecification(int encounterId, bool byEncounter)
-            : base(x => x.EncounterId == encounterId && !x.IsDeleted)
+        public LabOrderSpecification(SearchRequest request)
+            : base(a => !a.IsDeleted)
         {
+            if (!string.IsNullOrWhiteSpace(request.SearchTerm))
+            {
+                AddCriteria(a =>
+                    a.Patient.FullName.Contains(request.SearchTerm) ||
+                    (a.Patient.Phone != null && a.Patient.Phone.Contains(request.SearchTerm))
+                );
+            }
+
+            ApplyOrderByDescending(a => a.AppointmentDate);
+            ApplyPagination((request.PageNumber - 1) * request.PageSize, request.PageSize);
+
             AddIncludes();
             ApplyOrderByDescending(x => x.CreatedOn);
         }
@@ -24,7 +35,11 @@ namespace mogaHMS.Services.Specifications
         private void AddIncludes()
         {
             AddInclude(x => x.Encounter);
-            AddInclude("Items.LabTest");
+            AddInclude(x => x.Patient);
+            AddInclude(x => x.Results);
+            AddInclude(a => a.AssignedTechnician);
+            AddInclude("MedicalServiceDetails.MedicalService");
+            AddInclude(x => x.MedicalServiceDetails);
         }
     }
 }

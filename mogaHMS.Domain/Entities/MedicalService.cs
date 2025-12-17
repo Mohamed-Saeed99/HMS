@@ -17,7 +17,9 @@ public enum MedicalServiceScope
     Outpatient,
     Emergency,
     Inpatient,
-    Surgery
+    Surgery,
+    Lab,
+    Radiology
 }
 
 
@@ -32,9 +34,19 @@ public class MedicalServiceSchedule : BaseEntity
 
 public class MedicalServiceDetail : BaseEntity
 {
-    public int AppointmentId { get; set; }
     public int MedicalServiceId { get; set; }
-    public DateTime AppointmentDate { get; set; }
-    public Appointment Appointment { get; set; }
-    public MedicalService? MedicalService { get; set; }
+    public MedicalService MedicalService { get; set; } = default!;
+
+    public int? EncounterId { get; set; }
+    public Encounter? Encounter { get; set; }
+
+    public int? AppointmentId { get; set; }
+    public Appointment? Appointment { get; set; }
+
+    public int? AdmissionId { get; set; }
+    public Admission? Admission { get; set; }
+
+    public DateTime ServiceDate { get; set; } = DateTime.UtcNow;
+    public LabOrder? LabOrder { get; set; }
+    public RadiologyOrder? RadiologyOrder { get; set; }
 }

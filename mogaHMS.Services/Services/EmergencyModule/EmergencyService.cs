@@ -197,6 +197,67 @@ public class EmergencyService : IEmergencyService
         return ApiResponse<IReadOnlyList<EmergencyVisitResponseDto>>
             .Success(AppErrors.Success, visits.Select(MapToResponse).ToList());
     }
+    public async Task<ApiResponse<EmergencySummaryResponse>> GetEmergencySummaryAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var repo = _unitOfWork.Repository<EmergencyVisit>();
+
+            var today = DateTime.UtcNow.Date;
+
+            var visits = await repo.Query()
+                .Where(x => !x.IsDeleted)
+                .ToListAsync(cancellationToken);
+
+            var waiting = visits.Count(x => x.Status == EmergencyStatus.Waiting);
+            var underTriage = visits.Count(x => x.Status == EmergencyStatus.UnderTriage);
+            var underAssessment = visits.Count(x => x.Status == EmergencyStatus.UnderAssessment);
+            var underTreatment = visits.Count(x => x.Status == EmergencyStatus.UnderTreatment);
+
+            var waitedVisits = visits
+                .Where(x => x.LastStatusUpdate.HasValue)
+                .Select(x => (x.LastStatusUpdate.Value - x.ArrivalTime).TotalMinutes);
+
+            var avgWait = waitedVisits.Any()
+                ? waitedVisits.Average()
+                : 0;
+
+            var stayedVisits = visits
+                .Where(x => x.DischargeTime.HasValue)
+                .Select(x => (x.DischargeTime.Value - x.ArrivalTime).TotalMinutes);
+
+            var avgStay = stayedVisits.Any()
+                ? stayedVisits.Average()
+                : 0;
+
+            var todayVisits = visits
+                .Where(x => x.ArrivalTime.Date == today);
+
+            var todayTotal = todayVisits.Count();
+
+            var admittedToday = todayVisits.Count(x =>
+                x.Status == EmergencyStatus.Admitted &&
+                x.AdmissionId.HasValue);
+
+            var response = new EmergencySummaryResponse
+            {
+                Waiting = waiting,
+                UnderTriage = underTriage,
+                UnderAssessment = underAssessment,
+                UnderTreatment = underTreatment,
+                AvgWaitMinutes = Math.Round(avgWait, 1),
+                AvgStayMinutes = Math.Round(avgStay, 1),
+                //TodayTotal = todayTotal,
+                //AdmittedToday = admittedToday
+            };
+
+            return ApiResponse<EmergencySummaryResponse>.Success(AppErrors.Success,response);
+        }
+        catch (Exception)
+        {
+            return ApiResponse<EmergencySummaryResponse>.Failure(AppErrors.TransactionFailed);
+        }
+    }
 
     private static EmergencyVisitResponseDto MapToResponse(EmergencyVisit v)
     {
@@ -211,9 +272,18 @@ public class EmergencyService : IEmergencyService
             ChiefComplaint = v.ChiefComplaint,
             ArrivalTime = v.ArrivalTime,
             DischargeTime = v.DischargeTime,
-            DoctorName = v.Doctor?.FullName
+            DoctorName = v.Doctor?.FullName,
+            BloodPressure = v.BloodPressure,
+            HeartRate = v.HeartRate,
+            RespiratoryRate = v.RespiratoryRate,
+            Temperature = v.Temperature,
+            OxygenSaturation = v.OxygenSaturation,
+            PainScore = v.PainScore,
+            Allergies = v.Allergies,
+            CompanionName = v.CompanionName,
+            CompanionPhone = v.CompanionPhone,
+            CompanionNationalId = v.CompanionNationalId,
         };
     }
-
 
 }

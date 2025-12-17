@@ -14,6 +14,8 @@ export enum MedicalServiceScope {
   Emergency = 1,
   Inpatient = 2,
   Surgery = 3,
+  Lab = 4,
+  Radiology = 5,
 }
 @Component({
   selector: 'app-medical-services-list',
@@ -49,6 +51,8 @@ export class MedicalServicesListComponent implements OnInit {
     { label: 'طوارئ', value: MedicalServiceScope.Emergency },
     { label: 'إقامة داخلية', value: MedicalServiceScope.Inpatient },
     { label: 'جراحة', value: MedicalServiceScope.Surgery },
+    { label: 'تحاليل', value: MedicalServiceScope.Lab },
+    { label: 'أشعة', value: MedicalServiceScope.Radiology },
   ];
 
   isFilter = true;

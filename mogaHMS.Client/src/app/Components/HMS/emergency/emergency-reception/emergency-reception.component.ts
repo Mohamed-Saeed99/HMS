@@ -35,6 +35,17 @@ export class EmergencyReceptionComponent {
     pageSize: 16,
     filterList: [],
   };
+  emergencyStatuses = [
+    { value: 1, text: 'في الانتظار' },
+    { value: 2, text: 'تحت التقييم (Triage)' },
+    { value: 3, text: 'قيد الفحص الطبي' },
+    { value: 4, text: 'تحت العلاج' },
+    { value: 5, text: 'جاهز للخروج' },
+    { value: 6, text: 'تم الخروج' },
+    { value: 7, text: 'تم تحويله للعيادات الداخلية' },
+    { value: 8, text: 'تم نقله إلى قسم آخر' },
+  ];
+
   isFilter = true;
   //
   userName = sessionStorage.getItem('fullName');
@@ -86,6 +97,7 @@ export class EmergencyReceptionComponent {
   }
   ngOnInit() {
     this.getActiveEmergencies();
+    this.getEmergencySummary();
     this.getDoctors();
   }
   getActiveEmergencies() {
@@ -149,18 +161,133 @@ export class EmergencyReceptionComponent {
     switch (status) {
       case 'Waiting':
         return 'في الانتظار';
-      case 'InProgress':
-        return 'قيد الفحص';
-      case 'Completed':
-        return 'تم الانتهاء';
-      case 'Admitted':
-        return 'تم نقله إلى العيادات الداخلية';
+
+      case 'UnderTriage':
+        return 'تحت التقييم (فرز أولي)';
+
+      case 'UnderAssessment':
+        return 'قيد الفحص الطبي';
+
+      case 'UnderTreatment':
+        return 'تحت العلاج';
+
+      case 'ReadyForDischarge':
+        return 'جاهز للخروج';
+
       case 'Discharged':
         return 'تم الخروج';
+
+      case 'Admitted':
+        return 'تم تحويله للعيادات الداخلية';
+
+      case 'Transferred':
+        return 'تم نقله إلى قسم آخر';
+
       default:
         return 'غير معروف';
     }
   }
+
+  getStatusBadgeClass(status: string): string {
+    switch (status) {
+      case 'Waiting':
+        return 'bg-secondary';
+
+      case 'UnderTriage':
+        return 'bg-info text-dark';
+
+      case 'UnderAssessment':
+        return 'bg-primary';
+
+      case 'UnderTreatment':
+        return 'bg-warning text-dark';
+
+      case 'ReadyForDischarge':
+        return 'bg-success';
+
+      case 'Discharged':
+        return 'bg-dark';
+
+      case 'Admitted':
+        return 'bg-danger';
+
+      case 'Transferred':
+        return 'bg-purple';
+
+      default:
+        return 'bg-light text-dark';
+    }
+  }
+  emergencyStatus!: any[];
+
+  getEmergencySummary() {
+    this.emergencyService.getSummary().subscribe({
+      next: (res) => {
+        if (!res.isSuccess || !res.result) return;
+
+        const summary = res.result;
+
+        this.emergencyStatus = [
+          {
+            name: 'في الانتظار',
+            count: summary.waiting,
+            color: 'linear-gradient(237.82deg, #6C757D 30.69%, #CED4DA 105.5%)',
+            back: '#6C757D',
+          },
+          {
+            name: 'تحت التقييم',
+            count: summary.underTriage,
+            color: 'linear-gradient(237.82deg, #3A86FF 30.69%, #87BFFF 105.5%)',
+            back: '#3A86FF',
+          },
+          {
+            name: 'قيد الفحص',
+            count: summary.underAssessment,
+            color: 'linear-gradient(243.59deg, #8338EC 33.41%, #CDB4DB 96.19%)',
+            back: '#8338EC',
+          },
+          {
+            name: 'تحت العلاج',
+            count: summary.underTreatment,
+            color: 'linear-gradient(236.62deg, #FFBE0B 30.14%, #FFE8A3 83.62%)',
+            back: '#FFBE0B',
+          },
+          {
+            name: 'متوسط وقت الانتظار (د)',
+            count: summary.avgWaitMinutes,
+            color: 'linear-gradient(236.62deg, #FB8500 30.14%, #FFD199 83.62%)',
+            back: '#FB8500',
+          },
+          {
+            name: 'متوسط مدة البقاء (د)',
+            count: summary.avgStayMinutes,
+            color: 'linear-gradient(236.62deg, #06D6A0 30.14%, #C4F8E2 83.62%)',
+            back: '#06D6A0',
+          },
+          // {
+          //   name: 'إجمالي حالات اليوم',
+          //   count: summary.todayTotal,
+          //   color: 'linear-gradient(236.62deg, #0DCAF0 30.14%, #B6EFFB 83.62%)',
+          //   back: '#0DCAF0',
+          // },
+          // {
+          //   name: 'تم تنويمهم اليوم',
+          //   count: summary.admittedToday,
+          //   color: 'linear-gradient(236.62deg, #EF233C 30.14%, #F8B4B4 83.62%)',
+          //   back: '#EF233C',
+          // },
+        ];
+      },
+      error: () => {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'فشل التحميل',
+          detail: 'حدث خطأ أثناء تحميل ملخص الطوارئ',
+        });
+      },
+    });
+  }
+
   //
   emergencyDetails!: any;
   openEmergencyDetails(id: number) {
@@ -184,12 +311,22 @@ export class EmergencyReceptionComponent {
       )
       .subscribe({
         next: (res) => {
-          console.log(res);
-          this.messageService.add({
-            severity: 'success',
-            summary: 'تم التعيين',
-            detail: 'تم تعيين الطبيب بنجاح',
-          });
+          if (res.isSuccess == true) {
+            console.log(res);
+            this.getActiveEmergencies();
+            this.getEmergencySummary();
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم التعيين',
+              detail: 'تم تعيين الطبيب بنجاح',
+            });
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل التحديث',
+              detail: res.message,
+            });
+          }
         },
         error: (err) => {
           console.log(err);
@@ -206,18 +343,60 @@ export class EmergencyReceptionComponent {
       .addTriageToEmergency(this.emergencyDetails.id, this.triageForm.value)
       .subscribe({
         next: (res) => {
-          console.log(res);
-          this.messageService.add({
-            severity: 'success',
-            summary: 'تم التعيين',
-            detail: 'تم تعيين الطبيب بنجاح',
-          });
+          if (res.isSuccess == true) {
+            console.log(res);
+            this.getActiveEmergencies();
+            this.getEmergencySummary();
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم التحديث',
+              detail: 'تم تحديث الحالة بنجاح',
+            });
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل التحديث',
+              detail: res.message,
+            });
+          }
         },
         error: (err) => {
           console.log(err);
           this.messageService.add({
             severity: 'error',
             summary: 'فشل التعيين',
+            detail: 'حدث خطأ أثناء إضافة البيانات',
+          });
+        },
+      });
+  }
+  updateStatus() {
+    this.emergencyService
+      .updateStatus(this.emergencyDetails.id, this.updateStatusForm.value)
+      .subscribe({
+        next: (res) => {
+          if (res.isSuccess == true) {
+            console.log(res);
+            this.getActiveEmergencies();
+            this.getEmergencySummary();
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم التحديث',
+              detail: 'تم تحديث الحالة بنجاح',
+            });
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل التحديث',
+              detail: res.message,
+            });
+          }
+        },
+        error: (err) => {
+          console.log(err);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'فشل التحديث',
             detail: 'حدث خطأ أثناء إضافة البيانات',
           });
         },

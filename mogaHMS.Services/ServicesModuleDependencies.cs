@@ -43,8 +43,8 @@ public static class ServicesModuleDependencies
         services.AddScoped<IAdmissionService, AdmissionService>();
         services.AddScoped<IAppointmentService, AppointmentService>();
         services.AddScoped<IEmergencyService, EmergencyService>();
-        services.AddScoped<ILabOrderService, LabOrderService>();
-        services.AddScoped<IRadiologyOrderService, RadiologyOrderService>();
+        services.AddScoped<ILabOrderService, LabService>();
+        services.AddScoped<IRadiologyOrderService, RadiologyService>();
         services.AddScoped<IEncounterCodeGenerator, EncounterCodeGenerator>();
         services.AddScoped<IFileService, FileService>();
         services.AddScoped<IDoctorService, DoctorService>();

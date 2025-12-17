@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using mogaHMS.Domain.Contracts.Labs;
 using mogaHMS.Domain.Interfaces.Labs;
+using mogaHMS.Domain.Wrappers;
 
 namespace mogaHMS.API.Controllers;
 
@@ -16,19 +17,77 @@ public class LabOrderController : ControllerBase
         _service = service;
     }
 
+    // =========================
+    // Create Lab Order
+    // =========================
     [HttpPost]
-    public async Task<IActionResult> Create(CreateLabOrderRequest request)
-        => Ok(await _service.CreateAsync(request));
+    public async Task<IActionResult> Create(
+        [FromBody] CreateLabOrderRequest request,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _service.CreateAsync(request, cancellationToken));
+    }
 
+    // =========================
+    // Get All (Queue)
+    // =========================
+    [HttpGet]
+    public async Task<IActionResult> GetAll(
+        [FromQuery] SearchRequest request,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _service.GetAllAsync(request, cancellationToken));
+    }
+
+    // =========================
+    // Get By Id (Details)
+    // =========================
     [HttpGet("{id:int}")]
-    public async Task<IActionResult> GetById(int id)
-        => Ok(await _service.GetByIdAsync(id));
+    public async Task<IActionResult> GetById(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _service.GetByIdAsync(id, cancellationToken));
+    }
 
-    [HttpGet("by-encounter/{encounterId:int}")]
-    public async Task<IActionResult> ByEncounter(int encounterId)
-        => Ok(await _service.GetByEncounterAsync(encounterId));
-
+    // =========================
+    // Update Status
+    // =========================
     [HttpPut("{id:int}/status")]
-    public async Task<IActionResult> UpdateStatus(int id, UpdateLabOrderStatusRequest request)
-        => Ok(await _service.UpdateStatusAsync(id, request));
+    public async Task<IActionResult> UpdateStatus(
+        int id,
+        [FromBody] UpdateLabStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _service.UpdateStatusAsync(
+            id,
+            request.Status,
+            cancellationToken));
+    }
+
+    // =========================
+    // Cancel Order
+    // =========================
+    [HttpPut("{id:int}/cancel")]
+    public async Task<IActionResult> Cancel(
+        int id,
+        [FromBody] CancelLabOrderRequest request,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _service.CancelAsync(
+            id,
+            request.CancellationReason,
+            cancellationToken));
+    }
+
+    // =========================
+    // Complete Order
+    // =========================
+    [HttpPut("{id:int}/complete")]
+    public async Task<IActionResult> Complete(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await _service.CompleteAsync(id, cancellationToken));
+    }
 }

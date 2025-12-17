@@ -2,26 +2,24 @@
   <p-toast position="top-left"></p-toast>
   <div class="container-fluid">
     <app-breadcrumb [TitleList]="TitleList"></app-breadcrumb>
-    <!-- <div class="row mt-4 mb-3">
-      <div class="col-lg-2" *ngFor="let status of appStatus">
+    <div class="row mt-4 mb-3">
+      <div class="col-lg-2" *ngFor="let status of emergencyStatus">
         <div
           class="card text-white p-3 text-center"
           [ngStyle]="{ 'background-image': status.color }"
           style="cursor: pointer"
         >
           <h4>{{ status.name }}</h4>
-          <p class="mt-0">{{ status.count }} حجز</p>
+          <p class="mt-0">{{ status.count }}</p>
 
           <div
             class="percentage d-flex align-items-center justify-content-center gap-1"
           >
             <p class="m-0">—</p>
           </div>
-
-          <img [src]="status.img" class="vector" alt="" />
         </div>
       </div>
-    </div> -->
+    </div>
 
     <div class="table-card border radius-10 overflow-hidden shadow-sm">
       <div
@@ -90,7 +88,7 @@
               </tr>
             </thead>
 
-            <tbody>
+            <tbody *ngIf="activeEmergencies">
               <tr
                 *ngFor="let emergency of activeEmergencies"
                 (click)="openEmergencyDetails(emergency.id)"
@@ -126,9 +124,19 @@
                 </td>
 
                 <td>
-                  <span class="badge bg-dark">
+                  <span
+                    class="badge"
+                    [ngClass]="getStatusBadgeClass(emergency.status)"
+                  >
                     {{ getStatusText(emergency.status) }}
                   </span>
+                </td>
+              </tr>
+            </tbody>
+            <tbody *ngIf="activeEmergencies?.length == 0">
+              <tr>
+                <td colspan="6" class="text-center">
+                  لا يوجد حالات طوارئ حاليًا
                 </td>
               </tr>
             </tbody>
@@ -173,9 +181,7 @@
         </span>
       </div>
 
-      <!-- Body -->
       <div class="modal-body p-4">
-        <!-- Patient -->
         <h4 class="mb-3">👤 بيانات المريض</h4>
         <div class="row mb-3">
           <div class="col-lg-4">
@@ -208,7 +214,6 @@
 
         <hr />
 
-        <!-- Emergency -->
         <h4 class="mb-3">📝 تفاصيل الحالة</h4>
         <div class="row mb-3">
           <div class="col-lg-6">
@@ -228,7 +233,6 @@
 
         <hr />
 
-        <!-- Triage -->
         <h4 class="mb-3">🩺 بيانات الفرز (Triage)</h4>
         <div class="row mb-3">
           <div class="col-lg-3">
@@ -264,7 +268,6 @@
 
         <hr />
 
-        <!-- Companion -->
         <h4 class="mb-3">👥 بيانات المرافق</h4>
         <div class="row mb-3">
           <div class="col-lg-4">
@@ -282,11 +285,10 @@
         </div>
       </div>
 
-      <!-- Footer -->
-      <div class="modal-footer row justify-content-between gap-0">
-        <div class="col-lg-4">
+      <div class="modal-footer row justify-content-center gap-0">
+        <div class="col-lg-3" *ngIf="!emergencyDetails?.bloodPressure">
           <button
-            class="btn btn-outline-danger"
+            class="btn btn-outline-danger col-12"
             data-bs-toggle="modal"
             data-bs-target="#triageModal"
             data-bs-dismiss="modal"
@@ -294,9 +296,9 @@
             اضافة الفرز
           </button>
         </div>
-        <div class="col-lg-4">
+        <div class="col-lg-3" *ngIf="!emergencyDetails?.doctorName">
           <button
-            class="btn btn-outline-primary"
+            class="btn btn-outline-primary col-12"
             data-bs-toggle="modal"
             data-bs-target="#assignDoctorModal"
             data-bs-dismiss="modal"
@@ -304,9 +306,9 @@
             تعيين طبيب
           </button>
         </div>
-        <div class="col-lg-4">
+        <div class="col-lg-3">
           <button
-            class="btn btn-outline-success"
+            class="btn btn-outline-success col-12"
             data-bs-toggle="modal"
             data-bs-target="#updateStatusModal"
             data-bs-dismiss="modal"
@@ -356,11 +358,11 @@
         </form>
       </div>
 
-      <div class="modal-footer row">
-        <div class="col-lg-6" (click)="assignDoctor()">
+      <div class="modal-footer row justify-content-center">
+        <div class="col-lg-4" (click)="assignDoctor()">
           <button class="btn-blue col-12">تعيين</button>
         </div>
-        <div class="col-lg-6">
+        <div class="col-lg-4">
           <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
         </div>
       </div>
@@ -484,11 +486,64 @@
         </form>
       </div>
 
-      <div class="modal-footer row">
-        <div class="col-lg-6" (click)="addTriage()">
+      <div class="modal-footer row justify-content-center">
+        <div class="col-lg-4" (click)="addTriage()">
           <button class="btn-blue col-12">حفظ</button>
         </div>
-        <div class="col-lg-6">
+        <div class="col-lg-4">
+          <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="updateStatusModal"
+  tabindex="-1"
+  aria-labelledby="updateStatusModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="updateStatusModalLabel">تحديث الحالة</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <form
+          [formGroup]="updateStatusForm"
+          class="form p-2"
+          (ngSubmit)="updateStatus()"
+        >
+          <div class="form-group">
+            <label class="form-label">اختر الحالة</label>
+            <select class="form-select" formControlName="status">
+              <option [ngValue]="null" disabled>اختر الحالة</option>
+
+              <option
+                *ngFor="let status of emergencyStatuses"
+                [value]="status.value"
+              >
+                {{ status.text }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer row justify-content-center">
+        <div class="col-lg-4" (click)="updateStatus()">
+          <button class="btn-blue col-12">تحديث</button>
+        </div>
+        <div class="col-lg-4">
           <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
         </div>
       </div>

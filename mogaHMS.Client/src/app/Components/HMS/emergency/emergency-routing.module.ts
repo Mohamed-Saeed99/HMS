@@ -6,7 +6,7 @@ import { authGuard } from '../../../Auth/auth.guard';
 
 const routes: Routes = [
   {
-    path: 'emergency-reception',
+    path: '',
     component: EmergencyReceptionComponent,
     canActivate: [authGuard],
     data: { pageName: 'EmergencyReception' },

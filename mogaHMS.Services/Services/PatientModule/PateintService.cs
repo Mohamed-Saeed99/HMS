@@ -63,8 +63,7 @@ public class PatientService : IPatientService
         return ApiResponse<PatientDetailsResponse>.Success(AppErrors.Success, response);
     }
 
-    public async Task<ApiResponse<PatientMedicalTimelineResponse>>
-    GetPatientMedicalTimelineAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PatientMedicalTimelineResponse>>GetPatientMedicalTimelineAsync(int id, CancellationToken cancellationToken = default)
     {
         var spec = new PatientMedicalTimelineSpecification(id);
 

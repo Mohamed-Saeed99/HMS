@@ -38,4 +38,8 @@ export class EmergencyService {
   updateStatus(id: number, request: any) {
     return this.http.put<any>(`${this.baseUrl}emergency/${id}/status`, request);
   }
+
+  getSummary() {
+    return this.http.get<any>(`${this.baseUrl}emergency/summary`);
+  }
 }

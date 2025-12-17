@@ -34,4 +34,7 @@ public interface IEmergencyService
 
     Task<ApiResponse<IReadOnlyList<EmergencyVisitResponseDto>>> GetActiveAsync(
         CancellationToken cancellationToken);
+
+    Task<ApiResponse<EmergencySummaryResponse>> GetEmergencySummaryAsync(
+        CancellationToken cancellationToken = default);
 }

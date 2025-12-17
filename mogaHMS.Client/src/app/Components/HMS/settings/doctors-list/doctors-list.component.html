@@ -217,7 +217,9 @@
           <div class="col-lg-4">
             <strong class="strong">التخصص الطبي:</strong>
             <!-- <span class="span"> {{ selectedDoctor?.doctorMedicalServices ? getGeneralServiceName(selectedDoctor?.doctorMedicalServices) : '---' }}</span> -->
-            <span class="span"> {{ selectedDoctor?.department || "---" }}</span>
+            <span class="span">
+              {{ selectedDoctor?.departmentName || "---" }}</span
+            >
           </div>
           <div class="col-lg-4">
             <strong class="strong">تاريخ التعيين:</strong>
@@ -228,10 +230,6 @@
           <div class="col-lg-4">
             <strong class="strong">الحالة:</strong>
             <span class="span"> {{ selectedDoctor?.status || "---" }}</span>
-          </div>
-          <div class="col-lg-4">
-            <strong class="strong">التكلفة:</strong>
-            <span class="span"> {{ selectedDoctor?.price || "---" }}</span>
           </div>
         </div>
 

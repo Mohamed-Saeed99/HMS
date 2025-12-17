@@ -37,6 +37,15 @@ const routes: Routes = [
           import('./emergency/emergency.module').then((m) => m.EmergencyModule),
       },
       {
+        path: 'radiology',
+        loadChildren: () =>
+          import('./radiology/radiology.module').then((m) => m.RadiologyModule),
+      },
+      {
+        path: 'lab',
+        loadChildren: () => import('./lab/lab.module').then((m) => m.LabModule),
+      },
+      {
         path: 'insurance',
         loadChildren: () =>
           import('./insurance/insurance.module').then((m) => m.InsuranceModule),

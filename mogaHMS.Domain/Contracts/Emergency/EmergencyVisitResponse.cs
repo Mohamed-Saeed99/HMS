@@ -31,7 +31,21 @@ namespace mogaHMS.Domain.Contracts.Emergency
 
         public bool IsAdmitted { get; set; }
         public int? AdmissionId { get; set; }
-    }
 
+        public string? CompanionName { get; set; }
+        public string? CompanionNationalId { get; set; }
+        public string? CompanionPhone { get; set; }
+    }
+    public class EmergencySummaryResponse
+    {
+        public int Waiting { get; set; }
+        public int UnderTriage { get; set; }
+        public int UnderAssessment { get; set; }
+        public int UnderTreatment { get; set; }
+        public double AvgWaitMinutes { get; set; }
+        public double AvgStayMinutes { get; set; }
+        public int TodayTotal { get; set; }
+        public int AdmittedToday { get; set; }
+    }
 
 }

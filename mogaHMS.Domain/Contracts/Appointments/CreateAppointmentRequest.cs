@@ -26,11 +26,4 @@ namespace mogaHMS.Domain.Contracts.Appointments
         public string? ChiefComplaint { get; set; }
         public string? Notes { get; set; }
     }
-
-    public class MedicalServiceModel
-    {
-        public DateTime AppointmentDate { get; set; }
-        public List<int> MedicalServiceIds { get; set; }
-        public string AppointmentType { get; set; }
-    }
 }

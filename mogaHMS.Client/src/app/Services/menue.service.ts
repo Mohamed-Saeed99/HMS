@@ -23,14 +23,14 @@ export class MenueService {
     {
       displayName: 'العيادات الخارجية',
       icon: 'fa-solid fa-calendar-check',
-      route: '/hms/appointments/list',
+      route: '/hms/appointments',
       pageName: 'AppointmentList',
       isGroup: false,
     },
     {
       displayName: 'قسم الطوارئ',
       icon: 'fa-solid fa-truck-medical',
-      route: '/hms/emergency/emergency-reception',
+      route: '/hms/emergency',
       pageName: 'Emergency',
       isGroup: false,
     },

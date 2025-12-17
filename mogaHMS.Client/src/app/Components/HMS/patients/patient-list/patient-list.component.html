@@ -6,7 +6,6 @@
       <div class="col-lg-2" *ngFor="let status of patientStatuses">
         <div
           class="card text-white p-3 text-center"
-          (click)="ApplyCardFilter(status)"
           [ngStyle]="{ 'background-image': status.color }"
           style="cursor: pointer"
         >
@@ -15,10 +14,8 @@
           <div
             class="percentage d-flex align-items-center justify-content-center gap-1"
           >
-            <p class="m-0">12%</p>
-            <i class="fa-regular fa-circle-arrow-up"></i>
+            <p class="m-0">-</p>
           </div>
-          <img src="{{ status.img }}" class="vector" alt="" />
         </div>
       </div>
     </div>
@@ -127,7 +124,6 @@
   </div>
 </main>
 
-<!-- تفاصيل المريض Modal -->
 <div
   class="modal fade"
   id="inpatientDetailsModal"
@@ -150,7 +146,6 @@
         </h5>
       </div>
       <div class="modal-body p-4">
-        <!-- بيانات المريض -->
         <h4 class="mb-3">👤 بيانات المريض</h4>
         <div class="row mb-3">
           <div class="col-lg-4">
@@ -182,7 +177,7 @@
           </div>
         </div>
 
-        <div *ngIf="patientDetails">
+        <!-- <div *ngIf="patientDetails">
           <div *ngIf="patientDetails?.patientStatus !== 'عيادات خارجية'">
             <hr />
             <h4 class="mb-3">🏥 بيانات الإقامة</h4>
@@ -220,7 +215,6 @@
             </div>
           </div>
 
-          <!-- بيانات العيادات الخارجية -->
           <div *ngIf="patientDetails?.patientStatus === 'عيادات خارجية'">
             <hr />
             <h4 class="mb-3">📅 العيادات الخارجية</h4>
@@ -257,9 +251,8 @@
               <hr *ngIf="i < medicalHistory?.appointments.length - 1" />
             </div>
           </div>
-        </div>
+        </div> -->
 
-        <!-- بيانات التأمين -->
         <div class="row mb-3" *ngIf="patientDetails?.insurance">
           <h4 class="mb-3">🛡بيانات التأمين</h4>
           <div class="col-lg-4">
@@ -302,8 +295,8 @@
       </div>
 
       <!-- أزرار المودال -->
-      <div class="modal-footer row">
-        <div class="col-2">
+      <div class="modal-footer row justify-content-center">
+        <!-- <div class="col-2">
           <button
             class="btn col-12 btn-outline-success"
             data-bs-toggle="modal"
@@ -312,7 +305,7 @@
           >
             تحديث الحالة
           </button>
-        </div>
+        </div> -->
         <div class="col-2">
           <button
             class="btn col-12 btn-outline-info"
@@ -341,8 +334,7 @@
   </div>
 </div>
 
-<!-- تحديث الحالة Modal -->
-<div
+<!-- <div
   class="modal fade"
   id="patientModal"
   tabindex="-1"
@@ -422,7 +414,7 @@
       </div>
     </div>
   </div>
-</div>
+</div> -->
 
 <!-- السجل الطبي Modal -->
 <div
@@ -442,13 +434,12 @@
       <div class="modal-body">
         <div class="patient-info mb-4">
           <strong class="strong">👤 الاسم:</strong>
-          <span class="span"> {{ patientDetails?.patientName }}</span
+          <span class="span"> {{ patientDetails?.fullName }}</span
           ><br />
           <strong class="strong">📞 الهاتف:</strong>
           <span class="span"> {{ patientDetails?.phone }}</span>
         </div>
 
-        <!-- العيادات الداخلية -->
         <h4 class="section-title">🛏️ العيادات الداخلية</h4>
         <div class="table-responsive mb-4">
           <table class="table table-hover text-center">
@@ -459,7 +450,7 @@
                 <th>الغرفة</th>
                 <th>السرير</th>
                 <th>القسم</th>
-                <th>الحالة</th>
+                <!-- <th>الحالة</th> -->
               </tr>
             </thead>
             <tbody *ngIf="medicalHistory?.admissions?.length > 0">
@@ -469,7 +460,7 @@
                 <td>{{ history.roomNumber }}</td>
                 <td>{{ history.bedNumber }}</td>
                 <td>{{ history.departmentName }}</td>
-                <td>{{ mapStatusToArabic(history.patientStatus) }}</td>
+                <!-- <td>{{ mapStatusToArabic(history.patientStatus) }}</td> -->
               </tr>
             </tbody>
             <tbody *ngIf="medicalHistory?.admissions?.length === 0">
@@ -482,7 +473,6 @@
           </table>
         </div>
 
-        <!-- العيادات الخارجية -->
         <h4 class="section-title">📅 العيادات الخارجية</h4>
         <div class="table-responsive">
           <table class="table table-hover text-center">
@@ -499,12 +489,13 @@
               <tr *ngFor="let history of medicalHistory?.appointments">
                 <td>{{ history.appointmentDate | date : "yyyy-MM-dd" }}</td>
                 <td>{{ history.doctorName }}</td>
-                <td>{{ mapTypeToArabic(history.type) }}</td>
+                <td>{{ history.medicalServiceName }}</td>
                 <td
                   [ngClass]="{
-                    'text-warning': history.status === 'Pending',
-                    'text-success': history.status === 'Completed',
-                    'text-danger': history.status === 'Cancelled'
+                    'text-warning': history.status === 'قيد الانتظار',
+                    'text-success': history.status === 'مكتمل',
+                    'text-info': history.status === 'داخل العيادة',
+                    'text-danger': history.status === 'ملغي'
                   }"
                 >
                   {{ mapStatusToArabic(history.status) }}

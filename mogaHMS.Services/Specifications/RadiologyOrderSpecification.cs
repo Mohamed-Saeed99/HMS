@@ -8,18 +8,39 @@ namespace mogaHMS.Services.Specifications
 {
     public class RadiologyOrderSpecification : BaseSpecification<RadiologyOrder>
     {
-        public RadiologyOrderSpecification(int encounterId)
-            : base(o => o.EncounterId == encounterId && !o.IsDeleted)
+        public RadiologyOrderSpecification(int id)
+            : base(x => x.Id == id && !x.IsDeleted)
         {
-            AddInclude(o => o.Items);
-            AddInclude("Items.RadiologyTest");
+            AddIncludes();
         }
 
-        public RadiologyOrderSpecification(int id, bool byId)
-            : base(o => o.Id == id && !o.IsDeleted)
+        public RadiologyOrderSpecification(SearchRequest request)
+    : base(a => !a.IsDeleted)
         {
-            AddInclude(o => o.Items);
-            AddInclude("Items.RadiologyTest");
+            if (!string.IsNullOrWhiteSpace(request.SearchTerm))
+            {
+                AddCriteria(a =>
+                    a.Patient.FullName.Contains(request.SearchTerm) ||
+                    (a.Patient.Phone != null && a.Patient.Phone.Contains(request.SearchTerm))
+                );
+            }
+
+            ApplyOrderByDescending(a => a.AppointmentDate);
+            ApplyPagination((request.PageNumber - 1) * request.PageSize, request.PageSize);
+
+            AddIncludes();
+            ApplyOrderByDescending(x => x.CreatedOn);
+        }
+
+        private void AddIncludes()
+        {
+            AddInclude(x => x.Encounter);
+            AddInclude(x => x.Patient);
+            AddInclude(x => x.Results);
+            AddInclude(a => a.AssignedTechnician);
+            AddInclude("MedicalServiceDetails.MedicalService");
+            AddInclude(x => x.MedicalServiceDetails);
+
         }
     }
 

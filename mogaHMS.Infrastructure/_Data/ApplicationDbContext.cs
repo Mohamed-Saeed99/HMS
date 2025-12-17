@@ -37,12 +37,12 @@ public class ApplicationDbContext
     public DbSet<InsuranceCategory> InsuranceCategories => Set<InsuranceCategory>();
     public DbSet<MedicalService> MedicalServices => Set<MedicalService>();
     public DbSet<LabOrder> LabOrders => Set<LabOrder>();
-    public DbSet<LabOrderItem> LabOrderItems => Set<LabOrderItem>();
-    public DbSet<LabTest> LabTests => Set<LabTest>();
+    public DbSet<LabResult> LabResults => Set<LabResult>();
+    public DbSet<RadiologyOrder> RadiologyOrders => Set<RadiologyOrder>();
+    public DbSet<RadiologyResult> RadiologyResults => Set<RadiologyResult>();
     public DbSet<Patient> Patients => Set<Patient>();
     public DbSet<PatientMedicalHistory> PatientMedicalHistory => Set<PatientMedicalHistory>();
     public DbSet<Prescription> Prescriptions => Set<Prescription>();
-    public DbSet<RadiologyOrder> RadiologyOrders => Set<RadiologyOrder>();
     public DbSet<Room> Rooms => Set<Room>();
 
 

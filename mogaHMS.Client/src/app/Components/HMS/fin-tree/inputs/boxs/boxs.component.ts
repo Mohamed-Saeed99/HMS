@@ -5,70 +5,72 @@ import { FilterModel } from '../../../../../Models/Generics/PagingFilterModel';
 import Swal from 'sweetalert2';
 import { StaffService } from '../../../../../Services/HMS/staff.service';
 import { MessageService } from 'primeng/api';
-export declare var bootstrap:any;
+export declare var bootstrap: any;
 @Component({
   selector: 'app-boxs',
   templateUrl: './boxs.component.html',
   styleUrl: './boxs.component.css'
 })
-export class BoxsComponent implements OnInit{
-  TitleList = ['إعدادات النظام','إعدادات الإدارة المالية','الخزائن'];
-  filterForm!:FormGroup;
-  accountForm!:FormGroup
-  // 
-  items:any[]=[];
-  total:number=0;
-  pagingFilterModel:any={
-    pageSize:16,
-    currentPage:1,
+export class BoxsComponent implements OnInit {
+  TitleList = ['إعدادات النظام', 'إعدادات الإدارة المالية', 'الخزائن'];
+  filterForm!: FormGroup;
+  accountForm!: FormGroup
+  //
+  items: any[] = [];
+  accounts: any[] = [];
+  total: number = 0;
+  pagingFilterModel: any = {
+    pageSize: 16,
+    currentPage: 1,
   }
-  isFilter:boolean=true;
-  branches:any[]=[];
-  constructor(private fb:FormBuilder , private financialService:FinancialService , private staffService : StaffService , private messageService : MessageService){
-    this.filterForm=this.fb.group({
-      SearchText:[],
+  isFilter: boolean = true;
+  branches: any[] = [];
+  constructor(private fb: FormBuilder, private financialService: FinancialService, private staffService: StaffService, private messageService: MessageService) {
+    this.filterForm = this.fb.group({
+      SearchText: [],
     })
     this.accountForm = this.fb.group({
-      code:['' , Validators.required],
+      accountId: ['', Validators.required],
       name: ['', Validators.required],
-      branchId: ['', Validators.required],
+      // branchId: ['', Validators.required],
       currency: ['', Validators.required],
       openingBalance: ['', Validators.required]
     });
   }
   ngOnInit(): void {
     this.getTreasuries();
-    this.getBranches();
+    // this.getBranches();
+    this.loadAccounts();
   }
-  applyFilters(){
-    this.total=this.items.length;
+  applyFilters() {
+    this.total = this.items.length;
   }
-  resetFilters(){
+  resetFilters() {
     this.filterForm.reset();
     this.applyFilters();
   }
-  // 
-  onPageChange(event:any){
-    this.pagingFilterModel.currentPage=event.page;
-    this.pagingFilterModel.pageSize=event.itemsPerPage;
+  //
+  onPageChange(event: any) {
+    this.pagingFilterModel.currentPage = event.page;
+    this.pagingFilterModel.pageSize = event.itemsPerPage;
     this.applyFilters();
   }
-  // 
-  openItem(id:number){
-    
+  //
+  openItem(id: number) {
+
   }
-  // 
+  //
   isEditMode: boolean = false;
   currentTreasuryId: number | null = null;
-  
+
   addAccount() {
     if (this.accountForm.invalid) {
       this.accountForm.markAllAsTouched();
       return;
     }
-  
+
     const formData = this.accountForm.value;
-  
+
     if (this.isEditMode && this.currentTreasuryId !== null) {
       this.financialService.updateTreasury(this.currentTreasuryId, formData).subscribe({
         next: () => {
@@ -97,24 +99,24 @@ export class BoxsComponent implements OnInit{
       });
     } else {
       this.financialService.addTreasury(formData).subscribe({
-        next: (res:any) => {
+        next: (res: any) => {
           console.log(res);
           this.getTreasuries();
           // this.closeModal();
           this.accountForm.reset();
-          if(res.isSuccess == true){
+          if (res.isSuccess == true) {
             this.messageService.add({
               severity: 'success',
               summary: 'تم الإضافة بنجاح',
               detail: 'تم إضافة الخزنة بنجاح',
             });
-          }else{
+          } else {
             this.messageService.add({
               severity: 'error',
               summary: 'فشل الإضافة',
               detail: 'فشل إضافة الخزنة',
             });
-          } 
+          }
         },
         error: (err) => {
           console.error('فشل الإضافة:', err);
@@ -122,23 +124,23 @@ export class BoxsComponent implements OnInit{
       });
     }
   }
-  account!:any;
+  account!: any;
   editAccount(id: number) {
     this.isEditMode = true;
     this.currentTreasuryId = id;
-  
+
     this.financialService.getTreasuriesById(id).subscribe({
       next: (data) => {
-        this.account=data.results;
+        this.account = data.result;
         console.log(this.account);
         this.accountForm.patchValue({
           name: this.account.name,
-          code: this.account.code,
-          branchId: this.account.branchId,
+          accountId: this.account.accountId,
+          // branchId: this.account.branchId,
           currency: this.account.currency,
           openingBalance: this.account.openingBalance
         });
-  
+
         const modal = new bootstrap.Modal(document.getElementById('addBoxModal')!);
         modal.show();
       },
@@ -160,24 +162,60 @@ export class BoxsComponent implements OnInit{
     }).then((result) => {
       if (result.isConfirmed) {
         this.financialService.deleteTreasury(id).subscribe({
-          next: (res:any) => {
+          next: (res: any) => {
             this.getTreasuries();
-            if(res.isSuccess == true){
+            if (res.isSuccess == true) {
               this.messageService.add({
                 severity: 'success',
                 summary: 'تم الحذف بنجاح',
                 detail: 'تم حذف الخزنة بنجاح',
               });
-            }else{
+            } else {
               this.messageService.add({
                 severity: 'error',
                 summary: 'فشل الحذف',
                 detail: 'فشل حذف الخزنة',
               });
-            }          
+            }
           },
           error: (err) => {
             console.error('فشل الحذف:', err);
+          }
+        });
+      }
+    });
+  }
+  restoreAccount(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل تريد استعادة هذه الخزنة؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم،استعادة',
+      cancelButtonText: 'إلغاء'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.financialService.deleteTreasury(id).subscribe({
+          next: (res: any) => {
+            this.getTreasuries();
+            if (res.isSuccess == true) {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'تم الاستعادة بنجاح',
+                detail: 'تم استعادة الخزنة بنجاح',
+              });
+            } else {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'فشل الاستعادة',
+                detail: 'فشل استعادة الخزنة',
+              });
+            }
+          },
+          error: (err) => {
+            console.error('فشل الاستعادة:', err);
           }
         });
       }
@@ -191,14 +229,14 @@ export class BoxsComponent implements OnInit{
     if (backdrop) {
       backdrop.remove();
     }
-  
+
     document.body.classList.remove('modal-open');
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
   }
-    
-  // 
-  filterChecked(filters: FilterModel[]){
+
+  //
+  filterChecked(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = filters;
     if (filters.some(i => i.categoryName == 'SearchText'))
@@ -207,24 +245,44 @@ export class BoxsComponent implements OnInit{
       this.pagingFilterModel.searchText = '';
     this.getTreasuries();
   }
-  getTreasuries(){
-    this.financialService.getTreasuries(this.pagingFilterModel).subscribe((res:any)=>{
-      this.items=res.results;
-      this.total=res.count;
+  getTreasuries() {
+    this.financialService.getTreasuries(this.pagingFilterModel).subscribe((res: any) => {
+      this.items = res.result.data;
+      this.total = res.count;
       console.log(this.items);
       this.applyFilters();
     })
   }
-  getBranches() {
-    this.staffService.GetBranches({
-      searchText: "",
-      currentPage: 1,
-      pageSize: 16,
-      filterList: []
-    }).subscribe((res: any) => {
-      this.branches = res.results ?? [];
-      console.log("Branches:", this.branches);
-    });    
+  // getBranches() {
+  //   this.staffService.GetBranches({
+  //     searchText: "",
+  //     currentPage: 1,
+  //     pageSize: 16,
+  //     filterList: []
+  //   }).subscribe((res: any) => {
+  //     this.branches = res.results ?? [];
+  //     console.log("Branches:", this.branches);
+  //   });
+  // }
+  loadAccounts() {
+    this.financialService.getAllAccounts().subscribe((res) => {
+      this.accounts = this.extractLeafAccounts(res.result);
+      console.log(this.accounts);
+    });
+  }
+
+  extractLeafAccounts(nodes: any[]): any[] {
+    let result: any[] = [];
+
+    for (const node of nodes) {
+      if (node.isParent === false) {
+        result.push(node);
+      }
+      if (node.children && node.children.length > 0) {
+        result = result.concat(this.extractLeafAccounts(node.children));
+      }
+    }
+    return result;
   }
   resetFormOnClose() {
     this.accountForm.reset();

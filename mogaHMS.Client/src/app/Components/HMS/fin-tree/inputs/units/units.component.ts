@@ -5,7 +5,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import Swal from 'sweetalert2';
 import { FilterModel } from '../../../../../Models/Generics/PagingFilterModel';
 import { MessageService } from 'primeng/api';
-declare var bootstrap:any;
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-units',
@@ -13,27 +13,27 @@ declare var bootstrap:any;
   styleUrl: './units.component.css'
 })
 export class UnitsComponent {
-  TitleList = ['إعدادات النظام','إعدادات المخازن','وحدات الأصناف'];
-  pagingFilterModel:any={
-    pageSize:16,
+  TitleList = ['إعدادات النظام', 'إعدادات المخازن', 'وحدات الأصناف'];
+  pagingFilterModel: any = {
+    pageSize: 16,
     searchText: '',
-    currentPage:1,
+    currentPage: 1,
   }
-  isFilter:boolean = true;
-  total!:any;
-  units:any[]=[];
-  // 
-  filterForm!:FormGroup;
-  unitForm!:FormGroup;
-  constructor(private finService : FinancialService , private fb : FormBuilder , private messageService: MessageService){
-    this.filterForm=this.fb.group({
-      Search:[],
+  isFilter: boolean = true;
+  total!: any;
+  units: any[] = [];
+  //
+  filterForm!: FormGroup;
+  unitForm!: FormGroup;
+  constructor(private finService: FinancialService, private fb: FormBuilder, private messageService: MessageService) {
+    this.filterForm = this.fb.group({
+      Search: [],
     })
-    this.unitForm=this.fb.group({
-      name:['' , Validators.required],
+    this.unitForm = this.fb.group({
+      name: ['', Validators.required],
     })
   }
-  ngOnInit() : void {
+  ngOnInit(): void {
     this.getUnits();
     this.filterForm.get('Search').valueChanges.pipe(
       debounceTime(300),
@@ -44,49 +44,49 @@ export class UnitsComponent {
       this.getUnits();
     });
   }
-  applyFilters(){
-    this.total=this.units.length;
+  applyFilters() {
+    this.total = this.units.length;
   }
-  resetFilters(){
+  resetFilters() {
     this.filterForm.reset();
     this.applyFilters();
   }
-  getUnits(){
+  getUnits() {
     this.finService.getUnits(this.pagingFilterModel).subscribe({
-      next:(res)=>{
-        this.units = res.results;
+      next: (res) => {
+        this.units = res.result;
         this.total = res.totalCount;
-        console.log('Units:' , this.units);
+        console.log('Units:', this.units);
       }
     })
   }
-  
-  onPageChange(event:any){
-    this.pagingFilterModel.currentPage=event.page;
-    this.pagingFilterModel.pageSize=event.itemsPerPage;
+
+  onPageChange(event: any) {
+    this.pagingFilterModel.currentPage = event.page;
+    this.pagingFilterModel.pageSize = event.itemsPerPage;
     this.applyFilters();
   }
-  filterChecked(filters: FilterModel[]){
+  filterChecked(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = filters;
     if (filters.some(i => i.categoryName == 'SearchText'))
       this.pagingFilterModel.searchText = filters.find(i => i.categoryName == 'SearchText')?.itemValue;
     else
       this.pagingFilterModel.searchText = '';
-      this.getUnits();
+    this.getUnits();
   }
-  // 
+  //
   isEditMode: boolean = false;
   currentMainGroupId: number | null = null;
-  
+
   addUnit() {
     if (this.unitForm.invalid) {
       this.unitForm.markAllAsTouched();
       return;
     }
-  
+
     const formData = this.unitForm.value;
-  
+
     if (this.isEditMode && this.currentMainGroupId !== null) {
       this.finService.updateUnit(this.currentMainGroupId, formData).subscribe({
         next: () => {
@@ -119,13 +119,13 @@ export class UnitsComponent {
           console.log(this.unitForm.value);
           this.unitForm.reset();
           this.getUnits();
-          if(res.isSuccess == true){
+          if (res.isSuccess == true) {
             this.messageService.add({
               severity: 'success',
               summary: 'تم الإضافة بنجاح',
               detail: 'تم إضافة الوحدة بنجاح',
             });
-          }else{
+          } else {
             this.messageService.add({
               severity: 'error',
               summary: 'فشل الإضافة',
@@ -140,18 +140,18 @@ export class UnitsComponent {
       });
     }
   }
-  Unit!:any;
+  Unit!: any;
   editUnit(id: number) {
     this.isEditMode = true;
     this.currentMainGroupId = id;
-  
+
     this.finService.getUnitsById(id).subscribe({
-      next: (data:any) => {
-        this.Unit=data.results;
+      next: (data: any) => {
+        this.Unit = data.result;
         this.unitForm.patchValue({
           name: this.Unit.name,
         });
-  
+
         const modal = new bootstrap.Modal(document.getElementById('addUnitModal')!);
         modal.show();
       },
@@ -178,6 +178,29 @@ export class UnitsComponent {
           },
           error: (err) => {
             console.error('فشل الحذف:', err);
+          }
+        });
+      }
+    });
+  }
+  restoreUnit(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل تريد استعادة هذه الوحدة؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.finService.deleteUnit(id).subscribe({
+          next: () => {
+            this.getUnits();
+          },
+          error: (err) => {
+            console.error('فشل الاستعادة:', err);
           }
         });
       }

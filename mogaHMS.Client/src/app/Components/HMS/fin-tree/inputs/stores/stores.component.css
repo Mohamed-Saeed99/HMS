@@ -1,3 +1,6 @@
-#stores{
-    min-height: 100vh;
+#stores {
+  min-height: 100vh;
+}
+.isDeleted td {
+  background-color: red !important;
 }

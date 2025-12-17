@@ -68,7 +68,7 @@ export class MainGroupComponent implements OnInit {
     this.applyFilters();
   }
   //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   getMainGroups() {
     const requestModel = {
@@ -81,7 +81,7 @@ export class MainGroupComponent implements OnInit {
     };
     this.financialService.getMainGroups(requestModel).subscribe({
       next: (res) => {
-        this.mainGroups = res.results;
+        this.mainGroups = res.result;
         this.total = res.totalCount;
         console.log('Main Groups:', this.mainGroups);
       },
@@ -184,7 +184,7 @@ export class MainGroupComponent implements OnInit {
 
     this.financialService.getMainGroupsById(id).subscribe({
       next: (data: any) => {
-        this.MainGroup = data.results;
+        this.MainGroup = data.result;
         this.mainGroupForm.patchValue({
           name: this.MainGroup.name,
           description: this.MainGroup.description,
@@ -227,6 +227,39 @@ export class MainGroupComponent implements OnInit {
               severity: 'error',
               summary: 'فشل الحذف',
               detail: 'فشل حذف المجموعة',
+            });
+          },
+        });
+      }
+    });
+  }
+  restoreMainGroup(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل تريد استعادة هذا المجموعة؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم،استعادة',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.financialService.deleteMainGroups(id).subscribe({
+          next: () => {
+            this.getMainGroups();
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم الاستعادة بنجاح',
+              detail: 'تم استعادة المجموعة بنجاح',
+            });
+          },
+          error: (err) => {
+            console.error('فشل الاستعادة:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل الاستعادة',
+              detail: 'فشل استعادة المجموعة',
             });
           },
         });

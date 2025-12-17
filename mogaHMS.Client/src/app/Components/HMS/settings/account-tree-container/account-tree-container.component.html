@@ -1,61 +1,357 @@
-<app-breadcrumb [TitleList]="TitleList"></app-breadcrumb>
-
-<div class="table-card border radius-10 overflow-hidden shadow-sm">
-    <div class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light">
-        <div class="d-flex align-items-center gap-2">
-            <button [disabled]="showExportLoader" (click)="exportData()" class="btn  btn-outline-success d-flex align-items-center gap-2 border rounded px-3">
-                <i class="fas fa-file-download"></i>
-                <span>تصدير CSV</span>
-            </button>
-            <!-- <app-upload-importer-file [importerName]="'AccountTreeImporter'">
-            </app-upload-importer-file> -->
-            <!-- <div ngbDropdown class="d-inline-block me-2">
-                <button type="button" class="btn btn-secondary btn-lg me-2" id="dropdownBasic1" ngbDropdownToggle>
-                    العمليات
-                </button>
-                <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
-                    <button ngbDropdownItem (click)="dataUpdated(true)">تحديث</button>
-                    <button ngbDropdownItem (click)="downloadImporterTemplate()">تحميل القالب</button>
-                    <button ngbDropdownItem (click)="exportData()">تصدير حسابات</button>
-                </div>
-            </div> -->
-
-            <!-- <button (click)="dataUpdated(true)" class="btn btn-secondary btn-lg d-flex align-items-center fs-6 me-2 px-3 mb-1">
-              <i class="fas fa-sync-alt"></i>
-              <span class="ms-2">تحديث</span>
-            </button>
-            <button class="btn btn-secondary btn-lg d-flex align-items-center fs-6 me-2 px-3 mb-1">
-              <i class="fas fa-trash-alt"></i>
-              <span class="ms-2">حذف</span>
-            </button>
-            <button class="btn btn-secondary btn-lg d-flex align-items-center fs-6 me-2 px-3 mb-1">
-              <i class="fas fa-eye"></i>
-              <span class="ms-2">معاينة</span>
-            </button> -->
+<main id="fin-tree">
+  <div class="container-fluid">
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">
+              شجرة الحسابات
+            </li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
+        <div class="d-flex gap-2">
+          <button class="btn-blue" (click)="createAccount(null)">
+            إضافة حساب رئيسي
+          </button>
+          <button class="btn btn-success" (click)="fileInput.click()">
+            رفع ملف XLSX
+          </button>
+          <input
+            #fileInput
+            type="file"
+            accept=".xlsx"
+            style="display: none"
+            (change)="onFileSelected($event)"
+          />
+          <button class="btn btn-outline-success" (click)="exportToExcel()">
+            تصدير XLSX
+          </button>
+          <button class="btn btn-outline-danger" (click)="exportTreeToPDF()">
+            تصدير PDF
+          </button>
+          <button class="btn-outline-orange" (click)="toggleAll()">
+            {{ allExpanded ? "قفل الكل" : "فتح الكل" }}
+          </button>
         </div>
-        <div class="row mt-3">
-            <div class="col-md-9">
-                <div class="d-flex align-items-center">
-                    <ng-container>
-                        <!-- <app-erp-filters [FilterList]="filterList" (filterChanged)="filterChecked($event)" [searchPlaceholder]="'البحث برقم القيد ...'"></app-erp-filters> -->
-                    </ng-container>
-                </div>
-            </div>
-            <div class="col-md-3">
-
-            </div>
-        </div>
+      </div>
     </div>
-    <div class="bg-white">
-        <div class="card radius-10 border-0 card-shadow">
-            <div class="card-header bg-white">
-                <h6 class="fw-bold m-0">رمز الحساب</h6>
-            </div>
-            <div class="card-body bg-light">
-                <div class="row">
-                    <app-account-tree (selectedAccount)="selectedAccount($event)" [reloadData]="reloadData"></app-account-tree>
-                </div>
-            </div>
-        </div>
+
+    <p-toast position="top-left"></p-toast>
+
+    <div class="col-12 my-3">
+      <div class="search-wrapper">
+        <input
+          type="text"
+          class="form-control search-input"
+          [(ngModel)]="searchText"
+          (ngModelChange)="search()"
+          placeholder="ابحث بإستخدام إسم الحساب"
+        />
+        <span class="search-icon">
+          <i class="bi bi-search"></i>
+        </span>
+      </div>
     </div>
+
+    <div id="tree" dir="rtl">
+      <ng-container *ngFor="let account of hierarchicalAccounts">
+        <ng-container
+          *ngTemplateOutlet="
+            treeTemplate;
+            context: { $implicit: account, level: 0 }
+          "
+        ></ng-container>
+      </ng-container>
+
+      <ng-template #treeTemplate let-account let-level="level">
+        <div
+          class="account"
+          [style.margin-right.px]="level * 20"
+          [ngStyle]="{
+            color: getAccountColor(level, account.highlight)
+          }"
+        >
+          <div
+            class="flex items-center gap-2 flex-1"
+            (click)="account.children?.length ? toggle(account) : null"
+          >
+            <i
+              *ngIf="account.isParent"
+              class="fa-solid"
+              [ngClass]="account.expanded ? 'fa-minus' : 'fa-plus'"
+              style="transition: transform 0.3s"
+            ></i>
+            <span
+              [ngClass]="level === 0 ? 'fs-5' : 'fs-6'"
+              style="transition: font-size 0.3s"
+            >
+              {{ account.accountNumber }} - {{ account.nameAR }}
+            </span>
+          </div>
+
+          <div class="flex gap-2">
+            <button
+              *ngIf="account.isParent"
+              (click)="createAccount(account); $event.stopPropagation()"
+              class="btn-blue mx-2"
+            >
+              إنشاء حساب
+            </button>
+            <button
+              (click)="editAccount(account.id); $event.stopPropagation()"
+              class="btn btn-warning mx-2"
+            >
+              تعديل
+            </button>
+            <button
+              *ngIf="!account.isParent"
+              (click)="deleteAccount(account.id); $event.stopPropagation()"
+              class="btn btn-danger mx-2"
+            >
+              حذف
+            </button>
+          </div>
+        </div>
+
+        <div
+          [@slideToggle]="account.expanded ? 'expanded' : 'collapsed'"
+          class="overflow-hidden"
+        >
+          <ng-container *ngIf="account.children && account.children.length">
+            <ng-container *ngFor="let child of account.children">
+              <ng-container
+                *ngTemplateOutlet="
+                  treeTemplate;
+                  context: { $implicit: child, level: level + 1 }
+                "
+              ></ng-container>
+            </ng-container>
+          </ng-container>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addAccountModal"
+  tabindex="-1"
+  aria-labelledby="addAccountModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addAccountModalLabel">
+          {{ isEditMode ? "تعديل حساب" : "إضافة حساب جديد" }}
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="accountForm" (ngSubmit)="addAccount()">
+          <div class="row align-items-end p-3">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">اسم الحساب (عربي)</label>
+              <input
+                type="text"
+                formControlName="nameAR"
+                class="form-control shadow-none text-end"
+                placeholder="ادخل اسم الحساب بالعربية"
+              />
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">اسم الحساب (إنجليزي)</label>
+              <input
+                type="text"
+                formControlName="nameEN"
+                class="form-control shadow-none text-end"
+                placeholder="ادخل اسم الحساب بالإنجليزية"
+              />
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <label class="form-label">نوع الحساب</label>
+              <select
+                class="form-select shadow-none text-end"
+                formControlName="AccountType"
+              >
+                <option selected disabled [value]="null">اختر النوع</option>
+                <!-- <option *ngFor="let t of accountTypes" [value]="t.id">
+                  {{ t.nameAR }}
+                </option> -->
+                <option value="ListFinancialCenters">قائمة مركز مالي</option>
+                <option value="ProfitLossAccount">حساب أرباح وخسائر</option>
+              </select>
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <label class="form-label">الحساب الرئيسي</label>
+              <!-- To be fixed in edit mode -->
+              <input
+                *ngIf="!isEditMode"
+                type="text"
+                class="form-control shadow-none text-end"
+                [value]="selectedParent?.nameAR || accountData?.parentAccountId"
+                readonly
+              />
+              <ng-select
+                *ngIf="isEditMode"
+                [items]="accounts"
+                formControlName="parentAccountId"
+                placeholder="اختر الحساب الرئيسي"
+                bindLabel="nameAR"
+                bindValue="id"
+                [searchable]="true"
+                class="text-end shadow-none w-100"
+              >
+              </ng-select>
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <label class="form-label">مركز التكلفة</label>
+              <!-- <select class="form-select shadow-none text-end" formControlName="costCenterId">
+                <option selected disabled value="">اختر المركز</option>
+                <option *ngFor="let c of costCenters" [ngValue]="c.id">{{ c.nameAR }}</option>
+              </select> -->
+              <ng-select
+                [items]="costCenters"
+                formControlName="costCenterId"
+                placeholder="اختر المركز"
+                bindLabel="nameAR"
+                bindValue="id"
+                [searchable]="true"
+                class="text-end shadow-none w-100"
+              >
+              </ng-select>
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <label class="form-label">طبيعة الحساب</label>
+              <select
+                class="form-select shadow-none text-end"
+                formControlName="accountNature"
+              >
+                <option [ngValue]="1">مدين</option>
+                <option [ngValue]="2">دائن</option>
+              </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label d-block mb-2">هل هو حساب رئيسي؟</label>
+              <div class="form-check form-check-inline">
+                <input
+                  type="radio"
+                  id="isParentYes"
+                  class="form-check-input"
+                  [value]="true"
+                  formControlName="isParent"
+                />
+                <label for="isParentYes" class="form-check-label">نعم</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input
+                  type="radio"
+                  id="isParentNo"
+                  class="form-check-input"
+                  [value]="false"
+                  formControlName="isParent"
+                />
+                <label for="isParentNo" class="form-check-label">لا</label>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label d-block mb-2">هل الحساب نشط؟</label>
+              <div class="form-check form-check-inline">
+                <input
+                  type="radio"
+                  id="isActiveYes"
+                  class="form-check-input"
+                  [value]="true"
+                  formControlName="isActive"
+                />
+                <label for="isActiveYes" class="form-check-label">نعم</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input
+                  type="radio"
+                  id="isActiveNo"
+                  class="form-check-input"
+                  [value]="false"
+                  formControlName="isActive"
+                />
+                <label for="isActiveNo" class="form-check-label">لا</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center mt-3">
+            <button
+              type="submit"
+              class="btn-blue px-4"
+              [disabled]="accountForm.invalid"
+            >
+              {{ isEditMode ? "حفظ التعديلات" : "إضافة الحساب" }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetForm()"
+            >
+              إغلاق
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="display: none">
+  <div id="treeToPDFHidden" dir="rtl">
+    <div class="pdf-tree">
+      <ng-container *ngFor="let account of hierarchicalAccounts">
+        <ng-container
+          *ngTemplateOutlet="
+            printTemplate;
+            context: { $implicit: account, level: 0 }
+          "
+        ></ng-container>
+      </ng-container>
+
+      <ng-template #printTemplate let-account let-level="level">
+        <div
+          class="pdf-account"
+          [style.margin-right.px]="level * 20"
+          [ngStyle]="{ backgroundColor: getAccountBackground(level) }"
+        >
+          <span class="fw-bold">{{ account.accountNumber }}</span>
+          -
+          <span>{{ account.nameAR }}</span>
+        </div>
+
+        <ng-container *ngIf="account.children && account.children.length">
+          <ng-container
+            *ngFor="let child of account.children"
+            [ngTemplateOutlet]="printTemplate"
+            [ngTemplateOutletContext]="{
+              $implicit: child,
+              level: level + 1
+            }"
+          ></ng-container>
+        </ng-container>
+      </ng-template>
+    </div>
+  </div>
 </div>

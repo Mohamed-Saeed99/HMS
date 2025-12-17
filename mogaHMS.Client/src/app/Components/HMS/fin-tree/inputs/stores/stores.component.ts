@@ -4,7 +4,7 @@ import Swal from 'sweetalert2';
 import { FilterModel } from '../../../../../Models/Generics/PagingFilterModel';
 import { FinancialService } from '../../../../../Services/HMS/financial.service';
 import { MessageService } from 'primeng/api';
-export declare var bootstrap:any;
+export declare var bootstrap: any;
 
 @Component({
   selector: 'app-stores',
@@ -12,23 +12,23 @@ export declare var bootstrap:any;
   styleUrl: './stores.component.css'
 })
 export class StoresComponent {
-  TitleList = ['إعدادات النظام','إعدادات المخازن','المخازن'];
-  filterForm!:FormGroup;
-  accountForm!:FormGroup
-  // 
-  items:any[]=[];
-  total:number=0;
-  pagingFilterModel:any={
-    pageSize:16,
-    currentPage:1,
+  TitleList = ['إعدادات النظام', 'إعدادات المخازن', 'المخازن'];
+  filterForm!: FormGroup;
+  accountForm!: FormGroup
+  //
+  items: any[] = [];
+  total: number = 0;
+  pagingFilterModel: any = {
+    pageSize: 16,
+    currentPage: 1,
   }
-  isFilter:boolean=true;
-  constructor(private fb:FormBuilder , private financialService:FinancialService , private messageService: MessageService){
-    this.filterForm=this.fb.group({
-      SearchText:[],
+  isFilter: boolean = true;
+  constructor(private fb: FormBuilder, private financialService: FinancialService, private messageService: MessageService) {
+    this.filterForm = this.fb.group({
+      SearchText: [],
     })
     this.accountForm = this.fb.group({
-      code:['' , Validators.required],
+      code: ['', Validators.required],
       name: ['', Validators.required],
       storeTypeId: ['', Validators.required]
     });
@@ -37,35 +37,35 @@ export class StoresComponent {
     this.getStores();
     this.getStoreTypes();
   }
-  applyFilters(){
-    this.total=this.items.length;
+  applyFilters() {
+    this.total = this.items?.length;
   }
-  resetFilters(){
+  resetFilters() {
     this.filterForm.reset();
     this.applyFilters();
   }
-  // 
-  onPageChange(event:any){
-    this.pagingFilterModel.currentPage=event.page;
-    this.pagingFilterModel.pageSize=event.itemsPerPage;
+  //
+  onPageChange(event: any) {
+    this.pagingFilterModel.currentPage = event.page;
+    this.pagingFilterModel.pageSize = event.itemsPerPage;
     this.applyFilters();
   }
-  // 
-  openItem(id:number){
-    
+  //
+  openItem(id: number) {
+
   }
-  // 
+  //
   isEditMode: boolean = false;
   currentStoreId: number | null = null;
-  
+
   addStore() {
     if (this.accountForm.invalid) {
       this.accountForm.markAllAsTouched();
       return;
     }
-  
+
     const formData = this.accountForm.value;
-  
+
     if (this.isEditMode && this.currentStoreId !== null) {
       this.financialService.updateStore(this.currentStoreId, formData).subscribe({
         next: () => {
@@ -93,16 +93,16 @@ export class StoresComponent {
       });
     } else {
       this.financialService.addStore(formData).subscribe({
-        next: (res:any) => {
+        next: (res: any) => {
           this.getStores();
           this.accountForm.reset();
-          if(res.isSuccess==true){
+          if (res.isSuccess == true) {
             this.messageService.add({
               severity: 'success',
               summary: 'تم الإضافة بنجاح',
               detail: 'تم إضافة المخزن بنجاح',
             });
-          }else{
+          } else {
             this.messageService.add({
               severity: 'error',
               summary: 'فشل الإضافة',
@@ -116,20 +116,20 @@ export class StoresComponent {
       });
     }
   }
-  store!:any;
+  store!: any;
   editStore(id: number) {
     this.isEditMode = true;
     this.currentStoreId = id;
-  
+
     this.financialService.getStoresById(id).subscribe({
       next: (data) => {
-        this.store=data.results;
+        this.store = data.results;
         this.accountForm.patchValue({
           name: this.store.name,
           code: this.store.code,
           storeTypeId: this.store.storeTypeId,
         });
-  
+
         const modal = new bootstrap.Modal(document.getElementById('addStoreModal')!);
         modal.show();
       },
@@ -151,15 +151,15 @@ export class StoresComponent {
     }).then((result) => {
       if (result.isConfirmed) {
         this.financialService.deleteStore(id).subscribe({
-          next: (res:any) => {
+          next: (res: any) => {
             this.getStores();
-            if(res.isSuccess==true){
+            if (res.isSuccess == true) {
               this.messageService.add({
                 severity: 'success',
                 summary: 'تم الحذف بنجاح',
                 detail: 'تم حذف المخزن بنجاح',
               });
-            }else{
+            } else {
               this.messageService.add({
                 severity: 'error',
                 summary: 'فشل الحذف',
@@ -174,8 +174,44 @@ export class StoresComponent {
       }
     });
   }
-  // 
-  filterChecked(filters: FilterModel[]){
+  restoreStore(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل تريد استعادة هذا المخزن؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم،استعادة',
+      cancelButtonText: 'إلغاء'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.financialService.deleteStore(id).subscribe({
+          next: (res: any) => {
+            this.getStores();
+            if (res.isSuccess == true) {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'تم الاستعادة بنجاح',
+                detail: 'تم استعادة المخزن بنجاح',
+              });
+            } else {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'فشل الاستعادة',
+                detail: 'فشل استعادة المخزن',
+              });
+            }
+          },
+          error: (err) => {
+            console.error('فشل الاستعادة:', err);
+          }
+        });
+      }
+    });
+  }
+  //
+  filterChecked(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = filters;
     if (filters.some(i => i.categoryName == 'SearchText'))
@@ -184,19 +220,19 @@ export class StoresComponent {
       this.pagingFilterModel.searchText = '';
     this.getStores();
   }
-  getStores(){
-    this.financialService.getStores(this.pagingFilterModel).subscribe((res:any)=>{
-      this.items=res.results;
-      this.total=res.count;
+  getStores() {
+    this.financialService.getStores(this.pagingFilterModel).subscribe((res: any) => {
+      this.items = res.result;
+      this.total = res.count;
       console.log(this.items);
       this.applyFilters();
     })
   }
-  storeTypes!:any[]
-  getStoreTypes(){
-    this.financialService.getStoresTypes(this.pagingFilterModel).subscribe((res:any)=>{
-      this.storeTypes=res.results;
-      this.total=res.totalCount;
+  storeTypes!: any[]
+  getStoreTypes() {
+    this.financialService.getStoresTypes(this.pagingFilterModel).subscribe((res: any) => {
+      this.storeTypes = res.result;
+      this.total = res.totalCount;
       console.log(this.items);
       this.applyFilters();
     })

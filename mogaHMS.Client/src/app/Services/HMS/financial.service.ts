@@ -3,124 +3,125 @@ import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { PagingFilterModel } from '../../Models/Generics/PagingFilterModel';
 import { PagedResponseModel } from '../../Models/Generics/PagedResponseModel';
+import { catchError, Observable, of } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
 export class FinancialService {
   baseUrl = environment.baseUrl;
-  constructor(private http : HttpClient) { }
-  getMainGroups(pagingFilter : PagingFilterModel){
+  constructor(private http: HttpClient) { }
+  getMainGroups(pagingFilter: PagingFilterModel) {
     return this.http.get<any>(this.baseUrl + 'MainGroups?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getMainGroupsById(id:number){
+  getMainGroupsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'MainGroups/' + id);
   }
-  addMainGroups(MainGroups:any){
+  addMainGroups(MainGroups: any) {
     return this.http.post<any>(this.baseUrl + 'MainGroups', MainGroups);
   }
-  updateMainGroups(id:number,MainGroups:any){
+  updateMainGroups(id: number, MainGroups: any) {
     return this.http.put<any>(this.baseUrl + 'MainGroups/' + id, MainGroups);
   }
-  deleteMainGroups(id:number){
+  deleteMainGroups(id: number) {
     return this.http.delete<any>(this.baseUrl + 'MainGroups/' + id);
   }
-  // 
-  getItemsGroups(pagingFilter : PagingFilterModel){
-    return this.http.get<any>(this.baseUrl + 'ItemsGroups?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
+  //
+  getItemsGroups(pagingFilter: PagingFilterModel) {
+    return this.http.get<any>(this.baseUrl + 'ItemGroups?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getItemsGroupsById(id:number){
-    return this.http.get<any>(this.baseUrl + 'ItemsGroups/' + id);
+  getItemsGroupsById(id: number) {
+    return this.http.get<any>(this.baseUrl + 'ItemGroups/' + id);
   }
-  addItemsGroups(ItemsGroups:any){
-    return this.http.post<any>(this.baseUrl + 'ItemsGroups', ItemsGroups);
+  addItemsGroups(ItemsGroups: any) {
+    return this.http.post<any>(this.baseUrl + 'ItemGroups', ItemsGroups);
   }
-  updateItemsGroups(id:number,ItemsGroups:any){
-    return this.http.put<any>(this.baseUrl + 'ItemsGroups/' + id, ItemsGroups);
+  updateItemsGroups(id: number, ItemsGroups: any) {
+    return this.http.put<any>(this.baseUrl + 'ItemGroups/' + id, ItemsGroups);
   }
-  deleteItemsGroups(id:number){
-    return this.http.delete<any>(this.baseUrl + 'ItemsGroups/' + id);
+  deleteItemsGroups(id: number) {
+    return this.http.delete<any>(this.baseUrl + 'ItemGroups/' + id);
   }
-  // 
-  getItems(pagingFilter: PagingFilterModel){
+  //
+  getItems(pagingFilter: PagingFilterModel) {
     return this.http.get<any>(this.baseUrl + 'Items?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getItemsById(id:number){
+  getItemsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'Items/' + id);
   }
-  addItem(item:any){
+  addItem(item: any) {
     return this.http.post<any>(this.baseUrl + 'Items', item);
   }
-  updateItem(id:number,item:any){
+  updateItem(id: number, item: any) {
     return this.http.put<any>(this.baseUrl + 'Items/' + id, item);
   }
-  deleteItem(id:number){
+  deleteItem(id: number) {
     return this.http.delete<any>(this.baseUrl + 'Items/' + id);
   }
-  // 
-  getUnits(pagingFilter: PagingFilterModel){
+  //
+  getUnits(pagingFilter: PagingFilterModel) {
     return this.http.get<any>(this.baseUrl + 'ItemUnits?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getUnitsById(id:number){
+  getUnitsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'ItemUnits/' + id);
   }
-  addUnit(unit:any){
+  addUnit(unit: any) {
     return this.http.post<any>(this.baseUrl + 'ItemUnits', unit);
   }
-  updateUnit(id:number,unit:any){
+  updateUnit(id: number, unit: any) {
     return this.http.put<any>(this.baseUrl + 'ItemUnits/' + id, unit);
   }
-  deleteUnit(id:number){
+  deleteUnit(id: number) {
     return this.http.delete<any>(this.baseUrl + 'ItemUnits/' + id);
   }
-  // 
-  getSuppliers(pagingFilter: PagingFilterModel){
+  //
+  getSuppliers(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'Suppliers?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getSuppliersById(id:number){
+  getSuppliersById(id: number) {
     return this.http.get<any>(this.baseUrl + 'Suppliers/' + id);
   }
-  addSupplier(supplier:any){
+  addSupplier(supplier: any) {
     return this.http.post<any>(this.baseUrl + 'Suppliers', supplier);
   }
-  updateSupplier(id:number,supplier:any){
+  updateSupplier(id: number, supplier: any) {
     return this.http.put<any>(this.baseUrl + 'Suppliers/' + id, supplier);
   }
-  deleteSupplier(id:number){
+  deleteSupplier(id: number) {
     return this.http.delete<any>(this.baseUrl + 'Suppliers/' + id);
   }
-  // 
-  getStores(pagingFilter: PagingFilterModel){
+  //
+  getStores(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'Stores?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getStoresById(id:number){
+  getStoresById(id: number) {
     return this.http.get<any>(this.baseUrl + 'Stores/' + id);
   }
-  addStore(store:any){
+  addStore(store: any) {
     return this.http.post<any>(this.baseUrl + 'Stores', store);
   }
-  updateStore(id:number,store:any){
+  updateStore(id: number, store: any) {
     return this.http.put<any>(this.baseUrl + 'Stores/' + id, store);
   }
-  deleteStore(id:number){
+  deleteStore(id: number) {
     return this.http.delete<any>(this.baseUrl + 'Stores/' + id);
   }
-  // 
-  getStoresTypes(pagingFilter: PagingFilterModel){
+  //
+  getStoresTypes(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'StoreTypes?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getStoresTypesById(id:number){
+  getStoresTypesById(id: number) {
     return this.http.get<any>(this.baseUrl + 'StoreTypes/' + id);
   }
-  addStoreType(storeType:any){
+  addStoreType(storeType: any) {
     return this.http.post<any>(this.baseUrl + 'StoreTypes', storeType);
   }
-  updateStoreType(id:number,storeType:any){
+  updateStoreType(id: number, storeType: any) {
     return this.http.put<any>(this.baseUrl + 'StoreTypes/' + id, storeType);
   }
-  deleteStoreType(id:number){
+  deleteStoreType(id: number) {
     return this.http.delete<any>(this.baseUrl + 'StoreTypes/' + id);
   }
-  // 
+  //
   getPurchaseRequests(pagingFilter: PagingFilterModel) {
     let params = new HttpParams()
       .set('currentPage', pagingFilter.currentPage)
@@ -131,312 +132,415 @@ export class FinancialService {
     }
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'PurchaseRequests', { params });
   }
-  
-  
-  getPurchaseRequestsById(id:number){
+
+
+  getPurchaseRequestsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'PurchaseRequests/' + id);
   }
-  addPurchaseRequest(purchaseRequest:any){
+  addPurchaseRequest(purchaseRequest: any) {
     return this.http.post<any>(this.baseUrl + 'PurchaseRequests', purchaseRequest);
   }
-  updatePurchaseRequest(id:number,purchaseRequest:any){
+  updatePurchaseRequest(id: number, purchaseRequest: any) {
     return this.http.put<any>(this.baseUrl + 'PurchaseRequests/' + id, purchaseRequest);
   }
-  deletePurchaseRequest(id:number){
+  deletePurchaseRequest(id: number) {
     return this.http.delete<any>(this.baseUrl + 'PurchaseRequests/' + id);
   }
-  // 
-  getapprovedPurchaseRequests(pagingFilter: PagingFilterModel){
+  //
+  getapprovedPurchaseRequests(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'PurchaseRequests/approved?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  
-  // 
-  getPurchaseOrders(pagingFilter: PagingFilterModel){
+
+  //
+  getPurchaseOrders(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'PurchaseOrders?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getPurchaseOrdersById(id:number){
+  getPurchaseOrdersById(id: number) {
     return this.http.get<any>(this.baseUrl + 'PurchaseOrders/' + id);
   }
-  addPurchaseOrder(purchaseOrder:any){
+  addPurchaseOrder(purchaseOrder: any) {
     return this.http.post<any>(this.baseUrl + 'PurchaseOrders', purchaseOrder);
   }
-  updatePurchaseOrder(id:number,purchaseOrder:any){
+  updatePurchaseOrder(id: number, purchaseOrder: any) {
     return this.http.put<any>(this.baseUrl + 'PurchaseOrders/' + id, purchaseOrder);
   }
-  deletePurchaseOrder(id:number){
+  deletePurchaseOrder(id: number) {
     return this.http.delete<any>(this.baseUrl + 'PurchaseOrders/' + id);
   }
-  // 
-  getOffers(pagingFilter: PagingFilterModel){
+  //
+  getOffers(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'PriceQuotations?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getOffersById(id:number){
+  getOffersById(id: number) {
     return this.http.get<any>(this.baseUrl + 'PriceQuotations/' + id);
   }
-  getPriceQuotationById(id:number){
+  getPriceQuotationById(id: number) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + `PriceQuotations/GetByPurchaseRequest/${id}`);
   }
-  getApprovedPriceQutations(){
+  getApprovedPriceQutations() {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + `PriceQuotations/Approved`);
   }
-  putPriceQutataion(id:number , price:any){
+  putPriceQutataion(id: number, price: any) {
     return this.http.put<any>(this.baseUrl + `PriceQuotations/SubmitPriceQuotation/${id}`, price);
   }
-  addOffer(offer:any){
+  addOffer(offer: any) {
     return this.http.post<any>(this.baseUrl + 'PriceQuotations', offer);
   }
-  updateOffer(id:number,offer:any){
+  updateOffer(id: number, offer: any) {
     return this.http.put<any>(this.baseUrl + 'PriceQuotations/' + id, offer);
   }
-  deleteOffer(id:number){
+  deleteOffer(id: number) {
     return this.http.delete<any>(this.baseUrl + 'PriceQuotations/' + id);
   }
-  
-  // 
-  getAdditionNotifications(pagingFilter: PagingFilterModel){
+
+  //
+  getAdditionNotifications(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'AdditionNotifications?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getAdditionNotificationsById(id:number){
+  getAdditionNotificationsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'AdditionNotifications/' + id);
   }
-  addAdditionNotification(additionNotification:any){
+  addAdditionNotification(additionNotification: any) {
     return this.http.post<any>(this.baseUrl + 'AdditionNotifications', additionNotification);
   }
-  updateAdditionNotification(id:number,additionNotification:any){
+  updateAdditionNotification(id: number, additionNotification: any) {
     return this.http.put<any>(this.baseUrl + 'AdditionNotifications/' + id, additionNotification);
   }
-  deleteAdditionNotification(id:number){
+  deleteAdditionNotification(id: number) {
     return this.http.delete<any>(this.baseUrl + 'AdditionNotifications/' + id);
   }
-  // 
-  getDebitNotification(pagingFilter: PagingFilterModel){
+  //
+  getDebitNotification(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'DebitNotification?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getDebitNotificationById(id:number){
+  getDebitNotificationById(id: number) {
     return this.http.get<any>(this.baseUrl + 'DebitNotification/' + id);
   }
-  addDebitNotification(debitNotification:any){
+  addDebitNotification(debitNotification: any) {
     return this.http.post<any>(this.baseUrl + 'DebitNotification', debitNotification);
   }
-  updateDebitNotification(id:number,debitNotification:any){
+  updateDebitNotification(id: number, debitNotification: any) {
     return this.http.put<any>(this.baseUrl + 'DebitNotification/' + id, debitNotification);
   }
-  deleteDebitNotification(id:number){
+  deleteDebitNotification(id: number) {
     return this.http.delete<any>(this.baseUrl + 'DebitNotification/' + id);
   }
-  // 
-  getReceiptPermissions(pagingFilter: PagingFilterModel){
+  //
+  getReceiptPermissions(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'ReceiptPermissions?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getReceiptPermissionsById(id:number){
+  getReceiptPermissionsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'ReceiptPermissions/' + id);
   }
-  addReceiptPermission(receiptPermission:any){
+  addReceiptPermission(receiptPermission: any) {
     return this.http.post<any>(this.baseUrl + 'ReceiptPermissions', receiptPermission);
   }
-  updateReceiptPermission(id:number,receiptPermission:any){
+  updateReceiptPermission(id: number, receiptPermission: any) {
     return this.http.put<any>(this.baseUrl + 'ReceiptPermissions/' + id, receiptPermission);
   }
-  deleteReceiptPermission(id:number){
+  deleteReceiptPermission(id: number) {
     return this.http.delete<any>(this.baseUrl + 'ReceiptPermissions/' + id);
   }
-  // 
-  getIssueRequests(pagingFilter: PagingFilterModel){
+  //
+  getIssueRequests(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'DisbursementRequest?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getApprovedIssueRequests(){
+  getApprovedIssueRequests() {
     return this.http.get<any>(this.baseUrl + 'DisbursementRequest/approved');
   }
-  getIssueRequestById(id:number){
+  getIssueRequestById(id: number) {
     return this.http.get<any>(this.baseUrl + 'DisbursementRequest/' + id);
   }
-  addIssueRequest(IssueRequest:any){
+  addIssueRequest(IssueRequest: any) {
     return this.http.post<any>(this.baseUrl + 'DisbursementRequest', IssueRequest);
   }
-  updateIssueRequest(id:number,IssueRequest:any){
+  updateIssueRequest(id: number, IssueRequest: any) {
     return this.http.put<any>(this.baseUrl + 'DisbursementRequest/' + id, IssueRequest);
   }
-  deleteIssueRequest(id:number){
+  deleteIssueRequest(id: number) {
     return this.http.delete<any>(this.baseUrl + 'DisbursementRequest/' + id);
   }
-  // 
-  getMaterialIssuePermissions(pagingFilter: PagingFilterModel){
+  //
+  getMaterialIssuePermissions(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'MaterialIssuePermissions?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getMaterialIssuePermissionsById(id:number){
+  getMaterialIssuePermissionsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'MaterialIssuePermissions/' + id);
   }
-  addMaterialIssuePermission(materialIssuePermission:any){
+  addMaterialIssuePermission(materialIssuePermission: any) {
     return this.http.post<any>(this.baseUrl + 'MaterialIssuePermissions', materialIssuePermission);
   }
-  updateMaterialIssuePermission(id:number,materialIssuePermission:any){
+  updateMaterialIssuePermission(id: number, materialIssuePermission: any) {
     return this.http.put<any>(this.baseUrl + 'MaterialIssuePermissions/' + id, materialIssuePermission);
   }
-  deleteMaterialIssuePermission(id:number){
+  deleteMaterialIssuePermission(id: number) {
     return this.http.delete<any>(this.baseUrl + 'MaterialIssuePermissions/' + id);
   }
-  // 
-  getDispensePermissions(pagingFilter: PagingFilterModel){
+  //
+  getDispensePermissions(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'DispensePermission?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getDispensePermissionsById(id:number){
+  getDispensePermissionsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'DispensePermission/' + id);
   }
-  addDispensePermission(dispensePermission:any){
+  addDispensePermission(dispensePermission: any) {
     return this.http.post<any>(this.baseUrl + 'DispensePermission', dispensePermission);
   }
-  updateDispensePermission(id:number,dispensePermission:any){
+  updateDispensePermission(id: number, dispensePermission: any) {
     return this.http.put<any>(this.baseUrl + 'DispensePermission/' + id, dispensePermission);
   }
-  deleteDispensePermission(id:number){
+  deleteDispensePermission(id: number) {
     return this.http.delete<any>(this.baseUrl + 'DispensePermission/' + id);
   }
-  // 
-  getTreasuries(pagingFilter: PagingFilterModel){
+  //
+  getTreasuries(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'Treasuries?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getEnabledTreasuries(){
+  getEnabledTreasuries() {
     return this.http.get<any>(this.baseUrl + 'Treasuries/Movement/Enabled');
   }
-  enableTreasury(id:number){
+  enableTreasury(id: number) {
     return this.http.put<any>(this.baseUrl + `Treasuries/Movement/${id}/Re-Enable`, {});
   }
-  reDesaibleTreasury(id:number){
+  reDesaibleTreasury(id: number) {
     return this.http.put<any>(this.baseUrl + `Treasuries/Movement/${id}/Re-Disable`, {});
   }
-  getDisabledTreasuries(){
+  getDisabledTreasuries() {
     return this.http.get<any>(this.baseUrl + 'Treasuries/Movement/Disabled');
   }
-  disableTreasury(id:number , closeInDate:any){
+  disableTreasury(id: number, closeInDate: any) {
     return this.http.put<any>(this.baseUrl + `Treasuries/Movement/${id}/Disable?closeInDate=${closeInDate}`, {});
   }
-  getTreasuriesMovements(id:number){
+  getTreasuriesMovements(id: number) {
     return this.http.get<any>(this.baseUrl + 'Treasuries/Movement/' + id);
   }
-  getTreasuriesById(id:number){
+  getTreasuriesById(id: number) {
     return this.http.get<any>(this.baseUrl + 'Treasuries/' + id);
   }
-  getTransactionsForTreasury(id:any){
+  getTransactionsForTreasury(id: any) {
     return this.http.get<any>(this.baseUrl + 'Treasuries/transactions/' + id);
   }
-  addTreasury(treasury:any){
+  addTreasury(treasury: any) {
     return this.http.post<any>(this.baseUrl + 'Treasuries', treasury);
   }
-  updateTreasury(id:number,treasury:any){
+  updateTreasury(id: number, treasury: any) {
     return this.http.put<any>(this.baseUrl + 'Treasuries/' + id, treasury);
   }
-  deleteTreasury(id:number){
+  deleteTreasury(id: number) {
     return this.http.delete<any>(this.baseUrl + 'Treasuries/' + id);
   }
-  // 
-  getDailyRestrictions(pagingFilter: PagingFilterModel){
+  //
+  getDailyRestrictions(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'DailyRestrictions?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getDailyRestrictionsById(id:number){
+  getDailyRestrictionsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'DailyRestrictions/' + id);
   }
-  addDailyRestriction(dailyRestriction:any){
+  addDailyRestriction(dailyRestriction: any) {
     return this.http.post<any>(this.baseUrl + 'DailyRestrictions', dailyRestriction);
   }
-  updateDailyRestriction(id:number,dailyRestriction:any){
+  updateDailyRestriction(id: number, dailyRestriction: any) {
     return this.http.put<any>(this.baseUrl + 'DailyRestrictions/' + id, dailyRestriction);
   }
-  deleteDailyRestriction(id:number){
+  deleteDailyRestriction(id: number) {
     return this.http.delete<any>(this.baseUrl + 'DailyRestrictions/' + id);
   }
-  // 
-  getDailyRestrictionsTypes(pagingFilter: PagingFilterModel){
+  //
+  getDailyRestrictionsTypes(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'RestrictionTypes?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getDailyRestrictionsTypesById(id:number){
+  getDailyRestrictionsTypesById(id: number) {
     return this.http.get<any>(this.baseUrl + 'RestrictionTypes/' + id);
   }
-  addDailyRestrictionTypes(dailyRestriction:any){
+  addDailyRestrictionTypes(dailyRestriction: any) {
     return this.http.post<any>(this.baseUrl + 'RestrictionTypes', dailyRestriction);
   }
-  updateDailyRestrictionTypes(id:number,dailyRestriction:any){
+  updateDailyRestrictionTypes(id: number, dailyRestriction: any) {
     return this.http.put<any>(this.baseUrl + 'RestrictionTypes/' + id, dailyRestriction);
   }
-  deleteDailyRestrictionTypes(id:number){
+  deleteDailyRestrictionTypes(id: number) {
     return this.http.delete<any>(this.baseUrl + 'RestrictionTypes/' + id);
   }
-  // 
-  getAccountingGuidance(pagingFilter:PagingFilterModel){
+  //
+  getAccountingGuidance(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'AccountingGuidance?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getAccountingGuidanceById(id:number){
+  getAccountingGuidanceById(id: number) {
     return this.http.get<any>(this.baseUrl + 'AccountingGuidance/' + id);
   }
-  addAccountingGuidance(accountingGuidance:any){
+  addAccountingGuidance(accountingGuidance: any) {
     return this.http.post<any>(this.baseUrl + 'AccountingGuidance', accountingGuidance);
   }
-  updateAccountingGuidance(id:number,accountingGuidance:any){
+  updateAccountingGuidance(id: number, accountingGuidance: any) {
     return this.http.put<any>(this.baseUrl + 'AccountingGuidance/' + id, accountingGuidance);
   }
-  deleteAccountingGuidance(id:number){
+  deleteAccountingGuidance(id: number) {
     return this.http.delete<any>(this.baseUrl + 'AccountingGuidance/' + id);
   }
-  // 
-  getAccounts(pagingFilter: PagingFilterModel){
+  //
+  getAccounts(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'AccountTree/GetAccountTreeData?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  // 
+  //
   getBranches(pagingFilter: PagingFilterModel) {
     return this.http.post<PagedResponseModel<any>>(
       this.baseUrl + 'Branches',
       pagingFilter
     );
-  }  
-  
-  getBranchesById(id:number){
+  }
+
+  getBranchesById(id: number) {
     return this.http.get<any>(this.baseUrl + 'Branches/' + id);
   }
-  addBranch(branch:any){
+  addBranch(branch: any) {
     return this.http.post<any>(this.baseUrl + 'Branches', branch);
   }
-  updateBranch(id:number,branch:any){
+  updateBranch(id: number, branch: any) {
     return this.http.put<any>(this.baseUrl + 'Branches/' + id, branch);
   }
-  deleteBranch(id:number){
+  deleteBranch(id: number) {
     return this.http.delete<any>(this.baseUrl + 'Branches/' + id);
   }
-  // 
-  getSupplyReceipts(pagingFilter: PagingFilterModel){
+  //
+  getSupplyReceipts(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'SupplyReceipts?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getSupplyReceiptsById(id:number){
+  getSupplyReceiptsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'SupplyReceipts/' + id);
   }
-  addSupplyReceipt(supplyReceipt:any){
+  addSupplyReceipt(supplyReceipt: any) {
     return this.http.post<any>(this.baseUrl + 'SupplyReceipts', supplyReceipt);
   }
-  updateSupplyReceipt(id:number,supplyReceipt:any){
+  updateSupplyReceipt(id: number, supplyReceipt: any) {
     return this.http.put<any>(this.baseUrl + 'SupplyReceipts/' + id, supplyReceipt);
   }
-  deleteSupplyReceipt(id:number){
+  deleteSupplyReceipt(id: number) {
     return this.http.delete<any>(this.baseUrl + 'SupplyReceipts/' + id);
   }
-  // 
-  getFiscalYears(){
+  //
+  getFiscalYears() {
     return this.http.get<any>(this.baseUrl + 'FiscalYears');
   }
-  postFiscalYear(fiscalYear:any){
+  postFiscalYear(fiscalYear: any) {
     return this.http.post<any>(this.baseUrl + 'FiscalYears', fiscalYear);
   }
-  // 
-  getAccountsGuidances(pagingFilter: PagingFilterModel){
+  //
+  getAccountsGuidances(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'AccountingGuidance?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
-  getAccountsGuidancesById(id:number){
+  getAccountsGuidancesById(id: number) {
     return this.http.get<any>(this.baseUrl + 'AccountingGuidance/' + id);
   }
-  postAccountGuidance(accountGuidance:any){
+  postAccountGuidance(accountGuidance: any) {
     return this.http.post<any>(this.baseUrl + 'AccountingGuidance', accountGuidance);
   }
-  updateAccountGuidance(id:number,accountGuidance:any){
+  updateAccountGuidance(id: number, accountGuidance: any) {
     return this.http.put<any>(this.baseUrl + 'AccountingGuidance/' + id, accountGuidance);
   }
-  deleteAccountGuidance(id:number){
+  deleteAccountGuidance(id: number) {
     return this.http.delete<any>(this.baseUrl + 'AccountingGuidance/' + id);
+  }
+
+
+  /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+  // ============================================== Accounts ==============================================
+  getAllAccounts(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}Accounting/AccountTree`);
+  }
+  GetAccountTreeHierarchicalData(SearchText: string) {
+    return this.http.get<any>(
+      this.baseUrl +
+      'Accounting/AccountTree/Hierarchical?SearchText=' +
+      SearchText
+    );
+  }
+  getAccountById(id: number) {
+    return this.http.get<any>(`${this.baseUrl}Accounting/AccountTree/${id}`);
+  }
+  addAccount(account: any) {
+    return this.http.post<any>(
+      `${this.baseUrl}Accounting/AccountTree/Add`,
+      account
+    );
+  }
+  importAccounts(file: File) {
+    const formData = new FormData();
+    formData.append('File', file);
+    return this.http.post<any>(`${this.baseUrl}Accounting/import`, formData);
+  }
+
+  updateAccount(id: number, account: any) {
+    return this.http.put<any>(
+      `${this.baseUrl}Accounting/AccountTree/Update/${id}`,
+      account
+    );
+  }
+  deleteAccount(id: number) {
+    return this.http.delete<any>(
+      `${this.baseUrl}Accounting/AccountTree/Delete/${id}`
+    );
+  }
+  // ============================================== Account Types ==============================================
+  getAllAccountTypes(
+    pageNumber: number,
+    pageSize: number,
+    searchTerm: string = '',
+    sortDescending: boolean = true
+  ): Observable<any> {
+    const url = `${this.baseUrl}Accounting/AccountType?PageNumber=${pageNumber}&PageSize=${pageSize}&SearchTerm=${searchTerm}&SortDescending=${sortDescending}`;
+
+    return this.http.get<any>(url).pipe(
+      catchError((err) => {
+        console.error('Error fetching AccountingGuidance', err);
+        return of({ data: [], totalCount: 0 });
+      })
+    );
+  }
+  getAccountTypeById(id: number) {
+    return this.http.get<any>(`${this.baseUrl}Accounting/AccountType/${id}`);
+  }
+  addAccountType(accountType: any) {
+    return this.http.post<any>(
+      `${this.baseUrl}Accounting/AccountType/Add`,
+      accountType
+    );
+  }
+  updateAccountType(id: number, accountType: any) {
+    return this.http.put<any>(
+      `${this.baseUrl}Accounting/AccountType/Update/${id}`,
+      accountType
+    );
+  }
+  deleteAccountType(id: number) {
+    return this.http.delete<any>(
+      `${this.baseUrl}Accounting/AccountType/Delete/${id}`
+    );
+  }
+
+  // ============================================== Cost Centers ==============================================
+  getAllCostCenters(): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}CostCenterTree`);
+  }
+  getCostCenterById(id: number) {
+    return this.http.get<any>(`${this.baseUrl}CostCenterTree/${id}`);
+  }
+  GetCostCenterTreeHierarchicalData(SearchText: string) {
+    return this.http.get<any>(
+      this.baseUrl +
+      'CostCenterTree/GetCostCenterTreeHierarchicalData?SearchText=' +
+      SearchText
+    );
+  }
+  addCostCenter(costCenter: any) {
+    return this.http.post<any>(`${this.baseUrl}CostCenterTree`, costCenter);
+  }
+  updateCostCenter(id: number, costCenter: any) {
+    return this.http.put<any>(
+      `${this.baseUrl}CostCenterTree/${id}`,
+      costCenter
+    );
+  }
+  deleteCostCenter(id: number) {
+    return this.http.delete<any>(`${this.baseUrl}CostCenterTree/${id}`);
   }
 }

@@ -91,7 +91,7 @@ namespace mogaHMS.Services.Services.AccountingModule
                 if (treasury == null)
                     return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-                treasury.IsDeleted = true;
+                treasury.IsDeleted = !treasury.IsDeleted;
 
                 _unitOfWork.Repository<Treasury>().Update(treasury);
                 await _unitOfWork.CompleteAsync(cancellationToken);
@@ -126,6 +126,7 @@ namespace mogaHMS.Services.Services.AccountingModule
                     BranchName = treasury.Branch?.Name,
                     Currency = treasury.Currency,
                     OpeningBalance = treasury.OpeningBalance,
+                    IsDeleted = treasury.IsDeleted,
 
                 });
 

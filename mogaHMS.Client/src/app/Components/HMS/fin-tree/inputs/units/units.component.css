@@ -1,3 +1,6 @@
-#units{
-    min-height: 100vh;
+#units {
+  min-height: 100vh;
+}
+.isDeleted td {
+  background-color: red !important;
 }

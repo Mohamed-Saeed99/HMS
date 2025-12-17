@@ -4,7 +4,7 @@ import Swal from 'sweetalert2';
 import { FilterModel } from '../../../../../Models/Generics/PagingFilterModel';
 import { FinancialService } from '../../../../../Services/HMS/financial.service';
 import { MessageService } from 'primeng/api';
-declare var bootstrap:any;
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-stores-types',
@@ -12,20 +12,20 @@ declare var bootstrap:any;
   styleUrl: './stores-types.component.css'
 })
 export class StoresTypesComponent {
-  TitleList = ['إعدادات النظام','إعدادات المخازن','أنواع المخازن'];
-  filterForm!:FormGroup;
-  stotreTypeForm!:FormGroup
-  // 
-  items:any[]=[];
-  total:number=0;
-  pagingFilterModel:any={
-    pageSize:16,
-    currentPage:1,
+  TitleList = ['إعدادات النظام', 'إعدادات المخازن', 'أنواع المخازن'];
+  filterForm!: FormGroup;
+  stotreTypeForm!: FormGroup
+  //
+  items: any[] = [];
+  total: number = 0;
+  pagingFilterModel: any = {
+    pageSize: 16,
+    currentPage: 1,
   }
-  isFilter:boolean=true;
-  constructor(private fb:FormBuilder , private financialService:FinancialService , private messageService: MessageService){
-    this.filterForm=this.fb.group({
-      SearchText:[],
+  isFilter: boolean = true;
+  constructor(private fb: FormBuilder, private financialService: FinancialService, private messageService: MessageService) {
+    this.filterForm = this.fb.group({
+      SearchText: [],
     })
     this.stotreTypeForm = this.fb.group({
       name: ['', Validators.required],
@@ -34,35 +34,35 @@ export class StoresTypesComponent {
   ngOnInit(): void {
     this.getStoresTypes();
   }
-  applyFilters(){
-    this.total=this.items.length;
+  applyFilters() {
+    this.total = this.items.length;
   }
-  resetFilters(){
+  resetFilters() {
     this.filterForm.reset();
     this.applyFilters();
   }
-  // 
-  onPageChange(event:any){
-    this.pagingFilterModel.currentPage=event.page;
-    this.pagingFilterModel.pageSize=event.itemsPerPage;
+  //
+  onPageChange(event: any) {
+    this.pagingFilterModel.currentPage = event.page;
+    this.pagingFilterModel.pageSize = event.itemsPerPage;
     this.applyFilters();
   }
-  // 
-  openItem(id:number){
-    
+  //
+  openItem(id: number) {
+
   }
-  // 
+  //
   isEditMode: boolean = false;
   currentStoreTypeId: number | null = null;
-  
+
   addStoreType() {
     if (this.stotreTypeForm.invalid) {
       this.stotreTypeForm.markAllAsTouched();
       return;
     }
-  
+
     const formData = this.stotreTypeForm.value;
-  
+
     if (this.isEditMode && this.currentStoreTypeId !== null) {
       this.financialService.updateStoreType(this.currentStoreTypeId, formData).subscribe({
         next: () => {
@@ -90,22 +90,22 @@ export class StoresTypesComponent {
       });
     } else {
       this.financialService.addStoreType(formData).subscribe({
-        next: (res:any) => {
+        next: (res: any) => {
           this.getStoresTypes()
           this.stotreTypeForm.reset();
-          if(res.isSuccess == true){
+          if (res.isSuccess == true) {
             this.messageService.add({
               severity: 'success',
               summary: 'تم الإضافة بنجاح',
               detail: 'تم إضافة الوحدة بنجاح',
             });
-          }else{
+          } else {
             this.messageService.add({
               severity: 'error',
               summary: 'فشل الإضافة',
               detail: 'فشل إضافة الوحدة',
             });
-          }  
+          }
         },
         error: (err) => {
           console.error('فشل الإضافة:', err);
@@ -113,14 +113,15 @@ export class StoresTypesComponent {
       });
     }
   }
-  store!:any;
+  store!: any;
   editStoreType(id: number) {
     this.isEditMode = true;
     this.currentStoreTypeId = id;
-  
+
     this.financialService.getStoresTypesById(id).subscribe({
       next: (data) => {
-        this.store=data.results;
+        console.log("Data", data)
+        this.store = data.result;
         this.stotreTypeForm.patchValue({
           name: this.store.name,
           accountCode: this.store.accountCode,
@@ -128,7 +129,7 @@ export class StoresTypesComponent {
           currency: this.store.currency,
           openingBalance: this.store.openingBalance
         });
-  
+
         const modal = new bootstrap.Modal(document.getElementById('addStoretypeModal')!);
         modal.show();
       },
@@ -150,21 +151,21 @@ export class StoresTypesComponent {
     }).then((result) => {
       if (result.isConfirmed) {
         this.financialService.deleteStoreType(id).subscribe({
-          next: (res:any) => {
+          next: (res: any) => {
             this.getStoresTypes();
-            if(res.isSuccess == true){
+            if (res.isSuccess == true) {
               this.messageService.add({
                 severity: 'success',
                 summary: 'تم الحذف بنجاح',
                 detail: 'تم حذف النوع بنجاح',
               });
-            }else{
+            } else {
               this.messageService.add({
                 severity: 'error',
                 summary: 'فشل الحذف',
                 detail: 'فشل حذف النوع',
               });
-            }          
+            }
           },
           error: (err) => {
             console.error('فشل الحذف:', err);
@@ -172,9 +173,45 @@ export class StoresTypesComponent {
         });
       }
     });
-  } 
-  // 
-  filterChecked(filters: FilterModel[]){
+  }
+  restoreStoreType(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل تريد استعادة هذا النوع؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.financialService.deleteStoreType(id).subscribe({
+          next: (res: any) => {
+            this.getStoresTypes();
+            if (res.isSuccess == true) {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'تم الاستعادة بنجاح',
+                detail: 'تم استعادة النوع بنجاح',
+              });
+            } else {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'فشل الاستعادة',
+                detail: 'فشل استعادة النوع',
+              });
+            }
+          },
+          error: (err) => {
+            console.error('فشل استعادة:', err);
+          }
+        });
+      }
+    });
+  }
+  //
+  filterChecked(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = filters;
     if (filters.some(i => i.categoryName == 'SearchText'))
@@ -183,21 +220,16 @@ export class StoresTypesComponent {
       this.pagingFilterModel.searchText = '';
     this.getStoresTypes();
   }
-  getStoresTypes(){
-    this.financialService.getStoresTypes(this.pagingFilterModel).subscribe((res:any)=>{
-      this.items=res.results;
-      this.total=res.totalCount;
+  getStoresTypes() {
+    this.financialService.getStoresTypes(this.pagingFilterModel).subscribe((res: any) => {
+      console.log("res", res)
+      this.items = res.result;
+      this.total = res.totalCount;
       console.log(this.items);
       this.applyFilters();
     })
   }
-  getServiceColor(status: boolean): string {
-    return status ? '#198654' : '#dc3545';
-  }
-  
-  getServiceName(status: boolean): string {
-    return status ? 'نشط' : 'غير نشط';
-  }  
+
   resetFormOnClose() {
     this.stotreTypeForm.reset();
     this.isEditMode = false;

@@ -378,7 +378,6 @@
         (ngSubmit)="addResults(orderDetails.id)"
       >
         <div class="modal-body">
-          <!-- اسم الخدمة -->
           <div class="mb-3">
             <label class="form-label">اسم التحليل</label>
             <input
@@ -390,36 +389,44 @@
           </div>
 
           <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">النتيجة</label>
+            <div class="col-md-12 mb-3">
+              <label class="form-label">التشخيص</label>
               <input
                 type="text"
-                class="form-control"
-                formControlName="resultValue"
+                class="form-control shadow-none"
+                formControlName="diagnosis"
               />
             </div>
 
-            <div class="col-md-6 mb-3">
-              <label class="form-label">الوحدة</label>
-              <input type="text" class="form-control" formControlName="unit" />
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <label class="form-label">المدى الطبيعي</label>
+            <div class="col-md-12 mb-3">
+              <label class="form-label">النصائح</label>
               <input
                 type="text"
-                class="form-control"
-                formControlName="referenceRange"
+                class="form-control shadow-none"
+                formControlName="recommendations"
               />
             </div>
 
-            <div class="col-md-6 mb-3">
+            <div class="col-md-12 mb-3">
               <label class="form-label">غير طبيعي؟</label>
-              <select class="form-select" formControlName="isAbnormal">
-                <option [ngValue]="null">اختر</option>
+              <select
+                class="form-select shadow-none"
+                formControlName="isAbnormal"
+              >
+                <option selected disabled [ngValue]="null">اختر</option>
                 <option [ngValue]="false">طبيعي</option>
                 <option [ngValue]="true">غير طبيعي</option>
               </select>
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <label class="form-label">الملفات</label>
+              <input
+                type="file"
+                class="form-control shadow-none"
+                multiple
+                (change)="onFilesSelected($event)"
+              />
             </div>
           </div>
         </div>

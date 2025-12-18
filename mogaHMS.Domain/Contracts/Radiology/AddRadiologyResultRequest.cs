@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,9 +12,11 @@ namespace mogaHMS.Domain.Contracts.Radiology
         public int RadiologyOrderId { get; set; }
         public int MedicalServiceDetailId { get; set; }
 
-        public string? ImageUrl { get; set; }
-        public string? Report { get; set; }
-        public string? Notes { get; set; }
+        public bool? IsAbnormal { get; set; }
+        public string? Diagnosis { get; set; }
+        public string? Recommendations { get; set; }
+
+        public List<IFormFile> Files { get; set; } = new();
     }
 
 }

@@ -42,16 +42,26 @@ public class LabResult : BaseEntity
     public int MedicalServiceDetailId { get; set; }
     public MedicalServiceDetail MedicalServiceDetail { get; set; } = default!;
 
-    public string? ResultValue { get; set; }
-    public string? Unit { get; set; }
-    public string? ReferenceRange { get; set; }
+    public string? Diagnosis { get; set; }
     public bool? IsAbnormal { get; set; }
+    public string? Recommendations { get; set; }
 
-    public DateTime? ResultDate { get; set; }
+    public DateTime ResultDate { get; set; } = DateTime.UtcNow;
     public int? PerformedById { get; set; }
     public Doctor? PerformedBy { get; set; }
+    public ICollection<LabResultAttachment> Attachments { get; set; }
+        = new HashSet<LabResultAttachment>();
 }
 
+public class LabResultAttachment : BaseEntity
+{
+    public int LabResultId { get; set; }
+    public LabResult LabResult { get; set; } = default!;
+
+    public string FilePath { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
+    public string ContentType { get; set; } = string.Empty;
+}
 
 public enum LabStatus
 {

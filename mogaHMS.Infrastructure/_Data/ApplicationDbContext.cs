@@ -44,6 +44,8 @@ public class ApplicationDbContext
     public DbSet<PatientMedicalHistory> PatientMedicalHistory => Set<PatientMedicalHistory>();
     public DbSet<Prescription> Prescriptions => Set<Prescription>();
     public DbSet<Room> Rooms => Set<Room>();
+    public DbSet<LabResultAttachment> LabResultAttachments => Set<LabResultAttachment>();
+    public DbSet<RadiologyResultAttachment> RadiologyResultAttachments => Set<RadiologyResultAttachment>();
 
 
     //////////

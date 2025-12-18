@@ -2484,6 +2484,9 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Diagnosis")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool?>("IsAbnormal")
                         .HasColumnType("bit");
 
@@ -2499,17 +2502,11 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<int?>("PerformedById")
                         .HasColumnType("int");
 
-                    b.Property<string>("ReferenceRange")
+                    b.Property<string>("Recommendations")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("ResultDate")
+                    b.Property<DateTime>("ResultDate")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("ResultValue")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Unit")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UpdatedById")
                         .HasColumnType("nvarchar(450)");
@@ -2530,6 +2527,55 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.HasIndex("UpdatedById");
 
                     b.ToTable("LabResults");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.LabResultAttachment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LabResultId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UpdatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("LabResultId");
+
+                    b.HasIndex("UpdatedById");
+
+                    b.ToTable("LabResultAttachments");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.MainGroup", b =>
@@ -3877,8 +3923,11 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("ImageUrl")
+                    b.Property<string>("Diagnosis")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool?>("IsAbnormal")
+                        .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
@@ -3889,14 +3938,14 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<int?>("PerformedById")
                         .HasColumnType("int");
 
-                    b.Property<DateTime?>("PerformedOn")
-                        .HasColumnType("datetime2");
-
                     b.Property<int>("RadiologyOrderId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Report")
+                    b.Property<string>("Recommendations")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ResultDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("UpdatedById")
                         .HasColumnType("nvarchar(450)");
@@ -3917,6 +3966,55 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.HasIndex("UpdatedById");
 
                     b.ToTable("RadiologyResults");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.RadiologyResultAttachment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("RadiologyResultId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UpdatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("RadiologyResultId");
+
+                    b.HasIndex("UpdatedById");
+
+                    b.ToTable("RadiologyResultAttachments");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.ReceiptPayment", b =>
@@ -6125,6 +6223,29 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("UpdatedBy");
                 });
 
+            modelBuilder.Entity("mogaHMS.Domain.Entities.LabResultAttachment", b =>
+                {
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("mogaHMS.Domain.Entities.LabResult", "LabResult")
+                        .WithMany("Attachments")
+                        .HasForeignKey("LabResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("LabResult");
+
+                    b.Navigation("UpdatedBy");
+                });
+
             modelBuilder.Entity("mogaHMS.Domain.Entities.MainGroup", b =>
                 {
                     b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
@@ -6862,6 +6983,29 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("UpdatedBy");
                 });
 
+            modelBuilder.Entity("mogaHMS.Domain.Entities.RadiologyResultAttachment", b =>
+                {
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("mogaHMS.Domain.Entities.RadiologyResult", "RadiologyResult")
+                        .WithMany("Attachments")
+                        .HasForeignKey("RadiologyResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("RadiologyResult");
+
+                    b.Navigation("UpdatedBy");
+                });
+
             modelBuilder.Entity("mogaHMS.Domain.Entities.ReceiptPayment", b =>
                 {
                     b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
@@ -7423,6 +7567,11 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("Results");
                 });
 
+            modelBuilder.Entity("mogaHMS.Domain.Entities.LabResult", b =>
+                {
+                    b.Navigation("Attachments");
+                });
+
             modelBuilder.Entity("mogaHMS.Domain.Entities.MainGroup", b =>
                 {
                     b.Navigation("ItemGroups");
@@ -7494,6 +7643,11 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("MedicalServiceDetails");
 
                     b.Navigation("Results");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.RadiologyResult", b =>
+                {
+                    b.Navigation("Attachments");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.ReceiptPermission", b =>

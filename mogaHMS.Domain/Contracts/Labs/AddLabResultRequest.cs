@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,9 +12,9 @@ public class AddLabResultRequest
     public int LabOrderId { get; set; }
     public int MedicalServiceDetailId { get; set; }
 
-    public string? ResultValue { get; set; }
-    public string? Unit { get; set; }
-    public string? ReferenceRange { get; set; }
     public bool? IsAbnormal { get; set; }
-}
+    public string? Diagnosis { get; set; }
+    public string? Recommendations { get; set; }
 
+    public List<IFormFile> Files { get; set; } = new();
+}

@@ -6,6 +6,7 @@ import { FinancialService } from '../../../../../Services/HMS/financial.service'
 import { BanksService } from '../../../../../Services/HMS/banks.service';
 import { SettingService } from '../../../../../Services/HMS/setting.service';
 import { todayDateValidator } from '../../../../../validators/today-date.validator';
+import { MessageService } from 'primeng/api';
 export declare var bootstrap: any;
 
 @Component({
@@ -31,7 +32,7 @@ export class RestrictionsComponent {
   totalDebit = 0;
   totalCredit = 0;
   isBalanced = true;
-  constructor(private fb: FormBuilder, private financialService: FinancialService, private settingService: SettingService) {
+  constructor(private fb: FormBuilder, private financialService: FinancialService, private settingService: SettingService, private messageService: MessageService) {
     this.filterForm = this.fb.group({
       SearchText: [],
     })
@@ -150,39 +151,68 @@ export class RestrictionsComponent {
       return;
     }
 
-    const formData = this.restrictionForm.getRawValue();
-    formData.restrictionNumber = String(formData.restrictionNumber);
-    formData.ledgerNumber = String(formData.ledgerNumber);
-    formData.restrictionTypeId = Number(formData.restrictionTypeId);
-    formData.details = formData.details.map((item: any) => ({
-      accountId: Number(item.accountId),
-      debit: Number(item.debit),
-      credit: Number(item.credit),
-      costCenterId: Number(item.costCenterId),
-      note: item.note
-    }));
-    console.log("formData", formData)
+    const formValue = this.restrictionForm.getRawValue();
+
+    const payload = {
+      restrictionDate: new Date(formValue.restrictionDate).toISOString(),
+
+      // enums تفضل STRING
+      restrictionType: formValue.restrictionTypeId,
+      accountingGuidance: formValue.accountingGuidanceId,
+
+      description: formValue.description,
+
+      details: formValue.details.map((item: any) => ({
+        accountId: Number(item.accountId),
+        debit: item.debit ? Number(item.debit) : 0,
+        credit: item.credit ? Number(item.credit) : 0,
+        costCenterId: Number(item.costCenterId),
+        note: item.note ?? ''
+      }))
+    };
+
+    console.log('Payload sent to API:', payload);
+
+    console.log('Payload sent to API:', payload);
     if (this.isEditMode && this.currentRestrictionId !== null) {
-      this.financialService.updateDailyRestriction(this.currentRestrictionId, formData).subscribe({
+      this.financialService.updateDailyRestriction(this.currentRestrictionId, payload).subscribe({
         next: () => {
           this.getDailyRestrictions();
           this.closeModal();
           this.restrictionForm.reset();
           this.isEditMode = false;
           this.currentRestrictionId = null;
+          this.messageService.add({
+            severity: 'success',
+            summary: 'تم التعديل بنجاح',
+            detail: 'تم تعديل القيد بنجاح',
+          });
         },
         error: (err) => {
           console.error('فشل التعديل:', err);
         }
       });
     } else {
-      this.financialService.addDailyRestriction(formData).subscribe({
+      this.financialService.addDailyRestriction(payload).subscribe({
         next: (res: any) => {
-          console.log(res);
-          console.log(formData);
+          console.log("res", res);
+          console.log(payload);
           this.getDailyRestrictions();
           // this.closeModal();
           this.restrictionForm.reset();
+          if (res.isSuccess == true) {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم الإضافة بنجاح',
+              detail: 'تم إضافة القيد بنجاح',
+            });
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل الإضافة',
+              detail: 'فشل إضافة القيد',
+            });
+          }
         },
         error: (err) => {
           console.error('فشل الإضافة:', err);
@@ -198,7 +228,7 @@ export class RestrictionsComponent {
     this.financialService.getDailyRestrictionsById(id).subscribe({
       next: (data) => {
         this.restriction = data.result;
-        console.log(this.restriction);
+        console.log("edit", this.restriction);
         this.restrictionForm.patchValue({
           restrictionNumber: this.restriction.restrictionNumber,
           restrictionDate: this.restriction.restrictionDate,
@@ -327,7 +357,7 @@ export class RestrictionsComponent {
   loadAccounts() {
     this.financialService.getAllAccounts().subscribe((res) => {
       this.accounts = this.extractLeafAccounts(res.result);
-      console.log(this.accounts);
+      console.log("accounts", this.accounts);
     });
   }
 
@@ -374,6 +404,38 @@ export class RestrictionsComponent {
     return result;
   }
   //
+
+  mapAccountingGuidanceToArabic(value: string): string {
+    switch (value) {
+      case 'Treasury':
+        return 'الخزينة';
+
+      case 'Manufacturing':
+        return 'التصنيع';
+
+      case 'Banks':
+        return 'البنوك';
+
+      case 'Stores':
+        return 'المخازن';
+
+      case 'Revenues':
+        return 'الإيرادات';
+
+      case 'Accrual':
+        return 'الاستحقاق';
+
+      case 'OpeningEntry':
+        return 'قيد افتتاحي';
+
+      case 'ClosingEntry':
+        return 'قيد إقفال';
+
+      default:
+        return 'غير معروف';
+    }
+  }
+
   getStatusColor(status: string): string {
     switch (status) {
       case 'Approved': return 'green';

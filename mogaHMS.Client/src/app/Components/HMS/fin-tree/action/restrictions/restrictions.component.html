@@ -116,15 +116,17 @@
           <td class="fw-bold">{{ restriction.restrictionNumber }}</td>
           <td>{{ restriction.restrictionDate | date : "yyyy-MM-dd" }}</td>
           <td>{{ restriction.details?.[0]?.credit | number:'1.2-2' }} ج.م</td>
-          <td>{{ restriction.accountingGuidanceName }}</td>
           <td>
-            <button
+            {{ mapAccountingGuidanceToArabic(restriction.accountingGuidance) }}
+          </td>
+          <td>
+            <!-- <button
               type="button"
               class="btn btn-primary mx-2"
               (click)="printRestriction(restriction.id)"
             >
               <i class="fa fa-print"></i>
-            </button>
+            </button> -->
             <button
               *ngIf="restriction.isDeleted == false"
               type="button"
@@ -287,7 +289,7 @@
                 <ng-select
                   [items]="accounts"
                   bindLabel="nameAR"
-                  bindValue="accountId"
+                  bindValue="id"
                   placeholder="اختر الحساب"
                   formControlName="accountId"
                   class="text-end shadow-none w-100"
@@ -319,7 +321,7 @@
                 <ng-select
                   [items]="costCenters"
                   bindLabel="nameAR"
-                  bindValue="costCenterId"
+                  bindValue="id"
                   placeholder="اختر المركز"
                   formControlName="costCenterId"
                   class="text-end shadow-none w-100"

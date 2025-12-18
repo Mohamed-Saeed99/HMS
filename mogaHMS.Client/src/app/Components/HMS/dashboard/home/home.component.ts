@@ -13,22 +13,20 @@ import { Home } from '../../../../Models/HMS/home';
         style({ opacity: 0 }),
         animate('200ms ease-in', style({ opacity: 1 })),
       ]),
-      transition(':leave', [
-        animate('200ms ease-out', style({ opacity: 0 })),
-      ])
-    ])
+      transition(':leave', [animate('200ms ease-out', style({ opacity: 0 }))]),
+    ]),
   ],
 })
 export class HomeComponent {
   home: Home = new Home();
-  topDoctors : any[] = [];
-  medicalServices : any[] = [];
-  // 
-  appointmentNumsChart : Chart
-  completedAppsChart : Chart
-  doctorsChart : Chart
-  clinicChart : Chart
-  // 
+  topDoctors: any[] = [];
+  medicalServices: any[] = [];
+  //
+  appointmentNumsChart: Chart;
+  completedAppsChart: Chart;
+  doctorsChart: Chart;
+  clinicChart: Chart;
+  //
   months = [
     { value: 'January', name: 'يناير' },
     { value: 'February', name: 'فبراير' },
@@ -41,56 +39,48 @@ export class HomeComponent {
     { value: 'September', name: 'سبتمبر' },
     { value: 'October', name: 'أكتوبر' },
     { value: 'November', name: 'نوفمبر' },
-    { value: 'December', name: 'ديسمبر' }
+    { value: 'December', name: 'ديسمبر' },
   ];
-  // 
+  //
   selectedMonth: string;
-  selectedYear: string;
-  // 
-  constructor(private dashboardService:DashboardService){
-    const currentMonth = new Date().getMonth();
-    this.selectedMonth = this.months[currentMonth].value;
-    this.selectedYear = new Date().getFullYear().toString();
-    this.getDataForHome(this.selectedMonth);
-    this.getTopDoctors(this.selectedMonth);
-    this.getMedicalServices();
+  //
+  constructor(private dashboardService: DashboardService) {
+    const currentMonthIndex = new Date().getMonth();
+    this.selectedMonth = this.months[currentMonthIndex].value;
+
+    this.getDashboardOverview(this.selectedMonth);
   }
-  getDataForHome(month:string){
-    this.dashboardService.getHome(month).subscribe((res:Home)=>{
-      this.home = res.results;
+
+  getDashboardOverview(month: string) {
+    this.dashboardService.getOverview(month).subscribe((res) => {
+      const result = res.result;
+
+      this.home = result.metrics;
+      this.topDoctors = result.topDoctors;
+      this.medicalServices = result.appointmentsByService;
+
       this.updateChart();
-    })
+    });
   }
-  getTopDoctors(month:string){
-    this.dashboardService.getTopDoctors(month).subscribe((res:any)=>{
-      this.topDoctors = res;
-      this.updateChart();
-    })
-  }
-  getMedicalServices(){
-    this.dashboardService.getMedicalServices().subscribe((res:any)=>{
-      this.medicalServices = res;
-      this.updateChart();
-    })
-  }
+
   onMonthChange(event: any) {
     this.selectedMonth = event.target.value;
-    this.getDataForHome(this.selectedMonth);
-    this.getTopDoctors(this.selectedMonth);
+    this.getDashboardOverview(this.selectedMonth);
   }
-  
+
   updateChart() {
     const currentMonth = this.home.currentMonthAppointments;
     const previousMonth = this.home.previousMonthAppointments;
-    const categories = Object.keys(currentMonth)
+    const categories = Object.keys(currentMonth);
     const currentMonthData = categories.map((date) => currentMonth[date]);
-    const previousMonthData = Object.keys(previousMonth)
-      .map((date) => previousMonth[date]);
-    // 
+    const previousMonthData = Object.keys(previousMonth).map(
+      (date) => previousMonth[date]
+    );
+    //
     const completedAppointmentsRate = this.home.completedAppointmentsRate;
-    // 
-    const topDoctorsData = this.topDoctors[0]?.topDoctors || [];
-    const seriesData = topDoctorsData.map(doctor => {
+    //
+    const topDoctorsData = this.topDoctors || [];
+    const seriesData = topDoctorsData.map((doctor) => {
       return {
         name: doctor.doctorName,
         type: 'bar',
@@ -98,22 +88,27 @@ export class HomeComponent {
           doctor.weeklyActivityCounts['Week 1'] || 0,
           doctor.weeklyActivityCounts['Week 2'] || 0,
           doctor.weeklyActivityCounts['Week 3'] || 0,
-          doctor.weeklyActivityCounts['Week 4'] || 0
+          doctor.weeklyActivityCounts['Week 4'] || 0,
         ],
-        color: this.getRandomColor()
+        color: this.getRandomColor(),
       };
     });
-    const doctorColors = ['#D94A91', '#435AA0', '#70A1FF'];
-    // 
-    const medicalServicesData  = this.medicalServices || [];
-    const servicesArray = Object.keys(medicalServicesData).map(key => ({
+    const doctorColors = [
+      '#D94A91',
+      '#435AA0',
+      '#70A1FF',
+      '#ED3B93',
+      '#3D5DA7',
+    ];
+    //
+    const medicalServicesData = this.medicalServices || [];
+    const servicesArray = Object.keys(medicalServicesData).map((key) => ({
       name: key,
-      value: medicalServicesData[key]
+      value: medicalServicesData[key],
     }));
     servicesArray.sort((a, b) => b.value - a.value);
-    const serviceCategories = servicesArray.map(service => service.name);
-    const serviceData = servicesArray.map(service => service.value);
-
+    const serviceCategories = servicesArray.map((service) => service.name);
+    const serviceData = servicesArray.map((service) => service.value);
 
     this.appointmentNumsChart = new Chart({
       chart: {
@@ -124,18 +119,16 @@ export class HomeComponent {
         },
       },
       accessibility: {
-        enabled: false
+        enabled: false,
       },
       title: {
         text: '',
-        
       },
       subtitle: {
         text: ' ',
-        
       },
       xAxis: {
-        categories: categories.reverse(), 
+        categories: categories.reverse(),
         reversed: true,
       },
       yAxis: {
@@ -166,7 +159,7 @@ export class HomeComponent {
       legend: {
         events: {
           itemClick: function (event) {
-            return false; 
+            return false;
           },
         },
       },
@@ -177,71 +170,75 @@ export class HomeComponent {
 
     this.completedAppsChart = new Chart({
       accessibility: {
-        enabled: false
+        enabled: false,
       },
       chart: {
         type: 'pie',
         renderTo: 'appointments-donut',
         backgroundColor: 'transparent',
-    },
-    title: {
+      },
+      title: {
         text: '',
-        
-    },
-    subtitle: {
-        text: '<span style="font-size: 40px; font-weight: bold; color: #5A6A85; font-family: Roboto, sans-serif;">' + completedAppointmentsRate + '%</span>',
+      },
+      subtitle: {
+        text:
+          '<span style="font-size: 40px; font-weight: bold; color: #5A6A85; font-family: Roboto, sans-serif;">' +
+          completedAppointmentsRate +
+          '%</span>',
         floating: true,
         useHTML: true,
         align: 'center',
         verticalAlign: 'middle',
-        y: 25
-    },
-    tooltip: {
-        pointFormat: '<b>{point.percentage:.1f}%</b>'
-    },
-    plotOptions: {
+        y: 25,
+      },
+      tooltip: {
+        pointFormat: '<b>{point.percentage:.1f}%</b>',
+      },
+      plotOptions: {
         pie: {
-            innerSize: '80%',
-            dataLabels: {
-                enabled: false
-            },
-            borderWidth: 0
-        }
-    },
-    series: [{
-        name: 'نسبة الانجاز',
-        type: 'pie',
-        data: [
-            {
-                name: 'تم إنجازها',
-                y: completedAppointmentsRate,
-                color: '#3D5DA7'
-            },
-            {
-                name: 'لم يتم إنجازها',
-                y: 100 - completedAppointmentsRate,
-                color: '#ED3B93'
-            }
-        ]
-    }],
-    credits: { enabled: false },
-    legend: {
-      events: {
-        itemClick: function (event) {
-          return false;
+          innerSize: '80%',
+          dataLabels: {
+            enabled: false,
+          },
+          borderWidth: 0,
         },
       },
-    }
-    })
+      series: [
+        {
+          name: 'نسبة الانجاز',
+          type: 'pie',
+          data: [
+            {
+              name: 'تم إنجازها',
+              y: completedAppointmentsRate,
+              color: '#3D5DA7',
+            },
+            {
+              name: 'لم يتم إنجازها',
+              y: 100 - completedAppointmentsRate,
+              color: '#ED3B93',
+            },
+          ],
+        },
+      ],
+      credits: { enabled: false },
+      legend: {
+        events: {
+          itemClick: function (event) {
+            return false;
+          },
+        },
+      },
+    });
 
     this.doctorsChart = new Chart({
       accessibility: {
-        enabled: false
+        enabled: false,
       },
       chart: {
         type: 'bar',
         renderTo: 'doctors-stacked-bar',
-        backgroundColor: 'transparent'
+        backgroundColor: 'transparent',
       },
       title: {
         text: '',
@@ -250,34 +247,39 @@ export class HomeComponent {
         text: '',
       },
       xAxis: {
-        categories: ['الأسبوع الأول', 'الأسبوع الثاني', 'الأسبوع الثالث', 'الأسبوع الرابع'],
+        categories: [
+          'الأسبوع الأول',
+          'الأسبوع الثاني',
+          'الأسبوع الثالث',
+          'الأسبوع الرابع',
+        ],
         title: { text: null },
         labels: {
           style: {
-            fontFamily: 'Tajawal, sans-serif'
-          }
-        }
+            fontFamily: 'Tajawal, sans-serif',
+          },
+        },
       },
       yAxis: {
         min: 0,
         title: {
           text: '',
-          align: 'high'
+          align: 'high',
         },
         labels: {
           overflow: 'justify',
           style: {
-            fontFamily: 'Tajawal, sans-serif'
-          }
-        }
+            fontFamily: 'Tajawal, sans-serif',
+          },
+        },
       },
       tooltip: {
         shared: true,
-        valueSuffix: 'مرضى'
+        valueSuffix: 'مرضى',
       },
       plotOptions: {
         series: {
-          stacking: 'normal'
+          stacking: 'normal',
         },
         bar: {
           pointWidth: 35,
@@ -286,10 +288,10 @@ export class HomeComponent {
             style: {
               fontFamily: 'Tajawal, sans-serif',
               color: '#fff',
-              fontSize: '16px'
-            }
-          }
-        }
+              fontSize: '16px',
+            },
+          },
+        },
       },
       legend: {
         layout: 'horizontal',
@@ -298,7 +300,7 @@ export class HomeComponent {
         itemStyle: {
           fontFamily: 'Tajawal, sans-serif',
           fontSize: '16px',
-          color: '#7C8FAC'
+          color: '#7C8FAC',
         },
         events: {
           itemClick: function (event) {
@@ -307,7 +309,7 @@ export class HomeComponent {
         },
       },
       credits: {
-        enabled: false
+        enabled: false,
       },
       series: topDoctorsData.map((doctor, index) => ({
         name: doctor.doctorName,
@@ -316,28 +318,28 @@ export class HomeComponent {
           doctor.weeklyActivityCounts['Week 1'] || 0,
           doctor.weeklyActivityCounts['Week 2'] || 0,
           doctor.weeklyActivityCounts['Week 3'] || 0,
-          doctor.weeklyActivityCounts['Week 4'] || 0
+          doctor.weeklyActivityCounts['Week 4'] || 0,
         ],
-        color: doctorColors[index] || this.getRandomColor()
-      }))
+        color: doctorColors[index] || this.getRandomColor(),
+      })),
     });
 
     this.clinicChart = new Chart({
       chart: {
-        type: 'column'
+        type: 'column',
       },
       accessibility: {
-        enabled: false
+        enabled: false,
       },
       title: {
         text: 'توزيع ضغط الحجوزات',
         align: 'right',
         style: {
-          fontFamily: "Tajawal",
+          fontFamily: 'Tajawal',
           fontSize: '20px',
           fontWeight: 'bold',
-          color: 'Black'
-        }
+          color: 'Black',
+        },
       },
       subtitle: {
         text: 'في هذا القسم يتم حساب ضغط الحجوزات على مدار الشهر الحالى على خدماتك الطبية',
@@ -347,55 +349,57 @@ export class HomeComponent {
           fontWeight: '500',
           fontFamily: 'Tajawal, sans-serif',
           color: '#7C8FAC',
-        }
+        },
       },
       xAxis: {
         categories: serviceCategories,
         labels: {
           style: {
             fontFamily: 'Tajawal, sans-serif',
-            color: "#A1A7C4",
+            color: '#A1A7C4',
             fontSize: '12px',
-            fontWeight: '500'
-          }
-        }
+            fontWeight: '500',
+          },
+        },
       },
       yAxis: {
         min: 0,
         labels: {
           style: {
             fontFamily: 'Tajawal, sans-serif',
-            color: "#A1A7C4",
+            color: '#A1A7C4',
             fontSize: '12px',
-            fontWeight: '500'
-          }
+            fontWeight: '500',
+          },
         },
         title: {
-          text: ''
-        }
+          text: '',
+        },
       },
       tooltip: {
-        pointFormat: 'عدد الحجوزات: <b>{point.y}</b>'
+        pointFormat: 'عدد الحجوزات: <b>{point.y}</b>',
       },
       plotOptions: {
         column: {
           borderRadius: 8,
           pointPadding: 0.2,
-          borderWidth: 0
-        }
+          borderWidth: 0,
+        },
       },
-      series: [{
-        name: 'الحجوزات',
-        type: 'column',
-        data: serviceData, // Use dynamic data from API
-        color: '#435AA0',
-      }],
+      series: [
+        {
+          name: 'الحجوزات',
+          type: 'column',
+          data: serviceData, // Use dynamic data from API
+          color: '#435AA0',
+        },
+      ],
       legend: {
-        enabled: false
+        enabled: false,
       },
       credits: {
-        enabled: false
-      }
+        enabled: false,
+      },
     });
   }
 
@@ -403,7 +407,7 @@ export class HomeComponent {
     const letters = '0123456789ABCDEF';
     let color = '#';
     for (let i = 0; i < 6; i++) {
-        color += letters[Math.floor(Math.random() * 16)];
+      color += letters[Math.floor(Math.random() * 16)];
     }
     return color;
   }

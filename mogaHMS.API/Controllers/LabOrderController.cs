@@ -17,46 +17,26 @@ public class LabOrderController : ControllerBase
         _service = service;
     }
 
-    // =========================
-    // Create Lab Order
-    // =========================
     [HttpPost]
-    public async Task<IActionResult> Create(
-        [FromBody] CreateLabOrderRequest request,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> Create([FromBody] CreateLabOrderRequest request,CancellationToken cancellationToken)
     {
         return Ok(await _service.CreateAsync(request, cancellationToken));
     }
 
-    // =========================
-    // Get All (Queue)
-    // =========================
     [HttpGet]
-    public async Task<IActionResult> GetAll(
-        [FromQuery] SearchRequest request,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAll([FromQuery] SearchRequest request,CancellationToken cancellationToken)
     {
         return Ok(await _service.GetAllAsync(request, cancellationToken));
     }
 
-    // =========================
-    // Get By Id (Details)
-    // =========================
     [HttpGet("{id:int}")]
-    public async Task<IActionResult> GetById(
-        int id,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> GetById(int id,CancellationToken cancellationToken)
     {
         return Ok(await _service.GetByIdAsync(id, cancellationToken));
     }
 
-    // =========================
-    // Update Status
-    // =========================
     [HttpPut("{id:int}/check-in")]
-    public async Task<IActionResult> UpdateStatus(
-        int id,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> UpdateStatus(int id, CancellationToken cancellationToken)
     {
         return Ok(await _service.CheckInAsync(
             id,
@@ -64,23 +44,15 @@ public class LabOrderController : ControllerBase
     }
 
     [HttpPut("{id:int}/analyse")]
-    public async Task<IActionResult> AnalyseOrderAsync(
-    int id,
-    CancellationToken cancellationToken)
+    public async Task<IActionResult> AnalyseOrderAsync( int id,CancellationToken cancellationToken)
     {
         return Ok(await _service.AnalyseOrderAsync(
             id,
             cancellationToken));
     }
 
-    // =========================
-    // Cancel Order
-    // =========================
     [HttpPut("{id:int}/cancel")]
-    public async Task<IActionResult> Cancel(
-        int id,
-        [FromBody] CancelLabOrderRequest request,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> Cancel(int id,[FromBody] CancelLabOrderRequest request,CancellationToken cancellationToken)
     {
         return Ok(await _service.CancelAsync(
             id,
@@ -88,14 +60,8 @@ public class LabOrderController : ControllerBase
             cancellationToken));
     }
 
-    // =========================
-    // Add / Update Lab Result
-    // =========================
     [HttpPost("{id:int}/results")]
-    public async Task<IActionResult> AddResult(
-        int id,
-        [FromBody] AddLabResultRequest request,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> AddResult(int id,[FromBody] AddLabResultRequest request,CancellationToken cancellationToken)
     {
         return Ok(await _service.AddOrUpdateResultAsync(
             request,
@@ -104,13 +70,8 @@ public class LabOrderController : ControllerBase
     }
 
 
-    // =========================
-    // Complete Order
-    // =========================
     [HttpPut("{id:int}/complete")]
-    public async Task<IActionResult> Complete(
-        int id,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> Complete(int id,CancellationToken cancellationToken)
     {
         return Ok(await _service.CompleteAsync(id, cancellationToken));
     }

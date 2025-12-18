@@ -5,7 +5,7 @@ import { AddComponent } from './add/add.component';
 
 const routes: Routes = [
   { path: '', component: ListComponent },
-  { path: '', component: AddComponent },
+  { path: 'add-radiology-order', component: AddComponent },
 ];
 
 @NgModule({

@@ -20,17 +20,12 @@ public class RadiologyService : IRadiologyOrderService
         _encounterCodeGenerator = encounterCodeGenerator;
     }
 
-    public async Task<ApiResponse<RadiologyOrderResponse>> CreateAsync(
-        CreateRadiologyOrderRequest request,
-        CancellationToken cancellationToken)
+    public async Task<ApiResponse<RadiologyOrderResponse>> CreateAsync(CreateRadiologyOrderRequest request,CancellationToken cancellationToken)
     {
         await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
         try
         {
-            // =========================
-            // 1️⃣ Get or Create Patient
-            // =========================
             var patientRepo = _unitOfWork.Repository<Patient>();
 
             var patient = await patientRepo.Query(p => p.Phone == request.PatientPhone)
@@ -66,18 +61,11 @@ public class RadiologyService : IRadiologyOrderService
 
             await _unitOfWork.CompleteAsync(cancellationToken);
 
-            // =========================
-            // 2️⃣ Validate Services
-            // =========================
             if (!request.MedicalServiceIds.Any())
             {
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
                 return ApiResponse<RadiologyOrderResponse>.Failure(AppErrors.InvalidInput);
             }
-
-            // =========================
-            // 3️⃣ Create Diagnostic Encounter
-            // =========================
             var encounterCode = await _encounterCodeGenerator
                 .GenerateAsync(EncounterType.Diagnostic, cancellationToken);
 
@@ -93,9 +81,6 @@ public class RadiologyService : IRadiologyOrderService
 
             await _unitOfWork.CompleteAsync(cancellationToken);
 
-            // =========================
-            // 4️⃣ Generate Daily Radiology Number
-            // =========================
             var today = DateTime.UtcNow.Date;
 
             var number = await _unitOfWork.Repository<RadiologyOrder>()
@@ -104,9 +89,6 @@ public class RadiologyService : IRadiologyOrderService
                     r.CreatedOn.Date == today)
                 .CountAsync(cancellationToken) + 1;
 
-            // =========================
-            // 5️⃣ Create Radiology Order
-            // =========================
             var order = new RadiologyOrder
             {
                 PatientId = patient.Id,
@@ -121,9 +103,6 @@ public class RadiologyService : IRadiologyOrderService
 
             await _unitOfWork.CompleteAsync(cancellationToken);
 
-            // =========================
-            // 6️⃣ Create MedicalServiceDetails
-            // =========================
             var details = request.MedicalServiceIds.Select(id =>
                 new MedicalServiceDetail
                 {
@@ -157,10 +136,8 @@ public class RadiologyService : IRadiologyOrderService
         }
     }
 
-    public async Task<ApiResponse<string>> UpdateStatusAsync(
-        int id,
-        RadiologyStatus status,
-        CancellationToken cancellationToken)
+
+    public async Task<ApiResponse<string>> CheckInAsync(int id, CancellationToken cancellationToken)
     {
         var order = await _unitOfWork.Repository<RadiologyOrder>()
             .GetByIdAsync(id, cancellationToken);
@@ -168,21 +145,37 @@ public class RadiologyService : IRadiologyOrderService
         if (order == null)
             return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-        order.Status = status;
+        if (order.Status != RadiologyStatus.Pending)
+            return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
 
-        if (status == RadiologyStatus.CheckedIn)
-            order.CheckInTime = DateTime.UtcNow;
+        order.Status = RadiologyStatus.CheckedIn;
+        order.CheckInTime = DateTime.UtcNow;
 
         _unitOfWork.Repository<RadiologyOrder>().Update(order);
         await _unitOfWork.CompleteAsync(cancellationToken);
 
         return ApiResponse<string>.Success(AppErrors.StatusChangedSuccess);
     }
+    
+    public async Task<ApiResponse<string>> AnalyseOrderAsync(int id, CancellationToken cancellationToken)
+    {
+        var order = await _unitOfWork.Repository<RadiologyOrder>()
+            .GetByIdAsync(id, cancellationToken);
 
-    public async Task<ApiResponse<string>> CancelAsync(
-        int id,
-        string? reason,
-        CancellationToken cancellationToken)
+        if (order == null)
+            return ApiResponse<string>.Failure(AppErrors.NotFound);
+        if (order.Status != RadiologyStatus.CheckedIn)
+            return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
+
+
+        order.Status = RadiologyStatus.InProgress;
+        _unitOfWork.Repository<RadiologyOrder>().Update(order);
+        await _unitOfWork.CompleteAsync(cancellationToken);
+
+        return ApiResponse<string>.Success(AppErrors.StatusChangedSuccess);
+    }
+
+    public async Task<ApiResponse<string>> CancelAsync(int id,string? reason,CancellationToken cancellationToken)
     {
         var order = await _unitOfWork.Repository<RadiologyOrder>()
             .GetByIdAsync(id, cancellationToken);
@@ -200,9 +193,7 @@ public class RadiologyService : IRadiologyOrderService
         return ApiResponse<string>.Success(AppErrors.StatusChangedSuccess);
     }
 
-    public async Task<ApiResponse<string>> CompleteAsync(
-        int id,
-        CancellationToken cancellationToken)
+    public async Task<ApiResponse<string>> CompleteAsync(int id,CancellationToken cancellationToken)
     {
         var order = await _unitOfWork.Repository<RadiologyOrder>()
             .GetByIdAsync(id, cancellationToken);
@@ -227,9 +218,54 @@ public class RadiologyService : IRadiologyOrderService
         return ApiResponse<string>.Success(AppErrors.StatusChangedSuccess);
     }
 
-    public async Task<ApiResponse<PagedResponse<RadiologyOrderResponse>>> GetAllAsync(
-        SearchRequest request,
-        CancellationToken cancellationToken)
+    public async Task<ApiResponse<string>> AddOrUpdateResultAsync(AddRadiologyResultRequest request, int performedById, CancellationToken cancellationToken)
+    {
+        var order = await _unitOfWork.Repository<RadiologyOrder>()
+            .GetEntityWithSpecAsync(
+                new RadiologyOrderSpecification(request.RadiologyOrderId),
+                cancellationToken);
+
+        if (order == null)
+            return ApiResponse<string>.Failure(AppErrors.NotFound);
+
+        if (order.Status == RadiologyStatus.Cancelled || order.Status == RadiologyStatus.Completed)
+            return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
+
+        var detailExists = order.MedicalServiceDetails
+            .Any(d => d.Id == request.MedicalServiceDetailId);
+
+        if (!detailExists)
+            return ApiResponse<string>.Failure(
+                AppErrors.InvalidInput,
+                "الخدمة غير موجودة ضمن الطلب");
+
+        var existingResult = order.Results
+            .FirstOrDefault(r => r.MedicalServiceDetailId == request.MedicalServiceDetailId);
+
+        if (existingResult == null)
+        {
+            existingResult = new RadiologyResult
+            {
+                RadiologyOrderId = order.Id,
+                MedicalServiceDetailId = request.MedicalServiceDetailId,
+                PerformedById = performedById
+            };
+
+            await _unitOfWork.Repository<RadiologyResult>()
+                .AddAsync(existingResult, cancellationToken);
+        }
+
+        existingResult.Report = request.Report;
+        existingResult.ImageUrl = request.ImageUrl;
+
+        order.Status = RadiologyStatus.Completed;
+
+        await _unitOfWork.CompleteAsync(cancellationToken);
+
+        return ApiResponse<string>.Success(AppErrors.Success, "تم حفظ النتيجة بنجاح");
+    }
+
+    public async Task<ApiResponse<PagedResponse<RadiologyOrderResponse>>> GetAllAsync(SearchRequest request,CancellationToken cancellationToken)
     {
         var spec = new RadiologyOrderSpecification(request);
         var countSpec = new RadiologyOrderSpecification(request);
@@ -252,9 +288,7 @@ public class RadiologyService : IRadiologyOrderService
                 request.PageSize));
     }
 
-    public async Task<ApiResponse<RadiologyOrderDetailsResponse>> GetByIdAsync(
-        int id,
-        CancellationToken cancellationToken)
+    public async Task<ApiResponse<RadiologyOrderDetailsResponse>> GetByIdAsync( int id,CancellationToken cancellationToken)
     {
         var spec = new RadiologyOrderSpecification(id);
 
@@ -280,7 +314,13 @@ public class RadiologyService : IRadiologyOrderService
             Status = o.Status.GetArabicValue(),
             PaymentMethod = o.PaymentMethod,
             BillingStatus = o.BillingStatus,
-            CreatedOn = o.CreatedOn
+            CreatedOn = o.CreatedOn,
+            Services = o.MedicalServiceDetails.Select(d => new RadiologyOrderServiceDto
+            {
+                MedicalServiceDetailId = d.Id,
+                MedicalServiceId = d.MedicalServiceId,
+                ServiceName = d.MedicalService.Name
+            }).ToList(),
         };
     }
 

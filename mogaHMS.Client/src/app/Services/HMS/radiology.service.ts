@@ -11,24 +11,33 @@ export class RadiologyService {
   constructor(private http: HttpClient) {}
 
   getRadiologyOrders() {
-    return this.http.get(`${this.baseUrl}radiology`);
+    return this.http.get(`${this.baseUrl}radiology-orders`);
   }
   getRadiologyOrderById(id: number) {
-    return this.http.get(`${this.baseUrl}radiology/${id}`);
+    return this.http.get(`${this.baseUrl}radiology-orders/${id}`);
+  }
+  addRadiologyOrder(request: any) {
+    return this.http.post<any>(`${this.baseUrl}radiology-orders`, request);
   }
   checkIn(id: number) {
-    return this.http.put(`${this.baseUrl}radiology/${id}/check-in`, {});
+    return this.http.put(`${this.baseUrl}radiology-orders/${id}/check-in`, {});
   }
   analyse(id: number) {
-    return this.http.put(`${this.baseUrl}radiology/${id}/analyse`, {});
+    return this.http.put(`${this.baseUrl}radiology-orders/${id}/analyse`, {});
   }
   complete(id: number) {
-    return this.http.put(`${this.baseUrl}radiology/${id}/complete`, {});
+    return this.http.put(`${this.baseUrl}radiology-orders/${id}/complete`, {});
   }
   cancel(id: number, request: any) {
-    return this.http.put(`${this.baseUrl}radiology/${id}/cancel`, request);
+    return this.http.put(
+      `${this.baseUrl}radiology-orders/${id}/cancel`,
+      request
+    );
   }
   addResults(id: number, request) {
-    return this.http.post(`${this.baseUrl}radiology/${id}/results`, request);
+    return this.http.post(
+      `${this.baseUrl}radiology-orders/${id}/results`,
+      request
+    );
   }
 }

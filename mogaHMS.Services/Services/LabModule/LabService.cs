@@ -254,9 +254,7 @@ public class LabService : ILabOrderService
     }
 
 
-    public async Task<ApiResponse<string>> CompleteAsync(
-        int labOrderId,
-        CancellationToken cancellationToken)
+    public async Task<ApiResponse<string>> CompleteAsync(int labOrderId,CancellationToken cancellationToken)
     {
         var order = await _unitOfWork.Repository<LabOrder>()
             .GetEntityWithSpecAsync(

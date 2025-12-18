@@ -1,4 +1,5 @@
-﻿using mogaHMS.Domain.Entities;
+﻿using mogaHMS.Domain.Contracts.Labs;
+using mogaHMS.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,6 +21,7 @@ namespace mogaHMS.Domain.Contracts.Radiology
 
         public PaymentMethodType? PaymentMethod { get; set; }
         public BillingStatus BillingStatus { get; set; }
+        public List<RadiologyOrderServiceDto> Services { get; set; } = new();
 
         public DateTime CreatedOn { get; set; }
     }

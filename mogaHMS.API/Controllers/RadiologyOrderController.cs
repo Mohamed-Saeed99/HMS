@@ -18,62 +18,43 @@ public class RadiologyOrderController : ControllerBase
         _service = service;
     }
 
-    // =========================
-    // Create Radiology Order
-    // =========================
     [HttpPost]
-    public async Task<IActionResult> Create(
-        [FromBody] CreateRadiologyOrderRequest request,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> Create([FromBody] CreateRadiologyOrderRequest request, CancellationToken cancellationToken)
     {
         return Ok(await _service.CreateAsync(request, cancellationToken));
     }
 
-    // =========================
-    // Get All (Queue)
-    // =========================
     [HttpGet]
-    public async Task<IActionResult> GetAll(
-        [FromQuery] SearchRequest request,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> GetAll( [FromQuery] SearchRequest request,CancellationToken cancellationToken)
     {
         return Ok(await _service.GetAllAsync(request, cancellationToken));
     }
 
-    // =========================
-    // Get By Id (Details)
-    // =========================
     [HttpGet("{id:int}")]
-    public async Task<IActionResult> GetById(
-        int id,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> GetById( int id, CancellationToken cancellationToken)
     {
         return Ok(await _service.GetByIdAsync(id, cancellationToken));
     }
 
-    // =========================
-    // Update Status
-    // =========================
-    [HttpPut("{id:int}/status")]
-    public async Task<IActionResult> UpdateStatus(
-        int id,
-        [FromBody] UpdateRadiologyStatusRequest request,
-        CancellationToken cancellationToken)
+    [HttpPut("{id:int}/check-in")]
+    public async Task<IActionResult> UpdateStatus(int id, CancellationToken cancellationToken)
     {
-        return Ok(await _service.UpdateStatusAsync(
+        return Ok(await _service.CheckInAsync(
             id,
-            request.Status,
             cancellationToken));
     }
 
-    // =========================
-    // Cancel Order
-    // =========================
+
+    [HttpPut("{id:int}/analyse")]
+    public async Task<IActionResult> AnalyseOrderAsync(int id, CancellationToken cancellationToken)
+    {
+        return Ok(await _service.AnalyseOrderAsync(
+            id,
+            cancellationToken));
+    }
+
     [HttpPut("{id:int}/cancel")]
-    public async Task<IActionResult> Cancel(
-        int id,
-        [FromBody] CancelRadiologyOrderRequest request,
-        CancellationToken cancellationToken)
+    public async Task<IActionResult> Cancel(int id,[FromBody] CancelRadiologyOrderRequest request, CancellationToken cancellationToken)
     {
         return Ok(await _service.CancelAsync(
             id,
@@ -81,9 +62,15 @@ public class RadiologyOrderController : ControllerBase
             cancellationToken));
     }
 
-    // =========================
-    // Complete Order
-    // =========================
+    [HttpPost("{id:int}/results")]
+    public async Task<IActionResult> AddResult(int id, [FromBody] AddRadiologyResultRequest request, CancellationToken cancellationToken)
+    {
+        return Ok(await _service.AddOrUpdateResultAsync(
+            request,
+            id,
+            cancellationToken));
+    }
+
     [HttpPut("{id:int}/complete")]
     public async Task<IActionResult> Complete(
         int id,

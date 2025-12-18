@@ -7,6 +7,7 @@ using mogaHMS.Domain.Interfaces.AccountingModule;
 using mogaHMS.Domain.Interfaces.Admisson;
 using mogaHMS.Domain.Interfaces.Appointments;
 using mogaHMS.Domain.Interfaces.Auth;
+using mogaHMS.Domain.Interfaces.Dashboard;
 using mogaHMS.Domain.Interfaces.Emergency;
 using mogaHMS.Domain.Interfaces.EncGenerator;
 using mogaHMS.Domain.Interfaces.HMS;
@@ -21,6 +22,7 @@ using mogaHMS.Services.Services.AccountingModule;
 using mogaHMS.Services.Services.AdmissionModule;
 using mogaHMS.Services.Services.AppointmentModule;
 using mogaHMS.Services.Services.Auth;
+using mogaHMS.Services.Services.Dashboard;
 using mogaHMS.Services.Services.EmergencyModule;
 using mogaHMS.Services.Services.EncGeneratorFunction;
 using mogaHMS.Services.Services.HMS;
@@ -55,6 +57,7 @@ public static class ServicesModuleDependencies
         services.AddScoped<IWardService, WardService>();
         services.AddScoped<IRoomService, RoomService>();
         services.AddScoped<IBedService, BedService>();
+        services.AddScoped<IDashboardService, DashboardService>();
 
         ///
         services.AddScoped<IStoreTypeService, StoreTypeService>();

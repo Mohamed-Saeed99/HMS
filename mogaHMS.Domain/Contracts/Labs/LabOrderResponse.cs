@@ -57,15 +57,21 @@ namespace mogaHMS.Domain.Contracts.Labs
     public class LabResultDto
     {
         public int MedicalServiceDetailId { get; set; }
-
         public string ServiceName { get; set; } = string.Empty;
 
-        public string? ResultValue { get; set; }
-        public string? Unit { get; set; }
-        public string? ReferenceRange { get; set; }
         public bool? IsAbnormal { get; set; }
+        public DateTime ResultDate { get; set; }
 
-        public DateTime? ResultDate { get; set; }
+        public List<LabResultAttachmentDto> Attachments { get; set; }
+            = new();
+    }
+
+    public class LabResultAttachmentDto
+    {
+        public int Id { get; set; }
+        public string FileName { get; set; } = string.Empty;
+        public string FilePath { get; set; } = string.Empty;
+        public string ContentType { get; set; } = string.Empty;
     }
 
 

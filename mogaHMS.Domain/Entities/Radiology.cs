@@ -42,13 +42,29 @@ public class RadiologyResult : BaseEntity
     public int MedicalServiceDetailId { get; set; }
     public MedicalServiceDetail MedicalServiceDetail { get; set; } = default!;
 
-    public string? Report { get; set; }
-    public string? ImageUrl { get; set; }
+    public string? Diagnosis { get; set; }
+    public bool? IsAbnormal { get; set; }
+    public string? Recommendations { get; set; }
 
-    public DateTime? PerformedOn { get; set; }
+    public DateTime ResultDate { get; set; } = DateTime.UtcNow;
     public int? PerformedById { get; set; }
     public Doctor? PerformedBy { get; set; }
+
+    public ICollection<RadiologyResultAttachment> Attachments { get; set; }
+        = new HashSet<RadiologyResultAttachment>();
 }
+
+public class RadiologyResultAttachment : BaseEntity
+{
+    public int RadiologyResultId { get; set; }
+    public RadiologyResult RadiologyResult { get; set; } = default!;
+
+    public string FilePath { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
+    public string ContentType { get; set; } = string.Empty;
+}
+
+
 
 public enum RadiologyStatus
 {

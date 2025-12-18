@@ -228,23 +228,23 @@ public class RadiologyService : IRadiologyOrderService
         if (order == null)
             return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-        if (order.Status == RadiologyStatus.Cancelled || order.Status == RadiologyStatus.Completed)
+        if (order.Status == RadiologyStatus.Cancelled)
             return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
 
-        var detailExists = order.MedicalServiceDetails
-            .Any(d => d.Id == request.MedicalServiceDetailId);
+        var detail = order.MedicalServiceDetails
+            .FirstOrDefault(d => d.Id == request.MedicalServiceDetailId);
 
-        if (!detailExists)
+        if (detail == null)
             return ApiResponse<string>.Failure(
                 AppErrors.InvalidInput,
                 "الخدمة غير موجودة ضمن الطلب");
 
-        var existingResult = order.Results
+        var result = order.Results
             .FirstOrDefault(r => r.MedicalServiceDetailId == request.MedicalServiceDetailId);
 
-        if (existingResult == null)
+        if (result == null)
         {
-            existingResult = new RadiologyResult
+            result = new RadiologyResult
             {
                 RadiologyOrderId = order.Id,
                 MedicalServiceDetailId = request.MedicalServiceDetailId,
@@ -252,17 +252,54 @@ public class RadiologyService : IRadiologyOrderService
             };
 
             await _unitOfWork.Repository<RadiologyResult>()
-                .AddAsync(existingResult, cancellationToken);
+                .AddAsync(result, cancellationToken);
         }
 
-        existingResult.Report = request.Report;
-        existingResult.ImageUrl = request.ImageUrl;
+        result.IsAbnormal = request.IsAbnormal;
+        result.Diagnosis = request.Diagnosis;
+        result.Recommendations = request.Recommendations;
+        result.ResultDate = DateTime.UtcNow;
+        result.PerformedById = performedById;
+
+        if (request.Files != null && request.Files.Any())
+        {
+            var uploadsRoot = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "wwwroot",
+                "uploads",
+                "radiology-results",
+                order.Id.ToString(),
+                result.Id.ToString());
+
+            if (!Directory.Exists(uploadsRoot))
+                Directory.CreateDirectory(uploadsRoot);
+
+            foreach (var file in request.Files)
+            {
+                if (file.Length == 0)
+                    continue;
+
+                var fileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
+                var filePath = Path.Combine(uploadsRoot, fileName);
+
+                await using var stream = new FileStream(filePath, FileMode.Create);
+                await file.CopyToAsync(stream, cancellationToken);
+
+                result.Attachments.Add(new RadiologyResultAttachment
+                {
+                    FilePath = $"/uploads/lab-results/{order.Id}/{result.Id}/{fileName}",
+                    FileName = file.FileName,
+                    ContentType = file.ContentType
+                });
+            }
+        }
 
         order.Status = RadiologyStatus.Completed;
 
         await _unitOfWork.CompleteAsync(cancellationToken);
 
-        return ApiResponse<string>.Success(AppErrors.Success, "تم حفظ النتيجة بنجاح");
+        return ApiResponse<string>
+            .Success(AppErrors.Success, "تم حفظ نتيجة التحليل بنجاح");
     }
 
     public async Task<ApiResponse<PagedResponse<RadiologyOrderResponse>>> GetAllAsync(SearchRequest request,CancellationToken cancellationToken)
@@ -350,13 +387,22 @@ public class RadiologyService : IRadiologyOrderService
                 ServiceName = d.MedicalService.Name
             }).ToList(),
 
+
             Results = o.Results.Select(r => new RadiologyResultDto
             {
                 MedicalServiceDetailId = r.MedicalServiceDetailId,
                 ServiceName = r.MedicalServiceDetail.MedicalService.Name,
-                Report = r.Report,
-                ImageUrl = r.ImageUrl,
-                PerformedOn = r.PerformedOn
+
+                IsAbnormal = r.IsAbnormal,
+                ResultDate = r.ResultDate,
+
+                Attachments = r.Attachments.Select(a => new RadiologyResultAttachmentDto
+                {
+                    Id = a.Id,
+                    FileName = a.FileName,
+                    FilePath = a.FilePath,
+                    ContentType = a.ContentType
+                }).ToList()
             }).ToList()
         };
     }

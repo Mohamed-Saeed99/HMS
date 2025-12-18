@@ -203,7 +203,7 @@ public class LabService : ILabOrderService
         return ApiResponse<string>.Success(AppErrors.StatusChangedSuccess);
     }
 
-    public async Task<ApiResponse<string>> AddOrUpdateResultAsync(AddLabResultRequest request,int performedById, CancellationToken cancellationToken)
+    public async Task<ApiResponse<string>> AddOrUpdateResultAsync(AddLabResultRequest request,int performedById,CancellationToken cancellationToken)
     {
         var order = await _unitOfWork.Repository<LabOrder>()
             .GetEntityWithSpecAsync(
@@ -213,23 +213,23 @@ public class LabService : ILabOrderService
         if (order == null)
             return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-        if (order.Status == LabStatus.Cancelled || order.Status == LabStatus.Completed)
+        if (order.Status == LabStatus.Cancelled)
             return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
 
-        var detailExists = order.MedicalServiceDetails
-            .Any(d => d.Id == request.MedicalServiceDetailId);
+        var detail = order.MedicalServiceDetails
+            .FirstOrDefault(d => d.Id == request.MedicalServiceDetailId);
 
-        if (!detailExists)
+        if (detail == null)
             return ApiResponse<string>.Failure(
                 AppErrors.InvalidInput,
                 "الخدمة غير موجودة ضمن الطلب");
 
-        var existingResult = order.Results
+        var result = order.Results
             .FirstOrDefault(r => r.MedicalServiceDetailId == request.MedicalServiceDetailId);
 
-        if (existingResult == null)
+        if (result == null)
         {
-            existingResult = new LabResult
+            result = new LabResult
             {
                 LabOrderId = order.Id,
                 MedicalServiceDetailId = request.MedicalServiceDetailId,
@@ -237,22 +237,55 @@ public class LabService : ILabOrderService
             };
 
             await _unitOfWork.Repository<LabResult>()
-                .AddAsync(existingResult, cancellationToken);
+                .AddAsync(result, cancellationToken);
         }
 
-        existingResult.ResultValue = request.ResultValue;
-        existingResult.Unit = request.Unit;
-        existingResult.ReferenceRange = request.ReferenceRange;
-        existingResult.IsAbnormal = request.IsAbnormal;
-        existingResult.ResultDate = DateTime.UtcNow;
+        result.IsAbnormal = request.IsAbnormal;
+        result.Diagnosis = request.Diagnosis;
+        result.Recommendations = request.Recommendations;
+        result.ResultDate = DateTime.UtcNow;
+        result.PerformedById = performedById;
+
+        if (request.Files != null && request.Files.Any())
+        {
+            var uploadsRoot = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "wwwroot",
+                "uploads",
+                "lab-results",
+                order.Id.ToString(),
+                result.Id.ToString());
+
+            if (!Directory.Exists(uploadsRoot))
+                Directory.CreateDirectory(uploadsRoot);
+
+            foreach (var file in request.Files)
+            {
+                if (file.Length == 0)
+                    continue;
+
+                var fileName = $"{Guid.NewGuid()}{Path.GetExtension(file.FileName)}";
+                var filePath = Path.Combine(uploadsRoot, fileName);
+
+                await using var stream = new FileStream(filePath, FileMode.Create);
+                await file.CopyToAsync(stream, cancellationToken);
+
+                result.Attachments.Add(new LabResultAttachment
+                {
+                    FilePath = $"/uploads/lab-results/{order.Id}/{result.Id}/{fileName}",
+                    FileName = file.FileName,
+                    ContentType = file.ContentType
+                });
+            }
+        }
 
         order.Status = LabStatus.Completed;
 
         await _unitOfWork.CompleteAsync(cancellationToken);
 
-        return ApiResponse<string>.Success(AppErrors.Success , "تم حفظ النتيجة بنجاح");
+        return ApiResponse<string>
+            .Success(AppErrors.Success, "تم حفظ نتيجة التحليل بنجاح");
     }
-
 
     public async Task<ApiResponse<string>> CompleteAsync(int labOrderId,CancellationToken cancellationToken)
     {
@@ -373,11 +406,17 @@ public class LabService : ILabOrderService
             {
                 MedicalServiceDetailId = r.MedicalServiceDetailId,
                 ServiceName = r.MedicalServiceDetail.MedicalService.Name,
-                ResultValue = r.ResultValue,
-                Unit = r.Unit,
-                ReferenceRange = r.ReferenceRange,
+
                 IsAbnormal = r.IsAbnormal,
-                ResultDate = r.ResultDate
+                ResultDate = r.ResultDate,
+
+                Attachments = r.Attachments.Select(a => new LabResultAttachmentDto
+                {
+                    Id = a.Id,
+                    FileName = a.FileName,
+                    FilePath = a.FilePath,
+                    ContentType = a.ContentType
+                }).ToList()
             }).ToList()
         };
     }

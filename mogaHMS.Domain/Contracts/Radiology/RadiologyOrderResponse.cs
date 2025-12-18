@@ -62,6 +62,7 @@ namespace mogaHMS.Domain.Contracts.Radiology
         public int MedicalServiceId { get; set; }
 
         public string ServiceName { get; set; } = string.Empty;
+
     }
 
     public class RadiologyResultDto
@@ -70,10 +71,18 @@ namespace mogaHMS.Domain.Contracts.Radiology
 
         public string ServiceName { get; set; } = string.Empty;
 
-        public string? Report { get; set; }
-        public string? ImageUrl { get; set; }
 
-        public DateTime? PerformedOn { get; set; }
+        public bool? IsAbnormal { get; set; }
+        public DateTime ResultDate { get; set; }
+
+        public List<RadiologyResultAttachmentDto> Attachments { get; set; }
+            = new();
     }
-
+    public class RadiologyResultAttachmentDto
+    {
+        public int Id { get; set; }
+        public string FileName { get; set; } = string.Empty;
+        public string FilePath { get; set; } = string.Empty;
+        public string ContentType { get; set; } = string.Empty;
+    }
 }

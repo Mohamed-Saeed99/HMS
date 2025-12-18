@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel';
 import { MessageService } from 'primeng/api';
 import { SharedService } from '../../../../Services/shared.service';
 import { RadiologyService } from '../../../../Services/HMS/radiology.service';
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-list',
@@ -54,7 +55,18 @@ export class ListComponent {
     private sharedService: SharedService,
     private messageService: MessageService,
     private fb: FormBuilder
-  ) {}
+  ) {
+    this.cancellationForm = this.fb.group({
+      cancellationReason: ['', Validators.required],
+    });
+    this.addResultsForm = this.fb.group({
+      labOrderId: ['', Validators.required],
+      medicalServiceDetailId: ['', Validators.required],
+      diagnosis: [''],
+      recommendations: [''],
+      isAbnormal: ['', Validators.required],
+    });
+  }
   ngOnInit() {
     this.getRadiologies();
   }
@@ -73,7 +85,18 @@ export class ListComponent {
     this.getRadiologies();
   }
 
-  openOrderDetails(id: number) {}
+  openOrderDetails(id: number) {
+    this.radiologyService.getRadiologyOrderById(id).subscribe({
+      next: (res: any) => {
+        this.orderDetails = res.result;
+        const modalElement = document.getElementById('bookingDetailsModal');
+        if (modalElement) {
+          const modal = new bootstrap.Modal(modalElement);
+          modal.show();
+        }
+      },
+    });
+  }
 
   openAddResultModal(service: any) {
     this.selectedService = service;
@@ -135,27 +158,52 @@ export class ListComponent {
       },
     });
   }
-  addResults(id: number) {
-    this.radiologyService.addResults(id, this.addResultsForm.value).subscribe({
-      next: (data) => {
+  addResults(orderId: number) {
+    if (this.addResultsForm.invalid) return;
+
+    const formData = new FormData();
+
+    formData.append('labOrderId', orderId.toString());
+    formData.append(
+      'medicalServiceDetailId',
+      this.addResultsForm.value.medicalServiceDetailId
+    );
+    formData.append('diagnosis', this.addResultsForm.value.diagnosis);
+    formData.append(
+      'recommendations',
+      this.addResultsForm.value.recommendations
+    );
+    formData.append('isAbnormal', this.addResultsForm.value.isAbnormal);
+
+    this.selectedFiles.forEach((file) => {
+      formData.append('files', file, file.name);
+    });
+
+    this.radiologyService.addResults(orderId, formData).subscribe({
+      next: () => {
         this.getRadiologies();
-        this.openOrderDetails(id);
+        this.openOrderDetails(orderId);
+
+        console.log(formData);
         this.messageService.add({
           severity: 'success',
-          summary: 'تم التحديث',
-          detail: 'تم التحديث بنجاح',
+          summary: 'تم الحفظ',
+          detail: 'تم حفظ نتيجة التحليل بنجاح',
         });
-        this.sharedService.closeModal('deleteAppointmentModal');
+
+        this.selectedFiles = [];
+        this.addResultsForm.reset();
       },
-      error: (err) => {
+      error: () => {
         this.messageService.add({
           severity: 'error',
           summary: 'فشل',
-          detail: 'حدث خطأ أثناء التحديث',
+          detail: 'حدث خطأ أثناء حفظ النتيجة',
         });
       },
     });
   }
+
   completeAppointment(id: number) {
     this.radiologyService.complete(id).subscribe({
       next: (data) => {
@@ -197,5 +245,16 @@ export class ListComponent {
         });
       },
     });
+  }
+  //
+  selectedFiles: File[] = [];
+
+  onFilesSelected(event: any) {
+    const files: FileList = event.target.files;
+    this.selectedFiles = [];
+
+    for (let i = 0; i < files.length; i++) {
+      this.selectedFiles.push(files.item(i)!);
+    }
   }
 }

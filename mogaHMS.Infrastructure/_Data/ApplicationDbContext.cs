@@ -215,6 +215,8 @@ public class ApplicationDbContext
         builder.ApplyConfiguration(new TreasuryConfiguration());
         builder.ApplyConfiguration(new TreasuryMovementConfiguration());
         builder.ApplyConfiguration(new TreasuryOperationConfiguration());
+        builder.ApplyConfiguration(new PurchaseRequestConfiguration());
+        builder.ApplyConfiguration(new PurchaseOrderConfiguration());
 
 
         builder.Entity<AdditionNotice>()

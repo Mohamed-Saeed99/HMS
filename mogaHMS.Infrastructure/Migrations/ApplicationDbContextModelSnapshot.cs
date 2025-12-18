@@ -3563,7 +3563,8 @@ namespace mogaHMS.Infrastructure.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<bool>("HasReceiptPermission")
                         .HasColumnType("bit");
@@ -3576,13 +3577,15 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     b.Property<string>("OrderNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<int?>("PurchaseRequestId")
                         .HasColumnType("int");
 
                     b.Property<string>("ReferenceNumber")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -3606,7 +3609,7 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("PurchaseOrders");
+                    b.ToTable("PurchaseOrders", "Procurement");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.PurchaseOrderItem", b =>
@@ -3652,9 +3655,6 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<int?>("AwardedQuotationId")
                         .HasColumnType("int");
 
-                    b.Property<int?>("AwardedQuotationId1")
-                        .HasColumnType("int");
-
                     b.Property<string>("CreatedById")
                         .HasColumnType("nvarchar(450)");
 
@@ -3668,18 +3668,22 @@ namespace mogaHMS.Infrastructure.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Notes")
-                        .HasColumnType("nvarchar(max)");
+                        .IsRequired()
+                        .HasMaxLength(750)
+                        .HasColumnType("nvarchar(750)");
 
                     b.Property<string>("Purpose")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(350)
+                        .HasColumnType("nvarchar(350)");
 
                     b.Property<DateTime?>("RequestDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("RequestNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -3695,7 +3699,7 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("AwardedQuotationId1");
+                    b.HasIndex("AwardedQuotationId");
 
                     b.HasIndex("CreatedById");
 
@@ -3703,7 +3707,7 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("PurchaseRequests");
+                    b.ToTable("PurchaseRequests", "Procurement");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.PurchaseRequestItem", b =>
@@ -6704,7 +6708,8 @@ namespace mogaHMS.Infrastructure.Migrations
                 {
                     b.HasOne("mogaHMS.Domain.Entities.PriceQuotation", "AwardedQuotation")
                         .WithMany()
-                        .HasForeignKey("AwardedQuotationId1");
+                        .HasForeignKey("AwardedQuotationId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
                         .WithMany()

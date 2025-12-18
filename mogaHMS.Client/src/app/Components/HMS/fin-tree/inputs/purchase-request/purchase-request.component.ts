@@ -108,7 +108,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
   }
 
   removeItemRow(index: number) {
-    if (this.items.length > 1) {
+    if (this.items?.length > 1) {
       this.items.removeAt(index);
     }
   }
@@ -151,7 +151,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
       this.purchaseRequests = res.results;
       this.total = res.totalCount;
       console.log('Purchase Requests:', this.purchaseRequests);
-      if (!res.results.length) {
+      if (!res.results?.length) {
         console.log('No results returned for SearchText:', this.pagingFilterModel.searchText);
       }
     }, error => {
@@ -232,7 +232,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
             });
             // this.CloseModal();
             this.getpurchaseRequests();
-          this.generatePurchaseRequestPDF();
+            this.generatePurchaseRequestPDF();
           } else {
             this.toastrService.add({
               severity: 'error',
@@ -470,7 +470,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
   }
-  resetForm(){
+  resetForm() {
     this.purchaseRequestForm.reset();
     this.items.clear();
     this.items.push(this.createItemGroup());

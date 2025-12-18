@@ -86,6 +86,9 @@ public static class ServicesModuleDependencies
 
         //
         services.AddScoped<ISupplierService, SupplierService>();
+        services.AddScoped<IPriceQuotationService, PriceQuotationService>();
+        services.AddScoped<IPurchaseRequestService, PurchaseRequestService>();
+        services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
 
 
         services.AddMapsterConfig();

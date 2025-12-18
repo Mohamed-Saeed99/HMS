@@ -1,3 +1,22 @@
-#list-purchase-order{
-  min-height: 90vh;  
+#list-purchase-order {
+  min-height: 90vh;
+}
+.isDeleted td {
+  background-color: red !important;
+}
+.modal-content {
+  position: relative;
+}
+.pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.modal-header,
+.modal-body,
+.modal-footer {
+  position: relative;
+  z-index: 1;
 }

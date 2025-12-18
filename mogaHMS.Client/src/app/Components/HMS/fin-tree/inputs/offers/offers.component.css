@@ -1,5 +1,5 @@
-#list-offers{
-  min-height: 90vh;  
+#list-offers {
+  min-height: 90vh;
 }
 .table td p.status-pill {
   width: auto;
@@ -15,4 +15,14 @@
   height: 30px;
   transition: all 0.3s ease;
   font-weight: 500;
+}
+.isDeleted td {
+  background-color: red !important;
+}
+.pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
 }

@@ -150,6 +150,10 @@ export class FinancialService {
   getapprovedPurchaseRequests(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'PurchaseRequests/approved?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
+  approvePurchaseRequest(id: number) {
+    return this.http.put<any>(this.baseUrl + 'PurchaseRequests/' + id + '/approve', {});
+  }
+
 
   //
   getPurchaseOrders(pagingFilter: PagingFilterModel) {
@@ -178,7 +182,7 @@ export class FinancialService {
     return this.http.get<PagedResponseModel<any>>(this.baseUrl + `PriceQuotations/GetByPurchaseRequest/${id}`);
   }
   getApprovedPriceQutations() {
-    return this.http.get<PagedResponseModel<any>>(this.baseUrl + `PriceQuotations/Approved`);
+    return this.http.get<PagedResponseModel<any>>(this.baseUrl + `PriceQuotations/approved`);
   }
   putPriceQutataion(id: number, price: any) {
     return this.http.put<any>(this.baseUrl + `PriceQuotations/SubmitPriceQuotation/${id}`, price);
@@ -191,6 +195,9 @@ export class FinancialService {
   }
   deleteOffer(id: number) {
     return this.http.delete<any>(this.baseUrl + 'PriceQuotations/' + id);
+  }
+  submitPriceQuotation(id: number) {
+    return this.http.put<any>(this.baseUrl + `PriceQuotations/submit-price-quotation/${id}`, {});
   }
 
   //

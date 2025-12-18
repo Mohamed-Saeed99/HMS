@@ -117,6 +117,8 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
     this.getpurchaseRequests();
     this.getItems();
     this.getStores();
+    this.getGroups();
+    this.getUnits();
   }
   ngAfterViewInit() {
     const addItemModalEl = document.getElementById('addItemModal');
@@ -129,7 +131,8 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
 
   getItems() {
     this.financialService.getItems(this.pagingFilterModel).subscribe((res: any) => {
-      this.allItems = res.results;
+      console.log("items", res)
+      this.allItems = res.result.data;
       this.total = res.totalCount;
       console.log(this.allItems);
     })
@@ -137,7 +140,8 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
 
   getStores() {
     this.financialService.getStores(this.pagingFilterModel).subscribe((res: any) => {
-      this.stores = res.results;
+      console.log("stores", res)
+      this.stores = res.result;
       this.total = res.totalCount;
       console.log(this.stores);
     }, error => {
@@ -148,7 +152,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
   getpurchaseRequests() {
     this.financialService.getPurchaseRequests(this.pagingFilterModel).subscribe((res: any) => {
       console.log('Full API Response:', res);
-      this.purchaseRequests = res.results;
+      this.purchaseRequests = res.result.data;
       this.total = res.totalCount;
       console.log('Purchase Requests:', this.purchaseRequests);
       if (!res.results?.length) {
@@ -161,13 +165,13 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
 
   getGroups() {
     this.financialService.getItemsGroups(this.pagingFilterModelSelect).subscribe((res: any) => {
-      this.groups = res.results;
+      this.groups = res.result.data;
       console.log(this.groups);
     })
   }
   getUnits() {
     this.financialService.getUnits(this.pagingFilterModelSelect).subscribe((res: any) => {
-      this.units = res.results;
+      this.units = res.result.data;
       console.log(this.units);
     })
   }
@@ -257,7 +261,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
 
     this.financialService.getPurchaseRequestsById(id).subscribe({
       next: (data) => {
-        this.request = data.results;
+        this.request = data.result;
         console.log(this.request);
         this.purchaseRequestForm.patchValue({
           purpose: this.request.purpose,
@@ -292,6 +296,29 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
           },
           error: (err) => {
             console.error('فشل حذف طلب الشراء:', err);
+          }
+        });
+      }
+    });
+  }
+  restorePurchaseRequest(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل أنت متأكد من استعادة طلب الشراء؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.financialService.deletePurchaseRequest(id).subscribe({
+          next: () => {
+            this.getpurchaseRequests();
+          },
+          error: (err) => {
+            console.error('فشل استعادة طلب الشراء:', err);
           }
         });
       }
@@ -477,4 +504,62 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
     this.isEditMode = false;
     this.currentPurchaseRequestId = null;
   }
+  selectedPurchaseRequest: any = null;
+
+  openPurchaseRequestDetails(order: any) {
+    this.selectedPurchaseRequest = order;
+
+    // افتح المودال باستخدام Bootstrap JS
+    const modal = new bootstrap.Modal(
+      document.getElementById('purchaseRequestDetailsModal')
+    );
+    modal.show();
+  }
+  approvePurchaseRequest(id: number) {
+    if (!id) {
+      this.toastrService.add({
+        severity: 'error',
+        summary: 'فشل الاعتماد',
+        detail: 'لم يتم تحديد طلب الشراء'
+      });
+      return;
+    }
+
+    this.financialService.approvePurchaseRequest(id).subscribe({
+      next: (res: any) => {
+        if (res.isSuccess === true) {
+          this.toastrService.add({
+            severity: 'success',
+            summary: 'تم الاعتماد',
+            detail: `${res.message}`
+          });
+
+          // تحديث الحالة محلياً لو الطلب الحالي هو نفس الـ id
+          if (this.selectedPurchaseRequest?.id === id) {
+            this.selectedPurchaseRequest.isApproved = true;
+          }
+
+          // تحديث الجدول
+          this.getpurchaseRequests();
+        } else {
+          this.toastrService.add({
+            severity: 'error',
+            summary: 'فشل الاعتماد',
+            detail: `${res.message}`
+          });
+        }
+      },
+      error: (err) => {
+        console.error('فشل الاعتماد:', err);
+        this.toastrService.add({
+          severity: 'error',
+          summary: 'فشل الاعتماد',
+          detail: 'حدث خطأ أثناء العملية'
+        });
+      }
+    });
+  }
+
+
+
 }

@@ -74,6 +74,9 @@
                           totalItems: total
                         }
                 "
+                [ngClass]="{ isDeleted: order.isDeleted }"
+                (click)="openPurchaseRequestDetails(order)"
+                style="cursor: pointer"
               >
                 <td class="fw-bold">{{ order.requestNumber }}</td>
                 <td>{{ order.requestDate | date : "yyyy-MM-dd" }}</td>
@@ -94,23 +97,38 @@
                 </td>
                 <!-- <td>{{ order.items }}</td> -->
                 <td>
-                  <button
+                  <!-- <button
                     class="btn btn-primary mx-1"
                     (click)="generatePurchaseRequestPDFById(order.id)"
                   >
                     <i class="fa fa-print"></i>
-                  </button>
+                  </button> -->
                   <button
+                    *ngIf="order.isDeleted == false"
                     class="btn btn-warning mx-1"
-                    (click)="editPurchaseRequest(order.id)"
+                    (click)="
+                      editPurchaseRequest(order.id); $event.stopPropagation()
+                    "
                   >
                     <i class="fa fa-edit"></i>
                   </button>
                   <button
+                    *ngIf="order.isDeleted == false"
                     class="btn btn-danger mx-1"
-                    (click)="deletePurchaseRequest(order.id)"
+                    (click)="
+                      deletePurchaseRequest(order.id); $event.stopPropagation()
+                    "
                   >
                     <i class="fa fa-trash"></i>
+                  </button>
+                  <button
+                    *ngIf="order.isDeleted == true"
+                    class="btn btn-danger mx-1"
+                    (click)="
+                      restorePurchaseRequest(order.id); $event.stopPropagation()
+                    "
+                  >
+                    <i class="fa fa-undo"></i>
                   </button>
                 </td>
               </tr>
@@ -271,7 +289,7 @@
                   >
                     <option disabled selected value="">اختر الصنف</option>
                     <option *ngFor="let i of allItems" [value]="i.id">
-                      {{ i.nameAr }}
+                      {{ i.name }}
                     </option>
                   </select>
                 </div>
@@ -658,6 +676,105 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+</div>
+<div
+  class="modal fade"
+  id="purchaseRequestDetailsModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <img
+        src="assets/vendors/imgs/pattern.png"
+        alt="pattern"
+        class="pattern img-fluid"
+      />
+      <div class="modal-header justify-content-center text-center">
+        <h5 class="modal-title">
+          تفاصيل طلب الشراء رقم
+          {{ selectedPurchaseRequest?.requestNumber || "---" }}
+        </h5>
+      </div>
+      <div class="modal-body p-4" *ngIf="selectedPurchaseRequest">
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>رقم الطلب:</strong>
+            {{ selectedPurchaseRequest.requestNumber }}
+          </div>
+          <div class="col-lg-4">
+            <strong>تاريخ الطلب:</strong>
+            {{ selectedPurchaseRequest.requestDate | date : "yyyy-MM-dd" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>اسم المخزن:</strong> {{ selectedPurchaseRequest.storeName }}
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-lg-12">
+            <strong>الغرض:</strong> {{ selectedPurchaseRequest.purpose || "-" }}
+          </div>
+        </div>
+
+        <hr />
+
+        <h6>الأصناف</h6>
+        <table class="table table-bordered table-hover">
+          <thead>
+            <tr>
+              <th>الصنف</th>
+              <th>الكمية</th>
+              <th>ملاحظات</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of selectedPurchaseRequest.items">
+              <td>{{ item.itemName }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.notes || "-" }}</td>
+            </tr>
+            <tr *ngIf="!selectedPurchaseRequest.items?.length">
+              <td colspan="3" class="text-muted">لا توجد أصناف</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <hr />
+        <div class="row mb-3">
+          <div class="col-lg-12">
+            <strong>ملاحظات:</strong>
+            {{ selectedPurchaseRequest.notes || "لا توجد ملاحظات" }}
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer row justify-content-center">
+        <div class="col-2">
+          <button
+            class="btn col-12 btn-success"
+            (click)="approvePurchaseRequest(selectedPurchaseRequest?.id)"
+            [disabled]="
+              !selectedPurchaseRequest ||
+              selectedPurchaseRequest.status == 'Approved'
+            "
+          >
+            اعتماد الطلب
+          </button>
+        </div>
+
+        <div class="col-2">
+          <button
+            class="btn col-12 btn-outline-secondary"
+            data-bs-dismiss="modal"
+          >
+            إغلاق
+          </button>
+        </div>
       </div>
     </div>
   </div>

@@ -115,10 +115,10 @@ export class RestrictionsComponent {
     this.getAccountingGuidance();
     this.loadAccounts();
     this.getCostCenters();
-    this.restrictionForm.valueChanges.subscribe(value => {
-      console.log("Form Value:", value);
-      console.log("Form Valid:", this.restrictionForm.valid);
-    });
+    // this.restrictionForm.valueChanges.subscribe(value => {
+    //   console.log("Form Value:", value);
+    //   console.log("Form Valid:", this.restrictionForm.valid);
+    // });
 
 
   }

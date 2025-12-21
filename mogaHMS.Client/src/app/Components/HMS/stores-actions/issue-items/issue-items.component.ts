@@ -7,6 +7,7 @@ import { FilterModel } from '../../../../Models/Generics/PagingFilterModel';
 import { FinancialService } from '../../../../Services/HMS/financial.service';
 import { StaffService } from '../../../../Services/HMS/staff.service';
 import { todayDateValidator } from '../../../../validators/today-date.validator';
+import { AdmissionService } from '../../../../Services/HMS/admission.service';
 
 @Component({
   selector: 'app-issue-items',
@@ -62,7 +63,8 @@ export class IssueItemsComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
-    private staffService: StaffService
+    private staffService: StaffService,
+    private admissionService: AdmissionService
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -88,6 +90,7 @@ export class IssueItemsComponent implements OnInit {
     this.getStores();
     // this.getPurchaseRequests();
     // this.getBranches();
+    this.getMedicalDeps();
     this.getAllRequests();
     this.getDeps();
     //
@@ -174,8 +177,8 @@ export class IssueItemsComponent implements OnInit {
     this.financialService
       .getItems(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        this.allItems = res.results;
-        console.log('Items:', this.allItems);
+        this.allItems = res.result.data;
+        console.log('Items:', res);
         this.total = res.count;
       });
   }
@@ -192,10 +195,19 @@ export class IssueItemsComponent implements OnInit {
     this.financialService
       .getStores(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        this.stores = res.results;
+        this.stores = res.result.data;
         console.log('Stores:', this.stores);
         this.total = res.count;
       });
+  }
+  medicalDeps!: any;
+  getMedicalDeps() {
+    this.admissionService.getDepartments().subscribe({
+      next: (res: any) => {
+        this.medicalDeps = res.result.data;
+        console.log('Medical Deps:', this.medicalDeps);
+      },
+    });
   }
   // getPurchaseRequests(){
   //   this.financialService.getPurchaseRequests(this.pagingFilterModelSelect).subscribe((res:any)=>{
@@ -206,7 +218,7 @@ export class IssueItemsComponent implements OnInit {
   // }
   getAllRequests() {
     this.financialService.getApprovedIssueRequests().subscribe((res: any) => {
-      this.allRequests = res.results;
+      this.allRequests = res.result.data;
       console.log('Issue Requests:', this.allRequests);
       this.total = res.count;
     });

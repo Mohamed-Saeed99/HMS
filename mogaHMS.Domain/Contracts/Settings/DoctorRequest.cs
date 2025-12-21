@@ -32,6 +32,6 @@ namespace mogaHMS.Domain.Contracts.Settings
         public TimeOnly StartTime { get; set; }
         public TimeOnly EndTime { get; set; }
         public int Capacity { get; set; }
-        public bool IsWorking { get; set; }
+        public bool IsWorking { get; set; } = true;
     }
 }

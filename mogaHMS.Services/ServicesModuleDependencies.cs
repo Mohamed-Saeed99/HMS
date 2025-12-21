@@ -65,12 +65,12 @@ public static class ServicesModuleDependencies
 
 
         services.AddScoped<IReceiptPermissionService, ReceiptPermissionService>();
-        //services.AddScoped<IMaterialIssuePermissionService, MaterialIssuePermissionService>();
+        services.AddScoped<IMaterialIssuePermissionService, MaterialIssuePermissionService>();
         services.AddScoped<IMainGroupService, MainGroupService>();
         services.AddScoped<IItemUnitService, ItemUnitService>();
         services.AddScoped<IItemService, ItemService>();
         services.AddScoped<IItemGroupService, ItemGroupService>();
-        //services.AddScoped<IInventoryMonitoringService, InventoryMonitoringService>();
+        services.AddScoped<IInventoryMonitoringService, InventoryMonitoringService>();
         services.AddScoped<IDisbursementRequestService, DisbursementRequestService>();
 
         //

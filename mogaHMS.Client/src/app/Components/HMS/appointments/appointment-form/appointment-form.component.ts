@@ -229,6 +229,7 @@ export class AppointmentFormComponent implements OnInit {
 
         this.reservationForm.reset({
           paymentMethod: 'Cash',
+          appointmentType: 'General',
         });
       },
       error: () => {

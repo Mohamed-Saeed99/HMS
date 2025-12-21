@@ -19,6 +19,7 @@ public class Doctor : BaseEntity
     public string? PhotoUrl { get; set; }
     public Department? Department { get; set; } = null!;
     public AccountTree? AccountTree { get; set; }
+    public DoctorFinancialSetting? FinancialSetting { get; set; }
     public ICollection<DoctorMedicalService> DoctorMedicalServices { get; set; } = new List<DoctorMedicalService>();
     public ICollection<DoctorRating>? Ratings { get; set; } = new HashSet<DoctorRating>();
     public ICollection<DoctorSchedule> Schedules { get; set; } = new HashSet<DoctorSchedule>();

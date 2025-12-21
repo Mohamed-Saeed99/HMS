@@ -108,7 +108,7 @@ namespace mogaHMS.Services.Services.InventoryModule
 
                     await _unitOfWork.Repository<MaterialIssueItem>()
                         .AddAsync(issueItem, cancellationToken);
-
+                    await _unitOfWork.CompleteAsync(cancellationToken);
                     var batches = await _unitOfWork.Repository<ItemBatch>()
                         .Query(b =>
                             b.ItemId == item!.Id &&

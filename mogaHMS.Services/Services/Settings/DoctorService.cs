@@ -174,7 +174,28 @@ public class DoctorService : IDoctorService
 
                 await _unitOfWork.Repository<DoctorSchedule>()
                     .AddRangeAsync(schedules, cancellationToken);
+                await _unitOfWork.CompleteAsync(cancellationToken);
             }
+            if (request.DoctorSchedules == null)
+            {
+                return ApiResponse<string>.Failure(
+                    new ErrorModel(
+                        "مواعيد الطبيب لم تصل من الواجهة (DoctorSchedules = null)",
+                        AppStatusCode.Failed
+                    )
+                );
+            }
+
+            if (!request.DoctorSchedules.Any())
+            {
+                return ApiResponse<string>.Failure(
+                    new ErrorModel(
+                        "يجب إدخال موعد واحد على الأقل للطبيب",
+                        AppStatusCode.Failed
+                    )
+                );
+            }
+
 
             if (doctor.DepartmentId.HasValue)
             {
@@ -400,7 +421,7 @@ public class DoctorService : IDoctorService
             MaritalStatus = doctor.MaritalStatus.GetArabicValue(),
 
             PhotoUrl = doctor.PhotoUrl,
-
+            Percentage = doctor.FinancialSetting != null? doctor.FinancialSetting.Percentage: 0m,
             DoctorMedicalServices = doctor.DoctorMedicalServices
                 .Where(x => !x.IsDeleted && x.MedicalService != null)
                 .Select(x => new DoctorMedicalServiceResponse

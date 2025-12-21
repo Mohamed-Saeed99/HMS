@@ -1584,7 +1584,8 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     b.HasIndex("CreatedById");
 
-                    b.HasIndex("DoctorId");
+                    b.HasIndex("DoctorId")
+                        .IsUnique();
 
                     b.HasIndex("UpdatedById");
 
@@ -5981,8 +5982,8 @@ namespace mogaHMS.Infrastructure.Migrations
                         .HasForeignKey("CreatedById");
 
                     b.HasOne("mogaHMS.Domain.Entities.Doctor", "Doctor")
-                        .WithMany()
-                        .HasForeignKey("DoctorId")
+                        .WithOne("FinancialSetting")
+                        .HasForeignKey("mogaHMS.Domain.Entities.DoctorFinancialSetting", "DoctorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -7848,6 +7849,8 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("Appointments");
 
                     b.Navigation("DoctorMedicalServices");
+
+                    b.Navigation("FinancialSetting");
 
                     b.Navigation("Ratings");
 

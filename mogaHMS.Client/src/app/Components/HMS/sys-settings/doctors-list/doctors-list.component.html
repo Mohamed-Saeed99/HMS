@@ -33,6 +33,7 @@
                 <i class="fas fa-plus-circle"></i>
                 <span>إضافة طبيب</span>
               </button>
+
               <button
                 class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
                 (click)="isFilter = !isFilter"
@@ -234,6 +235,40 @@
 
         <hr />
 
+        <h4>💰 نسبة الأرباح</h4>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span>👨‍⚕️ نصيب الطبيب</span>
+            <strong>{{ selectedDoctor?.percentage || 0 }}%</strong>
+          </div>
+
+          <div class="progress" style="height: 30px">
+            <div
+              class="progress-bar bg-success"
+              role="progressbar"
+              [style.width.%]="selectedDoctor?.percentage || 0"
+            >
+              {{ selectedDoctor?.percentage || 0 }}%
+            </div>
+
+            <div
+              class="progress-bar bg-primary"
+              role="progressbar"
+              [style.width.%]="100 - (selectedDoctor?.percentage || 0)"
+            >
+              {{ 100 - (selectedDoctor?.percentage || 0) }}%
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between mt-1 text-muted small">
+            <span>الطبيب</span>
+            <span>المستشفى</span>
+          </div>
+        </div>
+
+        <hr />
+
         <h4>📞 معلومات الاتصال</h4>
         <div class="row mb-3">
           <div class="col-lg-4">
@@ -292,7 +327,7 @@
         <!-- <div class="col-3 m-0">
                     <button class="btn col-12 btn-outline-info" (click)="print()">طباعة</button>
                 </div> -->
-        <div class="col-6 m-0">
+        <div class="col-4 m-0">
           <button
             class="btn col-12 btn-outline-primary"
             (click)="exportToPDF()"
@@ -300,12 +335,156 @@
             تحويل إلى PDF
           </button>
         </div>
-        <div class="col-6 m-0">
+        <div class="col-4 m-0">
+          <button
+            class="btn col-12 btn-success"
+            data-bs-toggle="modal"
+            data-bs-target="#doctorFinancialModal"
+          >
+            <span>عرض مستحقات الطبيب</span>
+          </button>
+        </div>
+        <div class="col-4 m-0">
           <button
             class="btn col-12 btn-outline-warning"
             (click)="susbendDoctor()"
           >
             تعليق مؤقت
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="doctorFinancialModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h5 class="modal-title">مستحقات الطبيب</h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="summaryForm">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">من تاريخ</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="fromDate"
+              />
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label">إلى تاريخ</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="toDate"
+              />
+            </div>
+          </div>
+        </form>
+
+        <div *ngIf="summary" class="mt-4">
+          <hr />
+
+          <h6 class="mb-2">📊 توزيع الأرباح</h6>
+          <div class="progress mb-3" style="height: 30px">
+            <div
+              class="progress-bar bg-success"
+              [style.width.%]="summary.percentage"
+            >
+              الطبيب {{ summary.percentage }}%
+            </div>
+            <div
+              class="progress-bar bg-primary"
+              [style.width.%]="100 - summary.percentage"
+            >
+              المستشفى {{ 100 - summary.percentage }}%
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="card text-center border-success">
+                <div class="card-body">
+                  <h6 class="text-muted">إجمالي الإيراد</h6>
+                  <h4 class="text-success text-center">
+                    {{ summary.grossRevenue | number }} ج
+                  </h4>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="card text-center border-danger">
+                <div class="card-body">
+                  <h6 class="text-muted">المصروفات</h6>
+                  <h4 class="text-danger text-center">
+                    {{ summary.expenses | number }} ج
+                  </h4>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="card text-center border-primary">
+                <div class="card-body">
+                  <h6 class="text-muted">صافي الإيراد</h6>
+                  <h4 class="text-primary text-center">
+                    {{ summary.netRevenue | number }} ج
+                  </h4>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="card text-center border-success">
+                <div class="card-body">
+                  <h6>نصيب الطبيب</h6>
+                  <h3 class="text-success text-center">
+                    {{ summary.doctorShare | number }} ج
+                  </h3>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="card text-center border-secondary">
+                <div class="card-body">
+                  <h6>نصيب المستشفى</h6>
+                  <h3 class="text-secondary text-center">
+                    {{ summary.hospitalShare | number }} ج
+                  </h3>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer row">
+        <div class="col-6 m-0">
+          <button
+            class="btn col-12 btn-primary px-4"
+            (click)="loadSummary()"
+            [disabled]="summaryForm.invalid || loading"
+          >
+            <i class="fas fa-search"></i>
+            عرض
+          </button>
+        </div>
+
+        <div class="col-6 m-0">
+          <button class="btn col-12 btn-secondary" data-bs-dismiss="modal">
+            إغلاق
           </button>
         </div>
       </div>

@@ -73,7 +73,7 @@ export class AppointmentService {
     return this.http.get(`${this.baseUrl}appointments/all-shifts`);
   }
   getShiftById(id: number) {
-    return this.http.get(`${this.baseUrl}appointments/shift/${id}`);
+    return this.http.get(`${this.baseUrl}appointments/shift-${id}`);
   }
   closeShift() {
     return this.http.post<any>(`${this.baseUrl}appointments/close-shift`, {});

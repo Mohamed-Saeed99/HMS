@@ -1,7 +1,6 @@
 <main id="list-patients" @fadeIn>
   <p-toast position="top-left"></p-toast>
   <div class="container-fluid">
-    <app-breadcrumb [TitleList]="TitleList"></app-breadcrumb>
     <div class="row mt-4 mb-3">
       <div class="col-lg-2" *ngFor="let status of appStatus">
         <div
@@ -147,8 +146,16 @@
 
                   <td>{{ appointment.doctorName }}</td>
 
-                  <td [ngStyle]="{ color: getStatusColor(appointment.status) }">
-                    {{ mapStatusToArabic(appointment.status) }}
+                  <td>
+                    <p
+                      class="text-white status-pill ng-star-inserted"
+                      [ngStyle]="{
+                        backgroundColor: getStatusColor(appointment.status),
+                        width: 'fit-content'
+                      }"
+                    >
+                      {{ appointment.status }}
+                    </p>
                   </td>
                 </tr></ng-container
               >
@@ -233,35 +240,12 @@
 
         <h4 class="mb-3">📝 تفاصيل الحجز</h4>
         <div class="row mb-3">
-          <div
-            class="col-lg-3"
-            *ngIf="selectedAppointment?.type == 'Emergency'"
-          >
-            <strong class="strong">نوع الحجز:</strong>
-            <span class="span"> {{ selectedAppointment?.type || "---" }}</span>
-          </div>
-          <div *ngIf="selectedAppointment?.type !== 'Emergency'" class="row">
-            <div class="col-lg-4">
-              <strong class="strong">نوع الحجز:</strong>
-              <span class="span">
-                {{ selectedAppointment?.type || "---" }}</span
-              >
-            </div>
-            <div class="col-lg-4">
-              <strong class="strong">الطبيب:</strong>
-              <span class="span">
-                {{ selectedAppointment?.doctorName || "---" }}</span
-              >
-            </div>
-            <div class="col-lg-4">
-              <strong class="strong">طريقة الحجز:</strong> عبر التطبيق
-            </div>
+          <div class="row">
             <div class="col-lg-12">
               <div class="p-3 bg-white">
                 <div class="table-responsive shadow-sm radius-10">
                   <table
                     class="table table-card-table table-borderless table-hover bg-transparent m-0"
-                    *ngIf="selectedAppointment?.type !== 'طوارئ'"
                   >
                     <thead>
                       <tr>
@@ -313,45 +297,6 @@
         </div>
 
         <hr />
-
-        <div class="row mb-3" *ngIf="selectedAppointment?.type === 'طوارئ'">
-          <h4 class="mb-3">👥 بيانات المرافق</h4>
-          <div class="col-lg-4">
-            <strong class="strong">اسم المرافق:</strong>
-            <span class="span">
-              {{ selectedAppointment?.companionName || "---" }}</span
-            >
-          </div>
-          <div class="col-lg-4">
-            <strong class="strong">رقم الهوية:</strong>
-            <span class="span">
-              {{ selectedAppointment?.companionNationalId || "---" }}</span
-            >
-          </div>
-          <div class="col-lg-4">
-            <strong class="strong">رقم الهاتف:</strong>
-            <span class="span">
-              {{ selectedAppointment?.companionPhone || "---" }}</span
-            >
-          </div>
-          <hr class="mt-3" />
-        </div>
-
-        <!-- <h4 class="mb-3">
-                    💶 بيانات الدفع</h4>
-                <div class="row mb-3">
-                    <div class="col-lg-4">
-                        <strong class="strong">طريقة الدفع:</strong> <span class="span"> {{ selectedAppointment?.paymentMethod || '---' }}</span>
-                    </div>
-                    <div class="col-lg-4">
-                        <strong class="strong">قيمة الكشف:</strong> <span class="span"> {{ selectedAppointment?.medicalServicePrice || '---' }} جنيه</span>
-                    </div>
-                    <div class="col-lg-4">
-                        <strong class="strong">تم الدفع:</strong> <span class="span"> {{ selectedAppointment?.isPaid ? 'نعم' : 'لا' }}</span>
-                    </div>
-                </div> -->
-
-        <!-- <hr> -->
 
         <h4 class="mb-3">📝 ملاحظات إضافية</h4>
         <p class="text-muted">
@@ -733,15 +678,12 @@
         <label for="shiftSelect" class="form-label">اختر حركة الشيفت</label>
         <select
           id="shiftSelect"
-          class="form-select"
+          class="form-select shadow-none"
           [(ngModel)]="selectedShiftId"
         >
           <option [ngValue]="null">اختر حركة الشيفت</option>
           <option *ngFor="let shift of shifts" [ngValue]="shift.id">
-            {{ getDayName(shift.closedAt) }} -
-            {{ shift.closedAt | date : "dd/MM/yyyy" }} - {{ shift.openedAt }} -
-            {{ shift.closedAt }} -
-            {{ shift.closedBy }}
+            {{ formatShiftLabel(shift) }}
           </option>
         </select>
       </div>
@@ -757,7 +699,7 @@
   </div>
 </div>
 
-<!-- 
+<!--
 <div
   class="modal fade"
   id="updateEmergencyModal"

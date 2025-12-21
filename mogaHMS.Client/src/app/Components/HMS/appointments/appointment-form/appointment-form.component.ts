@@ -50,7 +50,7 @@ export class AppointmentFormComponent implements OnInit {
   filteredServices: any[] = [];
   //
   reservationForm: FormGroup;
-  appointmentDetailsForm: FormGroup;
+  searchFrom!: FormGroup;
   //
   insuranceCompanies!: any;
   departments!: any;
@@ -88,17 +88,21 @@ export class AppointmentFormComponent implements OnInit {
       ],
       gender: ['', Validators.required],
 
-      appointmentType: ['', Validators.required],
+      appointmentType: ['General', Validators.required],
       doctorId: [null, Validators.required],
       medicalServiceIds: [[], Validators.required],
       insuranceCompanyId: [null],
       insuranceCategoryId: [null],
       insuranceNumber: [''],
-
+      dateOfAppointment: [''],
       paymentMethod: ['Cash', Validators.required],
 
       chiefComplaint: [''],
       notes: [''],
+    });
+
+    this.searchFrom = this.fb.group({
+      phone: ['', Validators.required],
     });
   }
 
@@ -128,6 +132,7 @@ export class AppointmentFormComponent implements OnInit {
     this.staffService.getDoctors('', 1, 100000).subscribe({
       next: (data: any) => {
         this.doctors = data.result.data;
+        this.filteredDoctors = [];
         console.log('Doctors: ', this.doctors);
       },
       error: (err) => {},
@@ -138,6 +143,7 @@ export class AppointmentFormComponent implements OnInit {
     this.appointmentService.getServices(1, 10000, '').subscribe({
       next: (data) => {
         this.services = data.result.data.filter((s) => s.scope == 'Outpatient');
+        this.filteredServices = [];
         console.log('Services: ', this.services);
       },
       error: (err) => {
@@ -156,37 +162,7 @@ export class AppointmentFormComponent implements OnInit {
   }
   // -----------------------------------------------------------------------------------------
   // TODO
-  filterServicesByDay() {
-    if (!this.services || this.services.length === 0) {
-      this.filteredServices = [];
-      return;
-    }
-
-    const dayOfWeek = this.currentDate
-      ? new Date(this.currentDate).toLocaleDateString('en-US', {
-          weekday: 'long',
-        })
-      : null;
-
-    const formType = this.appointmentDetailsForm.get('appointmentType')?.value;
-
-    this.filteredServices = this.services.filter((service) => {
-      const matchesType = formType
-        ? service.type?.toLowerCase() === formType.toLowerCase()
-        : true;
-
-      const matchesDay = dayOfWeek
-        ? service.medicalServiceSchedules?.length > 0 &&
-          service.medicalServiceSchedules.some(
-            (s: any) => s.weekDay.toLowerCase() === dayOfWeek.toLowerCase()
-          )
-        : true;
-
-      return matchesType && matchesDay;
-    });
-
-    console.log('Filtered Services (final):', this.filteredServices);
-  }
+  filterServicesByDay() {}
 
   filterDoctorsByDay() {}
 
@@ -306,21 +282,112 @@ export class AppointmentFormComponent implements OnInit {
     };
     html2pdf().set(opt).from(element).save();
   }
+  patientData!: any;
+  searchPatientByPhone() {
+    this.patientService
+      .getPatientByPhone(this.searchFrom.get('phone').value)
+      .subscribe({
+        next: (res: any) => {
+          if (res.isSuccess) {
+            this.patientData = res.result;
 
-  searchPatientByPhone(event: Event) {}
-  //
+            const genderValue =
+              this.patientData.gender === 'ذكر'
+                ? 'Male'
+                : this.patientData.gender === 'أنثى'
+                ? 'Female'
+                : null;
+
+            this.reservationForm.patchValue({
+              patientName: this.patientData.fullName,
+              patientPhone: this.patientData.phone,
+              gender: genderValue,
+            });
+
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تمت العملية',
+              detail: 'تم جلب البيانات بنجاح',
+            });
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشلت العملية',
+              detail: 'لا يوجد مريض مسجل بهذا الرقم',
+            });
+          }
+        },
+      });
+  } //
   onDoctorSelected() {
     const doctorId = this.reservationForm.get('doctorId')?.value;
   }
 
-  onServiceChange(event: any) {
-    const value = Number(event.target.value);
-    this.reservationForm.patchValue({
-      medicalServiceIds: value ? [value] : [],
-    });
+  // onServiceChange(event: any) {
+  //   const value = Number(event.target.value);
+  //   this.reservationForm.patchValue({
+  //     medicalServiceIds: value ? [value] : [],
+  //   });
+  // }
+
+  // Helpers
+
+  getWeekDay(date: string): string {
+    const days = [
+      'Sunday',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+    ];
+    return days[new Date(date).getDay()];
   }
 
-  //
+  onDateChange() {
+    const date = this.reservationForm.get('dateOfAppointment')?.value;
+    if (!date) return;
+
+    const weekDay = this.getWeekDay(date);
+
+    this.filteredServices = this.services.filter((service) =>
+      service.medicalServiceSchedules?.some((s: any) => s.weekDay === weekDay)
+    );
+
+    this.filteredDoctors = [];
+    this.reservationForm.patchValue({
+      medicalServiceIds: [],
+      doctorId: null,
+    });
+
+    console.log('Available Services:', this.filteredServices);
+  }
+
+  onServiceChange(event: any) {
+    const serviceId = +event.target.value;
+    const date = this.reservationForm.get('dateOfAppointment')?.value;
+
+    if (!serviceId || !date) return;
+
+    const weekDay = this.getWeekDay(date);
+
+    this.reservationForm.patchValue({
+      medicalServiceIds: [serviceId],
+      doctorId: null,
+    });
+
+    this.filteredDoctors = this.doctors.filter(
+      (doctor) =>
+        doctor.doctorMedicalServices?.some((ms: any) => ms.id === serviceId) &&
+        doctor.doctorSchedules?.some((s: any) => s.weekDay === weekDay)
+    );
+
+    console.log(
+      'medicalServiceIds:',
+      this.reservationForm.value.medicalServiceIds
+    );
+  }
 
   resetForms() {
     this.reservationForm = this.fb.group({
@@ -337,17 +404,6 @@ export class AppointmentFormComponent implements OnInit {
       companionName: [''],
       companionNationalId: [''],
       companionPhone: [''],
-    });
-
-    this.appointmentDetailsForm = this.fb.group({
-      id: null,
-      appointmentDate: [new Date().toISOString().substring(0, 10), []],
-      appointmentType: [''],
-      medicalServiceId: [''],
-      medicalServiceName: null,
-      doctorId: [''],
-      price: null,
-      doctorName: null,
     });
   }
 }

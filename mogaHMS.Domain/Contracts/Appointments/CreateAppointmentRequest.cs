@@ -13,6 +13,7 @@ namespace mogaHMS.Domain.Contracts.Appointments
         public Gender Gender { get; set; }
 
         public AppointmentType AppointmentType { get; set; }
+        public DateTime AppointmentDate { get; set; }
 
         public int? DoctorId { get; set; }
 

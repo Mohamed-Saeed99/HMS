@@ -8,18 +8,10 @@ import { HomeComponent } from './dashboard/home/home.component';
 import { ChartModule } from 'angular-highcharts';
 import { HMSSideMenueComponent } from './dashboard/hms-side-menue/hms-side-menue.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { PurchaseOrderComponent } from './fin-tree/inputs/purchase-order/purchase-order.component';
-import { AdmissionsComponent } from './admissions/admissions.component';
 import { ToastModule } from 'primeng/toast';
 
-
 @NgModule({
-  declarations: [
-    HmsLayoutComponent,
-    HMSSideMenueComponent,
-    HomeComponent,
-    AdmissionsComponent,
-  ],
+  declarations: [HmsLayoutComponent, HMSSideMenueComponent, HomeComponent],
   imports: [
     CommonModule,
     HmsRoutingModule,
@@ -27,7 +19,7 @@ import { ToastModule } from 'primeng/toast';
     SharedModule,
     FormsModule,
     ReactiveFormsModule,
-    ToastModule
-  ]
+    ToastModule,
+  ],
 })
-export class HmsModule { }
+export class HmsModule {}

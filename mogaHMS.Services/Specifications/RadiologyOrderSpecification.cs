@@ -36,11 +36,14 @@ namespace mogaHMS.Services.Specifications
         {
             AddInclude(x => x.Encounter);
             AddInclude(x => x.Patient);
-            AddInclude(x => x.Results);
-            AddInclude(a => a.AssignedTechnician);
-            AddInclude("MedicalServiceDetails.MedicalService");
-            AddInclude(x => x.MedicalServiceDetails);
+            AddInclude(x => x.AssignedTechnician);
 
+            AddInclude(x => x.MedicalServiceDetails);
+            AddInclude("MedicalServiceDetails.MedicalService");
+
+            AddInclude(x => x.Results);
+            AddInclude("Results.Attachments");
+            AddInclude("Results.MedicalServiceDetail.MedicalService");
         }
     }
 

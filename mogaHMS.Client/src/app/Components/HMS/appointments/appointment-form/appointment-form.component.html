@@ -2,29 +2,30 @@
   <div class="container-fluid">
     <div class="card search-patient p-2 col-6 m-auto text-center">
       <h5 class="text-center">بحث عن مريض موجود</h5>
-      <div class="col-6 m-auto mt-2">
-        <div class="input-group">
-          <input
-            type="search"
-            class="form-control shadow-none"
-            placeholder="ابحث برقم الهاتف لتعبئة البيانات تلقائيًا .."
-            (input)="searchPatientByPhone($event)"
-            maxlength="11"
-          />
-          <span class="input-group-text">
-            <svg
-              width="16"
-              height="16"
-              fill="currentColor"
-              class="bi bi-search"
-              viewBox="0 0 16 16"
-            >
-              <path
-                d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.415l-3.85-3.85a1.007 1.007 0 0 0-.115-.098zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"
-              />
-            </svg>
-          </span>
-        </div>
+      <div class="col-8 m-auto mt-2">
+        <form [formGroup]="searchFrom">
+          <div class="input-group" (submit)="searchPatientByPhone()">
+            <input
+              type="search"
+              class="form-control shadow-none"
+              placeholder="ابحث برقم الهاتف لتعبئة البيانات تلقائيًا .."
+              maxlength="11"
+            />
+            <span class="input-group-text">
+              <svg
+                width="20"
+                height="20"
+                fill="currentColor"
+                class="bi bi-search"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.415l-3.85-3.85a1.007 1.007 0 0 0-.115-.098zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"
+                />
+              </svg>
+            </span>
+          </div>
+        </form>
       </div>
     </div>
     <form
@@ -114,49 +115,15 @@
       <h4>🏥بيانات الحجز</h4>
       <div class="row mb-3">
         <div class="col-lg-4">
-          <label for="appointmentType" class="form-label"
-            >نوع الحجز<span class="text-danger">*</span></label
-          >
-          <select
-            id="appointmentType"
-            class="form-select shadow-none"
-            formControlName="appointmentType"
-          >
-            <option value="General">كشف</option>
-            <option value="Consultation">استشارة</option>
-          </select>
-          <div
-            *ngIf="
-              reservationForm.get('appointmentType')?.invalid &&
-              reservationForm.get('appointmentType')?.touched
-            "
-            class="text-danger"
-          >
-            نوع الحجز مطلوب
-          </div>
-        </div>
-
-        <div class="col-lg-4">
-          <label for="doctorId" class="form-label"
-            >الدكتور<span class="text-danger">*</span>
+          <label class="form-label">
+            ميعاد الحجز<span class="text-danger">*</span>
           </label>
-          <select class="form-select shadow-none" formControlName="doctorId">
-            <option *ngFor="let doctor of doctors" [ngValue]="doctor.id">
-              {{ doctor.fullName }}
-            </option>
-          </select>
-          <div
-            *ngIf="
-              reservationForm.get('doctorId')?.invalid &&
-              reservationForm.get('doctorId')?.touched
-            "
-            class="text-danger"
-          >
-            <ng-container
-              *ngIf="reservationForm.get('doctorId')?.errors?.['required']"
-              >الدكتور مطلوب</ng-container
-            >
-          </div>
+          <input
+            type="date"
+            class="form-control"
+            formControlName="dateOfAppointment"
+            (change)="onDateChange()"
+          />
         </div>
 
         <div class="col-lg-4">
@@ -169,8 +136,14 @@
             (change)="onServiceChange($event)"
           >
             <option disabled selected value="">اختر الخدمة</option>
-            <option *ngFor="let service of services" [value]="service.id">
+            <option
+              *ngFor="let service of filteredServices"
+              [value]="service.id"
+            >
               {{ service.name }}
+            </option>
+            <option disabled *ngIf="filteredServices?.length == 0">
+              لا يوجد خدمة طبية متاحة في المعاد المحدد
             </option>
           </select>
 
@@ -184,6 +157,36 @@
             <ng-container
               *ngIf="reservationForm.get('medicalServiceIds')?.errors?.['required']"
               >الخدمة الطبية مطلوبة</ng-container
+            >
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <label for="doctorId" class="form-label"
+            >الدكتور<span class="text-danger">*</span>
+          </label>
+          <select class="form-select shadow-none" formControlName="doctorId">
+            <option value="">اختر الطبيب</option>
+            <option
+              *ngFor="let doctor of filteredDoctors"
+              [ngValue]="doctor.id"
+            >
+              {{ doctor.fullName }}
+            </option>
+            <option disabled *ngIf="filteredDoctors?.length == 0">
+              لا يوجد طبيب متاح في المعاد المحدد
+            </option>
+          </select>
+          <div
+            *ngIf="
+              reservationForm.get('doctorId')?.invalid &&
+              reservationForm.get('doctorId')?.touched
+            "
+            class="text-danger"
+          >
+            <ng-container
+              *ngIf="reservationForm.get('doctorId')?.errors?.['required']"
+              >الدكتور مطلوب</ng-container
             >
           </div>
         </div>

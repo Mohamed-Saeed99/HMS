@@ -380,7 +380,7 @@ export class AppointmentListComponent implements OnInit {
   getAllShifts() {
     this.appointmentService.getAllShifts().subscribe({
       next: (data: any) => {
-        this.shifts = data.results;
+        this.shifts = data.result;
         console.log('Shifts : ', this.shifts);
       },
     });
@@ -459,6 +459,40 @@ export class AppointmentListComponent implements OnInit {
   }
   //
   selectedShiftId: number | null = null;
+  formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    return `${this.getDayName(dateString)} ${date.toLocaleDateString(
+      'ar-EG'
+    )} - ${date.toLocaleTimeString('ar-EG', {
+      hour: '2-digit',
+      minute: '2-digit',
+    })}`;
+  }
+
+  formatDateOnly(dateString: string): string {
+    return new Date(dateString).toLocaleDateString('ar-EG');
+  }
+
+  formatTime(dateString: string): string {
+    return new Date(dateString).toLocaleTimeString('ar-EG', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  formatShiftLabel(shift: any): string {
+    if (!shift.closedAt) {
+      return `🟢 شيفت مفتوح | بدأ: ${this.formatDate(shift.openedAt)}`;
+    }
+
+    return `🔒 شيفت مقفول | ${this.getDayName(
+      shift.closedAt
+    )} ${this.formatDateOnly(shift.closedAt)}
+من ${this.formatTime(shift.openedAt)} → ${this.formatTime(
+      shift.closedAt
+    )} | الإجمالي: ${shift.totalAmount} ج | بواسطة: ${shift.closedBy || '—'}`;
+  }
+
   openChooseShiftModal() {
     this.getAllShifts();
     const modalElement = document.getElementById('chooseShiftModal');
@@ -475,7 +509,7 @@ export class AppointmentListComponent implements OnInit {
     this.appointmentService.getShiftById(this.selectedShiftId).subscribe({
       next: (res: any) => {
         if (res?.isSuccess) {
-          const data = res.results;
+          const data = res.result;
           this.medicalServices = data.medicalServices;
           this.totalAmountForShift = data.totalAmount;
           this.closedBy = data.closedBy;
@@ -523,26 +557,16 @@ export class AppointmentListComponent implements OnInit {
   //   }
   // }
 
-  mapStatusToArabic(status: string): string {
-    switch (status) {
-      case 'Pending':
-        return 'معلق';
-      case 'Rejected':
-        return 'ملغي';
-      case 'Completed':
-        return 'Completed';
-      default:
-        return status;
-    }
-  }
   getStatusColor(status: string): string {
     switch (status) {
-      case 'Pending':
-        return '#3A86FF';
-      case 'Rejected':
+      case 'قيد الانتظار':
         return '#FFA500';
-      case 'Completed':
-        return '#FF006E';
+      case 'داخل العيادة':
+        return '#3A86FF';
+      case 'ملغي':
+        return '#EF233C';
+      case 'مكتمل':
+        return '#2ECC71';
       default:
         return '#999999';
     }

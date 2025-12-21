@@ -1,5 +1,12 @@
 import { Component, OnInit } from '@angular/core';
-import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StaffService } from '../../../../Services/HMS/staff.service';
@@ -8,7 +15,7 @@ import { AdmissionService } from '../../../../Services/HMS/admission.service';
 @Component({
   selector: 'app-doctors-settings-edit',
   templateUrl: './doctors-settings-edit.component.html',
-  styleUrl: './doctors-settings-edit.component.css'
+  styleUrl: './doctors-settings-edit.component.css',
 })
 export class DoctorsSettingsEditComponent implements OnInit {
   doctorForm!: FormGroup;
@@ -41,11 +48,24 @@ export class DoctorsSettingsEditComponent implements OnInit {
 
     this.doctorForm = this.fb.group({
       FullName: ['', [Validators.required]],
-      NationalId: ['', [Validators.required, Validators.pattern(/^[0-9]{14}$/)]],
+      NationalId: [
+        '',
+        [Validators.required, Validators.pattern(/^[0-9]{14}$/)],
+      ],
       Gender: ['', [Validators.required]],
-      DateOfBirth: ['', [Validators.required, this.minDateValidator(minBirthDate), this.maxDateValidator(maxBirthDate)]],
+      DateOfBirth: [
+        '',
+        [
+          Validators.required,
+          this.minDateValidator(minBirthDate),
+          this.maxDateValidator(maxBirthDate),
+        ],
+      ],
       MaritalStatus: ['', [Validators.required]],
-      Phone: ['', [Validators.required, Validators.pattern(/^01[0125][0-9]{8}$/)]],
+      Phone: [
+        '',
+        [Validators.required, Validators.pattern(/^01[0125][0-9]{8}$/)],
+      ],
       Email: ['', [Validators.required, Validators.email]],
       Address: ['', [Validators.required]],
       DepartmentId: ['', [Validators.required]],
@@ -57,14 +77,12 @@ export class DoctorsSettingsEditComponent implements OnInit {
       Price: ['', [Validators.required]],
       DoctorSchedules: this.fb.array([]),
     });
-
   }
 
   ngOnInit(): void {
     this.getDeps();
     this.addSchedule();
-    if (this.doctorId)
-      this.getDoctorById(this.doctorId);
+    if (this.doctorId) this.getDoctorById(this.doctorId);
   }
 
   minDateValidator(minDate: Date): ValidatorFn {
@@ -158,8 +176,14 @@ export class DoctorsSettingsEditComponent implements OnInit {
         formArray.push(
           this.fb.group({
             weekDay: [schedule.weekDay || '', Validators.required],
-            startTime: [this.formatTime(schedule.startTime) || '', Validators.required],
-            endTime: [this.formatTime(schedule.endTime) || '', Validators.required],
+            startTime: [
+              this.formatTime(schedule.startTime) || '',
+              Validators.required,
+            ],
+            endTime: [
+              this.formatTime(schedule.endTime) || '',
+              Validators.required,
+            ],
             capacity: [schedule.capacity || '', Validators.required],
           })
         );
@@ -190,7 +214,6 @@ export class DoctorsSettingsEditComponent implements OnInit {
     if (!this.doctorId) {
       this.staffService.postDoctor(formData).subscribe({
         next: (res) => {
-
           this.messageService.add({
             severity: 'success',
             summary: 'عملية ناجحة',
@@ -267,12 +290,26 @@ export class DoctorsSettingsEditComponent implements OnInit {
     }
   }
 
-  buildFormData(formData: any, data: any, parentKey: any = null, key: any = null) {
-    if (data instanceof File)
-      formData.append(key, data);
-    else if (data && typeof data === 'object' && !(data instanceof Date) && !(data instanceof File)) {
-      Object.keys(data).forEach(key => {
-        this.buildFormData(formData, data[key], parentKey ? `${parentKey}[${key}]` : key, key);
+  buildFormData(
+    formData: any,
+    data: any,
+    parentKey: any = null,
+    key: any = null
+  ) {
+    if (data instanceof File) formData.append(key, data);
+    else if (
+      data &&
+      typeof data === 'object' &&
+      !(data instanceof Date) &&
+      !(data instanceof File)
+    ) {
+      Object.keys(data).forEach((key) => {
+        this.buildFormData(
+          formData,
+          data[key],
+          parentKey ? `${parentKey}[${key}]` : key,
+          key
+        );
       });
     } else {
       const value = data == null ? '' : data;
@@ -283,9 +320,11 @@ export class DoctorsSettingsEditComponent implements OnInit {
 
   getAvailableDays(currentIndex: number): { value: string; label: string }[] {
     const selectedDays = this.schedules.controls
-      .map((ctrl, index) => index !== currentIndex ? ctrl.get('weekDay')?.value : null)
-      .filter(day => day);
+      .map((ctrl, index) =>
+        index !== currentIndex ? ctrl.get('weekDay')?.value : null
+      )
+      .filter((day) => day);
 
-    return this.days.filter(day => !selectedDays.includes(day.value));
+    return this.days.filter((day) => !selectedDays.includes(day.value));
   }
 }

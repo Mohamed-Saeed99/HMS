@@ -63,9 +63,10 @@ public class PatientService : IPatientService
         return ApiResponse<PatientDetailsResponse>.Success(AppErrors.Success, response);
     }
 
-    public async Task<ApiResponse<PatientMedicalTimelineResponse>>GetPatientMedicalTimelineAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PatientMedicalTimelineResponse>>
+        GetPatientMedicalTimelineAsync(int patientId, CancellationToken cancellationToken = default)
     {
-        var spec = new PatientMedicalTimelineSpecification(id);
+        var spec = new PatientMedicalTimelineSpecification(patientId);
 
         var patient = await _unitOfWork.Repository<Patient>()
             .GetEntityWithSpecAsync(spec, cancellationToken);
@@ -74,44 +75,112 @@ public class PatientService : IPatientService
             return ApiResponse<PatientMedicalTimelineResponse>
                 .Failure(AppErrors.NotFound);
 
+        var items = new List<PatientTimelineItemResponse>();
+
+        if (patient.Admissions != null)
+        {
+            items.AddRange(
+                patient.Admissions.Select(a => new PatientTimelineItemResponse
+                {
+                    Date = a.AdmissionDate,
+                    Type = "Admission",
+                    Title = $"دخول قسم {a.Department?.Name}",
+                    Status = "تم",
+
+                    DoctorName = a.Doctor?.FullName,
+                    Diagnosis = a.HealthStatus,
+                    Recommendations = a.Notes
+                })
+            );
+        }
+
+        if (patient.Appointments != null)
+        {
+            items.AddRange(
+                patient.Appointments.Select(ap => new PatientTimelineItemResponse
+                {
+                    Date = ap.AppointmentDate ?? ap.CreatedOn,
+                    Type = "Appointment",
+                    Title = ap.MedicalServiceDetails.Any()
+                        ? string.Join(" ، ",
+                            ap.MedicalServiceDetails
+                                .Where(x => x.MedicalService != null)
+                                .Select(x => x.MedicalService!.Name))
+                        : "كشف طبي",
+
+                    Status = ap.Status.GetArabicValue(),
+                    DoctorName = ap.Doctor?.FullName
+                })
+            );
+        }
+        
+        if (patient.LabOrders != null)
+        {
+            foreach (var order in patient.LabOrders)
+            {
+                foreach (var result in order.Results)
+                {
+                    items.Add(new PatientTimelineItemResponse
+                    {
+                        Date = result.ResultDate,
+                        Type = "Lab",
+                        Title = result.MedicalServiceDetail.MedicalService.Name,
+                        Status = order.Status.GetArabicValue(),
+
+                        Diagnosis = result.Diagnosis,
+                        Recommendations = result.Recommendations,
+
+                        Attachments = result.Attachments.Select(a =>
+                            new TimelineAttachmentResponse
+                            {
+                                Id = a.Id,
+                                FileName = a.FileName,
+                                FilePath = a.FilePath
+                            }).ToList()
+                    });
+                }
+            }
+        }
+
+        if (patient.RadiologyOrders != null)
+        {
+            foreach (var order in patient.RadiologyOrders)
+            {
+                foreach (var result in order.Results)
+                {
+                    items.Add(new PatientTimelineItemResponse
+                    {
+                        Date = result.ResultDate,
+                        Type = "Radiology",
+                        Title = result.MedicalServiceDetail.MedicalService.Name,
+                        Status = order.Status.GetArabicValue(),
+
+                        Diagnosis = result.Diagnosis,
+                        Recommendations = result.Recommendations,
+
+                        Attachments = result.Attachments.Select(a =>
+                            new TimelineAttachmentResponse
+                            {
+                                Id = a.Id,
+                                FileName = a.FileName,
+                                FilePath = a.FilePath
+                            }).ToList()
+                    });
+                }
+            }
+        }
+
         var response = new PatientMedicalTimelineResponse
         {
-            Admissions = patient.Admissions.Select(a => new PatientAdmissionResponse
-            {
-                AdmissionDate = a.AdmissionDate,
-                DepartmentName = a.Department?.Name,
-                DoctorName = a.Doctor?.FullName,
-                RoomNumber = a.Room?.Number,
-                BedNumber = a.Bed?.Number,
-                HealthStatus = a.HealthStatus,
-                Notes = a.Notes
-            }).ToList(),
-
-            Appointments = patient.Appointments.Select(ap =>
-            {
-                var serviceNames = ap.MedicalServiceDetails
-                    .Where(ms => ms.MedicalService != null)
-                    .Select(ms => ms.MedicalService!.Name)
-                    .ToList();
-
-                return new PatientAppointmentResponse
-                {
-                    AppointmentId = ap.Id,
-                    AppointmentDate = ap.AppointmentDate,
-                    DoctorName = ap.Doctor?.FullName,
-                    MedicalServiceName = serviceNames.Any()? string.Join(" ، ", serviceNames): "—",
-                    Status = ap.Status.GetArabicValue(),
-                    Type = ap.Type.GetArabicValue()
-                };
-            }).ToList()
+            Items = items
+                .OrderByDescending(x => x.Date)
+                .ToList()
         };
 
         return ApiResponse<PatientMedicalTimelineResponse>
             .Success(AppErrors.Success, response);
     }
-
-    public async Task<ApiResponse<PatientSummaryResponse>> GetPatientsSummaryAsync(
-    CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PatientSummaryResponse>> GetPatientsSummaryAsync(CancellationToken cancellationToken = default)
     {
         var today = DateTime.UtcNow.Date;
 
@@ -159,4 +228,40 @@ public class PatientService : IPatientService
         return ApiResponse<PatientSummaryResponse>
             .Success(AppErrors.Success, response);
     }
+
+    public async Task<ApiResponse<PatientByPhoneResponse>> GetByPhoneAsync(
+    string phone,
+    CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(phone))
+            return ApiResponse<PatientByPhoneResponse>
+                .Failure(AppErrors.TransactionFailed);
+
+        var patient = await _unitOfWork.Repository<Patient>()
+            .Query(p =>
+                !p.IsDeleted &&
+                p.Phone != null &&
+                p.Phone == phone)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (patient == null)
+            return ApiResponse<PatientByPhoneResponse>
+                .Failure(AppErrors.NotFound );
+
+        var response = new PatientByPhoneResponse
+        {
+            Id = patient.Id,
+            FullName = patient.FullName,
+            Phone = patient.Phone,
+            NationalId = patient.NationalId,
+            DateOfBirth = patient.DateOfBirth,
+            Gender = patient.Gender?.GetArabicValue(),
+            Status = patient.Status?.GetArabicValue(),
+            Address = patient.Address
+        };
+
+        return ApiResponse<PatientByPhoneResponse>
+            .Success(AppErrors.Success, response);
+    }
+
 }

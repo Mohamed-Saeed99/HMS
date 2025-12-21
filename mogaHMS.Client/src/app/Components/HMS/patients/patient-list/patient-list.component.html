@@ -1,7 +1,5 @@
 <main id="list-patients">
   <div class="container-fluid">
-    <app-breadcrumb [TitleList]="TitleList"></app-breadcrumb>
-
     <div class="row mt-4 mb-3">
       <div class="col-lg-2" *ngFor="let status of patientStatuses">
         <div
@@ -416,7 +414,6 @@
   </div>
 </div> -->
 
-<!-- السجل الطبي Modal -->
 <div
   class="modal fade"
   id="medicalHistoryModal"
@@ -440,7 +437,7 @@
           <span class="span"> {{ patientDetails?.phone }}</span>
         </div>
 
-        <h4 class="section-title">🛏️ العيادات الداخلية</h4>
+        <!-- <h4 class="section-title">🛏️ العيادات الداخلية</h4>
         <div class="table-responsive mb-4">
           <table class="table table-hover text-center">
             <thead class="table-primary">
@@ -450,7 +447,6 @@
                 <th>الغرفة</th>
                 <th>السرير</th>
                 <th>القسم</th>
-                <!-- <th>الحالة</th> -->
               </tr>
             </thead>
             <tbody *ngIf="medicalHistory?.admissions?.length > 0">
@@ -460,7 +456,6 @@
                 <td>{{ history.roomNumber }}</td>
                 <td>{{ history.bedNumber }}</td>
                 <td>{{ history.departmentName }}</td>
-                <!-- <td>{{ mapStatusToArabic(history.patientStatus) }}</td> -->
               </tr>
             </tbody>
             <tbody *ngIf="medicalHistory?.admissions?.length === 0">
@@ -511,7 +506,107 @@
               </tr>
             </tbody>
           </table>
+        </div> -->
+
+        <h4 class="section-title mb-3">🩺 السجل الطبي الزمني</h4>
+
+        <div *ngIf="medicalHistory?.items?.length > 0; else noTimeline">
+          <div class="timeline">
+            <div
+              class="timeline-item"
+              *ngFor="let item of medicalHistory.items"
+            >
+              <!-- Icon -->
+              <div
+                class="timeline-icon"
+                [ngClass]="{
+                  'bg-primary': item.type === 'Appointment',
+                  'bg-success': item.type === 'Lab',
+                  'bg-info': item.type === 'Radiology',
+                  'bg-secondary': item.type === 'Admission'
+                }"
+              >
+                <i
+                  class="fa"
+                  [ngClass]="{
+                    'fa-user-doctor': item.type === 'Appointment',
+                    'fa-vial': item.type === 'Lab',
+                    'fa-x-ray': item.type === 'Radiology',
+                    'fa-bed': item.type === 'Admission'
+                  }"
+                ></i>
+              </div>
+
+              <!-- Content -->
+              <div class="timeline-content card shadow-sm">
+                <div class="card-body">
+                  <!-- Header -->
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-2"
+                  >
+                    <h6 class="mb-0 fw-bold">{{ item.title }}</h6>
+
+                    <span
+                      class="badge"
+                      [ngClass]="{
+                        'bg-warning': item.status === 'قيد الانتظار',
+                        'bg-success': item.status === 'مكتمل',
+                        'bg-danger': item.status === 'ملغي',
+                        'bg-secondary': !item.status
+                      }"
+                    >
+                      {{ item.status || "—" }}
+                    </span>
+                  </div>
+
+                  <!-- Meta -->
+                  <p class="text-muted mb-1">
+                    <i class="fa fa-calendar me-1"></i>
+                    {{ item.date | date : "yyyy-MM-dd HH:mm" }}
+                  </p>
+
+                  <p class="text-muted mb-2" *ngIf="item.doctorName">
+                    <i class="fa fa-user-doctor me-1"></i>
+                    {{ item.doctorName }}
+                  </p>
+
+                  <!-- Diagnosis -->
+                  <div *ngIf="item.diagnosis">
+                    <strong>📝 التشخيص:</strong>
+                    <p class="mb-1">{{ item.diagnosis }}</p>
+                  </div>
+
+                  <!-- Recommendations -->
+                  <div *ngIf="item.recommendations">
+                    <strong>📌 التوصيات:</strong>
+                    <p class="mb-2">{{ item.recommendations }}</p>
+                  </div>
+
+                  <!-- Attachments -->
+                  <div *ngIf="item.attachments?.length > 0">
+                    <strong>📎 المرفقات:</strong>
+                    <ul class="list-unstyled mt-2 mb-0">
+                      <li *ngFor="let a of item.attachments" class="mb-1">
+                        <a
+                          [href]="a.filePath"
+                          [attr.download]="a.fileName"
+                          class="text-decoration-none"
+                        >
+                          <i class="fa fa-file me-1"></i>
+                          {{ a.fileName }}
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <ng-template #noTimeline>
+          <p class="text-muted fst-italic">لا يوجد سجل طبي لهذا المريض</p>
+        </ng-template>
 
         <div class="text-center pt-3">
           <button
@@ -526,4 +621,4 @@
     </div>
   </div>
 </div>
-<p-toast></p-toast>
+<p-toast position="top-left"></p-toast>

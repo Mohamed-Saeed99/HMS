@@ -27,6 +27,7 @@ export class AddComponent implements OnInit {
   //
   reservationForm: FormGroup;
   appointmentDetailsForm: FormGroup;
+  searchFrom!: FormGroup;
   //
   insuranceCompanies!: any;
   departments!: any;
@@ -70,6 +71,9 @@ export class AddComponent implements OnInit {
 
       notes: [''],
     });
+    this.searchFrom = this.fb.group({
+      phone: ['', Validators.required],
+    });
   }
   ngOnInit(): void {
     this.loadPatients();
@@ -101,7 +105,6 @@ export class AddComponent implements OnInit {
       },
     });
   }
-  searchPatientByPhone(event: Event) {}
   onSubmit() {
     if (this.reservationForm.invalid) {
       this.reservationForm.markAllAsTouched();
@@ -165,5 +168,42 @@ export class AddComponent implements OnInit {
     this.reservationForm.patchValue({
       medicalServiceIds: value ? [value] : [],
     });
+  }
+  patientData!: any;
+  searchPatientByPhone() {
+    this.patientService
+      .getPatientByPhone(this.searchFrom.get('phone').value)
+      .subscribe({
+        next: (res: any) => {
+          if (res.isSuccess) {
+            this.patientData = res.result;
+
+            const genderValue =
+              this.patientData.gender === 'ذكر'
+                ? 'Male'
+                : this.patientData.gender === 'أنثى'
+                ? 'Female'
+                : null;
+
+            this.reservationForm.patchValue({
+              patientName: this.patientData.fullName,
+              patientPhone: this.patientData.phone,
+              gender: genderValue,
+            });
+
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تمت العملية',
+              detail: 'تم جلب البيانات بنجاح',
+            });
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشلت العملية',
+              detail: 'لا يوجد مريض مسجل بهذا الرقم',
+            });
+          }
+        },
+      });
   }
 }

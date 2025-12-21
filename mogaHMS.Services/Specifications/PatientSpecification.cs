@@ -70,5 +70,13 @@ public class PatientMedicalTimelineSpecification : BaseSpecification<Patient>
         AddInclude(p => p.Appointments);
         AddInclude("Appointments.Doctor");
         AddInclude("Appointments.MedicalServiceDetails.MedicalService");
+
+        AddInclude(p => p.LabOrders);
+        AddInclude("LabOrders.Results.Attachments");
+        AddInclude("LabOrders.MedicalServiceDetails.MedicalService");
+
+        AddInclude(p => p.RadiologyOrders);
+        AddInclude("RadiologyOrders.Results.Attachments");
+        AddInclude("RadiologyOrders.MedicalServiceDetails.MedicalService");
     }
 }

@@ -10,7 +10,7 @@ public class Appointment : BaseEntity
     public int DurationInMinutes { get; set; } = 15;
 
     public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
-    public AppointmentType Type { get; set; }
+    public AppointmentType? Type { get; set; }
 
     public PaymentMethodType? PaymentMethod { get; set; }
     public BillingStatus BillingStatus { get; set; } = BillingStatus.Unpaid;
@@ -23,11 +23,13 @@ public class Appointment : BaseEntity
     public DateTime? EndTime { get; set; }
 
     public int? RoomId { get; set; }
+    public int? ShiftId { get; set; }
 
     public bool IsClosed { get; set; } = false;
     public Encounter? Encounter { get; set; }
     public Patient Patient { get; set; } = default!;
     public Doctor? Doctor { get; set; }
+    public Shift Shift { get; set; } = default!;
 
     public ICollection<MedicalServiceDetail> MedicalServiceDetails { get; set; } = new HashSet<MedicalServiceDetail>();
 

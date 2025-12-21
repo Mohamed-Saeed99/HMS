@@ -11,9 +11,8 @@ import { RegisterComponent } from './Auth/register/register.component';
 import { LoginComponent } from './Auth/login/login.component';
 import { SharedModule } from './Shared/shared.module';
 import { NotAuthorizedComponent } from './Auth/not-authorized/not-authorized.component';
-import { IsTodayPipe } from './Pipes/is-today.pipe';
 import { ResetPasswordComponent } from './Auth/reset-password/reset-password.component';
-import { Time12Pipe } from './Pipes/time12.pipe';
+import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
 @NgModule({
   declarations: [
@@ -32,10 +31,9 @@ import { Time12Pipe } from './Pipes/time12.pipe';
     HttpClientModule,
     SharedModule,
     BrowserAnimationsModule,
+    NgbModule,
   ],
-  providers: [
-    MessageService
-  ],
-  bootstrap: [AppComponent]
+  providers: [MessageService],
+  bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

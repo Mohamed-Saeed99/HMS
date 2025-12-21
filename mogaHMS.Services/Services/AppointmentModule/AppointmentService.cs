@@ -140,17 +140,18 @@ namespace mogaHMS.Services.Services.AppointmentModule
 
                 await _unitOfWork.Repository<Encounter>().AddAsync(encounter, cancellationToken);
                 await _unitOfWork.CompleteAsync(cancellationToken);
-
+                var openShift = await GetOrCreateOpenShiftAsync(cancellationToken);
                 var appointment = new Appointment
                 {
                     PatientId = patient.Id,
                     DoctorId = request.DoctorId,
-                    AppointmentDate = DateTime.UtcNow,
+                    AppointmentDate = request.AppointmentDate,
                     Type = request.AppointmentType,
                     PaymentMethod = request.PaymentMethod,
                     Status = AppointmentStatus.Pending,
                     EncounterId = encounter.Id,
-                    AppointmentNumber = appointmentNumber
+                    AppointmentNumber = appointmentNumber,
+                    ShiftId = openShift.Id
                 };
 
                 await _unitOfWork.Repository<Appointment>().AddAsync(appointment, cancellationToken);
@@ -271,29 +272,34 @@ namespace mogaHMS.Services.Services.AppointmentModule
 
             try
             {
+                var openShift = await _unitOfWork.Repository<Shift>()
+                    .Query(s => s.IsOpen)
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (openShift == null)
+                    return ApiResponse<ClosedShiftResponse>
+                        .Failure(AppErrors.NoOpenShift);
+
                 var appointments = await _unitOfWork.Repository<Appointment>()
                     .Query(a =>
-                        a.AppointmentDate <= DateTime.UtcNow &&
+                        a.ShiftId == openShift.Id &&
                         !a.IsClosed &&
                         a.Status != AppointmentStatus.Cancelled)
                     .Include(a => a.MedicalServiceDetails)
                         .ThenInclude(d => d.MedicalService)
                     .ToListAsync(cancellationToken);
 
-                if (!appointments.Any())
-                    return ApiResponse<ClosedShiftResponse>
-                        .Failure(AppErrors.NoDataFound);
-
                 var medicalServices = appointments
                     .SelectMany(a => a.MedicalServiceDetails)
                     .GroupBy(d => new
                     {
                         d.MedicalServiceId,
-                        d.MedicalService.Name,
+                        d.MedicalService!.Name,
                         d.MedicalService.Price
                     })
-                    .Select(g => new MedicalServiceCountResponse
+                    .Select(g => new ShiftMedicalService
                     {
+                        ShiftId = openShift.Id,
                         MedicalServiceId = g.Key.MedicalServiceId,
                         MedicalServiceName = g.Key.Name,
                         Count = g.Count(),
@@ -308,31 +314,15 @@ namespace mogaHMS.Services.Services.AppointmentModule
                 var appUser = await _userManager.GetUserAsync(user);
                 var closedBy = appUser?.UserName ?? "غير معرف";
 
-                var closedShift = new Shift
-                {
-                    TotalAmount = totalAmount,
-                    ClosedAt = DateTime.UtcNow,
-                    ClosedBy = closedBy,
-                    OpenedAt = appointments.Min(a => a.AppointmentDate) ?? DateTime.UtcNow
-                };
+                openShift.IsOpen = false;
+                openShift.ClosedAt = DateTime.UtcNow;
+                openShift.ClosedBy = closedBy;
+                openShift.TotalAmount = totalAmount;
 
-                await _unitOfWork.Repository<Shift>().AddAsync(closedShift, cancellationToken);
-                await _unitOfWork.CompleteAsync(cancellationToken);
+                _unitOfWork.Repository<Shift>().Update(openShift);
 
-                foreach (var ms in medicalServices)
-                {
-                    await _unitOfWork.Repository<ShiftMedicalService>().AddAsync(
-                        new ShiftMedicalService
-                        {
-                            ShiftId = closedShift.Id,
-                            MedicalServiceId = ms.MedicalServiceId,
-                            MedicalServiceName = ms.MedicalServiceName,
-                            Count = ms.Count,
-                            Price = ms.Price,
-                            TotalPrice = ms.TotalPrice
-                        },
-                        cancellationToken);
-                }
+                await _unitOfWork.Repository<ShiftMedicalService>()
+                    .AddRangeAsync(medicalServices, cancellationToken);
 
                 foreach (var appointment in appointments)
                 {
@@ -344,6 +334,7 @@ namespace mogaHMS.Services.Services.AppointmentModule
                     new Shift
                     {
                         OpenedAt = DateTime.UtcNow,
+                        IsOpen = true,
                         TotalAmount = 0
                     },
                     cancellationToken);
@@ -355,10 +346,18 @@ namespace mogaHMS.Services.Services.AppointmentModule
                     AppErrors.Success,
                     new ClosedShiftResponse
                     {
-                        ClosedAt = closedShift.ClosedAt,
-                        ClosedBy = closedShift.ClosedBy,
+                        ClosedAt = openShift.ClosedAt,
+                        ClosedBy = openShift.ClosedBy,
                         TotalAmount = totalAmount,
-                        MedicalServices = medicalServices
+                        MedicalServices = medicalServices.Select(ms =>
+                            new MedicalServiceCountResponse
+                            {
+                                MedicalServiceId = ms.MedicalServiceId,
+                                MedicalServiceName = ms.MedicalServiceName,
+                                Count = ms.Count,
+                                Price = ms.Price,
+                                TotalPrice = ms.TotalPrice
+                            }).ToList()
                     });
             }
             catch
@@ -376,7 +375,7 @@ namespace mogaHMS.Services.Services.AppointmentModule
                 var shifts = await _unitOfWork.Repository<Shift>()
                     .Query()
                     .Include(s => s.MedicalServices)
-                    .OrderByDescending(s => s.Id)
+                    .OrderByDescending(s => s.OpenedAt)
                     .AsNoTracking()
                     .ToListAsync(cancellationToken);
 
@@ -420,6 +419,49 @@ namespace mogaHMS.Services.Services.AppointmentModule
                 if (shift == null)
                     return ApiResponse<ShiftResponse>.Failure(AppErrors.NotFound);
 
+                if (shift.IsOpen)
+                {
+                    var appointments = await _unitOfWork.Repository<Appointment>()
+                        .Query(a =>
+                            a.ShiftId == shift.Id &&
+                            !a.IsClosed &&
+                            a.Status != AppointmentStatus.Cancelled)
+                        .Include(a => a.MedicalServiceDetails)
+                            .ThenInclude(d => d.MedicalService)
+                        .AsNoTracking()
+                        .ToListAsync(cancellationToken);
+
+                    var liveServices = appointments
+                        .SelectMany(a => a.MedicalServiceDetails)
+                        .GroupBy(d => new
+                        {
+                            d.MedicalServiceId,
+                            d.MedicalService!.Name,
+                            d.MedicalService.Price
+                        })
+                        .Select(g => new ShiftMedicalServiceResponse
+                        {
+                            MedicalServiceId = g.Key.MedicalServiceId,
+                            MedicalServiceName = g.Key.Name,
+                            Count = g.Count(),
+                            Price = g.Key.Price,
+                            TotalPrice = g.Count() * (g.Key.Price ?? 0)
+                        })
+                        .ToList();
+
+                    return ApiResponse<ShiftResponse>.Success(
+                        AppErrors.Success,
+                        new ShiftResponse
+                        {
+                            Id = shift.Id,
+                            OpenedAt = shift.OpenedAt,
+                            ClosedAt = null,
+                            ClosedBy = null,
+                            TotalAmount = liveServices.Sum(x => x.TotalPrice),
+                            MedicalServices = liveServices
+                        });
+                }
+
                 return ApiResponse<ShiftResponse>.Success(
                     AppErrors.Success,
                     new ShiftResponse
@@ -429,14 +471,15 @@ namespace mogaHMS.Services.Services.AppointmentModule
                         ClosedAt = shift.ClosedAt,
                         ClosedBy = shift.ClosedBy,
                         TotalAmount = shift.TotalAmount,
-                        MedicalServices = shift.MedicalServices.Select(ms => new ShiftMedicalServiceResponse
-                        {
-                            MedicalServiceId = ms.MedicalServiceId,
-                            MedicalServiceName = ms.MedicalServiceName,
-                            Count = ms.Count,
-                            Price = ms.Price,
-                            TotalPrice = ms.TotalPrice
-                        }).ToList()
+                        MedicalServices = shift.MedicalServices.Select(ms =>
+                            new ShiftMedicalServiceResponse
+                            {
+                                MedicalServiceId = ms.MedicalServiceId,
+                                MedicalServiceName = ms.MedicalServiceName,
+                                Count = ms.Count,
+                                Price = ms.Price,
+                                TotalPrice = ms.TotalPrice
+                            }).ToList()
                     });
             }
             catch
@@ -444,6 +487,30 @@ namespace mogaHMS.Services.Services.AppointmentModule
                 return ApiResponse<ShiftResponse>
                     .Failure(AppErrors.TransactionFailed);
             }
+        }
+
+        private async Task<Shift> GetOrCreateOpenShiftAsync(CancellationToken cancellationToken)
+        {
+            var openShift = await _unitOfWork.Repository<Shift>()
+                .Query(s => s.IsOpen)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (openShift != null)
+                return openShift;
+
+            var shift = new Shift
+            {
+                OpenedAt = DateTime.UtcNow,
+                IsOpen = true,
+                TotalAmount = 0
+            };
+
+            await _unitOfWork.Repository<Shift>()
+                .AddAsync(shift, cancellationToken);
+
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            return shift;
         }
 
         private static AppointmentResponse MapToResponse(Appointment a)

@@ -32,14 +32,19 @@ namespace mogaHMS.Services.Specifications
             ApplyOrderByDescending(x => x.CreatedOn);
         }
 
+
         private void AddIncludes()
         {
             AddInclude(x => x.Encounter);
             AddInclude(x => x.Patient);
-            AddInclude(x => x.Results);
-            AddInclude(a => a.AssignedTechnician);
-            AddInclude("MedicalServiceDetails.MedicalService");
+            AddInclude(x => x.AssignedTechnician);
+
             AddInclude(x => x.MedicalServiceDetails);
+            AddInclude("MedicalServiceDetails.MedicalService");
+
+            AddInclude(x => x.Results);
+            AddInclude("Results.Attachments");
+            AddInclude("Results.MedicalServiceDetail.MedicalService");
         }
     }
 }

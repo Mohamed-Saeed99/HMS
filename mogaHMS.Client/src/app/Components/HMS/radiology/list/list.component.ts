@@ -1,6 +1,9 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel';
+import {
+  FilterModel,
+  PagingFilterModel,
+} from '../../../../Models/Generics/PagingFilterModel';
 import { MessageService } from 'primeng/api';
 import { SharedService } from '../../../../Services/shared.service';
 import { RadiologyService } from '../../../../Services/HMS/radiology.service';
@@ -60,7 +63,7 @@ export class ListComponent {
       cancellationReason: ['', Validators.required],
     });
     this.addResultsForm = this.fb.group({
-      labOrderId: ['', Validators.required],
+      radiologyOrderId: ['', Validators.required],
       medicalServiceDetailId: ['', Validators.required],
       diagnosis: [''],
       recommendations: [''],
@@ -102,7 +105,7 @@ export class ListComponent {
     this.selectedService = service;
 
     this.addResultsForm.patchValue({
-      labOrderId: this.orderDetails.id,
+      radiologyOrderId: this.orderDetails.id,
       medicalServiceDetailId: service.medicalServiceDetailId,
       resultValue: '',
       unit: '',
@@ -163,7 +166,7 @@ export class ListComponent {
 
     const formData = new FormData();
 
-    formData.append('labOrderId', orderId.toString());
+    formData.append('radiologyOrderId', orderId.toString());
     formData.append(
       'medicalServiceDetailId',
       this.addResultsForm.value.medicalServiceDetailId
@@ -173,7 +176,10 @@ export class ListComponent {
       'recommendations',
       this.addResultsForm.value.recommendations
     );
-    formData.append('isAbnormal', this.addResultsForm.value.isAbnormal);
+    formData.append(
+      'isAbnormal',
+      this.addResultsForm.value.isAbnormal.toString()
+    );
 
     this.selectedFiles.forEach((file) => {
       formData.append('files', file, file.name);
@@ -188,7 +194,7 @@ export class ListComponent {
         this.messageService.add({
           severity: 'success',
           summary: 'تم الحفظ',
-          detail: 'تم حفظ نتيجة التحليل بنجاح',
+          detail: 'تم حفظ نتيجة الأشعة بنجاح',
         });
 
         this.selectedFiles = [];
@@ -256,5 +262,37 @@ export class ListComponent {
     for (let i = 0; i < files.length; i++) {
       this.selectedFiles.push(files.item(i)!);
     }
+  }
+
+  getFileIcon(type: string): string {
+    if (type.includes('pdf')) return 'fa-file-pdf';
+    if (type.includes('image')) return 'fa-image';
+    if (type.includes('excel') || type.includes('spreadsheet'))
+      return 'fa-file-excel';
+    return 'fa-file';
+  }
+  getStatusColor(status: string): string {
+    switch (status) {
+      case 'قيد الانتظار':
+        return '#FFA500';
+      case 'داخل قسم الأشعة':
+        return '#3A86FF';
+      case 'ملغي':
+        return '#EF233C';
+      case 'مكتمل':
+        return '#2ECC71';
+      default:
+        return '#999999';
+    }
+  }
+  filterChecked(filters: FilterModel[]) {
+    this.pagingFilterModel.currentPage = 1;
+    this.pagingFilterModel.filterList = filters;
+    if (filters.some((i) => i.categoryName == 'SearchText'))
+      this.pagingFilterModel.searchText = filters.find(
+        (i) => i.categoryName == 'SearchText'
+      )?.itemValue;
+    else this.pagingFilterModel.searchText = '';
+    this.getRadiologies();
   }
 }

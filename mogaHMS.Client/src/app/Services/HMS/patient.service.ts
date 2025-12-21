@@ -29,6 +29,12 @@ export class PatientService {
     return this.http.get<any>(this.baseUrl + 'Patients/' + id);
   }
 
+  getPatientByPhone(number: any) {
+    return this.http.get<any>(
+      this.baseUrl + `Patients/by-phone?phone=${number}`
+    );
+  }
+
   updatePatient(id: number, patient: any) {
     return this.http.put<any>(this.baseUrl + 'Patients/' + id, patient);
   }

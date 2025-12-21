@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using mogaHMS.Domain.Interfaces.Patients;
 using mogaHMS.Domain.Wrappers;
+using mogaHMS.Services.Services.PatientModule;
 
 namespace mogaHMS.API.Controllers
 {
@@ -31,5 +32,13 @@ namespace mogaHMS.API.Controllers
         [HttpGet("summary")]
         public async Task<IActionResult> Summary()
             => Ok(await _service.GetPatientsSummaryAsync());
+
+        [HttpGet("by-phone")]
+        public async Task<IActionResult> GetByPhone([FromQuery] string phone,CancellationToken cancellationToken)
+        {
+            var result = await _service.GetByPhoneAsync(phone, cancellationToken);
+            return Ok(result);
+        }
+
     }
 }

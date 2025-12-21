@@ -40,35 +40,48 @@ public class PatientDetailsResponse
     public DateTime? UpdatedOn { get; set; }
     public ApplicationUser? UpdatedBy { get; set; }
 }
+public class PatientByPhoneResponse
+{
+    public int Id { get; set; }
+    public string FullName { get; set; } = string.Empty;
+    public string? Phone { get; set; }
+    public string? NationalId { get; set; }
+    public DateOnly? DateOfBirth { get; set; }
+    public string? Gender { get; set; }
+    public string? Status { get; set; }
+    public string? Address { get; set; }
+}
 
 public class PatientMedicalTimelineResponse
 {
-    public IReadOnlyList<PatientAdmissionResponse> Admissions { get; set; } = [];
-    public IReadOnlyList<PatientAppointmentResponse> Appointments { get; set; } = [];
+    public IReadOnlyList<PatientTimelineItemResponse> Items { get; set; }
+        = new List<PatientTimelineItemResponse>();
 }
 
-
-public class PatientAdmissionResponse
+public class PatientTimelineItemResponse
 {
-    public DateTime AdmissionDate { get; set; }
-    public string? DepartmentName { get; set; }
-    public string? DoctorName { get; set; }
-    public int? RoomNumber { get; set; }
-    public int? BedNumber { get; set; }
-    public string? HealthStatus { get; set; }
-    public string? Notes { get; set; }
-}
+    public DateTime Date { get; set; }
+    public string Type { get; set; } = string.Empty;
 
-public class PatientAppointmentResponse
-{
-    public int AppointmentId { get; set; }
-    public DateTime? AppointmentDate { get; set; }
-    public string? DoctorName { get; set; }
-    public string? ClinicName { get; set; }
-    public string? MedicalServiceName { get; set; }
+    public string Title { get; set; } = string.Empty;
     public string? Status { get; set; }
-    public string? Type { get; set; }
+
+    public string? DoctorName { get; set; }
+
+    public string? Diagnosis { get; set; }
+    public string? Recommendations { get; set; }
+
+    public IReadOnlyList<TimelineAttachmentResponse> Attachments { get; set; }
+        = new List<TimelineAttachmentResponse>();
 }
+
+public class TimelineAttachmentResponse
+{
+    public int Id { get; set; }
+    public string FileName { get; set; } = string.Empty;
+    public string FilePath { get; set; } = string.Empty;
+}
+
 
 public class PatientSummaryResponse
 {

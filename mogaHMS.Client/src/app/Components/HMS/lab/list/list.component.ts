@@ -1,6 +1,9 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel';
+import {
+  FilterModel,
+  PagingFilterModel,
+} from '../../../../Models/Generics/PagingFilterModel';
 import { LabService } from '../../../../Services/HMS/lab.service';
 import { SharedService } from '../../../../Services/shared.service';
 import { MessageService } from 'primeng/api';
@@ -62,9 +65,8 @@ export class ListComponent {
     this.addResultsForm = this.fb.group({
       labOrderId: ['', Validators.required],
       medicalServiceDetailId: ['', Validators.required],
-      resultValue: ['', Validators.required],
-      unit: ['', Validators.required],
-      referenceRange: ['', Validators.required],
+      diagnosis: [''],
+      recommendations: [''],
       isAbnormal: ['', Validators.required],
     });
   }
@@ -138,27 +140,56 @@ export class ListComponent {
       },
     });
   }
-  addResults(id: number) {
-    this.labService.addResults(id, this.addResultsForm.value).subscribe({
-      next: (data) => {
+
+  addResults(orderId: number) {
+    if (this.addResultsForm.invalid) return;
+
+    const formData = new FormData();
+
+    formData.append('labOrderId', orderId.toString());
+    formData.append(
+      'medicalServiceDetailId',
+      this.addResultsForm.value.medicalServiceDetailId
+    );
+    formData.append('diagnosis', this.addResultsForm.value.diagnosis);
+    formData.append(
+      'recommendations',
+      this.addResultsForm.value.recommendations
+    );
+    formData.append(
+      'isAbnormal',
+      this.addResultsForm.value.isAbnormal.toString()
+    );
+
+    this.selectedFiles.forEach((file) => {
+      formData.append('files', file, file.name);
+    });
+
+    this.labService.addResults(orderId, formData).subscribe({
+      next: () => {
         this.getLabs();
-        this.openOrderDetails(id);
+        this.openOrderDetails(orderId);
+
+        console.log(formData);
         this.messageService.add({
           severity: 'success',
-          summary: 'تم التحديث',
-          detail: 'تم التحديث بنجاح',
+          summary: 'تم الحفظ',
+          detail: 'تم حفظ نتيجة التحليل بنجاح',
         });
-        this.sharedService.closeModal('deleteAppointmentModal');
+
+        this.selectedFiles = [];
+        this.addResultsForm.reset();
       },
-      error: (err) => {
+      error: () => {
         this.messageService.add({
           severity: 'error',
           summary: 'فشل',
-          detail: 'حدث خطأ أثناء التحديث',
+          detail: 'حدث خطأ أثناء حفظ النتيجة',
         });
       },
     });
   }
+
   completeAppointment(id: number) {
     this.labService.complete(id).subscribe({
       next: (data) => {
@@ -219,5 +250,67 @@ export class ListComponent {
     //   document.getElementById('addResultModal')!
     // );
     // modal.show();
+  }
+  //
+  selectedFiles: File[] = [];
+
+  onFilesSelected(event: any) {
+    const files: FileList = event.target.files;
+    this.selectedFiles = [];
+
+    for (let i = 0; i < files.length; i++) {
+      this.selectedFiles.push(files.item(i)!);
+    }
+  }
+
+  getFileIcon(type: string): string {
+    if (type.includes('pdf')) return 'fa-file-pdf';
+    if (type.includes('image')) return 'fa-image';
+    if (type.includes('excel') || type.includes('spreadsheet'))
+      return 'fa-file-excel';
+    return 'fa-file';
+  }
+  getPaymentMethodArabic(method: number | string | null): string {
+    switch (method) {
+      case 1:
+      case 'Cash':
+        return 'نقدي';
+      case 2:
+      case 'Visa':
+        return 'بطاقة';
+      case 3:
+      case 'Insurance':
+        return 'تأمين';
+      case 4:
+      case 'Corporate':
+        return 'شركات';
+      default:
+        return '—';
+    }
+  }
+
+  getStatusColor(status: string): string {
+    switch (status) {
+      case 'قيد الانتظار':
+        return '#FFA500';
+      case 'داخل المعمل':
+        return '#3A86FF';
+      case 'ملغي':
+        return '#EF233C';
+      case 'مكتمل':
+        return '#2ECC71';
+      default:
+        return '#999999';
+    }
+  }
+  filterChecked(filters: FilterModel[]) {
+    this.pagingFilterModel.currentPage = 1;
+    this.pagingFilterModel.filterList = filters;
+    if (filters.some((i) => i.categoryName == 'SearchText'))
+      this.pagingFilterModel.searchText = filters.find(
+        (i) => i.categoryName == 'SearchText'
+      )?.itemValue;
+    else this.pagingFilterModel.searchText = '';
+    this.getLabs();
   }
 }

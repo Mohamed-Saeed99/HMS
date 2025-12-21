@@ -411,20 +411,83 @@ public class AdmissionService : IAdmissionService
             return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
         }
     }
+    public async Task<ApiResponse<AdmissionSummaryResponse>> GetSummaryAsync(
+    CancellationToken cancellationToken = default)
+    {
+        var today = DateTime.UtcNow.Date;
+
+        var currentInpatients = await _unitOfWork.Repository<Admission>()
+            .CountAsync(a =>
+                a.Status != AdmissionStatus.Discharged &&
+                a.Status != AdmissionStatus.Deceased,
+                cancellationToken);
+
+        var totalBeds = await _unitOfWork.Repository<Bed>()
+            .CountAsync(b => !b.IsDeleted, cancellationToken);
+
+        var occupiedBeds = await _unitOfWork.Repository<Bed>()
+            .CountAsync(b => b.Status == BedStatus.NotAvailable, cancellationToken);
+
+        var occupancyRate = totalBeds == 0
+            ? 0
+            : Math.Round((decimal)occupiedBeds / totalBeds * 100, 2);
+
+        var admissionsToday = await _unitOfWork.Repository<Admission>()
+            .CountAsync(a => a.AdmissionDate.Date == today, cancellationToken);
+
+        var dischargesToday = await _unitOfWork.Repository<Admission>()
+            .CountAsync(a =>
+                a.DischargeDate.HasValue &&
+                a.DischargeDate.Value.Date == today,
+                cancellationToken);
+
+        var criticalCases = await _unitOfWork.Repository<Admission>()
+            .CountAsync(a =>
+                a.Status == AdmissionStatus.InICU,
+                cancellationToken);
+
+        var losList = await _unitOfWork.Repository<Admission>()
+            .Query(a =>
+                a.Status == AdmissionStatus.Discharged &&
+                a.DischargeDate.HasValue)
+            .Select(a =>
+                EF.Functions.DateDiffDay(a.AdmissionDate, a.DischargeDate!.Value))
+            .ToListAsync(cancellationToken);
+
+        var avgLos = losList.Any()
+            ? Math.Round((decimal)losList.Average(), 2)
+            : 0;
+
+        var response = new AdmissionSummaryResponse
+        {
+            CurrentInpatients = currentInpatients,
+            BedOccupancyCount = occupiedBeds,
+            BedOccupancyRate = occupancyRate,
+            AdmissionsToday = admissionsToday,
+            DischargesToday = dischargesToday,
+            CriticalCases = criticalCases,
+            AvgLengthOfStay = avgLos
+        };
+
+        return ApiResponse<AdmissionSummaryResponse>
+            .Success(AppErrors.Success, response);
+    }
 
     private static AdmissionResponse MapToResponse(Admission a)
     {
-        var charges = a.Charges.Select(c => new AdmissionChargeResponse
-        {
-            Id = c.Id,
-            MedicalServiceId = c.MedicalServiceId,
-            MedicalServiceName = c.MedicalService?.Name,
-            Description = c.Description,
-            Price = c.Price,
-            DoctorId = c.DoctorId,
-            DoctorName = c.Doctor?.FullName,
-            CreatedOn = c.CreatedOn
-        }).ToList();
+        var charges = a.Charges?
+            .Select(c => new AdmissionChargeResponse
+            {
+                Id = c.Id,
+                MedicalServiceId = c.MedicalServiceId,
+                MedicalServiceName = c.MedicalService?.Name,
+                Description = c.Description,
+                Price = c.Price,
+                DoctorId = c.DoctorId,
+                DoctorName = c.Doctor?.FullName,
+                CreatedOn = c.CreatedOn
+            })
+            .ToList() ?? new List<AdmissionChargeResponse>();
 
         return new AdmissionResponse
         {
@@ -445,21 +508,24 @@ public class AdmissionService : IAdmissionService
             CompanionNationalId = a.CompanionNationalId,
 
             PatientId = a.PatientId,
-            PatientName = a.Patient.FullName,
-            PatientPhone = a.Patient.Phone,
-            PatientNationalId = a.Patient.NationalId,
+            PatientName = a.Patient?.FullName,
+            PatientPhone = a.Patient?.Phone,
+            PatientNationalId = a.Patient?.NationalId,
 
             DoctorId = a.DoctorId,
             DoctorName = a.Doctor?.FullName,
 
             DepartmentId = a.DepartmentId,
-            DepartmentName = a.Department.Name,
+            DepartmentName = a.Department?.Name,
+
+            WardId = a.Room?.WardId,
+            WardNumber = a.Room?.Ward?.Name,
 
             RoomId = a.RoomId,
-            RoomNumber = a.Room.Number,
+            RoomNumber = a.Room?.Number,
 
             BedId = a.BedId,
-            BedNumber = a.Bed.Number,
+            BedNumber = a.Bed?.Number,
 
             PaymentMethod = a.PaymentMethod?.GetArabicValue(),
 
@@ -467,7 +533,9 @@ public class AdmissionService : IAdmissionService
 
             Charges = charges,
             TotalPrice = charges.Sum(c => c.Price),
-            TotalDoctorAmount = charges.Where(c => c.DoctorId != null).Sum(c => c.Price)
+            TotalDoctorAmount = charges
+                .Where(c => c.DoctorId.HasValue)
+                .Sum(c => c.Price)
         };
     }
 }

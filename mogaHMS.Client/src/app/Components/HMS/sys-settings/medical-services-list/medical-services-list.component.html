@@ -1,0 +1,500 @@
+<main id="medical-service">
+  <div class="container-fluid">
+    <p-toast position="top-left"></p-toast>
+    <div class="card p-2">
+      <div
+        class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+      >
+        <div class="col-md-8 mb-2">
+          <div class="d-flex align-items-center gap-2">
+            <button
+              class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+              data-bs-toggle="modal"
+              data-bs-target="#addServiceModal"
+            >
+              <i class="fas fa-plus-circle"></i>
+              <span>إضافة خدمة</span>
+            </button>
+            <button
+              class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+              (click)="isFilter = !isFilter"
+              [attr.aria-expanded]="!isFilter"
+            >
+              <i class="uil uil-filter"></i>
+              <span class="navbar-brand m-0"
+                >{{ isFilter ? "عرض" : "اخفاء" }} الفلاتر</span
+              >
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="col-md-12 mt-3"
+          #collapse="ngbCollapse"
+          [(ngbCollapse)]="isFilter"
+        >
+          <div class="d-flex align-items-center">
+            <ng-container>
+              <app-filters
+                [showSelector]="false"
+                [searchPlaceholder]="'أدخل إسم الخدمة ...'"
+                (filterChanged)="applyFilters($event)"
+              ></app-filters>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+      <table class="table table-hover mt-4">
+        <thead>
+          <tr>
+            <th>رقم الخدمة</th>
+            <th>إسم الخدمة</th>
+            <th>النوع</th>
+            <th>الأيام</th>
+            <th>السعر</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="services?.length > 0">
+          <tr
+            *ngFor="
+              let service of services
+                | paginate
+                  : {
+                      id: 'paginate',
+                      itemsPerPage: pagingFilterModel.pageSize,
+                      currentPage: pagingFilterModel.currentPage,
+                      totalItems: total
+                    }
+            "
+            style="cursor: pointer"
+          >
+            <td class="text-secondary">{{ service.id }}</td>
+            <td>
+              <div
+                class="d-flex align-items-center gap-2 justify-content-start"
+              >
+                <div class="avatar-circle">
+                  {{
+                    service.name?.split(" ")[1]?.charAt(0) ||
+                      service.name?.charAt(0)
+                  }}
+                </div>
+                <span class="fw-bold">{{ service.name }}</span>
+              </div>
+            </td>
+            <td class="text-secondary">{{ service.scope }}</td>
+            <td>
+              <app-tag
+                [tags]="service.days"
+                [header]="'الأيام'"
+                [showWithMore]="true"
+              ></app-tag>
+            </td>
+            <td class="text-secondary">
+              {{ service.price }} <strong> جنيه</strong>
+            </td>
+            <td>
+              <!-- <button type="button" class="btn-outline-blue" data-bs-toggle="modal" data-bs-target="#editServiceModal" (click)="openServiceDetails(service.id)">
+                              <i class="fa-solid fa-pen"></i>
+                            </button> -->
+              <button
+                type="button"
+                class="btn btn-primary mx-2"
+                data-bs-toggle="modal"
+                data-bs-target="#editServiceModal"
+                (click)="openServiceDetails(service.id)"
+              >
+                <i class="fa fa-edit"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="services?.length === 0">
+          <tr>
+            <td colspan="5" class="text-center text-muted">
+              لا يوجد خدمات حتى الآن
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="col-lg-12">
+        <div
+          *ngIf="total > 16"
+          class="pagination-container my-0 px-3 d-flex justify-content-center align-items-center"
+        >
+          <div class="my-pagination">
+            <pagination-controls
+              id="paginate"
+              (pageChange)="onPageChange($event)"
+              (pageBoundsCorrection)="onPageChange($event)"
+              [maxSize]="16"
+              [directionLinks]="true"
+              [autoHide]="true"
+              [responsive]="true"
+              previousLabel=""
+              nextLabel=""
+              screenReaderPageLabel="page"
+              screenReaderCurrentLabel="You're on page"
+            >
+            </pagination-controls>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addServiceModal"
+  tabindex="-1"
+  aria-labelledby="addServiceModalLabel"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <img src="assets/vendors/imgs/pattern.png" alt="" class="img-fluid" />
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addServiceModalLabel">إضافة خدمة</h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="serviceForm" (ngSubmit)="addService()">
+          <div class="row">
+            <div class="col-lg-3">
+              <div class="form-group">
+                <label class="form-label" for="name">إسم الخدمة</label>
+                <input
+                  type="text"
+                  class="form-control shadow-none"
+                  formControlName="name"
+                  id="name"
+                />
+                <div
+                  *ngIf="
+                    serviceForm.get('name')?.invalid &&
+                    serviceForm.get('name')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="serviceForm.get('name')?.errors?.['required']"
+                    >إسم الخدمة مطلوب</ng-container
+                  >
+                  <ng-container
+                    *ngIf="serviceForm.get('name')?.errors?.['minlength']"
+                    >إسم الخدمة يجب أن يكون أكثر من 3 حروف</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3">
+              <div class="form-group">
+                <label class="form-label" for="price">السعر</label>
+                <input
+                  type="number"
+                  class="form-control shadow-none"
+                  formControlName="price"
+                  id="price"
+                />
+                <div
+                  *ngIf="
+                    serviceForm.get('price')?.invalid &&
+                    serviceForm.get('price')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="serviceForm.get('price')?.errors?.['required']"
+                    >السعر مطلوب</ng-container
+                  >
+                  <ng-container
+                    *ngIf="serviceForm.get('price')?.errors?.['min']"
+                    >السعر يجب أن يكون أكثر من 0</ng-container
+                  >
+                  <ng-container
+                    *ngIf="serviceForm.get('price')?.errors?.['max']"
+                    >السعر يجب أن يكون أقل من 1000</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3">
+              <label class="form-label" for="departentId">القسم الطبي</label>
+              <select
+                class="form-select shadow-none"
+                formControlName="departmentId"
+              >
+                <option value="" selected disabled>اختر القسم الطبي</option>
+                <option *ngFor="let dep of deps" [value]="dep.id">
+                  {{ dep.name }}
+                </option>
+              </select>
+            </div>
+            <div class="col-lg-3">
+              <label class="form-label">نوع الخدمة</label>
+              <select class="form-select shadow-none" formControlName="scope">
+                <option value="" disabled>اختر نوع الخدمة</option>
+                <option *ngFor="let s of serviceScopes" [value]="s.value">
+                  {{ s.label }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <h6>أيام الخدمة</h6>
+            <div formArrayName="weekDays">
+              <div
+                class="row mb-2"
+                *ngFor="let ctrl of weekDays.controls; let i = index"
+              >
+                <div class="col-lg-8">
+                  <select class="form-select shadow-none" [formControlName]="i">
+                    <option value="" disabled>اختر يوم</option>
+                    <option
+                      *ngFor="let day of weekDaysEnglish"
+                      [value]="day.value"
+                    >
+                      {{ day.day }}
+                    </option>
+                  </select>
+                </div>
+
+                <div class="col-lg-4 d-flex align-items-end gap-2">
+                  <button
+                    type="button"
+                    class="btn-purble w-100"
+                    (click)="addSchedule()"
+                  >
+                    إضافة يوم
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-cancel w-100"
+                    (click)="removeSchedule(i)"
+                    [disabled]="weekDays.length === 1"
+                  >
+                    حذف
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center mt-3">
+            <button
+              type="submit"
+              class="btn-blue"
+              [disabled]="serviceForm.invalid"
+            >
+              إضافة الخدمة
+            </button>
+            <button
+              type="button"
+              class="btn-red mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetFormOnClose()"
+            >
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- <div
+  class="modal fade"
+  id="editServiceModal"
+  tabindex="-1"
+  aria-labelledby="editServiceModalLabel"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <img src="assets/vendors/imgs/pattern.png" alt="" class="img-fluid" />
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="editServiceModalLabel">تعديل الخدمة</h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="serviceForm" (ngSubmit)="editService()">
+          <div class="row">
+            <div class="col-lg-3">
+              <div class="form-group">
+                <label class="form-label" for="name">إسم الخدمة</label>
+                <input
+                  type="text"
+                  class="form-control shadow-none"
+                  formControlName="name"
+                  id="name"
+                />
+                <div
+                  *ngIf="
+                    serviceForm.get('name')?.invalid &&
+                    serviceForm.get('name')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="serviceForm.get('name')?.errors?.['required']"
+                    >إسم الخدمة مطلوب</ng-container
+                  >
+                  <ng-container
+                    *ngIf="serviceForm.get('name')?.errors?.['minlength']"
+                    >إسم الخدمة يجب أن يكون أكثر من 3 حروف</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3">
+              <div class="form-group">
+                <label class="form-label" for="price">السعر</label>
+                <input
+                  type="number"
+                  class="form-control shadow-none"
+                  formControlName="price"
+                  id="price"
+                />
+                <div
+                  *ngIf="
+                    serviceForm.get('price')?.invalid &&
+                    serviceForm.get('price')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="serviceForm.get('price')?.errors?.['required']"
+                    >السعر مطلوب</ng-container
+                  >
+                  <ng-container
+                    *ngIf="serviceForm.get('price')?.errors?.['min']"
+                    >السعر يجب أن يكون أكثر من 0</ng-container
+                  >
+                  <ng-container
+                    *ngIf="serviceForm.get('price')?.errors?.['max']"
+                    >السعر يجب أن يكون أقل من 1000</ng-container
+                  >
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-3">
+              <label class="form-label" for="departentId">القسم الطبي</label>
+              <select
+                class="form-select shadow-none"
+                formControlName="departmentId"
+              >
+                <option value="" selected disabled>اختر القسم الطبي</option>
+                <option *ngFor="let dep of deps" [value]="dep.id">
+                  {{ dep.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-3">
+            <h6>أيام الخدمة</h6>
+            <div formArrayName="weekDays">
+              <div
+                class="row mb-2"
+                *ngFor="let schedule of weekDays.controls; let i = index"
+                [formGroupName]="i"
+              >
+                <div class="col-lg-8">
+                  <div class="form-group">
+                    <select
+                      class="form-select shadow-none"
+                      formControlName="weekDay"
+                      (change)="onDayChange(i)"
+                    >
+                      <option value="" disabled selected>اختر يوم</option>
+                      <option
+                        *ngFor="let day of weekDaysEnglish"
+                        [value]="day.value"
+                      >
+                        {{ day.day }}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-lg-4 d-flex align-items-end gap-2">
+                  <button
+                    type="button"
+                    class="btn-purble w-100"
+                    (click)="addSchedule()"
+                  >
+                    إضافة يوم
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-cancel w-100"
+                    (click)="removeSchedule(i)"
+                    [disabled]="weekDays.length === 1"
+                  >
+                    حذف
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center mt-3">
+            <button
+              type="submit"
+              class="btn-blue"
+              [disabled]="serviceForm.invalid"
+            >
+              تعديل الخدمة
+            </button>
+            <button
+              type="button"
+              class="btn-red mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetFormOnClose()"
+            >
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div> -->
+
+<div
+  class="modal fade"
+  id="serviceDetailsModal"
+  tabindex="-1"
+  aria-labelledby="serviceDetailsModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <img src="assets/vendors/imgs/pattern.png" alt="" class="img-fluid" />
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="serviceDetailsModalLabel">تفاصيل الخدمة</h5>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-lg-4">
+            <strong class="strong">اسم الخدمة:</strong>
+            <span class="span">{{ serviceDetails?.serviceName || "---" }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong class="strong">السعر:</strong>
+            <span class="span">{{ serviceDetails?.price || "---" }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong class="strong">نوع الخدمة:</strong>
+            <span class="span">{{ serviceDetails?.serviceType || "---" }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

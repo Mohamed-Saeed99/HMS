@@ -1,7 +1,6 @@
 <main id="list-labs" @fadeIn>
   <p-toast position="top-left"></p-toast>
   <div class="container-fluid">
-    <app-breadcrumb [TitleList]="TitleList"></app-breadcrumb>
     <!-- <div class="row mt-4 mb-3">
       <div class="col-lg-2" *ngFor="let status of emergencyStatus">
         <div
@@ -46,15 +45,15 @@
             </button>
           </div>
         </div>
-        <!-- <div class="col-md-4 mb-2" *ngIf="total > 0">
+        <div class="col-md-4 mb-2" *ngIf="total > 0">
           <app-pagination
             (pageChanged)="onPageChange($event)"
             [currentPage]="pagingFilterModel.currentPage"
             [pageSize]="pagingFilterModel.pageSize"
             [totalCount]="total"
           ></app-pagination>
-        </div> -->
-        <!-- <div
+        </div>
+        <div
           class="col-md-12 mt-3"
           #collapse="ngbCollapse"
           [(ngbCollapse)]="isFilter"
@@ -62,15 +61,13 @@
           <div class="d-flex align-items-center">
             <ng-container>
               <app-filters
-                [filterData]="AppointmentTypes"
-                [filterPlaceholder]="'النوع'"
                 [searchPlaceholder]="'أدخل إسم المريض أو رقم الهاتف ...'"
                 [categoryName]="'Type'"
                 (filterChanged)="filterChecked($event)"
               ></app-filters>
             </ng-container>
           </div>
-        </div> -->
+        </div>
       </div>
       <div class="p-3 bg-white">
         <div class="table-responsive shadow-sm radius-10">
@@ -113,7 +110,15 @@
                   {{ order.services[0]?.serviceName || "غير محدد" }}
                 </td>
                 <td>
-                  {{ order.status || "غير محدد" }}
+                  <p
+                    class="text-white status-pill ng-star-inserted"
+                    [ngStyle]="{
+                      backgroundColor: getStatusColor(order.status),
+                      width: 'fit-content'
+                    }"
+                  >
+                    {{ order.status }}
+                  </p>
                 </td>
               </tr>
             </tbody>
@@ -190,7 +195,7 @@
 
           <div class="col-lg-4">
             <strong>طريقة الدفع:</strong>
-            {{ orderDetails?.paymentMethod || "---" }}
+            {{ orderDetails?.paymentMethod | paymentMethod }}
           </div>
         </div>
 
@@ -211,7 +216,7 @@
               <tr *ngFor="let s of orderDetails?.services; let i = index">
                 <td>{{ i + 1 }}</td>
                 <td>{{ s.serviceName }}</td>
-                <td>
+                <td *ngIf="orderDetails?.status !== 'مكتمل'">
                   <button
                     class="btn btn-sm btn-outline-primary"
                     (click)="openAddResultModal(s)"
@@ -235,32 +240,74 @@
 
         <hr />
 
-        <h4 class="mb-3">📄 النتائج</h4>
+        <h4 class="mb-3">🩻 نتائج التحاليل</h4>
 
         <div *ngIf="orderDetails?.results?.length; else noResults">
           <div
-            class="border rounded p-3 mb-2"
+            class="card mb-3 shadow-sm"
             *ngFor="let r of orderDetails.results"
+            [ngClass]="r.isAbnormal ? 'border-danger' : 'border-success'"
           >
-            <strong>{{ r.serviceName }}</strong>
+            <div class="card-body">
+              <!-- Service & Status -->
+              <div
+                class="d-flex justify-content-between align-items-center mb-2"
+              >
+                <h5 class="mb-0">{{ r.serviceName }}</h5>
 
-            <p class="mb-1">
-              <strong>النتيجة:</strong> {{ r.resultValue || "---" }}
-            </p>
+                <span
+                  class="badge px-3 py-2"
+                  [ngClass]="r.isAbnormal ? 'bg-danger' : 'bg-success'"
+                >
+                  {{ r.isAbnormal ? "غير طبيعي" : "طبيعي" }}
+                </span>
+              </div>
 
-            <p class="mb-1">
-              <strong>المدى الطبيعي:</strong> {{ r.referenceRange || "---" }}
-            </p>
+              <!-- Result Date -->
+              <p class="text-muted mb-3">
+                <i class="fa fa-calendar-alt me-1"></i>
+                تاريخ النتيجة:
+                {{ r.resultDate | date : "yyyy-MM-dd HH:mm" }}
+              </p>
 
-            <p class="mb-0 text-muted">
-              تاريخ النتيجة:
-              {{ r.resultDate | date : "yyyy-MM-dd HH:mm" }}
-            </p>
+              <!-- Attachments -->
+              <div *ngIf="r.attachments?.length; else noAttachments">
+                <strong class="d-block mb-2">📎 المرفقات</strong>
+
+                <ul class="list-unstyled mb-0">
+                  <li
+                    *ngFor="let a of r.attachments"
+                    class="d-flex align-items-center mb-2"
+                  >
+                    <i
+                      class="fa me-2 text-secondary"
+                      [ngClass]="getFileIcon(a.contentType)"
+                    ></i>
+
+                    <a
+                      [href]="a.filePath"
+                      [attr.download]="a.fileName"
+                      class="text-decoration-none fw-medium"
+                    >
+                      {{ a.fileName }}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- No Attachments -->
+              <ng-template #noAttachments>
+                <p class="text-muted fst-italic mb-0">
+                  لا توجد مرفقات لهذه النتيجة
+                </p>
+              </ng-template>
+            </div>
           </div>
         </div>
 
+        <!-- No Results -->
         <ng-template #noResults>
-          <p class="text-muted">لم يتم تسجيل نتائج بعد</p>
+          <p class="text-muted fst-italic">لم يتم تسجيل نتائج الأشعة بعد</p>
         </ng-template>
 
         <!-- <h4 class="mb-3">
@@ -307,22 +354,16 @@
           </button>
         </div>
 
-        <div class="col-2" *ngIf="orderDetails?.status === 'جاري التحليل'">
+        <!-- <div class="col-2" *ngIf="orderDetails?.status === 'جاري التحليل'">
           <button
             class="btn btn-warning col-12"
             (click)="analyseAppointment(orderDetails.id)"
           >
             انهاء التحليل
           </button>
-        </div>
+        </div> -->
 
-        <div
-          class="col-2"
-          *ngIf="
-            orderDetails?.status === 'قيد الانتظار' ||
-            orderDetails?.status === 'داخل المعمل'
-          "
-        >
+        <div class="col-2" *ngIf="orderDetails?.status === 'قيد الانتظار'">
           <button
             class="btn btn-outline-success col-12"
             [routerLink]="['/hms/appointments/edit', orderDetails.id]"
@@ -331,7 +372,7 @@
           </button>
         </div>
 
-        <div class="col-2" *ngIf="orderDetails?.status !== 'داخل المعمل'">
+        <div class="col-2" *ngIf="orderDetails?.status == 'قيد الانتظار'">
           <button
             class="btn btn-outline-danger col-12"
             (click)="deleteAppointment(orderDetails.id)"
@@ -378,7 +419,6 @@
         (ngSubmit)="addResults(orderDetails.id)"
       >
         <div class="modal-body">
-          <!-- اسم الخدمة -->
           <div class="mb-3">
             <label class="form-label">اسم التحليل</label>
             <input
@@ -390,36 +430,44 @@
           </div>
 
           <div class="row">
-            <div class="col-md-6 mb-3">
-              <label class="form-label">النتيجة</label>
+            <div class="col-md-12 mb-3">
+              <label class="form-label">التشخيص</label>
               <input
                 type="text"
-                class="form-control"
-                formControlName="resultValue"
+                class="form-control shadow-none"
+                formControlName="diagnosis"
               />
             </div>
 
-            <div class="col-md-6 mb-3">
-              <label class="form-label">الوحدة</label>
-              <input type="text" class="form-control" formControlName="unit" />
-            </div>
-
-            <div class="col-md-6 mb-3">
-              <label class="form-label">المدى الطبيعي</label>
+            <div class="col-md-12 mb-3">
+              <label class="form-label">النصائح</label>
               <input
                 type="text"
-                class="form-control"
-                formControlName="referenceRange"
+                class="form-control shadow-none"
+                formControlName="recommendations"
               />
             </div>
 
-            <div class="col-md-6 mb-3">
+            <div class="col-md-12 mb-3">
               <label class="form-label">غير طبيعي؟</label>
-              <select class="form-select" formControlName="isAbnormal">
-                <option [ngValue]="null">اختر</option>
+              <select
+                class="form-select shadow-none"
+                formControlName="isAbnormal"
+              >
+                <option selected disabled [ngValue]="null">اختر</option>
                 <option [ngValue]="false">طبيعي</option>
                 <option [ngValue]="true">غير طبيعي</option>
               </select>
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <label class="form-label">الملفات</label>
+              <input
+                type="file"
+                class="form-control shadow-none"
+                multiple
+                (change)="onFilesSelected($event)"
+              />
             </div>
           </div>
         </div>

@@ -2,6 +2,7 @@
 using mogaHMS.Domain.Contracts.Admissions;
 using mogaHMS.Domain.Interfaces.Admisson;
 using mogaHMS.Domain.Wrappers;
+using mogaHMS.Services.Services.AdmissionModule;
 
 namespace mogaHMS.API.Controllers;
 
@@ -68,5 +69,11 @@ public class AdmissionController : ControllerBase
         CancellationToken cancellationToken)
     {
         return Ok(await _service.DischargeAsync(id, request, cancellationToken));
+    }
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetSummary(CancellationToken cancellationToken)
+    {
+        var result = await _service.GetSummaryAsync(cancellationToken);
+        return Ok(result);
     }
 }

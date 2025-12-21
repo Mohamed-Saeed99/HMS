@@ -64,8 +64,8 @@ export class AdmissionService {
     );
   }
 
-  deleteAdmission(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.baseUrl}Admissions/${id}`);
+  getSummary() {
+    return this.http.get<any>(`${this.baseUrl}admissions/summary`);
   }
 
   // getPatientAdmissions(patientId: number): Observable<any> {

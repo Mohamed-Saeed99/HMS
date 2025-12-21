@@ -287,7 +287,7 @@ public class RadiologyService : IRadiologyOrderService
 
                 result.Attachments.Add(new RadiologyResultAttachment
                 {
-                    FilePath = $"/uploads/lab-results/{order.Id}/{result.Id}/{fileName}",
+                    FilePath = $"/uploads/radiology-results/{order.Id}/{result.Id}/{fileName}",
                     FileName = file.FileName,
                     ContentType = file.ContentType
                 });

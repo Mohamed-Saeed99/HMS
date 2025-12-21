@@ -14,7 +14,7 @@ namespace mogaHMS.Domain.Entities
         public string ClosedBy { get; set; } = string.Empty;
         public DateTime? ClosedAt { get; set; }
         public DateTime OpenedAt { get; set; }
-
+        public bool IsOpen { get; set; }
         public List<ShiftMedicalService> MedicalServices { get; set; } = new();
     }
 

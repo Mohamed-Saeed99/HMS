@@ -63,7 +63,10 @@ public class RadiologyOrderController : ControllerBase
     }
 
     [HttpPost("{id:int}/results")]
-    public async Task<IActionResult> AddResult(int id, [FromBody] AddRadiologyResultRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> AddResult(
+        int id,
+        [FromForm] AddRadiologyResultRequest request,
+        CancellationToken cancellationToken)
     {
         return Ok(await _service.AddOrUpdateResultAsync(
             request,

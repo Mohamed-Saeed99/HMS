@@ -36,4 +36,7 @@ public interface IAdmissionService
     Task<ApiResponse<string>> DischargeAsync(int admissionId,
         DischargeAdmissionRequest request,
         CancellationToken cancellationToken = default);
+
+    Task<ApiResponse<AdmissionSummaryResponse>> GetSummaryAsync(
+    CancellationToken cancellationToken = default);
 }

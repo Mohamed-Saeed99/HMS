@@ -1,4 +1,5 @@
 ﻿using mogaHMS.Domain.Contracts.Settings;
+using mogaHMS.Domain.Entities;
 using mogaHMS.Domain.Interfaces.Settings;
 using mogaHMS.Services.Specifications;
 using System;
@@ -78,7 +79,8 @@ namespace mogaHMS.Services.Services.Settings
                         Id = bed.Id,
                         Number = bed.Number,
                         Status = bed.Status,
-                        RoomId = bed.RoomId
+                        RoomId = bed.RoomId,
+                        RoomNumber =bed.Room.Number
                     });
             }
             catch
@@ -102,7 +104,9 @@ namespace mogaHMS.Services.Services.Settings
                     Id = b.Id,
                     Number = b.Number,
                     Status = b.Status,
-                    RoomId = b.RoomId
+                    RoomId = b.RoomId,
+                    RoomNumber = b.Room.Number
+
                 }).ToList();
 
                 return ApiResponse<IReadOnlyList<BedResponse>>
@@ -136,7 +140,9 @@ namespace mogaHMS.Services.Services.Settings
                     Id = b.Id,
                     Number = b.Number,
                     Status = b.Status,
-                    RoomId = b.RoomId
+                    RoomId = b.RoomId,
+                    RoomNumber = b.Room.Number
+
                 }).ToList();
 
                 return ApiResponse<PagedResponse<BedResponse>>.Success(

@@ -19,9 +19,7 @@ namespace mogaHMS.Services.Services.Settings
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<ApiResponse<string>> CreateAsync(
-            RoomRequest request,
-            CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<string>> CreateAsync(RoomRequest request,CancellationToken cancellationToken = default)
         {
             try
             {
@@ -72,6 +70,7 @@ namespace mogaHMS.Services.Services.Settings
                         Status = room.Status,
                         DailyPrice = room.DailyPrice,
                         WardId = room.WardId,
+                        WardName = room.Ward.Name,
                         Beds = room.Beds.Select(b => new BedResponse
                         {
                             Id = b.Id,
@@ -86,9 +85,7 @@ namespace mogaHMS.Services.Services.Settings
             }
         }
 
-        public async Task<ApiResponse<PagedResponse<RoomResponse>>> GetAllAsync(
-            SearchRequest request,
-            CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<PagedResponse<RoomResponse>>> GetAllAsync( SearchRequest request,CancellationToken cancellationToken = default)
         {
             try
             {
@@ -108,7 +105,8 @@ namespace mogaHMS.Services.Services.Settings
                     Type = r.Type,
                     Status = r.Status,
                     DailyPrice = r.DailyPrice,
-                    WardId = r.WardId
+                    WardId = r.WardId,
+                    WardName = r.Ward.Name
                 }).ToList();
 
                 return ApiResponse<PagedResponse<RoomResponse>>.Success(
@@ -123,10 +121,7 @@ namespace mogaHMS.Services.Services.Settings
             }
         }
 
-        public async Task<ApiResponse<string>> UpdateAsync(
-            int id,
-            RoomRequest request,
-            CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<string>> UpdateAsync(int id,RoomRequest request,CancellationToken cancellationToken = default)
         {
             try
             {
@@ -140,7 +135,7 @@ namespace mogaHMS.Services.Services.Settings
                 room.Type = request.Type;
                 room.Status = request.Status;
                 room.DailyPrice = request.DailyPrice;
-
+                room.WardId = request.WardId;
                 _unitOfWork.Repository<Room>().Update(room);
                 await _unitOfWork.CompleteAsync(cancellationToken);
 

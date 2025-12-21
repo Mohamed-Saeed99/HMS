@@ -26,6 +26,7 @@ namespace mogaHMS.Domain.Wrappers
         public static readonly ErrorModel NoDataFound = new("لا يوجد بيانات", AppStatusCode.NotFound);
         public static readonly ErrorModel UseDischargeEndpoint = new("استخدم الزر الخاص بخروج المريض", AppStatusCode.Failed);
         public static readonly ErrorModel NoOpenShift = new("لا يوجد حجز مفتوح", AppStatusCode.Failed);
+        public static readonly ErrorModel DuplicateDoctor = new("هذا الطبيب مسجل مسبقاً", AppStatusCode.Conflict);
 
         // Validation Errors
         public static readonly ErrorModel InvalidInput = new("البيانات المدخلة غير صحيحة", AppStatusCode.Failed);

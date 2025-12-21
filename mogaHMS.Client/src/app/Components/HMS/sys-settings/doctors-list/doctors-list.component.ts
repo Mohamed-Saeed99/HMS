@@ -56,7 +56,7 @@ export class DoctorsListComponent implements OnInit {
   fixed = Math.ceil(this.total / this.pageSize);
   //
   selectedDoctor!: any;
-  isFilter = false;
+  isFilter = true;
   constructor(
     private fb: FormBuilder,
     private doctorService: StaffService,
@@ -71,7 +71,7 @@ export class DoctorsListComponent implements OnInit {
   }
   ngOnInit(): void {
     this.getDoctors();
-    this.getCounts();
+    // this.getCounts();
   }
   getDoctors() {
     this.doctorService

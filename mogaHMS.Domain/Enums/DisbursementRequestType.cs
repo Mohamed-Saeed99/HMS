@@ -9,6 +9,7 @@ namespace mogaHMS.Domain.Enums
     public enum DisbursementRequestType
     {
         StoreTransfer,
-        DepartmentTransfer
+        DepartmentTransfer,
+        DoctorTransfer,
     }
 }

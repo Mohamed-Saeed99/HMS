@@ -32,6 +32,10 @@ public class LabOrder : BaseEntity
         = new HashSet<LabResult>();
 
     public Invoice? Invoice { get; set; }
+    public int? ShiftId { get; set; }
+    public Shift? Shift { get; set; } = default!;
+    public bool IsMedicalClosed { get; set; } = false;
+    public bool IsFinancialClosed { get; set; } = false;
 }
 
 public class LabResult : BaseEntity

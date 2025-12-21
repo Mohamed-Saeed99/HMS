@@ -32,6 +32,10 @@ public class RadiologyOrder : BaseEntity
         = new HashSet<RadiologyResult>();
 
     public Invoice? Invoice { get; set; }
+    public int? ShiftId { get; set; }
+    public Shift? Shift { get; set; } = default!;
+    public bool IsMedicalClosed { get; set; } = false;
+    public bool IsFinancialClosed { get; set; } = false;
 }
 
 public class RadiologyResult : BaseEntity

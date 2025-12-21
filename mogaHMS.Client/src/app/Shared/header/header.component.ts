@@ -33,10 +33,8 @@ export class HeaderComponent {
   showNotifications = false;
 
   constructor(
-    private router: Router
-  ) // private notificationsService: NotificationsService,
-  // private notificationHubService: NotificationHubService
-  {}
+    private router: Router // private notificationsService: NotificationsService, // private notificationHubService: NotificationHubService
+  ) {}
 
   ngOnInit(): void {
     this.setCurrentDate();
@@ -91,21 +89,57 @@ export class HeaderComponent {
         return 'لوحة البيانات';
       case '/hms/patients/list':
         return 'إدارة المرضى';
-      case '/hms/patients/add':
-        return 'إضافة مريض';
+      case '/hms/admissions':
+        return 'العيادات الداخلية';
+      case '/hms/admissions/add-admission':
+        return 'العيادات الداخلية';
       case '/hms/appointments/list':
-        return 'المواعيد والحجز ';
+        return 'العيادات الخارجية';
       case '/hms/appointments/add':
-        return 'إضافة حجز';
-      case '/hms/appointments/settings':
-        return 'إعدادات الحجوزات';
-      case '/hms/emergency/emergency-reception':
+        return 'العيادات الخارجية';
+      case '/hms/emergency':
         return 'الطوارئ والاستقبال';
+      case '/hms/emergency/add-emergency':
+        return 'الطوارئ والاستقبال';
+      case '/hms/lab':
+        return 'معمل التحاليل';
+      case '/hms/lab/add-lab-order':
+        return 'معمل التحاليل';
+      case '/hms/radiology':
+        return 'مركز الأشعة';
+      case '/hms/radiology/add-radiology-order':
+        return 'مركز الأشعة';
       case '/hms/staff/list':
         return 'إدارة الموظفين';
-      case '/hms/staff/add':
-        return 'إضافة موظف';
-      case 'hms/staff/department-admin':
+      case '/hms/purchases':
+        return 'إدارة المشتريات';
+      case '/hms/purchases/purchase-requests':
+        return 'طلبات الشراء';
+      case '/hms/purchases/price-quotes':
+        return 'عروض الأسعار';
+      case '/hms/purchases/purchase-orders':
+        return 'أوامر التوريد';
+      case '/hms/stores-actions':
+        return 'إدارة المخازن';
+      case '/hms/stores-actions/receive-vouchers':
+        return 'أذون الإستلام';
+      case '/hms/stores-actions/issue-requests':
+        return 'طلبات الصرف';
+      case '/hms/stores-actions/issue-vouchers':
+        return 'أذون الصرف';
+      case '/hms/finance-managment':
+        return 'الادارة المالية';
+      case '/hms/finance-managment/treasury-index':
+        return 'حركة الخزينة';
+      case '/hms/finance-managment/add-notice':
+        return 'اشعار اضافة';
+      case '/hms/finance-managment/deduct-notice':
+        return 'اشعار خصم';
+      case '/hms/finance-managment/journal-entries':
+        return 'قيود اليومية';
+      case '/hms/staff':
+        return 'الموارد البشرية';
+      case '/hms/staff/department-admin':
         return 'إدارة الأقسام';
       case '/hms/staff/job-levels':
         return 'إدارة المستويات الوظيفية';
@@ -113,6 +147,8 @@ export class HeaderComponent {
         return 'إدارة التصنيف الوظيفي';
       case '/hms/staff/job-management':
         return 'إدارة الوظائف';
+      case '/hms/staff/vacations':
+        return 'إدارة الاجازات';
       case '/hms/reports':
         return 'التقارير';
       case '/hms/settings/doctors':

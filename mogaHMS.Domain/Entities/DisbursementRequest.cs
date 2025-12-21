@@ -12,9 +12,6 @@ namespace mogaHMS.Domain.Entities
         public DateTime? Date { get; set; }
         public string? Notes { get; set; }
         public PurchaseStatus Status { get; set; } = PurchaseStatus.Pending;
-
-        //public int? JobDepartmentId { get; set; }
-        //public JobDepartment? JobDepartment { get; set; } = default!;
         public DisbursementRequestType Type { get; set; }
         public int? TargetId { get; set; }
 

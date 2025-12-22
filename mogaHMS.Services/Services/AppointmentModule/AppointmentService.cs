@@ -59,6 +59,7 @@ namespace mogaHMS.Services.Services.AppointmentModule
 
             try
             {
+
                 var patientRepo = _unitOfWork.Repository<Patient>();
 
                 var patient = await patientRepo.Query(p => p.Phone == request.PatientPhone)
@@ -113,17 +114,18 @@ namespace mogaHMS.Services.Services.AppointmentModule
                     return ApiResponse<AppointmentResponse>.Failure(AppErrors.InvalidInput);
                 }
 
-                var today = DateTime.UtcNow.Date;
+                if (request.AppointmentDate == default)
+                    return ApiResponse<AppointmentResponse>.Failure(AppErrors.InvalidInput);
+
+
+                var appointmentDate = request.AppointmentDate.Date;
 
                 var appointmentNumber = await _unitOfWork.Repository<Appointment>()
                     .Query(a =>
                         !a.IsDeleted &&
                         a.AppointmentDate.HasValue &&
-                        a.AppointmentDate.Value.Date == today &&
-                        a.MedicalServiceDetails.Any(ms =>
-                            ms.MedicalService != null &&
-                            ms.MedicalService.DepartmentId == departmentId
-                        )
+                        a.AppointmentDate.Value.Date == appointmentDate &&
+                        a.DoctorId == request.DoctorId
                     )
                     .CountAsync(cancellationToken) + 1;
 
@@ -186,6 +188,103 @@ namespace mogaHMS.Services.Services.AppointmentModule
                 return ApiResponse<AppointmentResponse>.Failure(AppErrors.TransactionFailed);
             }
         }
+
+        public async Task<ApiResponse<AppointmentResponse>> UpdateAsync(int appointmentId, UpdateAppointmentRequest request,CancellationToken cancellationToken = default)
+        {
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
+            try
+            {
+                var appointmentRepo = _unitOfWork.Repository<Appointment>();
+
+                var appointment = await appointmentRepo
+                    .GetEntityWithSpecAsync(
+                        new AppointmentWithServicesSpecification(appointmentId),
+                        cancellationToken);
+
+                if (appointment == null)
+                    return ApiResponse<AppointmentResponse>.Failure(AppErrors.NotFound);
+
+                // ================= Patient =================
+                var patient = appointment.Patient;
+
+                patient.FullName = request.PatientName;
+                patient.Phone = request.PatientPhone;
+                patient.Gender = request.Gender;
+                patient.InsuranceCompanyId = request.InsuranceCompanyId;
+                patient.InsuranceCategoryId = request.InsuranceCategoryId;
+                patient.InsuranceNumber = request.InsuranceNumber;
+                patient.LastVisitDate = DateTime.UtcNow;
+
+                _unitOfWork.Repository<Patient>().Update(patient);
+
+                // ================= Appointment Number =================
+                var dateChanged =
+                    appointment.AppointmentDate?.Date != request.AppointmentDate.Date;
+
+                var doctorChanged =
+                    appointment.DoctorId != request.DoctorId;
+
+                if (dateChanged || doctorChanged)
+                {
+                    var newDate = request.AppointmentDate.Date;
+
+                    appointment.AppointmentNumber =
+                        await _unitOfWork.Repository<Appointment>()
+                            .Query(a =>
+                                !a.IsDeleted &&
+                                a.Id != appointment.Id &&
+                                a.DoctorId == request.DoctorId &&
+                                a.AppointmentDate.HasValue &&
+                                a.AppointmentDate.Value.Date == newDate)
+                            .CountAsync(cancellationToken) + 1;
+                }
+
+                // ================= Appointment =================
+                appointment.AppointmentDate = request.AppointmentDate;
+                appointment.DoctorId = request.DoctorId;
+                appointment.Type = request.AppointmentType;
+                appointment.PaymentMethod = request.PaymentMethod;
+
+                appointmentRepo.Update(appointment);
+
+                await _unitOfWork.CompleteAsync(cancellationToken);
+
+                // ================= Medical Services =================
+                var serviceRepo = _unitOfWork.Repository<MedicalServiceDetail>();
+
+                var oldServices = appointment.MedicalServiceDetails.ToList();
+                serviceRepo.RemoveRange(oldServices);
+
+                var newServices = request.MedicalServiceIds.Select(serviceId =>
+                    new MedicalServiceDetail
+                    {
+                        AppointmentId = appointment.Id,
+                        MedicalServiceId = serviceId,
+                        ServiceDate = DateTime.UtcNow
+                    }).ToList();
+
+                await serviceRepo.AddRangeAsync(newServices, cancellationToken);
+
+                await _unitOfWork.CompleteAsync(cancellationToken);
+                await _unitOfWork.CommitTransactionAsync(cancellationToken);
+
+                var updatedAppointment =
+                    await appointmentRepo.GetEntityWithSpecAsync(
+                        new AppointmentWithServicesSpecification(appointment.Id),
+                        cancellationToken);
+
+                return ApiResponse<AppointmentResponse>
+                    .Success(AppErrors.UpdateSuccess, MapToResponse(updatedAppointment));
+            }
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+                return ApiResponse<AppointmentResponse>
+                    .Failure(AppErrors.TransactionFailed);
+            }
+        }
+
 
         public async Task<ApiResponse<string>> CheckInAsync(int appointmentId,CancellationToken cancellationToken = default)
         {
@@ -562,14 +661,56 @@ namespace mogaHMS.Services.Services.AppointmentModule
                         .AsNoTracking()
                         .ToListAsync(cancellationToken);
 
-                    var liveServices = appointments
+                    var appointmentServices = appointments
                         .SelectMany(a => a.MedicalServiceDetails.Select(d => new
                         {
                             a.DoctorId,
                             d.MedicalServiceId,
                             d.MedicalService!.Name,
                             d.MedicalService.Price
-                        }))
+                        }));
+
+                    var labOrders = await _unitOfWork.Repository<LabOrder>()
+                        .Query(l =>
+                            l.ShiftId == shift.Id &&
+                            l.Status != LabStatus.Cancelled)
+                        .Include(l => l.MedicalServiceDetails)
+                            .ThenInclude(d => d.MedicalService)
+                        .AsNoTracking()
+                        .ToListAsync(cancellationToken);
+
+                    var labServices = labOrders
+                        .SelectMany(l => l.MedicalServiceDetails.Select(d => new
+                        {
+                            DoctorId = (int?)null,
+                            d.MedicalServiceId,
+                            d.MedicalService!.Name,
+                            d.MedicalService.Price
+                        }));
+
+                    var radiologyOrders = await _unitOfWork.Repository<RadiologyOrder>()
+                        .Query(r =>
+                            r.ShiftId == shift.Id &&
+                            r.Status != RadiologyStatus.Cancelled)
+                        .Include(r => r.MedicalServiceDetails)
+                            .ThenInclude(d => d.MedicalService)
+                        .AsNoTracking()
+                        .ToListAsync(cancellationToken);
+
+                    var radiologyServices = radiologyOrders
+                        .SelectMany(r => r.MedicalServiceDetails.Select(d => new
+                        {
+                            DoctorId = (int?)null,
+                            d.MedicalServiceId,
+                            d.MedicalService!.Name,
+                            d.MedicalService.Price
+                        }));
+
+                    var allServices = appointmentServices
+                        .Concat(labServices)
+                        .Concat(radiologyServices);
+
+                    var liveServices = allServices
                         .GroupBy(x => new
                         {
                             x.DoctorId,
@@ -631,7 +772,7 @@ namespace mogaHMS.Services.Services.AppointmentModule
             }
         }
 
-        private async Task<Shift> GetOrCreateOpenShiftAsync(CancellationToken cancellationToken)
+        public async Task<Shift> GetOrCreateOpenShiftAsync(CancellationToken cancellationToken)
         {
             var openShift = await _unitOfWork.Repository<Shift>()
                 .Query(s => s.IsOpen)

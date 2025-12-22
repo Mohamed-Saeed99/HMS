@@ -2,6 +2,7 @@
 using mogaHMS.Domain.Contracts.Labs;
 using mogaHMS.Domain.Entities;
 using mogaHMS.Domain.Extensions;
+using mogaHMS.Domain.Interfaces.Appointments;
 using mogaHMS.Domain.Interfaces.EncGenerator;
 using mogaHMS.Domain.Interfaces.Labs;
 using mogaHMS.Services.Specifications;
@@ -17,11 +18,14 @@ public class LabService : ILabOrderService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly IEncounterCodeGenerator _encounterCodeGenerator;
+    private readonly IAppointmentService _appointmentService;
+ 
 
-    public LabService(IUnitOfWork unitOfWork, IEncounterCodeGenerator encounterCodeGenerator)
+    public LabService(IUnitOfWork unitOfWork, IEncounterCodeGenerator encounterCodeGenerator , IAppointmentService appointmentService )
     {
         _unitOfWork = unitOfWork;
         _encounterCodeGenerator = encounterCodeGenerator;
+        _appointmentService = appointmentService;
     }
 
     public async Task<ApiResponse<LabOrderResponse>> CreateAsync(CreateLabOrderRequest request,CancellationToken cancellationToken)
@@ -98,7 +102,7 @@ public class LabService : ILabOrderService
                     )
                 )
                 .CountAsync(cancellationToken) + 1;
-
+            var openShift = await _appointmentService.GetOrCreateOpenShiftAsync(cancellationToken);
             var labOrder = new LabOrder
             {
                 PatientId = patient.Id,
@@ -106,7 +110,8 @@ public class LabService : ILabOrderService
                 AppointmentLabNumber = labNumber,
                 AppointmentDate = DateTime.UtcNow,
                 Status = LabStatus.Pending,
-                PaymentMethod = request.PaymentMethod
+                PaymentMethod = request.PaymentMethod,
+                ShiftId = openShift.Id
             };
 
             await _unitOfWork.Repository<LabOrder>()
@@ -203,12 +208,9 @@ public class LabService : ILabOrderService
         return ApiResponse<string>.Success(AppErrors.StatusChangedSuccess);
     }
 
-    public async Task<ApiResponse<string>> AddOrUpdateResultAsync(AddLabResultRequest request,int performedById,CancellationToken cancellationToken)
+    public async Task<ApiResponse<string>> AddOrUpdateResultAsync(AddLabResultRequest request,CancellationToken cancellationToken)
     {
-        var order = await _unitOfWork.Repository<LabOrder>()
-            .GetEntityWithSpecAsync(
-                new LabOrderSpecification(request.LabOrderId),
-                cancellationToken);
+        var order = await _unitOfWork.Repository<LabOrder>().GetEntityWithSpecAsync( new LabOrderSpecification(request.LabOrderId), cancellationToken);
 
         if (order == null)
             return ApiResponse<string>.Failure(AppErrors.NotFound);
@@ -216,16 +218,15 @@ public class LabService : ILabOrderService
         if (order.Status == LabStatus.Cancelled)
             return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
 
-        var detail = order.MedicalServiceDetails
-            .FirstOrDefault(d => d.Id == request.MedicalServiceDetailId);
+        if (!request.PerformedById.HasValue)
+            return ApiResponse<string>.Failure( AppErrors.InvalidInput, "يجب تحديد القائم بإجراء التحليل");
+
+        var detail = order.MedicalServiceDetails.FirstOrDefault(d => d.Id == request.MedicalServiceDetailId);
 
         if (detail == null)
-            return ApiResponse<string>.Failure(
-                AppErrors.InvalidInput,
-                "الخدمة غير موجودة ضمن الطلب");
+            return ApiResponse<string>.Failure( AppErrors.InvalidInput, "الخدمة غير موجودة ضمن الطلب");
 
-        var result = order.Results
-            .FirstOrDefault(r => r.MedicalServiceDetailId == request.MedicalServiceDetailId);
+        var result = order.Results.FirstOrDefault(r => r.MedicalServiceDetailId == request.MedicalServiceDetailId);
 
         if (result == null)
         {
@@ -233,18 +234,17 @@ public class LabService : ILabOrderService
             {
                 LabOrderId = order.Id,
                 MedicalServiceDetailId = request.MedicalServiceDetailId,
-                PerformedById = performedById
+                PerformedById = request.PerformedById.Value
             };
 
-            await _unitOfWork.Repository<LabResult>()
-                .AddAsync(result, cancellationToken);
+            await _unitOfWork.Repository<LabResult>().AddAsync(result, cancellationToken);
         }
 
         result.IsAbnormal = request.IsAbnormal;
         result.Diagnosis = request.Diagnosis;
         result.Recommendations = request.Recommendations;
         result.ResultDate = DateTime.UtcNow;
-        result.PerformedById = performedById;
+        result.PerformedById = request.PerformedById.Value;
 
         if (request.Files != null && request.Files.Any())
         {
@@ -280,11 +280,12 @@ public class LabService : ILabOrderService
         }
 
         order.Status = LabStatus.Completed;
+        order.EndTime = DateTime.UtcNow;
+        order.AssignedTechnicianId = request.PerformedById;
 
         await _unitOfWork.CompleteAsync(cancellationToken);
 
-        return ApiResponse<string>
-            .Success(AppErrors.Success, "تم حفظ نتيجة التحليل بنجاح");
+        return ApiResponse<string>.Success(AppErrors.Success, "تم حفظ نتيجة التحليل بنجاح");
     }
 
     public async Task<ApiResponse<string>> CompleteAsync(int labOrderId,CancellationToken cancellationToken)

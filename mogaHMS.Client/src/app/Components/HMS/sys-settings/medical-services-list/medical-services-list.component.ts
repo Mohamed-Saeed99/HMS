@@ -9,6 +9,8 @@ import { MessageService } from 'primeng/api';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { AdmissionService } from '../../../../Services/HMS/admission.service';
 declare var bootstrap: any;
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 export enum MedicalServiceScope {
   Outpatient = 0,
   Emergency = 1,
@@ -50,7 +52,7 @@ export class MedicalServicesListComponent implements OnInit {
     { label: 'عيادات خارجية', value: MedicalServiceScope.Outpatient },
     { label: 'طوارئ', value: MedicalServiceScope.Emergency },
     { label: 'إقامة داخلية', value: MedicalServiceScope.Inpatient },
-    { label: 'جراحة', value: MedicalServiceScope.Surgery },
+    { label: 'عمليات', value: MedicalServiceScope.Surgery },
     { label: 'تحاليل', value: MedicalServiceScope.Lab },
     { label: 'أشعة', value: MedicalServiceScope.Radiology },
   ];
@@ -128,6 +130,12 @@ export class MedicalServicesListComponent implements OnInit {
               case 'Emergency':
                 service.scope = 'طوارئ';
                 break;
+              case 'Lab':
+                service.scope = 'تحاليل';
+                break;
+              case 'Radiology':
+                service.scope = 'أشعة';
+                break;
               case 'Surgery':
                 service.scope = 'عمليات';
                 break;
@@ -171,35 +179,30 @@ export class MedicalServicesListComponent implements OnInit {
   openServiceDetails(serviceId: number) {
     this.appointmentService.getServices().subscribe({
       next: (res) => {
-        console.log('res', res);
         this.serviceDetails = res.result.data.find(
           (service: any) => service.id === serviceId
         );
-        console.log(this.serviceDetails);
         this.weekDays.clear();
         const schedules = this.serviceDetails.medicalServiceSchedules || [];
         if (schedules.length === 0) {
-          // this.weekDays.push(this.createSchedule());
+          this.weekDays.push(this.fb.control(null, Validators.required));
         } else {
-          schedules.forEach((schedule: any) => {
-            // this.weekDays.push(this.createSchedule(schedule.weekDay));
+          schedules.forEach((s: any) => {
+            this.weekDays.push(this.fb.control(s.weekDay, Validators.required));
           });
         }
+
         this.serviceForm.patchValue({
           name: this.serviceDetails.name,
           price: this.serviceDetails.price,
-          type: this.serviceDetails.type,
-          weekDays: this.serviceDetails.medicalServiceSchedules.map(
-            (schedule: any) => ({ weekDay: schedule.weekDay })
-          ),
           departmentId: this.serviceDetails.departmentId,
+          scope: this.serviceDetails.scope,
         });
       },
-      error: (err) => {
-        console.error('Error fetching services:', err);
+      error: () => {
         this.messageService.add({
           severity: 'error',
-          summary: 'حدث خطأ',
+          summary: 'خطأ',
           detail: 'حدث خطأ أثناء تحميل تفاصيل الخدمة',
         });
       },
@@ -267,14 +270,19 @@ export class MedicalServicesListComponent implements OnInit {
     });
   }
   editService() {
-    const rawData = this.serviceForm.value;
-    const payload = {
-      ...rawData,
-      weekDays: rawData.weekDays.map((d: any) => d.weekDay),
-    };
+    if (this.serviceForm.invalid) {
+      this.serviceForm.markAllAsTouched();
+      return;
+    }
+
+    const formValue = this.serviceForm.getRawValue();
+
+    formValue.weekDays = formValue.weekDays.filter(
+      (d: number | null) => d !== null
+    );
 
     this.appointmentService
-      .editService(this.serviceDetails.id, payload)
+      .editService(this.serviceDetails.id, formValue)
       .subscribe({
         next: (data) => {
           this.getServices();
@@ -283,7 +291,7 @@ export class MedicalServicesListComponent implements OnInit {
             summary: 'عملية ناجحة',
             detail: 'تم تعديل الخدمة بنجاح',
           });
-          console.log('Sent Data:', payload);
+          console.log('Sent Data:', formValue);
           console.log('Response:', data);
 
           setTimeout(() => {
@@ -303,6 +311,61 @@ export class MedicalServicesListComponent implements OnInit {
           });
         },
       });
+  }
+
+  printServicesPDF() {
+    const element = document.getElementById('servicesPdf');
+
+    if (!element) return;
+
+    html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: false,
+      backgroundColor: '#ffffff',
+    }).then((canvas) => {
+      const imgData = canvas.toDataURL('image/png');
+
+      const pdf = new jsPDF('l', 'mm', 'a4');
+
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+
+      const imgWidth = pageWidth;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      pdf.save('قائمة الخدمات الطبية.pdf');
+    });
+  }
+  getArabicDays(days: string): string {
+    const map: any = {
+      Sunday: 'الأحد',
+      Monday: 'الإثنين',
+      Tuesday: 'الثلاثاء',
+      Wednesday: 'الأربعاء',
+      Thursday: 'الخميس',
+      Friday: 'الجمعة',
+      Saturday: 'السبت',
+    };
+
+    return days
+      .split(';')
+      .filter(Boolean)
+      .map((d) => map[d] || d)
+      .join(' - ');
   }
 
   resetFormOnClose() {

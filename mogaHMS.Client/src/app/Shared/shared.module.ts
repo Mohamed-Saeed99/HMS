@@ -24,6 +24,7 @@ import { MedicalTypeToArabicPipe } from '../Pipes/medical-type-to-arabic.pipe';
 import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
 import { Time12Pipe } from '../Pipes/time12.pipe';
 import { PaymentMethodPipe } from '../Pipes/payment-method.pipe';
+import { PrintInvoiceComponent } from '../Components/HMS/appointments/print-invoice/print-invoice.component';
 
 @NgModule({
   declarations: [
@@ -39,6 +40,7 @@ import { PaymentMethodPipe } from '../Pipes/payment-method.pipe';
     SpinnerComponent,
     EmptyDataComponent,
     GeneralSelectorComponent,
+    PrintInvoiceComponent,
     GoToAccountReportDirective,
     DropDownFormControlComponent,
     ColorWithStatusDirectiveDirective,
@@ -69,6 +71,7 @@ import { PaymentMethodPipe } from '../Pipes/payment-method.pipe';
     EmptyDataComponent,
     GeneralSelectorComponent,
     GoToAccountReportDirective,
+    PrintInvoiceComponent,
     DropDownFormControlComponent,
     ColorWithStatusDirectiveDirective,
     WorkflowStatusDirective,

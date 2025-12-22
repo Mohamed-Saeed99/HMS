@@ -508,91 +508,96 @@
   class="modal fade"
   id="shiftReportModal"
   tabindex="-1"
-  aria-labelledby="shiftReportModalLabel"
   aria-hidden="true"
   data-bs-backdrop="static"
   data-bs-keyboard="false"
 >
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content p-3">
-      <div class="modal-body">
-        <div dir="rtl" class="px-4 bg-white">
-          <div class="d-flex justify-content-evenly align-items-center">
-            <img
-              src="assets/vendors/imgs/logo.png"
-              alt="logo"
-              style="height: 100px"
-            />
-            <h5 class="fw-bold mb-1">كشف إيرادات الشيفت</h5>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-between px-4">
+        <div class="d-flex align-items-center gap-3">
+          <img
+            src="assets/vendors/imgs/logo.png"
+            alt="logo"
+            style="height: 55px"
+          />
+          <div>
+            <h5 class="modal-title fw-bold mb-0">تقرير إيرادات الشيفت</h5>
+            <small class="text-muted"> ملخص الخدمات المنفذة خلال الشيفت </small>
           </div>
+        </div>
+      </div>
 
-          <div class="row mt-3">
-            <div class="col-md-4 mb-2">
-              <strong>يوم:</strong> {{ shiftDay }}
-            </div>
-            <div class="col-md-4 mb-2">
-              <strong>التاريخ:</strong>
-              {{ closedAt | date : "dd/MM/yyyy - hh:mm a" }}
-            </div>
-            <div class="col-md-4 mb-2">
-              <strong>اسم الموظف:</strong> {{ userName }}
-            </div>
-          </div>
-
-          <table class="table table-bordered mt-3">
-            <thead>
+      <div class="modal-body px-4 py-3" dir="rtl">
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle">
+            <thead class="table-light">
               <tr>
-                <th>م</th>
-                <th>نوع الخدمة</th>
-                <th>العدد</th>
-                <th>السعر</th>
-                <th>السعر الإجمالي</th>
+                <th style="width: 60px">#</th>
+                <th>الخدمة الطبية</th>
+                <th style="width: 120px">العدد</th>
+                <th style="width: 140px">السعر</th>
+                <th style="width: 160px">الإجمالي</th>
               </tr>
             </thead>
+
             <tbody>
               <tr *ngFor="let service of medicalServices; let i = index">
                 <td>{{ i + 1 }}</td>
-                <td>{{ service.medicalServiceName }}</td>
+                <td class="text-start fw-medium">
+                  {{ service.medicalServiceName }}
+                </td>
                 <td>{{ service.count }}</td>
                 <td>{{ service.price | number : "1.2-2" }} ج.م</td>
-                <td>{{ service.totalPrice | number : "1.2-2" }} ج.م</td>
+                <td class="fw-bold text-primary">
+                  {{ service.totalPrice | number : "1.2-2" }} ج.م
+                </td>
+              </tr>
+
+              <tr *ngIf="medicalServices?.length === 0">
+                <td colspan="5" class="text-muted py-4">
+                  لا توجد خدمات مسجلة في هذا الشيفت
+                </td>
               </tr>
             </tbody>
-            <tfoot>
+
+            <tfoot class="table-light">
               <tr>
-                <td colspan="4" class="text-start">
-                  <strong>إجمالي الإيرادات:</strong>
+                <td colspan="4" class="text-end fw-bold">
+                  إجمالي إيرادات الشيفت
                 </td>
-                <td>
-                  <strong
-                    >{{ totalAmountForShift | number : "1.2-2" }} ج.م</strong
-                  >
+                <td class="fw-bold text-success fs-6">
+                  {{ totalAmountForShift | number : "1.2-2" }} ج.م
                 </td>
               </tr>
             </tfoot>
           </table>
-          <hr class="my-4" />
-          <div class="row text-center">
-            <div class="col-6">
-              <p><strong>المستخدم:</strong> {{ userName }}</p>
-            </div>
-            <div class="col-6">
-              <p><strong>التاريخ:</strong> {{ today }}</p>
-            </div>
-          </div>
         </div>
       </div>
-      <div class="modal-footer justify-content-between">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          إغلاق
-        </button>
-        <button
-          type="button"
-          class="btn btn-primary"
-          (click)="printShiftReport()"
-        >
-          طباعة PDF
-        </button>
+
+      <div class="modal-footer row justify-content-center">
+        <div class="col-5">
+          <button
+            type="button"
+            class="btn col-12 btn-primary px-4"
+            (click)="printShiftReport()"
+          >
+            <i class="fa fa-print ms-1"></i>
+            طباعة التقرير
+          </button>
+        </div>
+
+        <div class="col-5">
+          <button
+            type="button"
+            class="btn col-12 btn-outline-secondary px-4"
+            data-bs-dismiss="modal"
+          >
+            إغلاق
+          </button>
+        </div>
       </div>
     </div>
   </div>

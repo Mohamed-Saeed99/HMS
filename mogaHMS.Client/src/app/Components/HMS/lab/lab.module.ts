@@ -9,6 +9,7 @@ import { ToastModule } from 'primeng/toast';
 import { SharedModule } from '../../../Shared/shared.module';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgxPaginationModule } from 'ngx-pagination';
+import { PrintInvoiceComponent } from '../appointments/print-invoice/print-invoice.component';
 
 @NgModule({
   declarations: [AddComponent, ListComponent],

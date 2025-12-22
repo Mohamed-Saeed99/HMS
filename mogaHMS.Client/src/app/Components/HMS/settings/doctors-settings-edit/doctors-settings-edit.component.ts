@@ -222,9 +222,9 @@ export class DoctorsSettingsEditComponent implements OnInit {
             summary: 'عملية ناجحة',
             detail: 'تمت إضافة الطبيب بنجاح',
           });
-          // setTimeout(() => {
-          //   this.router.navigate(['/hms/settings/doctors-list']);
-          // }, 1000);
+          setTimeout(() => {
+            this.router.navigate(['/hms/system-settings/doctors']);
+          }, 1000);
         },
         error: (err) => {
           console.error('Error:', err);
@@ -247,7 +247,7 @@ export class DoctorsSettingsEditComponent implements OnInit {
               detail: 'تم تحديث بيانات الطبيب بنجاح',
             });
             setTimeout(() => {
-              this.router.navigate(['/hms/settings/doctors-list']);
+              this.router.navigate(['/hms/system-settings/doctors']);
             }, 1000);
           } else {
             console.log(res);

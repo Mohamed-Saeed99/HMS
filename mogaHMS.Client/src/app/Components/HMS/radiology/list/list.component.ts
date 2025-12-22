@@ -7,6 +7,7 @@ import {
 import { MessageService } from 'primeng/api';
 import { SharedService } from '../../../../Services/shared.service';
 import { RadiologyService } from '../../../../Services/HMS/radiology.service';
+import { StaffService } from '../../../../Services/HMS/staff.service';
 declare var bootstrap: any;
 
 @Component({
@@ -57,6 +58,7 @@ export class ListComponent {
     private radiologyService: RadiologyService,
     private sharedService: SharedService,
     private messageService: MessageService,
+    private staffService: StaffService,
     private fb: FormBuilder
   ) {
     this.cancellationForm = this.fb.group({
@@ -66,12 +68,14 @@ export class ListComponent {
       radiologyOrderId: ['', Validators.required],
       medicalServiceDetailId: ['', Validators.required],
       diagnosis: [''],
+      performedById: ['', Validators.required],
       recommendations: [''],
       isAbnormal: ['', Validators.required],
     });
   }
   ngOnInit() {
     this.getRadiologies();
+    this.getDoctors();
   }
 
   getRadiologies() {
@@ -79,6 +83,15 @@ export class ListComponent {
       next: (res: any) => {
         this.radiologyOrders = res.result.data;
         console.log(this.radiologyOrders);
+      },
+    });
+  }
+  getDoctors() {
+    this.staffService.getDoctors('', 1, 1000).subscribe({
+      next: (res: any) => {
+        this.doctors = res.result.data.filter(
+          (doc) => doc.departmentName === 'قسم الأشعة'
+        );
       },
     });
   }
@@ -180,6 +193,7 @@ export class ListComponent {
       'isAbnormal',
       this.addResultsForm.value.isAbnormal.toString()
     );
+    formData.append('performedById', this.addResultsForm.value.performedById);
 
     this.selectedFiles.forEach((file) => {
       formData.append('files', file, file.name);
@@ -188,7 +202,6 @@ export class ListComponent {
     this.radiologyService.addResults(orderId, formData).subscribe({
       next: () => {
         this.getRadiologies();
-        this.openOrderDetails(orderId);
 
         console.log(formData);
         this.messageService.add({

@@ -43,7 +43,7 @@ export class AppointmentService {
     appointment: any
   ): Observable<ErrorResponseModel<string>> {
     return this.http.put<ErrorResponseModel<string>>(
-      `${this.baseUrl}Appointments/${id}`,
+      `${this.baseUrl}appointments?id=${id}`,
       appointment
     );
   }

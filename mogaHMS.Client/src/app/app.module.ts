@@ -13,6 +13,7 @@ import { SharedModule } from './Shared/shared.module';
 import { NotAuthorizedComponent } from './Auth/not-authorized/not-authorized.component';
 import { ResetPasswordComponent } from './Auth/reset-password/reset-password.component';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { PrintInvoiceComponent } from './Components/HMS/appointments/print-invoice/print-invoice.component';
 
 @NgModule({
   declarations: [

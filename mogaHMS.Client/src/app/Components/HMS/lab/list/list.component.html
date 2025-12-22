@@ -429,6 +429,21 @@
             />
           </div>
 
+          <div class="mb-3">
+            <label class="form-label">اسم منفذ التحليل</label>
+            <select
+              name="doctorsLab"
+              id="doctorsLab"
+              formControlName="performedById"
+              class="form-select shadow-none"
+            >
+              <option selected disabled value="">اختر اسم المنفذ</option>
+              <option [ngValue]="doc.id" *ngFor="let doc of doctors">
+                {{ doc.fullName }}
+              </option>
+            </select>
+          </div>
+
           <div class="row">
             <div class="col-md-12 mb-3">
               <label class="form-label">التشخيص</label>

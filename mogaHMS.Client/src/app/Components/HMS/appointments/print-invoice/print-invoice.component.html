@@ -1,77 +1,116 @@
 <div class="d-none">
   <div class="report-container" id="printSection" #printSection>
-    <div *ngFor="let appointment of appointmentsSelected; let i = index" class="ticket">
-
+    <div
+      *ngFor="let appointment of appointmentsSelected; let i = index"
+      class="ticket"
+    >
       <div class="report-title">
         <div class="header-info">
           <div class="logo-area">
-            <img src="assets/vendors/imgs/logo.png" alt="logo">
+            <img src="assets/vendors/imgs/logo.png" alt="logo" />
           </div>
           <div>
             <h1>تذكرة الحجز</h1>
-            <p>اسم المستشفى : النور المحمدي</p>
+            <p>اسم المستشفى : Infinity Clinic</p>
           </div>
         </div>
         <div class="booking-number">
-          <span>رقم الحجز : {{ invoiceData?.appointmentNumber || '1' }}</span>
+          <span>رقم الحجز : {{ invoiceData?.appointmentNumber || "1" }}</span>
         </div>
       </div>
 
       <table class="patient-info">
         <tr>
-          <td>اسم المريض : <strong>{{ invoiceData?.patientName }}</strong></td>
+          <td>
+            اسم المريض : <strong>{{ invoiceData?.patientName }}</strong>
+          </td>
         </tr>
         <tr>
-          <td>رقم الهاتف : <strong>{{ invoiceData?.patientPhone }}</strong></td>
+          <td>
+            رقم الهاتف : <strong>{{ invoiceData?.patientPhone }}</strong>
+          </td>
         </tr>
         <tr>
-          <td>الخدمة الطبية : <strong>{{ appointment.medicalServiceName }}</strong></td>
+          <td>
+            الخدمة الطبية :
+            <strong>{{ appointment.medicalServiceName }}</strong>
+          </td>
         </tr>
         <tr *ngIf="appointment.doctorName">
-          <td>اسم الطبيب : <strong>{{ appointment.doctorName }}</strong></td>
+          <td>
+            اسم الطبيب : <strong>{{ appointment.doctorName }}</strong>
+          </td>
         </tr>
         <tr>
-          <td>ميعاد الحجز : <strong>{{ appointment.appointmentDate }}</strong></td>
+          <td>
+            ميعاد الحجز : <strong>{{ appointment.appointmentDate }}</strong>
+          </td>
         </tr>
         <tr>
-          <td>تكلفة الحجز : <strong>{{ appointment.price || '0' }} جنيه</strong></td>
+          <td>
+            تكلفة الحجز :
+            <strong>{{ appointment.medicalServicePrice || "0" }} جنيه</strong>
+          </td>
         </tr>
 
         <tr *ngIf="invoiceData?.insuranceCompanyId">
-          <td>شركة التأمين : <strong>{{ invoiceData?.insuranceCompany || 'لا يوجد' }}</strong></td>
+          <td>
+            شركة التأمين :
+            <strong>{{ invoiceData?.insuranceCompany || "لا يوجد" }}</strong>
+          </td>
         </tr>
         <tr *ngIf="invoiceData?.insuranceCompanyId">
-          <td>الرقم التأميني : <strong>{{ invoiceData?.insuranceNumber || 'لا يوجد' }}</strong></td>
+          <td>
+            الرقم التأميني :
+            <strong>{{ invoiceData?.insuranceNumber || "لا يوجد" }}</strong>
+          </td>
         </tr>
         <tr *ngIf="invoiceData?.insuranceCategoryId">
-          <td>الفئة : <strong>{{ invoiceData?.insuranceCategory || 'لا يوجد' }}</strong></td>
+          <td>
+            الفئة :
+            <strong>{{ invoiceData?.insuranceCategory || "لا يوجد" }}</strong>
+          </td>
         </tr>
       </table>
 
-      <hr>
+      <hr />
 
       <div class="row">
         <div class="col-lg-6">
           <div class="phone-info">
-            <small>الهاتف: <br> {{ invoiceData?.hospitalPhone || '01000201499' }}</small>
+            <small
+              >الهاتف: <br />
+              {{ invoiceData?.hospitalPhone || "01000201499" }}</small
+            >
           </div>
         </div>
 
         <div class="col-lg-6">
           <div class="email-info">
-            <small>البريد الإلكتروني: {{ invoiceData?.hospitalEmail || 'info@elnourelmohamady.com' }}</small>
+            <small
+              >البريد الإلكتروني:
+              {{
+                invoiceData?.hospitalEmail || "info@infintyclinic.com"
+              }}</small
+            >
           </div>
         </div>
 
         <div class="col-lg-6">
           <div class="user-info">
-            <small>المستخدم : <br> {{ userName }}</small>
+            <small
+              >المستخدم : <br />
+              {{ userName }}</small
+            >
           </div>
         </div>
 
         <div class="col-lg-6">
           <div class="date-info">
-            <small>تاريخ الطباعة : <br> {{ currentDate | date:'yyyy-MM-dd HH:mm:ss' }}</small>
+            <small
+              >تاريخ الطباعة : <br />
+              {{ currentDate | date : "yyyy-MM-dd HH:mm:ss" }}</small
+            >
           </div>
         </div>
       </div>
@@ -81,7 +120,6 @@
       <div class="receipt-footer text-center">
         <p>شكرًا لاختياركم خدماتنا</p>
       </div>
-
     </div>
   </div>
 </div>

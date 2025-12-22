@@ -15,7 +15,7 @@ namespace mogaHMS.Domain.Contracts.Radiology
         public bool? IsAbnormal { get; set; }
         public string? Diagnosis { get; set; }
         public string? Recommendations { get; set; }
-
+        public int? PerformedById { get; set; }
         public List<IFormFile> Files { get; set; } = new();
     }
 

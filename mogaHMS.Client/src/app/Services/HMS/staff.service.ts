@@ -126,6 +126,11 @@ export class StaffService {
       `${this.baseUrl}doctors/counts`
     );
   }
+  getFinancialSummaryForDoctor(doctorId: number, from: any, to: any) {
+    return this.http.get<any>(
+      `${this.baseUrl}doctors/${doctorId}/financial-summary?from=${from}&to=${to}`
+    );
+  }
   // ===========================================================================
   getJobTypes(
     searchText: string,

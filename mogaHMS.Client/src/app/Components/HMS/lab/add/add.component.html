@@ -115,52 +115,6 @@
 
       <h4>🏥بيانات الحجز</h4>
       <div class="row mb-3">
-        <!-- <div class="col-lg-4">
-          <label for="appointmentType" class="form-label"
-            >نوع الحجز<span class="text-danger">*</span></label
-          >
-          <select
-            id="appointmentType"
-            class="form-select shadow-none"
-            formControlName="appointmentType"
-          >
-            <option value="General">كشف</option>
-            <option value="Consultation">استشارة</option>
-          </select>
-          <div
-            *ngIf="
-              reservationForm.get('appointmentType')?.invalid &&
-              reservationForm.get('appointmentType')?.touched
-            "
-            class="text-danger"
-          >
-            نوع الحجز مطلوب
-          </div>
-        </div>
-
-        <div class="col-lg-4">
-          <label for="doctorId" class="form-label"
-            >الدكتور<span class="text-danger">*</span>
-          </label>
-          <select class="form-select shadow-none" formControlName="doctorId">
-            <option *ngFor="let doctor of doctors" [ngValue]="doctor.id">
-              {{ doctor.fullName }}
-            </option>
-          </select>
-          <div
-            *ngIf="
-              reservationForm.get('doctorId')?.invalid &&
-              reservationForm.get('doctorId')?.touched
-            "
-            class="text-danger"
-          >
-            <ng-container
-              *ngIf="reservationForm.get('doctorId')?.errors?.['required']"
-              >الدكتور مطلوب</ng-container
-            >
-          </div>
-        </div> -->
-
         <div class="col-lg-12">
           <label for="medicalServiceIds" class="form-label"
             >الخدمة الطبية<span class="text-danger">*</span>
@@ -187,6 +141,20 @@
               *ngIf="reservationForm.get('medicalServiceIds')?.errors?.['required']"
               >الخدمة الطبية مطلوبة</ng-container
             >
+          </div>
+        </div>
+        <div class="col-lg-12 mt-2" *ngIf="showServicePrice">
+          <div
+            class="alert alert-info d-flex justify-content-between align-items-center"
+          >
+            <span>
+              💉 الخدمة المختارة:
+              <strong>{{ selectedServiceName }}</strong>
+            </span>
+            <span class="fw-bold text-primary">
+              السعر:
+              {{ selectedServicePrice | number }} جنيه
+            </span>
           </div>
         </div>
       </div>
@@ -330,3 +298,9 @@
     </form>
   </div>
 </main>
+
+<app-print-invoice
+  #printInvoice
+  [invoiceData]="invoiceData"
+  [appointmentsSelected]="appointmentsSelected"
+></app-print-invoice>

@@ -9,7 +9,6 @@ import { AppointmentListComponent } from './appointment-list/appointment-list.co
 import { AppointmentDetailComponent } from './appointment-detail/appointment-detail.component';
 import { AppointmentFormComponent } from './appointment-form/appointment-form.component';
 import { AppointmetSettingsComponent } from './appointmet-settings/appointmet-settings.component';
-import { PrintInvoiceComponent } from './print-invoice/print-invoice.component';
 import { AppointmentEditComponent } from './appointment-edit/appointment-edit.component';
 import { SharedModule } from '../../../Shared/shared.module';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
@@ -20,7 +19,6 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
     AppointmentDetailComponent,
     AppointmentFormComponent,
     AppointmetSettingsComponent,
-    PrintInvoiceComponent,
     AppointmentEditComponent,
     // Time12PipePipe
   ],
@@ -33,6 +31,6 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
     ToastModule,
     SharedModule,
     NgbModule,
-],
+  ],
 })
-export class AppointmentsModule { }
+export class AppointmentsModule {}

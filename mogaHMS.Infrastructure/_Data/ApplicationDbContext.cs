@@ -26,10 +26,14 @@ public class ApplicationDbContext
     public DbSet<Bed> Beds => Set<Bed>();
     public DbSet<Shift> Shifts => Set<Shift>();
     public DbSet<ShiftMedicalService> ShiftMedicalServices => Set<ShiftMedicalService>();
-
     public DbSet<CostCenterTree> CostCenterTree => Set<CostCenterTree>();
     public DbSet<Department> Departments => Set<Department>();
     public DbSet<Doctor> Doctors => Set<Doctor>();
+    public DbSet<DoctorSchedule> DoctorSchedules => Set<DoctorSchedule>();
+    public DbSet<DoctorMonthlyStatement> DoctorMonthlyStatements => Set<DoctorMonthlyStatement>();
+    public DbSet<DoctorRating> DoctorRatings => Set<DoctorRating>();
+    public DbSet<DoctorFinancialSetting> DoctorFinancialSettings => Set<DoctorFinancialSetting>();
+    public DbSet<DoctorFinancialTransaction> DoctorFinancialTransactions => Set<DoctorFinancialTransaction>();
     public DbSet<DoctorMedicalService> DoctorMedicalService => Set<DoctorMedicalService>();
     public DbSet<EmergencyVisit> EmergencyVisits => Set<EmergencyVisit>();
     public DbSet<Encounter> Encounters => Set<Encounter>();

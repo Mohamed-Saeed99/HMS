@@ -27,4 +27,23 @@ namespace mogaHMS.Domain.Contracts.Appointments
         public string? ChiefComplaint { get; set; }
         public string? Notes { get; set; }
     }
+    public class UpdateAppointmentRequest
+    {
+
+        public string PatientName { get; set; } = null!;
+        public string PatientPhone { get; set; } = null!;
+        public Gender Gender { get; set; }
+
+        public int? InsuranceCompanyId { get; set; }
+        public int? InsuranceCategoryId { get; set; }
+        public string? InsuranceNumber { get; set; }
+
+        public DateTime AppointmentDate { get; set; }
+        public int DoctorId { get; set; }
+        public AppointmentType AppointmentType { get; set; }
+        public PaymentMethodType PaymentMethod { get; set; }
+
+        public List<int> MedicalServiceIds { get; set; } = new();
+    }
+
 }

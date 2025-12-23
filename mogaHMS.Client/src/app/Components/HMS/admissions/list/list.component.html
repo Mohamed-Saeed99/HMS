@@ -383,7 +383,7 @@
             تعيين
           </button>
         </div>
-        <div class="col-lg-4">
+        <div class="col-lg-4" (click)="resetForms(assignDoctorForm)">
           <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
         </div>
       </div>
@@ -436,15 +436,8 @@
         <div class="col-lg-4" (click)="addService()">
           <button class="btn-blue col-12">اضافة</button>
         </div>
-        <div class="col-lg-4">
-          <button
-            class="btn-red col-12"
-            data-bs-dismiss="modal"
-            data-bs-toggle="modal"
-            data-bs-target="#inpatientDetailsModal"
-          >
-            خروج
-          </button>
+        <div class="col-lg-4" (click)="resetForms(addServiceToAddmisssionForm)">
+          <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
         </div>
       </div>
     </div>
@@ -496,7 +489,7 @@
         <div class="col-lg-5" (click)="addStatus()">
           <button class="btn-blue col-12">اضافة</button>
         </div>
-        <div class="col-lg-5">
+        <div class="col-lg-5" (click)="resetForms(updateStatusForm)">
           <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
         </div>
       </div>
@@ -537,7 +530,7 @@
         <div class="col-lg-5" (click)="addDischarge()">
           <button class="btn-blue col-12">اضافة</button>
         </div>
-        <div class="col-lg-5">
+        <div class="col-lg-5" (click)="resetForms(dischargeForm)">
           <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
         </div>
       </div>

@@ -4,6 +4,7 @@ import { AppointmentService } from '../../../../Services/HMS/appointment.service
 import { LabService } from '../../../../Services/HMS/lab.service';
 import { PatientService } from '../../../../Services/HMS/patient.service';
 import { MessageService } from 'primeng/api';
+import { PrintInvoiceComponent } from '../../appointments/print-invoice/print-invoice.component';
 
 @Component({
   selector: 'app-add',
@@ -14,9 +15,11 @@ export class AddComponent implements OnInit {
   userName = sessionStorage.getItem('fullName');
   currentDate = new Date();
   @ViewChild('printSection', { static: false }) printSectionRef: ElementRef;
-  @ViewChild('printInvoiceComponent') printInvoiceComponent: any;
+  @ViewChild(PrintInvoiceComponent)
+  printInvoice!: PrintInvoiceComponent;
 
   invoiceData: any;
+  appointmentsSelected!: any;
   showInvoice = false;
   //
   doctors: any[] = [];
@@ -33,20 +36,12 @@ export class AddComponent implements OnInit {
   departments!: any;
   patients!: any;
   //
-  showReceipt: boolean = false;
-  submittedData: any = {};
-  printInvoiceData: any = {};
-  //
   insuranceCategories!: any;
   appointmentType = '';
   //
   selectedServicePrice!: number | null;
+  selectedServiceName: string;
   showServicePrice: boolean = false;
-  filteredDoctorsByService: any[] = [];
-  //
-  showAdditionalInfo: boolean = false;
-  totalPrice = 0;
-  //
   constructor(
     private fb: FormBuilder,
     private appointmentService: AppointmentService,
@@ -149,7 +144,16 @@ export class AddComponent implements OnInit {
           summary: 'تم بنجاح',
           detail: 'تم تسجيل الحجز بنجاح',
         });
+        this.invoiceData = res.result;
+        this.appointmentsSelected = [res.result];
 
+        setTimeout(() => {
+          if (this.printInvoice) {
+            this.printInvoice.downloadPDF();
+          } else {
+            console.error('printInvoice undefined');
+          }
+        }, 0);
         this.reservationForm.reset({
           paymentMethod: 'Cash',
         });
@@ -163,10 +167,24 @@ export class AddComponent implements OnInit {
       },
     });
   }
+
   onServiceChange(event: any) {
-    const value = Number(event.target.value);
+    const serviceId = +event.target.value;
+
+    if (!serviceId) {
+      this.selectedServicePrice = null;
+      this.selectedServiceName = null;
+      return;
+    }
+
+    const selectedService = this.services.find((s: any) => s.id === serviceId);
+
+    this.selectedServicePrice = selectedService?.price ?? null;
+    this.selectedServiceName = selectedService?.name ?? null;
+    this.showServicePrice = true;
+
     this.reservationForm.patchValue({
-      medicalServiceIds: value ? [value] : [],
+      medicalServiceIds: [serviceId],
     });
   }
   patientData!: any;

@@ -36,8 +36,6 @@ export class EmergencyReceptionComponent {
     filterList: [],
   };
   emergencyStatuses = [
-    { value: 1, text: 'في الانتظار' },
-    { value: 2, text: 'تحت التقييم (Triage)' },
     { value: 3, text: 'قيد الفحص الطبي' },
     { value: 4, text: 'تحت العلاج' },
     { value: 5, text: 'جاهز للخروج' },

@@ -49,7 +49,6 @@ namespace mogaHMS.Services.Services.InventoryModule
                     Type = request.Type,
                     TargetId = targetId,
 
-                    //JobDepartmentId = request.JobDepartmentId,
                     Items = request.Items.Select(item => new DisbursementRequestItem
                     {
                         ItemId = item.ItemId,
@@ -109,52 +108,52 @@ namespace mogaHMS.Services.Services.InventoryModule
             email.Body = new TextPart(MimeKit.Text.TextFormat.Html)
             {
                 Text = $@"
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset='utf-8'>
-<style>
-    body {{
-        font-family: Arial, sans-serif;
-        background-color: #f4f6f9;
-        padding: 20px;
-        margin: 0;
-        direction: rtl;
-        text-align: right;
-    }}
-    /* باقي التنسيقات زي السابق */
-</style>
-</head>
-<body>
-<div class='container'>
-    <h3 style='color:#2c3e50; margin-top:0;'>🛒 طلب صرف — {request.Number}</h3>
-    <div class='info'>
-        <p><b>📅 التاريخ:</b> {request.Date:dd MMM yyyy}</p>
-        <p><b>🎯 معرف الهدف:</b> {request.TargetId}</p>
-        <p><b>📝 ملاحظات:</b> {request.Notes}</p>
-    </div>
-    <h4 style='color:#34495e;'>📦 الأصناف المطلوبة</h4>
-    <ul class='items'>
-        {string.Join("", request.Items.Select(i => $@"
-            <li>
-                <span>معرف الصنف:</span> {i.ItemId}<br/>
-                <span>الكمية:</span> {i.Quantity}<br/>
-                <span>معرف الطلب:</span> {i.DisbursementRequestId}
-            </li>
-        "))} 
-    </ul>
-<div class='btns'>
-    <a href='{approveUrl}' style='display:inline-block; padding:10px 20px; background-color:#28a745; color:white; text-decoration:none; border-radius:5px;'>✔ موافقة</a>
-    <a href='{rejectUrl}' style='display:inline-block; padding:10px 20px; background-color:#dc3545; color:white; text-decoration:none; border-radius:5px;'>✖ رفض</a>
-</div>
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                    <meta charset='utf-8'>
+                    <style>
+                        body {{
+                            font-family: Arial, sans-serif;
+                            background-color: #f4f6f9;
+                            padding: 20px;
+                            margin: 0;
+                            direction: rtl;
+                            text-align: right;
+                        }}
+                        /* باقي التنسيقات زي السابق */
+                    </style>
+                    </head>
+                    <body>
+                    <div class='container'>
+                        <h3 style='color:#2c3e50; margin-top:0;'>🛒 طلب صرف — {request.Number}</h3>
+                        <div class='info'>
+                            <p><b>📅 التاريخ:</b> {request.Date:dd MMM yyyy}</p>
+                            <p><b>🎯 معرف الهدف:</b> {request.TargetId}</p>
+                            <p><b>📝 ملاحظات:</b> {request.Notes}</p>
+                        </div>
+                        <h4 style='color:#34495e;'>📦 الأصناف المطلوبة</h4>
+                        <ul class='items'>
+                            {string.Join("", request.Items.Select(i => $@"
+                                <li>
+                                    <span>معرف الصنف:</span> {i.ItemId}<br/>
+                                    <span>الكمية:</span> {i.Quantity}<br/>
+                                    <span>معرف الطلب:</span> {i.DisbursementRequestId}
+                                </li>
+                            "))} 
+                        </ul>
+                    <div class='btns'>
+                        <a href='{approveUrl}' style='display:inline-block; padding:10px 20px; background-color:#28a745; color:white; text-decoration:none; border-radius:5px;'>✔ موافقة</a>
+                        <a href='{rejectUrl}' style='display:inline-block; padding:10px 20px; background-color:#dc3545; color:white; text-decoration:none; border-radius:5px;'>✖ رفض</a>
+                    </div>
 
-    <div class='footer'>
-        <p>تم الإرسال عبر نظام الصرف باستخدام MailKit &amp; MimeKit</p>
-        <p>&copy; 2025 جميع الحقوق محفوظة</p>
-    </div>
-</div>
-</body>
-</html>",
+                        <div class='footer'>
+                            <p>تم الإرسال عبر نظام الصرف باستخدام MailKit &amp; MimeKit</p>
+                            <p>&copy; 2025 جميع الحقوق محفوظة</p>
+                        </div>
+                    </div>
+                    </body>
+                    </html>",
                 ContentTransferEncoding = ContentEncoding.Base64
             };
 
@@ -585,9 +584,7 @@ namespace mogaHMS.Services.Services.InventoryModule
             return $"DR-{year}-{(count + 1):D5}";
         }
 
-        // -----------
         // HELPERS
-        // -----------
 
         private async Task<(int? TargetId, string TargetName)> ResolveTargetAsync(DisbursementRequestType type, int? targetId, CancellationToken cancellationToken)
         {
@@ -598,6 +595,15 @@ namespace mogaHMS.Services.Services.InventoryModule
                     var store = await _unitOfWork.Repository<Store>().GetByIdAsync(targetId ?? 0, cancellationToken);
                     return store is not null ? (store.Id, store.Name) : (null, string.Empty);
 
+                case DisbursementRequestType.DoctorTransfer:
+                    var doctor = await _unitOfWork.Repository<Doctor>()
+                        .GetByIdAsync(targetId ?? 0, cancellationToken);
+                    return doctor is not null ? (doctor.Id, doctor.FullName) : (null, string.Empty);
+
+                case DisbursementRequestType.DepartmentTransfer:
+                    var department = await _unitOfWork.Repository<Department>()
+                        .GetByIdAsync(targetId ?? 0, cancellationToken);
+                    return department is not null ? (department.Id, department.Name) : (null, string.Empty);
                 default:
                     return (null, "N/A");
             }

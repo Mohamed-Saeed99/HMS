@@ -49,6 +49,7 @@
           <tr>
             <th>رقم الغرفة</th>
             <th>إسم الغرفة</th>
+            <th>إسم الطابق</th>
             <th>الإجراءات</th>
           </tr>
         </thead>
@@ -67,15 +68,8 @@
             style="cursor: pointer"
           >
             <td class="text-secondary">{{ room.id }}</td>
-            <td>
-              <!-- <div class="d-flex align-items-center gap-2 justify-content-start">
-                                <div class="avatar-circle">
-                                    {{ (room.name?.split(' ')[1]?.charAt(0) || room.name?.charAt(0)) }}
-                                </div>
-                                <span class="fw-bold">{{ room.name }}</span>
-                            </div> -->
-              غرفة رقم {{ room?.number }}
-            </td>
+            <td>غرفة رقم {{ room?.number }}</td>
+            <td>{{ room?.wardName }}</td>
             <td>
               <button
                 type="button"

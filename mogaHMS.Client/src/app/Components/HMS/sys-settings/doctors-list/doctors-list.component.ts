@@ -6,7 +6,7 @@ import {
   query,
 } from '@angular/animations';
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { StaffService } from '../../../../Services/HMS/staff.service';
 import {
@@ -49,14 +49,18 @@ export class DoctorsListComponent implements OnInit {
   //
   doctors: any[] = [];
   filterForm!: FormGroup;
+  summaryForm!: FormGroup;
   //
   pageSize = 1;
   currentPage = 1;
   total = 0;
   fixed = Math.ceil(this.total / this.pageSize);
+  summary: any = null;
+  loading = false;
+
   //
   selectedDoctor!: any;
-  isFilter = false;
+  isFilter = true;
   constructor(
     private fb: FormBuilder,
     private doctorService: StaffService,
@@ -68,10 +72,14 @@ export class DoctorsListComponent implements OnInit {
       Search: [null],
       Status: [''],
     });
+    this.summaryForm = this.fb.group({
+      fromDate: [null, Validators.required],
+      toDate: [null, Validators.required],
+    });
   }
   ngOnInit(): void {
     this.getDoctors();
-    this.getCounts();
+    // this.getCounts();
   }
   getDoctors() {
     this.doctorService
@@ -283,5 +291,28 @@ export class DoctorsListComponent implements OnInit {
         });
       }
     });
+  }
+  loadSummary() {
+    if (this.summaryForm.invalid) return;
+
+    this.loading = true;
+    this.summary = null;
+
+    const from = this.summaryForm.value.fromDate;
+    const to = this.summaryForm.value.toDate;
+
+    this.doctorService
+      .getFinancialSummaryForDoctor(this.selectedDoctor.id, from, to)
+      .subscribe({
+        next: (res) => {
+          if (res.isSuccess) {
+            this.summary = res.result;
+          }
+          this.loading = false;
+        },
+        error: () => {
+          this.loading = false;
+        },
+      });
   }
 }

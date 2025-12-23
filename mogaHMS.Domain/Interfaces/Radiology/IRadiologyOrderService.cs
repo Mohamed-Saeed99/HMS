@@ -14,7 +14,7 @@ namespace mogaHMS.Domain.Interfaces.Radiology
 
         Task<ApiResponse<string>> AnalyseOrderAsync(int id, CancellationToken cancellationToken);
 
-        Task<ApiResponse<string>> AddOrUpdateResultAsync(AddRadiologyResultRequest? request, int performedById, CancellationToken cancellationToken);
+        Task<ApiResponse<string>> AddOrUpdateResultAsync(AddRadiologyResultRequest? request, CancellationToken cancellationToken);
 
         Task<ApiResponse<string>> CancelAsync( int id,string? reason, CancellationToken cancellationToken);
 

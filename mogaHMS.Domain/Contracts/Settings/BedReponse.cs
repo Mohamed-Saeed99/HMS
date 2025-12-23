@@ -13,6 +13,8 @@ namespace mogaHMS.Domain.Contracts.Settings
         public int Number { get; set; }
         public BedStatus Status { get; set; }
         public int RoomId { get; set; }
+        public int RoomNumber { get; set; }
+
     }
 
 }

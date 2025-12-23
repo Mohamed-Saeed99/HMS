@@ -21,6 +21,8 @@ namespace mogaHMS.Domain.Contracts.Appointments
         public int Id { get; set; }
         public int? MedicalServiceId { get; set; }
         public string? MedicalServiceName { get; set; }
+        public int? DoctorId { get; set; }
+        public string? DoctorName { get; set; }
         public int Count { get; set; }
         public decimal? Price { get; set; }
         public decimal? TotalPrice { get; set; }

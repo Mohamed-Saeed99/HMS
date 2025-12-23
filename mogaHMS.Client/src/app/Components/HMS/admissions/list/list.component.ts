@@ -466,4 +466,7 @@ export class ListComponent {
     const ward = this.wards?.find((w) => w.id === wardId);
     return ward?.name ?? '—';
   }
+  resetForms(form: any) {
+    form.reset();
+  }
 }

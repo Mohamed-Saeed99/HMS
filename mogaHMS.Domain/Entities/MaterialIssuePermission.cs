@@ -16,7 +16,6 @@ namespace mogaHMS.Domain.Entities
 
 
         public int StoreId { get; set; }
-        // public int? JobDepartmentId { get; set; }
         public int? DisbursementRequestId { get; set; }
         public int? DailyRestrictionId { get; set; }
 
@@ -24,10 +23,7 @@ namespace mogaHMS.Domain.Entities
         public DisbursementRequest? DisbursementRequest { get; set; } = default!;
         public Store Store { get; set; } = default!;
         public DailyRestriction DailyRestriction { get; set; } = default!;
-        //public JobDepartment? JobDepartment { get; set; } = default!;
         public ICollection<MaterialIssueItem> Items { get; set; } = new List<MaterialIssueItem>();
-
-        // new 
         public MaterialIssueType Type { get; set; }
         public int? TargetId { get; set; }
         public bool IsAutoIssue { get; set; } = false;

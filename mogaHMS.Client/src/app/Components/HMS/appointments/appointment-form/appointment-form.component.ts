@@ -19,6 +19,7 @@ import { Router } from '@angular/router';
 declare var bootstrap: any;
 import html2pdf from 'html2pdf.js';
 import { PatientService } from '../../../../Services/HMS/patient.service';
+import { PrintInvoiceComponent } from '../print-invoice/print-invoice.component';
 
 @Component({
   selector: 'app-appointment-form',
@@ -38,9 +39,11 @@ export class AppointmentFormComponent implements OnInit {
   userName = sessionStorage.getItem('fullName');
   currentDate = new Date();
   @ViewChild('printSection', { static: false }) printSectionRef: ElementRef;
-  @ViewChild('printInvoiceComponent') printInvoiceComponent: any;
+  @ViewChild(PrintInvoiceComponent)
+  printInvoice!: PrintInvoiceComponent;
 
   invoiceData: any;
+  appointmentsSelected!: any;
   showInvoice = false;
   //
   doctors: any[] = [];
@@ -58,19 +61,13 @@ export class AppointmentFormComponent implements OnInit {
   //
   showReceipt: boolean = false;
   submittedData: any = {};
-  printInvoiceData: any = {};
   //
   insuranceCategories!: any;
   appointmentType = '';
   //
+  selectedServiceName: string | null = null;
   selectedServicePrice!: number | null;
-  showServicePrice: boolean = false;
-  filteredDoctorsByService: any[] = [];
-  //
-  showAdditionalInfo: boolean = false;
-  totalPrice = 0;
-  //
-
+  showPrice: boolean = false;
   constructor(
     private fb: FormBuilder,
     private appointmentService: AppointmentService,
@@ -94,7 +91,7 @@ export class AppointmentFormComponent implements OnInit {
       insuranceCompanyId: [null],
       insuranceCategoryId: [null],
       insuranceNumber: [''],
-      dateOfAppointment: [''],
+      appointmentDate: [''],
       paymentMethod: ['Cash', Validators.required],
 
       chiefComplaint: [''],
@@ -111,6 +108,9 @@ export class AppointmentFormComponent implements OnInit {
     this.getStaff();
     this.getServices();
     this.getInsuranceCompanies();
+  }
+  ngAfterViewInit() {
+    console.log('PrintInvoiceComponent:', this.printInvoice);
   }
 
   loadPatients() {
@@ -160,11 +160,6 @@ export class AppointmentFormComponent implements OnInit {
       error: (err) => {},
     });
   }
-  // -----------------------------------------------------------------------------------------
-  // TODO
-  filterServicesByDay() {}
-
-  filterDoctorsByDay() {}
 
   getArabicDayOfWeek(date: Date): string {
     const days = [
@@ -199,7 +194,7 @@ export class AppointmentFormComponent implements OnInit {
       appointmentType: formValue.appointmentType,
       doctorId: formValue.doctorId,
       paymentMethod: formValue.paymentMethod,
-
+      appointmentDate: formValue.appointmentDate,
       medicalServiceIds: formValue.medicalServiceIds,
 
       insuranceCompanyId: formValue.insuranceCompanyId,
@@ -211,7 +206,7 @@ export class AppointmentFormComponent implements OnInit {
     };
 
     this.appointmentService.createAppointment(request).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         if (!res.isSuccess) {
           this.messageService.add({
             severity: 'error',
@@ -226,9 +221,20 @@ export class AppointmentFormComponent implements OnInit {
           summary: 'تم بنجاح',
           detail: 'تم تسجيل الحجز بنجاح',
         });
+        this.invoiceData = res.result;
+        this.appointmentsSelected = [res.result];
+
+        setTimeout(() => {
+          if (this.printInvoice) {
+            this.printInvoice.downloadPDF();
+          } else {
+            console.error('printInvoice undefined');
+          }
+        }, 0);
 
         this.reservationForm.reset({
           paymentMethod: 'Cash',
+          appointmentType: 'General',
         });
       },
       error: () => {
@@ -239,48 +245,6 @@ export class AppointmentFormComponent implements OnInit {
         });
       },
     });
-  }
-
-  // To-Do
-  createInvoiceObj(apiData: any): any[] {
-    if (!apiData) return [];
-
-    const invoices = apiData.medicalServices.map((service: any) => {
-      return {
-        appointmentNumber: apiData.appointmentNumber || '--',
-        patientName: apiData.patientName || '',
-        patientPhone: apiData.patientPhone || '',
-        medicalServiceName: service.name,
-        doctorName: apiData.doctorName || '',
-        selectedServicePrice: service.price || 0,
-        appointmentDate: apiData.appointmentDate
-          ? this.sharedService.getArabicDayAndTimeRange(apiData.appointmentDate)
-          : '',
-        insuranceCompany: apiData.insuranceCompany || '',
-        insuranceNumber: apiData.insuranceNumber || '',
-        insuranceCategory: apiData.insuranceCategory || '',
-        hospitalPhone: '01000201499',
-        hospitalEmail: 'info@elnourelmohamady.com',
-      };
-    });
-
-    return invoices;
-  }
-
-  generatePdf() {
-    const element = document.getElementById('printSection');
-    if (!element) {
-      return;
-    }
-
-    const opt = {
-      margin: 0,
-      filename: `invoice.pdf`,
-      image: { type: 'jpeg' as const, quality: 0.98 },
-      html2canvas: { scale: 2 },
-      jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' as const },
-    };
-    html2pdf().set(opt).from(element).save();
   }
   patientData!: any;
   searchPatientByPhone() {
@@ -318,18 +282,7 @@ export class AppointmentFormComponent implements OnInit {
           }
         },
       });
-  } //
-  onDoctorSelected() {
-    const doctorId = this.reservationForm.get('doctorId')?.value;
   }
-
-  // onServiceChange(event: any) {
-  //   const value = Number(event.target.value);
-  //   this.reservationForm.patchValue({
-  //     medicalServiceIds: value ? [value] : [],
-  //   });
-  // }
-
   // Helpers
 
   getWeekDay(date: string): string {
@@ -346,7 +299,7 @@ export class AppointmentFormComponent implements OnInit {
   }
 
   onDateChange() {
-    const date = this.reservationForm.get('dateOfAppointment')?.value;
+    const date = this.reservationForm.get('appointmentDate')?.value;
     if (!date) return;
 
     const weekDay = this.getWeekDay(date);
@@ -366,14 +319,25 @@ export class AppointmentFormComponent implements OnInit {
 
   onServiceChange(event: any) {
     const serviceId = +event.target.value;
-    const date = this.reservationForm.get('dateOfAppointment')?.value;
+    const date = this.reservationForm.get('appointmentDate')?.value;
 
-    if (!serviceId || !date) return;
+    if (!serviceId || !date) {
+      this.selectedServicePrice = null;
+      this.selectedServiceName = null;
+      return;
+    }
 
+    const selectedService = this.filteredServices.find(
+      (s: any) => s.id === serviceId
+    );
+
+    this.selectedServicePrice = selectedService?.price ?? null;
+    this.selectedServiceName = selectedService?.name ?? null;
+    this.showPrice = true;
     const weekDay = this.getWeekDay(date);
 
     this.reservationForm.patchValue({
-      medicalServiceIds: [serviceId],
+      medicalServiceIds: serviceId,
       doctorId: null,
     });
 
@@ -381,11 +345,6 @@ export class AppointmentFormComponent implements OnInit {
       (doctor) =>
         doctor.doctorMedicalServices?.some((ms: any) => ms.id === serviceId) &&
         doctor.doctorSchedules?.some((s: any) => s.weekDay === weekDay)
-    );
-
-    console.log(
-      'medicalServiceIds:',
-      this.reservationForm.value.medicalServiceIds
     );
   }
 

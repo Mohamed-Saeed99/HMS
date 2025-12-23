@@ -74,7 +74,10 @@ export class DoctorsSettingsEditComponent implements OnInit {
       Status: ['', [Validators.required]],
       StartDate: ['', [Validators.required]],
       Notes: [''],
-      Price: ['', [Validators.required]],
+      Percentage: [
+        50,
+        [Validators.required, Validators.min(0), Validators.max(100)],
+      ],
       DoctorSchedules: this.fb.array([]),
     });
   }
@@ -82,7 +85,7 @@ export class DoctorsSettingsEditComponent implements OnInit {
   ngOnInit(): void {
     this.getDeps();
     this.addSchedule();
-    if (this.doctorId) this.getDoctorById(this.doctorId);
+    // if (this.doctorId) this.getDoctorById(this.doctorId);
   }
 
   minDateValidator(minDate: Date): ValidatorFn {
@@ -143,55 +146,55 @@ export class DoctorsSettingsEditComponent implements OnInit {
     });
   }
 
-  getDoctorById(id: number) {
-    this.staffService.getDoctorById(id).subscribe((res) => {
-      let doctor = res.result;
-      console.log(doctor);
-      this.doctorForm.patchValue({
-        FullName: doctor.fullName,
-        NationalId: doctor.nationalId,
-        Gender: doctor.gender,
-        DateOfBirth: doctor.dateOfBirth,
-        MaritalStatus: doctor.maritalStatus,
-        Phone: doctor.phone,
-        Email: doctor.email,
-        Address: doctor.address,
-        DepartmentId: doctor.departmentId,
-        Degree: doctor.degree,
-        Status: doctor.status === 'Suspended' ? 'Inactive' : 'Active',
-        StartDate: doctor.startDate,
-        Notes: doctor.notes,
-        Price: doctor.price,
-      });
-      this.patchDoctorSchedules(doctor.doctorSchedules);
-    });
-  }
+  // getDoctorById(id: number) {
+  //   this.staffService.getDoctorById(id).subscribe((res) => {
+  //     let doctor = res.result;
+  //     console.log(doctor);
+  //     this.doctorForm.patchValue({
+  //       FullName: doctor.fullName,
+  //       NationalId: doctor.nationalId,
+  //       Gender: doctor.gender,
+  //       DateOfBirth: doctor.dateOfBirth,
+  //       MaritalStatus: doctor.maritalStatus,
+  //       Phone: doctor.phone,
+  //       Email: doctor.email,
+  //       Address: doctor.address,
+  //       DepartmentId: doctor.departmentId,
+  //       Degree: doctor.degree,
+  //       Status: doctor.status === 'Suspended' ? 'Inactive' : 'Active',
+  //       StartDate: doctor.startDate,
+  //       Notes: doctor.notes,
+  //       Percentage: doctor.percentage,
+  //     });
+  //     this.patchDoctorSchedules(doctor.doctorSchedules);
+  //   });
+  // }
 
-  patchDoctorSchedules(schedules: any[]) {
-    const formArray = this.schedules;
-    formArray.clear();
+  // patchDoctorSchedules(schedules: any[]) {
+  //   const formArray = this.schedules;
+  //   formArray.clear();
 
-    if (schedules && schedules.length > 0) {
-      schedules.forEach((schedule) => {
-        formArray.push(
-          this.fb.group({
-            weekDay: [schedule.weekDay || '', Validators.required],
-            startTime: [
-              this.formatTime(schedule.startTime) || '',
-              Validators.required,
-            ],
-            endTime: [
-              this.formatTime(schedule.endTime) || '',
-              Validators.required,
-            ],
-            capacity: [schedule.capacity || '', Validators.required],
-          })
-        );
-      });
-    } else {
-      this.addSchedule();
-    }
-  }
+  //   if (schedules && schedules.length > 0) {
+  //     schedules.forEach((schedule) => {
+  //       formArray.push(
+  //         this.fb.group({
+  //           weekDay: [schedule.weekDay || '', Validators.required],
+  //           startTime: [
+  //             this.formatTime(schedule.startTime) || '',
+  //             Validators.required,
+  //           ],
+  //           endTime: [
+  //             this.formatTime(schedule.endTime) || '',
+  //             Validators.required,
+  //           ],
+  //           capacity: [schedule.capacity || '', Validators.required],
+  //         })
+  //       );
+  //     });
+  //   } else {
+  //     this.addSchedule();
+  //   }
+  // }
 
   formatTime(timeString: string): string {
     if (!timeString) return '';
@@ -220,7 +223,7 @@ export class DoctorsSettingsEditComponent implements OnInit {
             detail: 'تمت إضافة الطبيب بنجاح',
           });
           setTimeout(() => {
-            this.router.navigate(['/hms/settings/doctors-list']);
+            this.router.navigate(['/hms/system-settings/doctors']);
           }, 1000);
         },
         error: (err) => {
@@ -235,16 +238,20 @@ export class DoctorsSettingsEditComponent implements OnInit {
     } else {
       this.staffService.putDoctor(formData, this.doctorId).subscribe({
         next: (res: any) => {
-          console.log(res);
-          console.log('Sent Data:', formData);
-          this.messageService.add({
-            severity: 'success',
-            summary: 'عملية ناجحة',
-            detail: 'تم تحديث بيانات الطبيب بنجاح',
-          });
-          setTimeout(() => {
-            this.router.navigate(['/hms/settings/doctors-list']);
-          }, 1000);
+          if (res.isSuccess == false) {
+            console.log(res);
+            console.log('Sent Data:', formData);
+            this.messageService.add({
+              severity: 'success',
+              summary: 'عملية ناجحة',
+              detail: 'تم تحديث بيانات الطبيب بنجاح',
+            });
+            setTimeout(() => {
+              this.router.navigate(['/hms/system-settings/doctors']);
+            }, 1000);
+          } else {
+            console.log(res);
+          }
         },
         error: (err) => {
           console.error('Error:', err);

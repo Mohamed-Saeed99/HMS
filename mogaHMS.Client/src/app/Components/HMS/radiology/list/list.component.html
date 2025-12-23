@@ -80,7 +80,7 @@
                 <th>رقم الحالة</th>
                 <th>اسم المريض</th>
                 <th>وقت الوصول</th>
-                <th>نوع التحليل</th>
+                <th>نوع الأشعة</th>
                 <th>الحالة</th>
               </tr>
             </thead>
@@ -351,16 +351,16 @@
             class="btn btn-warning col-12"
             (click)="analyseAppointment(orderDetails.id)"
           >
-            بدأ التحليل
+            بدأ الأشعة
           </button>
         </div>
 
-        <!-- <div class="col-2" *ngIf="orderDetails?.status === 'جاري التحليل'">
+        <!-- <div class="col-2" *ngIf="orderDetails?.status === 'جاري الأشعة'">
           <button
             class="btn btn-warning col-12"
             (click)="analyseAppointment(orderDetails.id)"
           >
-            انهاء التحليل
+            انهاء الأشعة
           </button>
         </div> -->
 
@@ -440,6 +440,21 @@
               [value]="selectedService?.serviceName"
               disabled
             />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">اسم منفذ الأشعة</label>
+            <select
+              name="doctorsLab"
+              id="doctorsLab"
+              formControlName="performedById"
+              class="form-select shadow-none"
+            >
+              <option selected disabled value="">اختر اسم المنفذ</option>
+              <option [ngValue]="doc.id" *ngFor="let doc of doctors">
+                {{ doc.fullName }}
+              </option>
+            </select>
           </div>
 
           <div class="row">

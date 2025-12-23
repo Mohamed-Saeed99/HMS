@@ -63,8 +63,7 @@ public class PatientService : IPatientService
         return ApiResponse<PatientDetailsResponse>.Success(AppErrors.Success, response);
     }
 
-    public async Task<ApiResponse<PatientMedicalTimelineResponse>>
-        GetPatientMedicalTimelineAsync(int patientId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PatientMedicalTimelineResponse>>GetPatientMedicalTimelineAsync(int patientId, CancellationToken cancellationToken = default)
     {
         var spec = new PatientMedicalTimelineSpecification(patientId);
 
@@ -113,7 +112,21 @@ public class PatientService : IPatientService
                 })
             );
         }
-        
+
+        if (patient.EmergencyVisits != null)
+        {
+            items.AddRange(
+                patient.EmergencyVisits.Select(ap => new PatientTimelineItemResponse
+                {
+                    Date = ap.ArrivalTime,
+                    Type = "Emergency",
+                    Title = $"دخول طوارئ بسبب {ap.ChiefComplaint}",
+                    Status = ap.Status.GetArabicValue(),
+                    DoctorName = ap.Doctor?.FullName
+                })
+            );
+        }
+
         if (patient.LabOrders != null)
         {
             foreach (var order in patient.LabOrders)
@@ -180,6 +193,7 @@ public class PatientService : IPatientService
         return ApiResponse<PatientMedicalTimelineResponse>
             .Success(AppErrors.Success, response);
     }
+
     public async Task<ApiResponse<PatientSummaryResponse>> GetPatientsSummaryAsync(CancellationToken cancellationToken = default)
     {
         var today = DateTime.UtcNow.Date;
@@ -229,9 +243,7 @@ public class PatientService : IPatientService
             .Success(AppErrors.Success, response);
     }
 
-    public async Task<ApiResponse<PatientByPhoneResponse>> GetByPhoneAsync(
-    string phone,
-    CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PatientByPhoneResponse>> GetByPhoneAsync(string phone,CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(phone))
             return ApiResponse<PatientByPhoneResponse>

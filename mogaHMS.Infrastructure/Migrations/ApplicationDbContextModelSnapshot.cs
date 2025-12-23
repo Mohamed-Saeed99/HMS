@@ -1669,6 +1669,12 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AccountId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("AccountTreeId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Address")
                         .HasColumnType("nvarchar(max)");
 
@@ -1730,6 +1736,8 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AccountTreeId");
+
                     b.HasIndex("CreatedById");
 
                     b.HasIndex("DepartmentId");
@@ -1737,6 +1745,99 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.HasIndex("UpdatedById");
 
                     b.ToTable("Doctors");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.DoctorFinancialSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("Percentage")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("UpdatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("DoctorId")
+                        .IsUnique();
+
+                    b.HasIndex("UpdatedById");
+
+                    b.ToTable("DoctorFinancialSettings");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.DoctorFinancialTransaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ReferenceId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UpdatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("UpdatedById");
+
+                    b.ToTable("DoctorFinancialTransactions");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.DoctorMedicalService", b =>
@@ -1779,6 +1880,70 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.HasIndex("UpdatedById");
 
                     b.ToTable("DoctorMedicalService");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.DoctorMonthlyStatement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("DoctorShare")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Expenses")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("GrossAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("HospitalShare")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("NetAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("DoctorId");
+
+                    b.HasIndex("UpdatedById");
+
+                    b.ToTable("DoctorMonthlyStatements");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.DoctorRating", b =>
@@ -1825,7 +1990,7 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("DoctorRating");
+                    b.ToTable("DoctorRatings");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.DoctorSchedule", b =>
@@ -1878,7 +2043,7 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     b.HasIndex("UpdatedById");
 
-                    b.ToTable("DoctorSchedule");
+                    b.ToTable("DoctorSchedules");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.EmergencyVisit", b =>
@@ -1940,8 +2105,17 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsFinancialClosed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsMedicalClosed")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("LastStatusUpdate")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("MedicalServiceId")
+                        .HasColumnType("int");
 
                     b.Property<int?>("OxygenSaturation")
                         .HasColumnType("int");
@@ -1956,6 +2130,9 @@ namespace mogaHMS.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<int>("Severity")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ShiftId")
                         .HasColumnType("int");
 
                     b.Property<int>("Status")
@@ -1985,7 +2162,11 @@ namespace mogaHMS.Infrastructure.Migrations
                         .IsUnique()
                         .HasFilter("[EncounterId] IS NOT NULL");
 
+                    b.HasIndex("MedicalServiceId");
+
                     b.HasIndex("PatientId");
+
+                    b.HasIndex("ShiftId");
 
                     b.HasIndex("UpdatedById");
 
@@ -2911,10 +3092,19 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsFinancialClosed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsMedicalClosed")
+                        .HasColumnType("bit");
+
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
 
                     b.Property<int?>("PaymentMethod")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ShiftId")
                         .HasColumnType("int");
 
                     b.Property<int>("Status")
@@ -2937,6 +3127,8 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.HasIndex("InvoiceId");
 
                     b.HasIndex("PatientId");
+
+                    b.HasIndex("ShiftId");
 
                     b.HasIndex("UpdatedById");
 
@@ -4405,10 +4597,19 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsFinancialClosed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsMedicalClosed")
+                        .HasColumnType("bit");
+
                     b.Property<int>("PatientId")
                         .HasColumnType("int");
 
                     b.Property<int?>("PaymentMethod")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ShiftId")
                         .HasColumnType("int");
 
                     b.Property<int>("Status")
@@ -4431,6 +4632,8 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.HasIndex("InvoiceId");
 
                     b.HasIndex("PatientId");
+
+                    b.HasIndex("ShiftId");
 
                     b.HasIndex("UpdatedById");
 
@@ -4946,6 +5149,9 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("DoctorId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -4953,8 +5159,7 @@ namespace mogaHMS.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("MedicalServiceName")
-                        .HasMaxLength(350)
-                        .HasColumnType("nvarchar(350)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("Price")
                         .HasColumnType("decimal(18,2)");
@@ -4974,6 +5179,8 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedById");
+
+                    b.HasIndex("DoctorId");
 
                     b.HasIndex("ShiftId");
 
@@ -6436,6 +6643,10 @@ namespace mogaHMS.Infrastructure.Migrations
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.Doctor", b =>
                 {
+                    b.HasOne("mogaHMS.Domain.Entities.AccountTree", "AccountTree")
+                        .WithMany()
+                        .HasForeignKey("AccountTreeId");
+
                     b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
                         .WithMany()
                         .HasForeignKey("CreatedById");
@@ -6448,9 +6659,57 @@ namespace mogaHMS.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("UpdatedById");
 
+                    b.Navigation("AccountTree");
+
                     b.Navigation("CreatedBy");
 
                     b.Navigation("Department");
+
+                    b.Navigation("UpdatedBy");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.DoctorFinancialSetting", b =>
+                {
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("mogaHMS.Domain.Entities.Doctor", "Doctor")
+                        .WithOne("FinancialSetting")
+                        .HasForeignKey("mogaHMS.Domain.Entities.DoctorFinancialSetting", "DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("Doctor");
+
+                    b.Navigation("UpdatedBy");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.DoctorFinancialTransaction", b =>
+                {
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("mogaHMS.Domain.Entities.Doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("Doctor");
 
                     b.Navigation("UpdatedBy");
                 });
@@ -6482,6 +6741,29 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("Doctor");
 
                     b.Navigation("MedicalService");
+
+                    b.Navigation("UpdatedBy");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.DoctorMonthlyStatement", b =>
+                {
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("mogaHMS.Domain.Entities.Doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("Doctor");
 
                     b.Navigation("UpdatedBy");
                 });
@@ -6550,11 +6832,19 @@ namespace mogaHMS.Infrastructure.Migrations
                         .WithOne("EmergencyVisit")
                         .HasForeignKey("mogaHMS.Domain.Entities.EmergencyVisit", "EncounterId");
 
-                    b.HasOne("mogaHMS.Domain.Entities.Patient", "Patient")
+                    b.HasOne("mogaHMS.Domain.Entities.MedicalService", "MedicalService")
                         .WithMany()
+                        .HasForeignKey("MedicalServiceId");
+
+                    b.HasOne("mogaHMS.Domain.Entities.Patient", "Patient")
+                        .WithMany("EmergencyVisits")
                         .HasForeignKey("PatientId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("mogaHMS.Domain.Entities.Shift", "Shift")
+                        .WithMany()
+                        .HasForeignKey("ShiftId");
 
                     b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
                         .WithMany()
@@ -6568,7 +6858,11 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     b.Navigation("Encounter");
 
+                    b.Navigation("MedicalService");
+
                     b.Navigation("Patient");
+
+                    b.Navigation("Shift");
 
                     b.Navigation("UpdatedBy");
                 });
@@ -6959,6 +7253,10 @@ namespace mogaHMS.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("mogaHMS.Domain.Entities.Shift", "Shift")
+                        .WithMany()
+                        .HasForeignKey("ShiftId");
+
                     b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
                         .WithMany()
                         .HasForeignKey("UpdatedById");
@@ -6972,6 +7270,8 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("Invoice");
 
                     b.Navigation("Patient");
+
+                    b.Navigation("Shift");
 
                     b.Navigation("UpdatedBy");
                 });
@@ -7742,6 +8042,10 @@ namespace mogaHMS.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("mogaHMS.Domain.Entities.Shift", "Shift")
+                        .WithMany()
+                        .HasForeignKey("ShiftId");
+
                     b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
                         .WithMany()
                         .HasForeignKey("UpdatedById");
@@ -7755,6 +8059,8 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("Invoice");
 
                     b.Navigation("Patient");
+
+                    b.Navigation("Shift");
 
                     b.Navigation("UpdatedBy");
                 });
@@ -7994,6 +8300,10 @@ namespace mogaHMS.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("CreatedById");
 
+                    b.HasOne("mogaHMS.Domain.Entities.Doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId");
+
                     b.HasOne("mogaHMS.Domain.Entities.Shift", "Shift")
                         .WithMany("MedicalServices")
                         .HasForeignKey("ShiftId")
@@ -8005,6 +8315,8 @@ namespace mogaHMS.Infrastructure.Migrations
                         .HasForeignKey("UpdatedById");
 
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("Doctor");
 
                     b.Navigation("Shift");
 
@@ -8403,6 +8715,8 @@ namespace mogaHMS.Infrastructure.Migrations
 
                     b.Navigation("DoctorMedicalServices");
 
+                    b.Navigation("FinancialSetting");
+
                     b.Navigation("Ratings");
 
                     b.Navigation("Schedules");
@@ -8501,6 +8815,8 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("Appointments");
 
                     b.Navigation("Attachments");
+
+                    b.Navigation("EmergencyVisits");
 
                     b.Navigation("Encounters");
 

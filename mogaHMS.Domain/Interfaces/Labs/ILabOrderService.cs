@@ -16,7 +16,7 @@ namespace mogaHMS.Domain.Interfaces.Labs
 
         Task<ApiResponse<string>> CancelAsync(int id, string? reason, CancellationToken cancellationToken);
 
-        Task<ApiResponse<string>> AddOrUpdateResultAsync(AddLabResultRequest? request, int performedById , CancellationToken cancellationToken);
+        Task<ApiResponse<string>> AddOrUpdateResultAsync(AddLabResultRequest? request,  CancellationToken cancellationToken);
 
         Task<ApiResponse<string>> CompleteAsync(int id, CancellationToken cancellationToken);
     }

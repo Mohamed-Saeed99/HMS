@@ -16,7 +16,7 @@ namespace mogaHMS.Domain.Contracts.Settings
         public RoomStatus Status { get; set; }
         public decimal DailyPrice { get; set; }
         public int WardId { get; set; }
-
+        public string WardName { get; set; }
         public IReadOnlyList<BedResponse>? Beds { get; set; }
     }
 }

@@ -9,11 +9,8 @@ namespace mogaHMS.Domain.Enums
 {
     public enum MaterialIssueType
     {
-        [EnumMember(Value = "مبيعات")]
-        Sales,
-
-        [EnumMember(Value = "إرجاع")]
-        Return,
+        [EnumMember(Value = "مستهلكات طبيب")]
+        Doctor,
 
         [EnumMember(Value = "تحويل لمخزن آخر")]
         Transfer,
@@ -24,7 +21,5 @@ namespace mogaHMS.Domain.Enums
         [EnumMember(Value = "صرف اقسام")]
         Department,
 
-        [EnumMember(Value = "تصنيع")]
-        Manufacturing,
     }
 }

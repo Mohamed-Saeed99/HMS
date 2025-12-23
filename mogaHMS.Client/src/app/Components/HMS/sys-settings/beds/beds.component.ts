@@ -117,6 +117,7 @@ export class BedsComponent {
       this.appointmentService.addBed(formData).subscribe({
         next: (res: any) => {
           this.getRooms();
+          this.getBeds();
           this.bedForm.reset();
           console.log(res);
 

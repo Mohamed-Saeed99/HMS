@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AppointmentService } from '../../../../Services/HMS/appointment.service';
 import { StaffService } from '../../../../Services/HMS/staff.service';
@@ -7,6 +7,7 @@ import { PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel
 import { ActivatedRoute, Router } from '@angular/router';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { MessageService } from 'primeng/api';
+import { PrintInvoiceComponent } from '../print-invoice/print-invoice.component';
 
 @Component({
   selector: 'app-appointment-edit',
@@ -32,9 +33,13 @@ export class AppointmentEditComponent {
     pageSize: 100,
     filterList: [],
   };
+  @ViewChild('printSection', { static: false }) printSectionRef: ElementRef;
+  @ViewChild(PrintInvoiceComponent)
+  printInvoice!: PrintInvoiceComponent;
   reservationForm!: FormGroup;
-  showServicePrice!: boolean;
+  showServicePrice: boolean = false;
   selectedServicePrice!: number;
+  selectedServiceName!: string;
   services!: any[];
   filteredServices!: any[];
   filteredDoctorsByService!: any[];
@@ -65,70 +70,25 @@ export class AppointmentEditComponent {
         [Validators.required, Validators.pattern(/^01[0125][0-9]{8}$/)],
       ],
       gender: ['', Validators.required],
-      appointmentType: ['', Validators.required],
-      medicalServiceId: [{ value: '', disabled: true }, Validators.required],
-      doctorId: [{ value: '', disabled: true }],
-      appointmentDate: ['', Validators.required],
+
+      appointmentType: ['General', Validators.required],
+      doctorId: [null, Validators.required],
+      medicalServiceIds: [[], Validators.required],
       insuranceCompanyId: [null],
       insuranceCategoryId: [null],
       insuranceNumber: [''],
-      referred: ['no'],
-      referredClinic: [''],
-      paymentMethod: ['نقدي', Validators.required],
+      appointmentDate: [''],
+      paymentMethod: ['Cash', Validators.required],
+
+      chiefComplaint: [''],
+      notes: [''],
     });
 
     this.getAppointmentById();
-
-    this.reservationForm
-      .get('appointmentType')
-      ?.valueChanges.subscribe((selectedType) => {
-        this.onAppointmentTypeChange();
-        // this.filteredClinics = this.clinics.filter((clinic: any) => clinic.type === selectedType);
-        const clinicControl = this.reservationForm.get('medicalServiceId');
-        if (selectedType) {
-          clinicControl?.enable();
-        } else {
-          clinicControl?.disable();
-        }
-      });
-
-    this.reservationForm
-      .get('medicalServiceId')
-      ?.valueChanges.subscribe((medicalServiceId) => {
-        if (medicalServiceId) {
-          this.filteredDoctors = this.doctors.filter(
-            (doc: any) =>
-              doc.medicalServiceId === +medicalServiceId ||
-              doc.medicalServiceId === null
-          );
-          this.reservationForm.get('doctorId')?.enable();
-        } else {
-          this.filteredDoctors = [];
-          this.reservationForm.get('doctorId')?.disable();
-        }
-        this.reservationForm.get('doctorId')?.reset();
-
-        const selectedService = this.filteredServices.find(
-          (service: any) => service.serviceId == medicalServiceId
-        );
-        this.selectedServicePrice = selectedService
-          ? selectedService.price
-          : null;
-        this.showServicePrice = !!selectedService;
-      });
-
-    this.reservationForm
-      .get('insuranceCompanyId')
-      ?.valueChanges.subscribe((companyId) => {
-        const selectedCompany = this.insuranceCompanies.find(
-          (company) => company.id === +companyId
-        );
-        this.insuranceCategories = selectedCompany?.insuranceCategories || [];
-      });
   }
   ngOnInit(): void {
-    this.getServices();
     this.getStaff();
+    this.getServices();
     this.getInsuranceCompanies();
     const appointmentId = this.route.snapshot.paramMap.get('id');
     if (appointmentId) {
@@ -139,12 +99,10 @@ export class AppointmentEditComponent {
   loadAppointment(id: string) {
     this.appointmentService.getAppointmentById(+id).subscribe({
       next: (res: any) => {
-        // بيانات الحجز موجودة داخل res.results
-        this.selectedAppointment = res.results;
+        this.selectedAppointment = res.result;
 
         console.log('Appointment loaded: ', this.selectedAppointment);
 
-        // حساب إجمالي التكلفة
         if (this.selectedAppointment?.medicalServices?.length) {
           this.totalPrice = this.selectedAppointment.medicalServices.reduce(
             (sum: number, item: any) => sum + (item.medicalServicePrice || 0),
@@ -158,82 +116,15 @@ export class AppointmentEditComponent {
     });
   }
 
-  deleteAppointment(id: string) {
-    this.appointmentService.deleteAppointment(+id).subscribe({
-      next: () => {
-        this.router.navigate(['/hms/appointments/list']); // إعادة توجيه بعد الحذف
-      },
-      error: (err) => {
-        console.error('فشل حذف الحجز', err);
-      },
-    });
-  }
-
-  onAppointmentTypeChange() {
-    this.showServicePrice = false;
-    this.selectedServicePrice = null;
-    const selectedType = this.reservationForm.get('appointmentType')?.value;
-    this.reservationForm
-      .get('medicalServiceId')
-      ?.setValue('', { emitEvent: false });
-    this.selectedServicePrice = null;
-    if (!this.services || this.services.length === 0) {
-      this.filteredServices = [];
-      return;
-    }
-    if (selectedType === 'General') {
-      this.filteredServices = this.services.filter(
-        (service: any) => service.serviceType === 'General'
-      );
-    } else if (selectedType === 'Consultation') {
-      this.filteredServices = this.services.filter(
-        (service: any) => service.serviceType === 'Consultation'
-      );
-    } else if (selectedType === 'Screening') {
-      this.filteredServices = this.services.filter(
-        (service: any) => service.serviceType === 'Screening'
-      );
-    } else if (selectedType === 'Radiology') {
-      this.filteredServices = this.services.filter(
-        (service: any) => service.serviceType === 'Radiology'
-      );
-    } else {
-      this.filteredServices = [];
-    }
-  }
-
-  onServiceSelected() {
-    const selectedServiceId =
-      this.reservationForm.get('medicalServiceId')?.value;
-
-    if (selectedServiceId) {
-      const selectedService = this.filteredServices.find(
-        (service: any) => service.serviceId == selectedServiceId
-      );
-      this.filteredDoctorsByService = this.doctors.filter(
-        (doctor) => doctor.medicalServiceId === selectedServiceId
-      );
-      this.reservationForm.get('doctorId')?.reset();
-      this.selectedServicePrice = selectedService
-        ? selectedService.price
-        : null;
-      this.showServicePrice = true;
-    } else {
-      this.filteredDoctorsByService = [];
-      this.selectedServicePrice = null;
-      this.showServicePrice = false;
-    }
-  }
-
   getServices() {
-    this.appointmentService.getServices(1, 100, '', {}).subscribe({
+    this.appointmentService.getServices(1, 10000, '').subscribe({
       next: (data) => {
-        this.services = data.results || [];
-        this.filteredServices = this.services;
+        this.services = data.result.data.filter((s) => s.scope == 'Outpatient');
+        this.filteredServices = [];
+        console.log('Services: ', this.services);
       },
       error: (err) => {
         this.services = [];
-        this.filteredServices = [];
       },
     });
   }
@@ -241,7 +132,7 @@ export class AppointmentEditComponent {
   getStaff() {
     this.staffService.getDoctors('', 1, 10000).subscribe({
       next: (data: any) => {
-        this.doctors = data.result;
+        this.doctors = data.result.data;
         this.filteredDoctors = this.doctors;
       },
       error: (err) => {},
@@ -256,71 +147,61 @@ export class AppointmentEditComponent {
       error: (err) => {},
     });
   }
-
   getAppointmentById() {
     this.appointmentService
       .getAppointmentById(this.appointmentId)
       .subscribe((res: any) => {
-        const appointmentData = res.results;
-        if (!this.filteredServices) {
-          this.filteredServices = [];
-        }
-        this.reservationForm.get('medicalServiceId')?.enable();
-        this.reservationForm.get('doctorId')?.enable();
+        const a = res.result;
 
-        const formData = {
-          patientName: appointmentData.patientName,
-          patientPhone: appointmentData.patientPhone,
-          gender: appointmentData.gender === 'ذكر' ? 'Male' : 'Female',
-          appointmentType: this.mapAppointmentType(appointmentData.type),
-          medicalServiceId: appointmentData.medicalServiceId,
-          doctorId: appointmentData.doctorId,
-          appointmentDate: appointmentData.appointmentDate,
-          insuranceCompanyId: appointmentData.insuranceCompanyId || null,
-          insuranceCategoryId: appointmentData.insuranceCategoryId || null,
-          insuranceNumber: appointmentData.insuranceNumber || '',
-          referred: appointmentData.referred || 'no',
-          referredClinic: appointmentData.referredClinic || '',
-          paymentMethod: this.mapPaymentMethod(appointmentData.paymentMethod),
-        };
-        this.reservationForm.patchValue(formData, { emitEvent: false });
-        this.selectedAppointmentType = formData.appointmentType;
-        this.selectedServicePrice = appointmentData.medicalServicePrice;
-        this.showServicePrice = !!appointmentData.medicalServicePrice;
+        this.reservationForm.patchValue({
+          patientName: a.patientName,
+          patientPhone: a.patientPhone,
+          gender: a.gender === 'ذكر' ? 'Male' : 'Female',
+
+          appointmentType: 'General',
+          doctorId: a.doctorId,
+
+          medicalServiceIds: a.medicalServiceId ?? null,
+
+          appointmentDate: this.formatDateForInput(a.appointmentDate),
+
+          insuranceCompanyId: a.insuranceCompanyId ?? null,
+          insuranceCategoryId: a.insuranceCategoryId ?? null,
+          insuranceNumber: a.insuranceNumber ?? '',
+
+          paymentMethod: a.paymentMethod ?? 'Cash',
+          chiefComplaint: a.reason ?? '',
+        });
+        this.onServiceChange({ target: { value: a.medicalServiceId } });
+        this.onDateChange();
       });
   }
-
-  private mapAppointmentType(apiType: string): string {
-    const typeMap: { [key: string]: string } = {
-      كشف: 'General',
-      استشارة: 'Consultation',
-      عمليات: 'Surgery',
-      تحاليل: 'Screening',
-      أشعة: 'Radiology',
-    };
-    return typeMap[apiType];
+  private formatDateForInput(date: string): string {
+    return date ? date.split('T')[0] : '';
   }
-
-  private mapPaymentMethod(apiPaymentMethod: string): string {
-    const paymentMap: { [key: string]: string } = {
-      Cash: 'نقدي',
-      InstantTransfer: 'تحويل لحظي',
-      نقدي: 'نقدي',
-      'تحويل لحظي': 'تحويل لحظي',
-    };
-    return paymentMap[apiPaymentMethod];
-  }
+  invoiceData!: any;
+  appointmentsSelected!: any;
   onSubmit() {
     const formData = this.reservationForm.value;
     this.appointmentService
       .editAppointment(this.appointmentId, formData)
       .subscribe({
-        next: (data) => {
+        next: (res: any) => {
           this.messageService.add({
             severity: 'success',
             summary: 'تم تحديث الحجز',
             detail: 'تم تحديث الحجز بنجاح',
           });
+          this.invoiceData = res.result;
+          this.appointmentsSelected = [res.result];
+
+          setTimeout(() => {
+            if (this.printInvoice) {
+              this.printInvoice.downloadPDF();
+            } else {
+              console.error('printInvoice undefined');
+            }
+          }, 0);
         },
         error: (err) => {
           this.messageService.add({
@@ -330,5 +211,67 @@ export class AppointmentEditComponent {
           });
         },
       });
+  }
+  getWeekDay(date: string): string {
+    const days = [
+      'Sunday',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+    ];
+    return days[new Date(date).getDay()];
+  }
+
+  onDateChange() {
+    const date = this.reservationForm.get('appointmentDate')?.value;
+    if (!date) return;
+
+    const weekDay = this.getWeekDay(date);
+
+    this.filteredServices = this.services.filter((service) =>
+      service.medicalServiceSchedules?.some((s: any) => s.weekDay === weekDay)
+    );
+
+    this.filteredDoctors = [];
+    this.reservationForm.patchValue({
+      medicalServiceIds: [],
+      doctorId: null,
+    });
+
+    console.log('Available Services:', this.filteredServices);
+  }
+
+  onServiceChange(event: any) {
+    const serviceId = +event.target.value;
+    const date = this.reservationForm.get('appointmentDate')?.value;
+
+    if (!serviceId || !date) {
+      this.selectedServicePrice = null;
+      this.selectedServiceName = null;
+      return;
+    }
+
+    const selectedService = this.filteredServices.find(
+      (s: any) => s.id === serviceId
+    );
+
+    this.selectedServicePrice = selectedService?.price ?? null;
+    this.selectedServiceName = selectedService?.name ?? null;
+    this.showServicePrice = true;
+    const weekDay = this.getWeekDay(date);
+
+    this.reservationForm.patchValue({
+      medicalServiceIds: serviceId,
+      doctorId: null,
+    });
+
+    this.filteredDoctors = this.doctors.filter(
+      (doctor) =>
+        doctor.doctorMedicalServices?.some((ms: any) => ms.id === serviceId) &&
+        doctor.doctorSchedules?.some((s: any) => s.weekDay === weekDay)
+    );
   }
 }

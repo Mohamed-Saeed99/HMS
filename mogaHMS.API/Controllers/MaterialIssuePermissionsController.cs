@@ -15,7 +15,7 @@ namespace mogaHMS.API.Controllers
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] MaterialIssuePermissionRequest request, CancellationToken cancellationToken)
         {
-            var result = await _service.CreateAsyncV2(request, null, cancellationToken);
+            var result = await _service.CreateAsync(request, null, cancellationToken);
             return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
 

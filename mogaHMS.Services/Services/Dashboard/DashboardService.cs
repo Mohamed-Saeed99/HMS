@@ -1,12 +1,7 @@
 ﻿using mogaHMS.Domain.Contracts.Dashboard;
 using mogaHMS.Domain.Interfaces.Dashboard;
 using mogaHMS.Domain.Interfaces.EncGenerator;
-using System;
-using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace mogaHMS.Services.Services.Dashboard;
 
@@ -19,7 +14,9 @@ public class DashboardService : IDashboardService
         _unitOfWork = unitOfWork;
         _encService = encounterCodeGenerator;
     }
-    public async Task<ApiResponse<DashboardMetricsResponse>> GetDashboardMetricsAsync(string? month,CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DashboardMetricsResponse>> GetDashboardMetricsAsync(
+        string? month,
+        CancellationToken cancellationToken = default)
     {
         if (!TryParseMonth(month, out var parsedMonth))
             return ApiResponse<DashboardMetricsResponse>
@@ -46,39 +43,94 @@ public class DashboardService : IDashboardService
 
         var today = DateTime.UtcNow.Date;
 
-        var todayAppointments = await _unitOfWork.Repository<Appointment>()
-            .CountAsync(a =>
-                a.AppointmentDate.HasValue &&
-                a.AppointmentDate.Value.Date == today,
-                cancellationToken);
+        var todayActivities =
+            await _unitOfWork.Repository<Appointment>()
+                .CountAsync(a =>
+                    a.AppointmentDate.HasValue &&
+                    a.AppointmentDate.Value.Date == today, cancellationToken)
 
-        var totalMonthAppointments = await _unitOfWork.Repository<Appointment>()
-            .CountAsync(a =>
-                a.AppointmentDate.HasValue &&
-                a.AppointmentDate.Value.Year == parsedMonth.Year &&
-                a.AppointmentDate.Value.Month == parsedMonth.Month,
-                cancellationToken);
+            + await _unitOfWork.Repository<Encounter>()
+                .CountAsync(e =>
+                    e.Type == EncounterType.Emergency &&
+                    e.CreatedOn.Date == today, cancellationToken)
 
-        var completedMonthAppointments = await _unitOfWork.Repository<Appointment>()
-            .CountAsync(a =>
-                a.AppointmentDate.HasValue &&
-                a.AppointmentDate.Value.Month == parsedMonth.Month &&
-                a.Status == AppointmentStatus.Completed,
-                cancellationToken);
+            + await _unitOfWork.Repository<LabOrder>()
+                .CountAsync(l =>
+                    l.AppointmentDate.HasValue &&
+                    l.AppointmentDate.Value.Date == today, cancellationToken)
 
-        var completedRate = totalMonthAppointments == 0
+            + await _unitOfWork.Repository<RadiologyOrder>()
+                .CountAsync(r =>
+                    r.AppointmentDate.HasValue &&
+                    r.AppointmentDate.Value.Date == today, cancellationToken)
+
+            + await _unitOfWork.Repository<Admission>()
+                .CountAsync(a =>
+                    a.AdmissionDate.Date == today, cancellationToken);
+
+        var startDate = new DateTime(parsedMonth.Year, parsedMonth.Month, 1);
+        var endDate = startDate.AddMonths(1).AddTicks(-1);
+
+        var totalActivities =
+            await _unitOfWork.Repository<Appointment>()
+                .CountAsync(a =>
+                    a.AppointmentDate.HasValue &&
+                    a.AppointmentDate.Value >= startDate &&
+                    a.AppointmentDate.Value <= endDate, cancellationToken)
+
+            + await _unitOfWork.Repository<Encounter>()
+                .CountAsync(e =>
+                    e.Type == EncounterType.Emergency &&
+                    e.CreatedOn >= startDate &&
+                    e.CreatedOn <= endDate, cancellationToken)
+
+            + await _unitOfWork.Repository<LabOrder>()
+                .CountAsync(l =>
+                    l.AppointmentDate.HasValue &&
+                    l.AppointmentDate.Value >= startDate &&
+                    l.AppointmentDate.Value <= endDate, cancellationToken)
+
+            + await _unitOfWork.Repository<RadiologyOrder>()
+                .CountAsync(r =>
+                    r.AppointmentDate.HasValue &&
+                    r.AppointmentDate.Value >= startDate &&
+                    r.AppointmentDate.Value <= endDate, cancellationToken)
+
+            + await _unitOfWork.Repository<Admission>()
+                .CountAsync(a =>
+                    a.AdmissionDate >= startDate &&
+                    a.AdmissionDate <= endDate, cancellationToken);
+
+        var completedActivities =
+            await _unitOfWork.Repository<Appointment>()
+                .CountAsync(a =>
+                    a.Status == AppointmentStatus.Completed &&
+                    a.AppointmentDate.HasValue &&
+                    a.AppointmentDate.Value >= startDate &&
+                    a.AppointmentDate.Value <= endDate, cancellationToken)
+
+            + await _unitOfWork.Repository<Admission>()
+                .CountAsync(a =>
+                    a.Status == AdmissionStatus.Discharged &&
+                    a.AdmissionDate >= startDate &&
+                    a.AdmissionDate <= endDate, cancellationToken);
+
+        var completedRate = totalActivities == 0
             ? 0
-            : Math.Round((decimal)completedMonthAppointments / totalMonthAppointments * 100, 1);
+            : Math.Round((decimal)completedActivities / totalActivities * 100, 1);
 
-        var currentMonthChart = await GetDailyAppointmentsForMonth(parsedMonth, cancellationToken);
-        var previousMonthChart = await GetDailyAppointmentsForMonth(parsedMonth.AddMonths(-1), cancellationToken);
+        var currentMonthChart =
+            await GetDailyActivitiesForMonth(parsedMonth, cancellationToken);
+
+        var previousMonthChart =
+            await GetDailyActivitiesForMonth(parsedMonth.AddMonths(-1), cancellationToken);
 
         var response = new DashboardMetricsResponse
         {
             BedOccupancyRate = bedOccupancyRate,
             ActiveDoctors = activeDoctors,
             CurrentPatients = currentPatients,
-            AppointmentsCount = todayAppointments,
+            AppointmentsCount = todayActivities,
             CompletedAppointmentsRate = completedRate,
             CurrentMonthAppointments = currentMonthChart,
             PreviousMonthAppointments = previousMonthChart
@@ -89,25 +141,48 @@ public class DashboardService : IDashboardService
     }
 
 
-    private async Task<Dictionary<string, int>> GetDailyAppointmentsForMonth(
-        DateTime month,
-        CancellationToken cancellationToken)
+
+    private async Task<Dictionary<string, int>> GetDailyActivitiesForMonth(DateTime month,CancellationToken cancellationToken)
     {
-        var startDate = new DateTime(month.Year, month.Month, 1, 0, 0, 0);
+        var startDate = new DateTime(month.Year, month.Month, 1);
         var endDate = startDate.AddMonths(1).AddTicks(-1);
 
-        var data = await _unitOfWork.Repository<Appointment>()
+        var appointmentData = await _unitOfWork.Repository<Appointment>()
             .Query(a =>
                 a.AppointmentDate.HasValue &&
                 a.AppointmentDate.Value >= startDate &&
                 a.AppointmentDate.Value <= endDate)
-            .GroupBy(a => a.AppointmentDate.Value.Date)
-            .Select(g => new
-            {
-                Date = g.Key, 
-                Count = g.Count()
-            })
+            .GroupBy(a => a.AppointmentDate!.Value.Date)
+            .Select(g => new { Date = g.Key, Count = g.Count() })
             .ToListAsync(cancellationToken);
+
+        var emergencyData = await _unitOfWork.Repository<Encounter>()
+            .Query(e =>
+                e.Type == EncounterType.Emergency &&
+                e.CreatedOn >= startDate &&
+                e.CreatedOn <= endDate)
+            .GroupBy(e => e.CreatedOn.Date)
+            .Select(g => new { Date = g.Key, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+
+        var labData = await _unitOfWork.Repository<LabOrder>()
+            .Query(l =>
+                l.AppointmentDate.HasValue &&
+                l.AppointmentDate.Value >= startDate &&
+                l.AppointmentDate.Value <= endDate)
+            .GroupBy(l => l.AppointmentDate!.Value.Date)
+            .Select(g => new { Date = g.Key, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+
+        var radiologyData = await _unitOfWork.Repository<RadiologyOrder>()
+            .Query(r =>
+                r.AppointmentDate.HasValue &&
+                r.AppointmentDate.Value >= startDate &&
+                r.AppointmentDate.Value <= endDate)
+            .GroupBy(r => r.AppointmentDate!.Value.Date)
+            .Select(g => new { Date = g.Key, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+
 
         var daysInMonth = DateTime.DaysInMonth(month.Year, month.Month);
 
@@ -116,7 +191,11 @@ public class DashboardService : IDashboardService
             .Select(day => new DateTime(month.Year, month.Month, day))
             .ToDictionary(
                 d => d.ToString("d/M"),
-                d => data.FirstOrDefault(x => x.Date == d)?.Count ?? 0
+                d =>
+                    (appointmentData.FirstOrDefault(x => x.Date == d)?.Count ?? 0)
+                  + (emergencyData.FirstOrDefault(x => x.Date == d)?.Count ?? 0)
+                  + (labData.FirstOrDefault(x => x.Date == d)?.Count ?? 0)
+                  + (radiologyData.FirstOrDefault(x => x.Date == d)?.Count ?? 0)
             );
     }
 
@@ -142,43 +221,36 @@ public class DashboardService : IDashboardService
                 {
                     ServiceName = ms.Name,
                     Count = dts.Count(d =>
-                        // كشف
                         (d.Appointment != null &&
                          d.Appointment.AppointmentDate.HasValue &&
                          d.Appointment.AppointmentDate.Value >= startDate &&
                          d.Appointment.AppointmentDate.Value <= endDate)
 
-                        // تحاليل
                         || (d.LabOrder != null &&
                             d.LabOrder.AppointmentDate.HasValue &&
                             d.LabOrder.AppointmentDate.Value >= startDate &&
                             d.LabOrder.AppointmentDate.Value <= endDate)
 
-                        // أشعة
                         || (d.RadiologyOrder != null &&
                             d.RadiologyOrder.AppointmentDate >= startDate &&
                             d.RadiologyOrder.AppointmentDate <= endDate)
 
-                        // عمليات / تنويم
                         || (d.Admission != null &&
                             d.Admission.AdmissionDate >= startDate &&
                             d.Admission.AdmissionDate <= endDate)
                     )
                 })
-            .Where(x => x.Count > 0)
-            .OrderByDescending(x => x.Count)
-            .Take(6) // 👈 Top 6
-            .ToDictionaryAsync(
+            .Where(x => x.Count > 0).OrderByDescending(x => x.Count).Take(6).ToDictionaryAsync(
                 x => x.ServiceName,
                 x => x.Count,
-                cancellationToken);
+                cancellationToken
+                );
 
         return ApiResponse<Dictionary<string, int>>
             .Success(AppErrors.Success, result);
     }
 
-    public async Task<ApiResponse<IReadOnlyList<TopDoctorMetric>>>
-    GetTopDoctorsForMonthAsync(string? month, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<TopDoctorMetric>>>GetTopDoctorsForMonthAsync(string? month, CancellationToken cancellationToken = default)
     {
         if (!TryParseMonth(month, out var parsedMonth))
             return ApiResponse<IReadOnlyList<TopDoctorMetric>>
@@ -188,7 +260,6 @@ public class DashboardService : IDashboardService
         var endDate = startDate.AddMonths(1).AddTicks(-1);
         var weeks = GetWeeks(parsedMonth);
 
-        // ========= Appointments =========
         var appointmentActivities = await _unitOfWork.Repository<Appointment>()
             .Query(a =>
                 a.DoctorId != null &&
@@ -204,7 +275,6 @@ public class DashboardService : IDashboardService
             })
             .ToListAsync(cancellationToken);
 
-        // ========= Lab Orders =========
         var labActivities = await _unitOfWork.Repository<LabOrder>()
             .Query(l =>
                 l.AssignedTechnicianId != null &&
@@ -219,7 +289,6 @@ public class DashboardService : IDashboardService
             })
             .ToListAsync(cancellationToken);
 
-        // ========= Radiology =========
         var radiologyActivities = await _unitOfWork.Repository<RadiologyOrder>()
             .Query(r =>
                 r.AssignedTechnicianId != null &&
@@ -233,8 +302,6 @@ public class DashboardService : IDashboardService
                 ActivityDate = r.AppointmentDate!.Value
             })
             .ToListAsync(cancellationToken);
-
-        // ========= Admissions =========
         var admissionActivities = await _unitOfWork.Repository<Admission>()
             .Query(a =>
                 a.DoctorId != null &&
@@ -248,7 +315,6 @@ public class DashboardService : IDashboardService
             })
             .ToListAsync(cancellationToken);
 
-        // ========= Merge =========
         var allActivities = appointmentActivities
             .Concat(labActivities)
             .Concat(radiologyActivities)

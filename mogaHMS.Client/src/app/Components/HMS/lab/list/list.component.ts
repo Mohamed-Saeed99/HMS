@@ -7,6 +7,7 @@ import {
 import { LabService } from '../../../../Services/HMS/lab.service';
 import { SharedService } from '../../../../Services/shared.service';
 import { MessageService } from 'primeng/api';
+import { StaffService } from '../../../../Services/HMS/staff.service';
 declare var bootstrap: any;
 @Component({
   selector: 'app-list',
@@ -57,6 +58,7 @@ export class ListComponent {
     private labService: LabService,
     private sharedService: SharedService,
     private messageService: MessageService,
+    private staffService: StaffService,
     private fb: FormBuilder
   ) {
     this.cancellationForm = this.fb.group({
@@ -65,6 +67,7 @@ export class ListComponent {
     this.addResultsForm = this.fb.group({
       labOrderId: ['', Validators.required],
       medicalServiceDetailId: ['', Validators.required],
+      performedById: ['', Validators.required],
       diagnosis: [''],
       recommendations: [''],
       isAbnormal: ['', Validators.required],
@@ -72,12 +75,22 @@ export class ListComponent {
   }
   ngOnInit() {
     this.getLabs();
+    this.getDoctors();
   }
   getLabs() {
     this.labService.getLabOrders().subscribe({
       next: (res: any) => {
         this.labOrders = res.result.data;
         console.log(this.labOrders);
+      },
+    });
+  }
+  getDoctors() {
+    this.staffService.getDoctors('', 1, 1000).subscribe({
+      next: (res: any) => {
+        this.doctors = res.result.data.filter(
+          (doc) => doc.departmentName === 'قسم التحاليل'
+        );
       },
     });
   }
@@ -156,6 +169,7 @@ export class ListComponent {
       'recommendations',
       this.addResultsForm.value.recommendations
     );
+    formData.append('performedById', this.addResultsForm.value.performedById);
     formData.append(
       'isAbnormal',
       this.addResultsForm.value.isAbnormal.toString()
@@ -168,8 +182,6 @@ export class ListComponent {
     this.labService.addResults(orderId, formData).subscribe({
       next: () => {
         this.getLabs();
-        this.openOrderDetails(orderId);
-
         console.log(formData);
         this.messageService.add({
           severity: 'success',
@@ -242,6 +254,7 @@ export class ListComponent {
       medicalServiceDetailId: service.medicalServiceDetailId,
       resultValue: '',
       unit: '',
+      performedById: '',
       referenceRange: '',
       isAbnormal: null,
     });

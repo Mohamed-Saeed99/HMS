@@ -27,80 +27,96 @@ namespace mogaHMS.Services.Services.InventoryModule
         private readonly IReceiptPermissionService _receiptPermissionService = receiptPermissionService;
         private readonly ILogger<MaterialIssuePermissionService> _logger = logger;
 
-        public async Task<ApiResponse<MaterialIssuePermissionToReturnResponse>> CreateAsyncV2(MaterialIssuePermissionRequest request, DailyRestriction? dailyRestrictionRequest, CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<MaterialIssuePermissionToReturnResponse>> CreateAsync( MaterialIssuePermissionRequest request, DailyRestriction? dailyRestrictionRequest,CancellationToken cancellationToken = default)
         {
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
             try
             {
-                await _unitOfWork.BeginTransactionAsync(cancellationToken);
-
+                // ================== 1) Validate Type ==================
                 if (!Enum.TryParse<MaterialIssueType>(request.Type, true, out var issueType))
-                    return ApiResponse<MaterialIssuePermissionToReturnResponse>.Failure(AppErrors.InvalidType, new());
+                    return ApiResponse<MaterialIssuePermissionToReturnResponse>
+                        .Failure(AppErrors.InvalidType, new());
 
-                var store = await _unitOfWork.Repository<Store>().GetByIdAsync(request.StoreId, cancellationToken);
-                if (store is null)
-                    return ApiResponse<MaterialIssuePermissionToReturnResponse>.Failure(AppErrors.NotFound, new());
+                // ================== 2) Store ==================
+                var store = await _unitOfWork.Repository<Store>()
+                    .GetByIdAsync(request.StoreId, cancellationToken);
 
-                var (targetId, targetName, targetAccountId) = await ResolveTargetAsync(issueType, request.StoreId, request.TargetId, cancellationToken);
+                if (store == null)
+                    return ApiResponse<MaterialIssuePermissionToReturnResponse>
+                        .Failure(AppErrors.NotFound, new());
 
-                if (targetId is null && issueType != MaterialIssueType.Manufacturing)
-                    return ApiResponse<MaterialIssuePermissionToReturnResponse>.Failure(AppErrors.NotFound, new());
+                // ================== 3) Resolve Target ==================
+                var (targetId, targetName, targetAccountId) =
+                    await ResolveTargetAsync(issueType, request.StoreId, request.TargetId, cancellationToken);
 
+                if (issueType != MaterialIssueType.Waste && !targetAccountId.HasValue)
+                    return ApiResponse<MaterialIssuePermissionToReturnResponse>
+                        .Failure(new ErrorModel("الحساب المحاسبي للجهة المستهدفة غير موجود", AppStatusCode.Failed), new());
+
+                // ================== 4) Validate Items ==================
                 foreach (var reqItem in request.Items)
                 {
-                    var item = await _unitOfWork.Repository<Item>().GetByIdAsync(reqItem.ItemId, cancellationToken);
+                    var item = await _unitOfWork.Repository<Item>()
+                        .GetByIdAsync(reqItem.ItemId, cancellationToken);
+
                     if (item == null)
-                        return ApiResponse<MaterialIssuePermissionToReturnResponse>.Failure(new ErrorModel($"الصنف رقم {reqItem.ItemId} غير موجود", AppStatusCode.NotFound), new());
+                        return ApiResponse<MaterialIssuePermissionToReturnResponse>
+                            .Failure(new ErrorModel($"الصنف رقم {reqItem.ItemId} غير موجود", AppStatusCode.NotFound), new());
 
                     if (reqItem.Quantity > item.CurrentBalance)
-                        return ApiResponse<MaterialIssuePermissionToReturnResponse>.Failure(new ErrorModel($"الكمية المطلوبة ({reqItem.Quantity}) للصنف '{item.Name}' أكبر من الرصيد الحالي ({item.CurrentBalance})", AppStatusCode.Failed), new());
+                        return ApiResponse<MaterialIssuePermissionToReturnResponse>
+                            .Failure(new ErrorModel(
+                                $"الكمية المطلوبة ({reqItem.Quantity}) للصنف '{item.Name}' أكبر من الرصيد الحالي ({item.CurrentBalance})",
+                                AppStatusCode.Failed), new());
                 }
 
+                // ================== 5) Create Permission ==================
                 var permission = new MaterialIssuePermission
                 {
                     PermissionNumber = await GeneratePermissionNumber(cancellationToken),
-                    PermissionDate = request.PermissionDate,
+                    PermissionDate = request.PermissionDate ?? DateTime.UtcNow,
                     Notes = request.Notes,
+                    StoreId = request.StoreId,
                     Type = issueType,
                     TargetId = targetId,
                     DisbursementRequestId = request.DisbursementRequestId,
-                    StoreId = request.StoreId,
-                    Items = request.Items.Select(i => new MaterialIssueItem
-                    {
-                        ItemId = i.ItemId,
-                        Unit = i.Unit,
-                        Quantity = i.Quantity,
-                        UnitPrice = i.UnitPrice,
-                        TotalPrice = (i.UnitPrice * i.Quantity),
-                    }).ToList(),
+                    IsAutoIssue = true
                 };
 
-                await _unitOfWork.Repository<MaterialIssuePermission>().AddAsync(permission, cancellationToken);
+                await _unitOfWork.Repository<MaterialIssuePermission>()
+                    .AddAsync(permission, cancellationToken);
+
                 await _unitOfWork.CompleteAsync(cancellationToken);
 
-                foreach (var issueItem in permission.Items)
+                // ================== 6) Issue Items (FIFO / FEFO) ==================
+                foreach (var reqItem in request.Items)
                 {
-                    var item = await _unitOfWork.Repository<Item>().GetByIdAsync(issueItem.ItemId, cancellationToken);
-                    if (item == null)
-                        return ApiResponse<MaterialIssuePermissionToReturnResponse>.Failure(new ErrorModel($"الصنف رقم {issueItem.ItemId} غير موجود", AppStatusCode.NotFound), new());
+                    var item = await _unitOfWork.Repository<Item>()
+                        .GetByIdAsync(reqItem.ItemId, cancellationToken);
 
-                    if (issueItem.Quantity > item.CurrentBalance)
-                        return ApiResponse<MaterialIssuePermissionToReturnResponse>.Failure(new ErrorModel($"الكمية المطلوبة ({issueItem.Quantity}) للصنف '{item.Name}' أكبر من الرصيد الحالي ({item.CurrentBalance})", AppStatusCode.Failed), new());
-
-                    decimal qtyToIssue = issueItem.Quantity;
+                    decimal qtyToIssue = reqItem.Quantity;
                     decimal totalIssueCost = 0m;
 
+                    var issueItem = new MaterialIssueItem
+                    {
+                        MaterialIssuePermissionId = permission.Id,
+                        ItemId = reqItem.ItemId,
+                        Quantity = reqItem.Quantity,
+                        Unit = reqItem.Unit
+                    };
+
+                    await _unitOfWork.Repository<MaterialIssueItem>()
+                        .AddAsync(issueItem, cancellationToken);
+                    await _unitOfWork.CompleteAsync(cancellationToken);
                     var batches = await _unitOfWork.Repository<ItemBatch>()
-                        .Query(b => b.ItemId == item.Id
-                                 && b.StoreId == request.StoreId
-                                 && b.RemainingQuantity > 0
-                                 && (b.IsDeleted == false || b.IsDeleted == null))
+                        .Query(b =>
+                            b.ItemId == item!.Id &&
+                            b.StoreId == request.StoreId &&
+                            b.RemainingQuantity > 0)
                         .OrderBy(b => b.ExpiryDate ?? DateTime.MaxValue) // FEFO
                         .ThenBy(b => b.Id)
                         .ToListAsync(cancellationToken);
-
-                    _logger.LogInformation("Batches fetched for Item {ItemId}: {Batches}",
-                        item.Id,
-                        string.Join(", ", batches.Select(b => $"{b.Id}:{b.RemainingQuantity}")));
 
                     foreach (var batch in batches)
                     {
@@ -112,159 +128,113 @@ namespace mogaHMS.Services.Services.InventoryModule
                         qtyToIssue -= takeQty;
                         totalIssueCost += takeQty * batch.UnitCost;
 
-                        var issueBatch = new MaterialIssueBatch
-                        {
-                            MaterialIssueItemId = issueItem.Id,
-                            ItemBatchId = batch.Id,
-                            BatchNumber = batch.BatchNumber,
-                            Quantity = takeQty,
-                            UnitCost = batch.UnitCost
-                        };
+                        await _unitOfWork.Repository<MaterialIssueBatch>()
+                            .AddAsync(new MaterialIssueBatch
+                            {
+                                MaterialIssueItemId = issueItem.Id,
+                                ItemBatchId = batch.Id,
+                                BatchNumber = batch.BatchNumber,
+                                Quantity = takeQty,
+                                UnitCost = batch.UnitCost
+                            }, cancellationToken);
 
-                        await _unitOfWork.Repository<MaterialIssueBatch>().AddAsync(issueBatch, cancellationToken);
                         _unitOfWork.Repository<ItemBatch>().Update(batch);
                     }
 
                     if (qtyToIssue > 0)
-                        return ApiResponse<MaterialIssuePermissionToReturnResponse>.Failure(new ErrorModel($"لا توجد كمية كافية للصنف '{item.Name}'", AppStatusCode.Failed), new());
+                        return ApiResponse<MaterialIssuePermissionToReturnResponse>
+                            .Failure(new ErrorModel($"لا توجد كمية كافية للصنف '{item!.Name}'", AppStatusCode.Failed), new());
 
-                    var unitCost = totalIssueCost / issueItem.Quantity;
-
-                    issueItem.UnitPrice = unitCost;
+                    issueItem.UnitPrice = totalIssueCost / issueItem.Quantity;
                     issueItem.TotalPrice = totalIssueCost;
 
-                    item.CurrentBalance -= (long)issueItem.Quantity;
-
-                    //if (item.RemainingAmount.HasValue)
-                    //{
-                    //    item.RemainingAmount -= totalIssueCost;
-                    //}
-
+                    item!.CurrentBalance -= (long)issueItem.Quantity;
                     _unitOfWork.Repository<Item>().Update(item);
-
-                    // send notification if stock below limit
-                    await _inventoryMonitoringService.CheckItemStockAsync(item.Id, cancellationToken);
                 }
 
                 await _unitOfWork.CompleteAsync(cancellationToken);
 
-                decimal totalAmount = permission.Items.Sum(i => i.TotalPrice);
-
-                DailyRestriction dailyRestriction;
-                if (dailyRestrictionRequest != null)
+                // ================== 7) Accounting ==================
+                var totalAmount = permission.Items.Sum(i => i.TotalPrice);
+                if (issueType == MaterialIssueType.Doctor && request.TargetId.HasValue)
                 {
-                    dailyRestriction = dailyRestrictionRequest;
-                    dailyRestriction.RestrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken);
-                    dailyRestriction.RestrictionDate = request.PermissionDate;
-                    dailyRestriction.Description = $"قيد إذن صرف مواد رقم {permission.PermissionNumber} - {issueType.GetArabicValue()}";
-                    dailyRestriction.AccountingGuidance = AccountingGuidances.Stores;
+                    await _unitOfWork.Repository<DoctorFinancialTransaction>()
+                        .AddAsync(new DoctorFinancialTransaction
+                        {
+                            DoctorId = request.TargetId.Value,
+                            Date = permission.PermissionDate ?? DateTime.UtcNow,
+                            Type = DoctorTransactionType.MaterialExpense,
+                            Amount = totalAmount,
+                            ReferenceId = permission.Id,
+                            Notes = $"صرف مواد (إذن رقم {permission.PermissionNumber})"
+                        }, cancellationToken);
                 }
-                else
+
+                var dailyRestriction = dailyRestrictionRequest ?? new DailyRestriction
                 {
-                    dailyRestriction = new DailyRestriction
-                    {
-                        RestrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken),
-                        RestrictionDate = request.PermissionDate,
-                        RestrictionType = RestrictionTypes.DoubleEntry,
-                        AccountingGuidance = AccountingGuidances.Stores,
-                        Description = $"قيد إذن صرف مواد رقم {permission.PermissionNumber} - {issueType.GetArabicValue()}",
-                        Details = new List<DailyRestrictionDetail>
+                    RestrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken),
+                    RestrictionDate = permission.PermissionDate,
+                    RestrictionType = RestrictionTypes.DoubleEntry,
+                    AccountingGuidance = AccountingGuidances.Stores,
+                    Description = $"قيد إذن صرف مواد رقم {permission.PermissionNumber} - {issueType.GetArabicValue()}",
+                    Details = new List<DailyRestrictionDetail>
                     {
                         new()
                         {
                             AccountId = targetAccountId,
                             Debit = totalAmount,
                             Credit = 0,
-                            Note = $"صرف {issueType.GetArabicValue()} من إذن صرف مواد رقم {permission.PermissionNumber}",
                             From = store.Name,
-                            To = issueType == MaterialIssueType.Sales ? "تكلفة البضاعة المباعة" : targetName,
+                            To = targetName
                         },
                         new()
                         {
                             AccountId = store.AccountId,
                             Debit = 0,
                             Credit = totalAmount,
-                            Note = $"صرف {issueType.GetArabicValue()} من إذن صرف مواد رقم {permission.PermissionNumber}",
                             From = targetName,
-                            To = issueType == MaterialIssueType.Sales ? "تكلفة البضاعة المباعة" : targetName,
+                            To = store.Name
                         }
                     }
-                    };
-                }
+                        };
 
-                await _unitOfWork.Repository<DailyRestriction>().AddAsync(dailyRestriction, cancellationToken);
+                await _unitOfWork.Repository<DailyRestriction>()
+                    .AddAsync(dailyRestriction, cancellationToken);
+
                 await _unitOfWork.CompleteAsync(cancellationToken);
 
                 permission.DailyRestrictionId = dailyRestriction.Id;
                 _unitOfWork.Repository<MaterialIssuePermission>().Update(permission);
-                await _unitOfWork.CompleteAsync(cancellationToken);
-
-                if (issueType == MaterialIssueType.Transfer)
-                {
-                    var receiptRequest = new ReceiptPermissionRequest
-                    {
-                        DocumentNumber = permission.PermissionNumber,
-                        StoreId = targetId.Value,
-                        TargetId = store.Id,
-                        ReceiptType = ReceiptType.StoreTransfer,
-                        PurchaseOrderId = null,
-                        PermissionDate = request.PermissionDate,
-                        Notes = $"استلام تلقائي مقابل إذن صرف رقم {permission.PermissionNumber}",
-                        Items = permission.Items.Select(i => new ReceiptPermissionItemRequest
-                        {
-                            ItemId = i.ItemId,
-                            Quantity = i.Quantity,
-                            UnitPrice = i.UnitPrice,
-                            TotalPrice = i.TotalPrice,
-                            ProductionDate = null,
-                            ExpiryDate = null
-                        }).ToList()
-                    };
-
-                    var receiptResult = await _receiptPermissionService.CreateAsync(receiptRequest, cancellationToken);
-
-                    if (!receiptResult.IsSuccess)
-                    {
-                        await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                        return ApiResponse<MaterialIssuePermissionToReturnResponse>.Failure(
-                            new ErrorModel("فشل إنشاء إذن الاستلام المرتبط بالتحويل", AppStatusCode.Failed),
-                            new()
-                        );
-                    }
-                }
-                else
-                {
-                    _logger.LogInformation("No receipt permission created as the issue type is not Transfer.");
-                }
 
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
-                await _unitOfWork.CompleteAsync(cancellationToken);
 
-                var response = new MaterialIssuePermissionToReturnResponse
-                {
-                    Id = permission.Id,
-                    Number = permission.PermissionNumber,
-                    StoreName = store.Name,
-                    TargetName = targetName,
-                    DailyRestriction = new PartialDailyRestrictionResponse
+                // ================== 8) Response ==================
+                return ApiResponse<MaterialIssuePermissionToReturnResponse>.Success(
+                    AppErrors.AddSuccess,
+                    new MaterialIssuePermissionToReturnResponse
                     {
                         Id = permission.Id,
-                        Amount = totalAmount,
-                        From = store.Name,
-                        To = targetName,
-                        RestrictionDate = dailyRestriction.RestrictionDate,
-                        RestrictionNumber = dailyRestriction.RestrictionNumber,
-                        Number = permission.PermissionNumber
-                    }
-                };
-
-                return ApiResponse<MaterialIssuePermissionToReturnResponse>.Success(AppErrors.AddSuccess, response);
+                        Number = permission.PermissionNumber,
+                        StoreName = store.Name,
+                        TargetName = targetName,
+                        DailyRestriction = new PartialDailyRestrictionResponse
+                        {
+                            Id = dailyRestriction.Id,
+                            Amount = totalAmount,
+                            From = store.Name,
+                            To = targetName,
+                            RestrictionDate = dailyRestriction.RestrictionDate,
+                            RestrictionNumber = dailyRestriction.RestrictionNumber,
+                            Number = permission.PermissionNumber
+                        }
+                    });
             }
             catch (Exception ex)
             {
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
                 _logger.LogError(ex, "Error creating material issue permission");
-                return ApiResponse<MaterialIssuePermissionToReturnResponse>.Failure(AppErrors.TransactionFailed, new());
+                return ApiResponse<MaterialIssuePermissionToReturnResponse>
+                    .Failure(AppErrors.TransactionFailed, new());
             }
         }
 
@@ -612,157 +582,6 @@ namespace mogaHMS.Services.Services.InventoryModule
             }
         }
 
-        public async Task<ApiResponse<MaterialIssuePermissionToReturnResponse>> CreateForManufacturingAsync(MaterialIssuePermissionRequest request, int manufacturingOrderId, CancellationToken cancellationToken = default)
-        {
-            await _unitOfWork.BeginTransactionAsync(cancellationToken);
-
-            try
-            {
-                if (!Enum.TryParse<MaterialIssueType>(request.Type, true, out var issueType))
-                    return ApiResponse<MaterialIssuePermissionToReturnResponse>
-                        .Failure(AppErrors.InvalidType, new());
-
-                var store = await _unitOfWork.Repository<Store>()
-                    .GetByIdAsync(request.StoreId, cancellationToken);
-
-                if (store is null)
-                    return ApiResponse<MaterialIssuePermissionToReturnResponse>
-                        .Failure(AppErrors.NotFound, new());
-
-                var manufacturingOrder = await _unitOfWork.Repository<ManufacturingOrder>()
-                    .GetByIdAsync(manufacturingOrderId, cancellationToken);
-
-                if (manufacturingOrder == null)
-                    return ApiResponse<MaterialIssuePermissionToReturnResponse>
-                        .Failure(new ErrorModel("أمر التصنيع غير موجود", AppStatusCode.NotFound), new());
-
-                foreach (var reqItem in request.Items)
-                {
-                    var item = await _unitOfWork.Repository<Item>()
-                        .GetByIdAsync(reqItem.ItemId, cancellationToken);
-
-                    if (item == null)
-                        return ApiResponse<MaterialIssuePermissionToReturnResponse>
-                            .Failure(new ErrorModel($"الصنف رقم {reqItem.ItemId} غير موجود", AppStatusCode.NotFound), new());
-
-                    var storeBalance = await GetItemBalanceInStore(item.Id, request.StoreId, cancellationToken);
-                    if (reqItem.Quantity > storeBalance)
-                        return ApiResponse<MaterialIssuePermissionToReturnResponse>
-                            .Failure(new ErrorModel(
-                                $"الكمية المطلوبة ({reqItem.Quantity}) للصنف '{item.Name}' أكبر من الرصيد الحالي في المخزن ({storeBalance})",
-                                AppStatusCode.Failed), new());
-                }
-
-                var permission = new MaterialIssuePermission
-                {
-                    PermissionNumber = await GeneratePermissionNumber(cancellationToken),
-                    PermissionDate = request.PermissionDate,
-                    Notes = request.Notes,
-                    Type = issueType,
-                    TargetId = manufacturingOrderId,
-                    StoreId = request.StoreId,
-                    DocumentNumber = manufacturingOrderId.ToString(),
-                    Items = request.Items.Select(i => new MaterialIssueItem
-                    {
-                        ItemId = i.ItemId,
-                        Unit = i.Unit,
-                        Quantity = i.Quantity,
-                        UnitPrice = i.UnitPrice,
-                        TotalPrice = i.TotalPrice
-                    }).ToList(),
-                };
-
-                await _unitOfWork.Repository<MaterialIssuePermission>().AddAsync(permission, cancellationToken);
-                await _unitOfWork.CompleteAsync(cancellationToken);
-
-                foreach (var issueItem in permission.Items)
-                {
-                    var item = await _unitOfWork.Repository<Item>().GetByIdAsync(issueItem.ItemId, cancellationToken);
-
-                    decimal qtyToIssue = issueItem.Quantity;
-                    decimal totalIssueCost = 0m;
-
-                    var batches = await _unitOfWork.Repository<ItemBatch>()
-                        .Query(b => b.ItemId == item.Id &&
-                                   b.StoreId == request.StoreId &&
-                                   b.RemainingQuantity > 0 &&
-                                   (b.IsDeleted == false))
-                        .OrderBy(b => b.ExpiryDate ?? DateTime.MaxValue)
-                        .ThenBy(b => b.Id)
-                        .ToListAsync(cancellationToken);
-
-                    foreach (var batch in batches)
-                    {
-                        if (qtyToIssue <= 0) break;
-
-                        var takeQty = Math.Min(qtyToIssue, batch.RemainingQuantity);
-
-                        batch.RemainingQuantity -= takeQty;
-                        qtyToIssue -= takeQty;
-
-                        totalIssueCost += takeQty * batch.UnitCost;
-
-                        await _unitOfWork.Repository<MaterialIssueBatch>().AddAsync(new MaterialIssueBatch
-                        {
-                            MaterialIssueItemId = issueItem.Id,
-                            ItemBatchId = batch.Id,
-                            BatchNumber = batch.BatchNumber,
-                            Quantity = takeQty,
-                            UnitCost = batch.UnitCost
-                        }, cancellationToken);
-
-                        _unitOfWork.Repository<ItemBatch>().Update(batch);
-                    }
-
-                    if (qtyToIssue > 0)
-                    {
-                        await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                        return ApiResponse<MaterialIssuePermissionToReturnResponse>
-                            .Failure(new ErrorModel($"لا توجد كمية كافية للصنف '{item.Name}' في المخزن المحدد", AppStatusCode.Failed), new());
-                    }
-
-                    issueItem.UnitPrice = totalIssueCost / issueItem.Quantity;
-                    issueItem.TotalPrice = totalIssueCost;
-
-                    item.CurrentBalance -= (long)issueItem.Quantity;
-                    _unitOfWork.Repository<Item>().Update(item);
-
-                    await _inventoryMonitoringService.CheckItemStockAsync(item.Id, cancellationToken);
-                }
-
-                await _unitOfWork.CompleteAsync(cancellationToken);
-                await _unitOfWork.CommitTransactionAsync(cancellationToken);
-
-                return ApiResponse<MaterialIssuePermissionToReturnResponse>
-                    .Success(AppErrors.AddSuccess, new MaterialIssuePermissionToReturnResponse
-                    {
-                        Id = permission.Id,
-                        Number = permission.PermissionNumber,
-                        StoreName = store.Name,
-                        TargetName = $"أمر تصنيع {manufacturingOrder.OrderNumber}"
-                    });
-            }
-            catch (Exception ex)
-            {
-                await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                _logger.LogError(ex, "Error in CreateForManufacturingAsync");
-                return ApiResponse<MaterialIssuePermissionToReturnResponse>
-                    .Failure(AppErrors.TransactionFailed, new());
-            }
-        }
-
-        private async Task<decimal> GetItemBalanceInStore(int itemId, int storeId, CancellationToken cancellationToken)
-        {
-            var batches = await _unitOfWork.Repository<ItemBatch>()
-                .Query(b => b.ItemId == itemId &&
-                           b.StoreId == storeId &&
-                           b.RemainingQuantity > 0 &&
-                           (b.IsDeleted == false))
-                .ToListAsync(cancellationToken);
-
-            return batches.Sum(b => b.RemainingQuantity);
-        }
-
 
         private async Task<string> GeneratePermissionNumber(CancellationToken cancellationToken)
         {
@@ -772,42 +591,82 @@ namespace mogaHMS.Services.Services.InventoryModule
             return $"MI-{year}-{(count + 1):D5}";
         }
 
-        private async Task<(int? TargetId, string TargetName, int? accountId)> ResolveTargetAsync(
-            MaterialIssueType type, int storeId, int? targetId, CancellationToken cancellationToken)
+        private async Task<(int? TargetId, string TargetName, int? AccountId)>ResolveTargetAsync(MaterialIssueType type,int storeId,int? targetId,CancellationToken cancellationToken)
         {
             switch (type)
             {
-                case MaterialIssueType.Sales:
-                    var customer = await _unitOfWork.Repository<Customer>().GetByIdAsync(targetId ?? 0, cancellationToken);
-                    return customer is not null ? (customer.Id, customer.Name, customer.AccountId) : (null, string.Empty, null);
-
-                case MaterialIssueType.Return:
-                    var supplier = await _unitOfWork.Repository<Supplier>().GetByIdAsync(targetId ?? 0, cancellationToken);
-                    return supplier is not null ? (supplier.Id, supplier.Name, supplier.AccountId) : (null, string.Empty, null);
-
                 case MaterialIssueType.Transfer:
-                    var targetStore = await _unitOfWork.Repository<Store>().GetByIdAsync(targetId ?? 0, cancellationToken);
-                    return targetStore is not null ? (targetStore.Id, targetStore.Name, targetStore.AccountId) : (null, string.Empty, null);
+                    {
+                        var targetStore = await _unitOfWork.Repository<Store>()
+                            .GetByIdAsync(targetId ?? 0, cancellationToken);
 
+                        if (targetStore == null)
+                            throw new Exception("المخزن المحول إليه غير موجود");
+
+                        return (
+                            targetStore.Id,
+                            targetStore.Name,
+                            targetStore.AccountId
+                        );
+                    }
 
                 case MaterialIssueType.Waste:
-                    var store = await _unitOfWork.Repository<Store>().GetByIdAsync(storeId, cancellationToken);
-                    return store is not null ? (store.Id, store.Name, store.AccountId) : (null, string.Empty, null);
-
-                case MaterialIssueType.Manufacturing:
-                    var manufacturingOrder = await _unitOfWork.Repository<ManufacturingOrder>()
-                        .GetByIdAsync(targetId ?? 0, cancellationToken);
-                    if (manufacturingOrder is not null)
                     {
-                        var product = await _unitOfWork.Repository<Product>()
-                            .GetByIdAsync(manufacturingOrder.ProductId, cancellationToken);
-                        return (manufacturingOrder.Id, $"أمر تصنيع #{manufacturingOrder.OrderNumber} - {product?.ProductName}", null);
+                        var store = await _unitOfWork.Repository<Store>()
+                            .GetByIdAsync(storeId, cancellationToken);
+
+                        if (store == null)
+                            throw new Exception("المخزن غير موجود");
+
+                        return (
+                            store.Id,
+                            "هالك",
+                            store.AccountId
+                        );
                     }
-                    return (null, string.Empty, null);
+
+                case MaterialIssueType.Doctor:
+                    {
+                        var doctor = await _unitOfWork.Repository<Doctor>()
+                            .GetByIdAsync(targetId ?? 0, cancellationToken);
+
+                        if (doctor == null)
+                            throw new Exception("الطبيب غير موجود");
+
+                        if (!doctor.AccountId.HasValue)
+                            throw new Exception("الطبيب ليس له حساب محاسبي");
+
+                        return (
+                            doctor.Id,
+                            doctor.FullName,
+                            doctor.AccountId.Value
+                        );
+                    }
+                    // TODO
+
+                //case MaterialIssueType.Department:
+                //    {
+                //        var department = await _unitOfWork.Repository<Department>()
+                //            .GetByIdAsync(targetId ?? 0, cancellationToken);
+
+                //        if (department == null)
+                //            throw new Exception("القسم غير موجود");
+
+                //        if (!department.AccountId.HasValue)
+                //            throw new Exception("القسم ليس له حساب محاسبي");
+
+                //        return (
+                //            department.Id,
+                //            department.Name,
+                //            department.AccountId.Value
+                //        );
+                //    }
 
                 default:
-                    return (null, "N/A", null);
+                    throw new Exception("نوع إذن الصرف غير مدعوم");
             }
         }
+
+
     }
 }

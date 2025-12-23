@@ -61,11 +61,10 @@ public class LabOrderController : ControllerBase
     }
 
     [HttpPost("{id:int}/results")]
-    public async Task<IActionResult> AddResult(int id, [FromForm] AddLabResultRequest request,CancellationToken cancellationToken)
+    public async Task<IActionResult> AddResult([FromForm] AddLabResultRequest request,CancellationToken cancellationToken)
     {
         return Ok(await _service.AddOrUpdateResultAsync(
             request,
-            id,
             cancellationToken));
     }
 

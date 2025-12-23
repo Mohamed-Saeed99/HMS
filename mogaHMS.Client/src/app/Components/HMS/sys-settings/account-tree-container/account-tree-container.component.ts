@@ -9,13 +9,18 @@ import Swal from 'sweetalert2';
 import html2pdf from 'html2pdf.js';
 declare var bootstrap: any;
 import * as XLSX from 'xlsx-js-style';
-import { animate, state, style, transition, trigger } from '@angular/animations';
+import {
+  trigger,
+  state,
+  style,
+  transition,
+  animate,
+} from '@angular/animations';
 
 @Component({
   selector: 'app-account-tree-container',
   templateUrl: './account-tree-container.component.html',
   styleUrl: './account-tree-container.component.css',
-  providers: [MessageService],
   animations: [
     trigger('slideToggle', [
       state('collapsed', style({ height: '0px', opacity: 0, padding: '0px' })),

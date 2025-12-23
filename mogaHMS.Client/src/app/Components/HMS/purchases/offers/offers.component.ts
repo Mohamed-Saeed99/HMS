@@ -105,7 +105,11 @@ export class OffersComponent {
 
   getSuppliers() {
     this.financialService
-      .getSuppliers(this.pagingFilterModelForSelect)
+      .getAllProviders(
+        this.pagingFilterModelForSelect.currentPage,
+        this.pagingFilterModelForSelect.pageSize,
+        ''
+      )
       .subscribe((res: any) => {
         this.allSuppliers = res.result.data;
         this.total = res.totalCount;
@@ -317,49 +321,54 @@ export class OffersComponent {
 
     this.financialService.getPriceQuotationById(purchaseRequestId).subscribe(
       (res: any) => {
-        this.quotationDate = res.results[0]?.quotationDate;
-        this.quotationData = res?.results || [];
-        this.purNumber = res.results[0]?.purchaseRequestNumber;
+        console.log(res);
 
-        if (!this.quotationData.length) {
+        if (!res) {
           Swal.fire({
             icon: 'error',
             title: 'حدث خطأ',
             text: 'لا يوجد عروض أسعار لطلب الشراء المحدد',
             confirmButtonText: 'حسنًا',
             confirmButtonColor: '#3085d6',
-            timer: 5000,
           });
-          // alert('لا توجد عروض أسعار لهذا الطلب');
           return;
         }
 
-        this.supplierNames = this.quotationData.map((q) => q.supplierName);
-        const allnameArs = this.quotationData.flatMap((q) =>
-          q.items.map((i: any) => i.nameAr)
-        );
-        this.uniqueItems = Array.from(new Set(allnameArs));
+        this.supplierNames = res.result.map((q) => q.supplierName);
 
-        this.structuredTable = this.uniqueItems.map((nameAr) => {
-          const row: any = { nameAr };
-          this.quotationData.forEach((quotation) => {
-            const item = quotation.items.find((i: any) => i.nameAr === nameAr);
+        const allItemNames = res.result.flatMap((q) =>
+          q.items.map((i: any) => i.name)
+        );
+        this.uniqueItems = Array.from(new Set(allItemNames));
+
+        this.structuredTable = this.uniqueItems.map((itemName) => {
+          const row: any = { name: itemName };
+
+          res.result.forEach((quotation) => {
+            const item = quotation.items.find((i: any) => i.name === itemName);
+
             row[quotation.supplierName] = {
               quantity: item?.quantity || 0,
               unitPrice: item?.unitPrice || 0,
-              total: item?.total || 0,
+              totalPrice: item?.totalPrice || 0,
+              unit: item?.unit || '',
             };
           });
+
           return row;
         });
+
         const selectModalEl = document.getElementById('selectRequestModal');
         const selectModal = bootstrap.Modal.getInstance(selectModalEl!);
         selectModal?.hide();
+
         setTimeout(() => {
           document
             .querySelectorAll('.modal-backdrop')
             .forEach((el) => el.remove());
+
           document.body.classList.add('modal-open');
+
           const detailsModalEl = document.getElementById('requestDetailsModal');
           const detailsModal = new bootstrap.Modal(detailsModalEl!);
           detailsModal.show();
@@ -367,40 +376,32 @@ export class OffersComponent {
       },
       (error) => {
         console.error('فشل تحميل عروض الأسعار:', error);
-        alert('حدث خطأ أثناء تحميل عروض الأسعار.');
+        Swal.fire('خطأ', 'حدث خطأ أثناء تحميل عروض الأسعار', 'error');
       }
     );
   }
 
   getTotalForSupplier(supplier: string): number {
-    if (!this.structuredTable) return 0;
-
     return this.structuredTable.reduce((sum, row) => {
-      return sum + (row[supplier]?.total || 0);
+      return sum + (row[supplier]?.totalPrice || 0);
     }, 0);
   }
 
   getWinningSupplier(): string {
-    if (!this.supplierNames || this.supplierNames.length === 0)
-      return 'لا يوجد بيانات';
+    let min = Infinity;
+    let winner = '';
 
-    const totals = this.supplierNames.map((name) => {
-      const total = this.getTotalForSupplier(name);
-      return {
-        name,
-        total: total ?? Infinity,
-      };
+    this.supplierNames.forEach((supplier) => {
+      const total = this.getTotalForSupplier(supplier);
+      if (total < min) {
+        min = total;
+        winner = supplier;
+      }
     });
 
-    if (totals.length === 0) return 'لا يوجد بيانات';
-
-    const winner = totals.reduce(
-      (min, curr) => (curr.total < min.total ? curr : min),
-      totals[0]
-    );
-
-    return winner.total !== Infinity ? winner.name : 'لا يوجد بيانات';
+    return winner;
   }
+
   postPrice() {
     this.financialService
       .putPriceQutataion(this.selectedPurchaseRequestId, '')

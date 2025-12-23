@@ -70,7 +70,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
       requestDate: ['', [Validators.required, exactTodayValidator]],
       purpose: [null, Validators.required],
       storeId: [null, Validators.required],
-      notes: [null],
+      notes: [''],
       items: this.fb.array([this.createItemGroup()]),
     });
 

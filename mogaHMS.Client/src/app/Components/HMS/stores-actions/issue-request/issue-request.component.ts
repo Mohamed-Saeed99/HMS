@@ -39,10 +39,7 @@ export class IssueRequestComponent implements OnInit {
   isFilter: boolean = true;
   isEditMode: boolean = false;
   //
-  username =
-    sessionStorage.getItem('firstName') +
-    '' +
-    sessionStorage.getItem('lastName');
+  username = sessionStorage.getItem('fullName');
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -66,8 +63,9 @@ export class IssueRequestComponent implements OnInit {
     private staffService: StaffService
   ) {
     this.issuseRequestForm = this.fb.group({
-      jobDepartmentId: ['', Validators.required],
       date: [new Date().toISOString().substring(0, 10), [todayDateValidator]],
+      type: ['', Validators.required],
+      targetId: ['', Validators.required],
       notes: [''],
       items: this.fb.array([this.createItemGroup()]),
     });
@@ -75,6 +73,8 @@ export class IssueRequestComponent implements OnInit {
   ngOnInit(): void {
     this.getIssues();
     this.getItems();
+    this.getDoctors();
+    this.getStores();
     this.getDeps();
   }
   //
@@ -99,7 +99,7 @@ export class IssueRequestComponent implements OnInit {
   getIssues() {
     this.financialService.getIssueRequests(this.pagingFilterModel).subscribe({
       next: (res: any) => {
-        this.issues = res.results;
+        this.issues = res.result.data;
         this.total = res.totalCount;
       },
     });
@@ -109,7 +109,7 @@ export class IssueRequestComponent implements OnInit {
     this.financialService
       .getItems(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        this.allItems = res.results;
+        this.allItems = res.result.data;
         console.log(this.allItems);
         this.total = res.count;
       });
@@ -124,12 +124,40 @@ export class IssueRequestComponent implements OnInit {
       )
       .subscribe({
         next: (data: any) => {
-          this.jobDeps = data.results;
+          this.jobDeps = data.result;
           console.log(this.jobDeps);
           this.total = data.totalCount;
         },
         error: (err) => {},
       });
+  }
+  targets: any[] = [];
+  doctors!: any;
+  stores!: any;
+  getDoctors() {
+    this.staffService.getDoctors('', 1, 1000).subscribe({
+      next: (data: any) => {
+        this.doctors = data.result.data.map((d: any) => ({
+          ...d,
+          name: d.fullName,
+        }));
+        console.log(data);
+      },
+      error: (err) => {
+        console.error('Failed to fetch doctors:', err);
+      },
+    });
+  }
+  getStores() {
+    this.financialService.getStores(this.pagingFilterModel).subscribe({
+      next: (data: any) => {
+        this.stores = data.result.data;
+        console.log(data);
+      },
+      error: (err) => {
+        console.error('Failed to fetch stores:', err);
+      },
+    });
   }
   //
   openMainGroup(id: number) {}
@@ -202,17 +230,22 @@ export class IssueRequestComponent implements OnInit {
 
     this.financialService.getIssueRequestById(id).subscribe({
       next: (data) => {
-        this.issueRequest = data.results;
-        console.log(this.issueRequest);
+        this.issueRequest = data.result;
+        const formattedDate = this.issueRequest.date
+          ? this.issueRequest.date.split('T')[0]
+          : null;
         this.issuseRequestForm.patchValue({
-          supplierId: this.issueRequest.supplierId,
-          documentNumber: this.issueRequest.documentNumber,
-          date: this.issueRequest.date,
+          date: formattedDate,
           notes: this.issueRequest.notes,
           items: this.issueRequest.items,
           storeId: this.issueRequest.storeId,
-          jobDepartmentId: this.issueRequest.jobDepartmentId,
-          purchaseOrderId: this.issueRequest.purchaseOrderId,
+          type: this.issueRequest.type,
+        });
+        this.onTypeChange();
+        setTimeout(() => {
+          this.issuseRequestForm.patchValue({
+            targetId: this.issueRequest.targetId,
+          });
         });
 
         const modal = new bootstrap.Modal(
@@ -225,6 +258,7 @@ export class IssueRequestComponent implements OnInit {
       },
     });
   }
+
   deleteIssueRequest(id: number) {
     Swal.fire({
       title: 'هل أنت متأكد؟',
@@ -249,14 +283,7 @@ export class IssueRequestComponent implements OnInit {
     });
   }
   //
-  getDepartmentName(id: number): string {
-    const dep = this.jobDeps.find((d) => d.id == id);
-    return dep?.name || '---';
-  }
-  getItemName(id: number): string {
-    const item = this.allItems.find((i) => i.id == id);
-    return item?.nameAr || '---';
-  }
+
   getStatusName(type: string): string {
     const map: { [key: string]: string } = {
       Approved: 'تم الموافقة',
@@ -356,6 +383,28 @@ export class IssueRequestComponent implements OnInit {
         console.error('حدث خطأ أثناء توليد PDF:', err);
         element.style.display = 'none';
       });
+  }
+  onTypeChange() {
+    const type = this.issuseRequestForm.get('type')?.value;
+
+    this.issuseRequestForm.get('targetId')?.reset();
+
+    switch (type) {
+      case 'StoreTransfer':
+        this.targets = this.stores;
+        break;
+
+      case 'DepartmentTransfer':
+        this.targets = this.jobDeps;
+        break;
+
+      case 'DoctorTransfer':
+        this.targets = this.doctors;
+        break;
+
+      default:
+        this.targets = [];
+    }
   }
   //
   resetForm() {

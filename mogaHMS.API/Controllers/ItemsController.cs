@@ -54,5 +54,15 @@ namespace mogaHMS.API.Controllers
             var result = await _itemService.AddItemOpeningBalance(id, request, cancellationToken);
             return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
+
+        [HttpGet("GetItemStoreBalance")]
+        public async Task<IActionResult> GetItemStoreBalance(int itemId, int storeId)
+        {
+            var result = await _itemService.GetItemStoreBalanceAsync(itemId, storeId);
+            if (!result.IsSuccess)
+                return NotFound(result);
+
+            return Ok(result);
+        }
     }
 }

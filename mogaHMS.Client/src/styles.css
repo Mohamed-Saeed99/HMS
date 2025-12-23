@@ -1,6 +1,9 @@
 :root {
   --main-color: #3d5da7;
   --second-color: #ed3b93;
+  --card-bg: whitesmoke;
+  --text-color: black;
+  --border-color: #ccc;
 }
 
 ::-webkit-scrollbar {
@@ -23,12 +26,28 @@ body {
   overflow-x: hidden;
 }
 
+.btn-danger,
+.btn-warning,
+.btn-success,
+.btn-primary,
+.btn-info,
+.btn-secondary,
+.btn-light,
+.btn-outline-primary,
+.btn-outline-warning,
+.btn-outline-danger,
+.btn-outline-secondary {
+  padding: 4px 16px !important;
+  border-radius: 16px !important;
+  transition: 0.3s;
+  cursor: pointer;
+}
 .btn-blue {
   background-color: var(--main-color);
   color: white;
   border: none;
-  padding: 7px 15px;
-  border-radius: 10px;
+  padding: 4px 16px !important;
+  border-radius: 16px;
   transition: 0.3s;
   cursor: pointer;
 }
@@ -37,8 +56,8 @@ body {
   background-color: var(--second-color);
   color: white;
   border: none;
-  padding: 7px 15px;
-  border-radius: 10px;
+  padding: 4px 16px !important;
+  border-radius: 16px;
   transition: 0.3s;
   cursor: pointer;
 }
@@ -47,8 +66,8 @@ body {
   background-color: transparent;
   color: var(--main-color);
   border: 1px solid var(--main-color);
-  padding: 7px 15px;
-  border-radius: 10px;
+  padding: 4px 16px !important;
+  border-radius: 16px;
   transition: 0.3s;
   cursor: pointer;
 }
@@ -77,8 +96,8 @@ body {
   background-color: #f56476;
   color: white;
   border: none;
-  padding: 7px 15px;
-  border-radius: 10px;
+  padding: 4px 16px !important;
+  border-radius: 16px;
   transition: 0.3s;
   cursor: pointer;
 }
@@ -87,8 +106,8 @@ body {
   background-color: #d34b5b;
   color: white;
   border: none;
-  padding: 7px 15px;
-  border-radius: 10px;
+  padding: 4px 16px !important;
+  border-radius: 16px;
   transition: 0.3s;
   cursor: pointer;
 }
@@ -97,8 +116,8 @@ body {
   background-color: #d94a91;
   color: white;
   border: none;
-  padding: 7px 15px;
-  border-radius: 10px;
+  padding: 4px 16px !important;
+  border-radius: 16px;
   transition: 0.3s;
   cursor: pointer;
 }
@@ -107,8 +126,8 @@ body {
   background-color: #b33071;
   color: white;
   border: none;
-  padding: 7px 15px;
-  border-radius: 10px;
+  padding: 4px 16px !important;
+  border-radius: 16px;
   transition: 0.3s;
   cursor: pointer;
 }
@@ -445,7 +464,7 @@ select {
 }
 
 .radius-10 {
-  border-radius: 10px;
+  border-radius: 16px;
   -webkit-border-radius: 10px;
   -moz-border-radius: 10px;
   -ms-border-radius: 10px;
@@ -773,8 +792,4 @@ select {
   height: 30px;
   transition: all 0.3s ease;
   font-weight: 500;
-}
-
-.card {
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06) !important;
 }

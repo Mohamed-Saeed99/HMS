@@ -111,12 +111,14 @@ export class AddItemsComponent implements OnInit {
   }
   createItemGroup(): FormGroup {
     return this.fb.group({
-      id: ['', Validators.required],
-      unit: ['',],
-      quantity: [1, Validators.required],
-      unitPrice: [1, Validators.required],
+      itemId: [null, Validators.required],
+      unit: ['', Validators.required],
+      quantity: [1, [Validators.required, Validators.min(1)]],
+      unitPrice: [1, [Validators.required, Validators.min(1)]],
       totalPrice: [''],
-      notes: [''],
+      batchNumber: [''],
+      productionDate: [''],
+      expiryDate: [''],
     });
   }
   get items(): FormArray {
@@ -222,7 +224,7 @@ export class AddItemsComponent implements OnInit {
   }
 
   //
-  openMainGroup(id: number) { }
+  openMainGroup(id: number) {}
   //
   getReceiptPermissions() {
     this.financialService
@@ -266,7 +268,11 @@ export class AddItemsComponent implements OnInit {
   }
   getSuppliers() {
     this.financialService
-      .getSuppliers(this.pagingFilterModelSelect)
+      .getAllProviders(
+        this.pagingFilterModelSelect.currentPage,
+        this.pagingFilterModelSelect.pageSize,
+        ''
+      )
       .subscribe((res: any) => {
         this.suppliers = res.result.data;
         // console.log('Supps',this.suppliers);
@@ -286,7 +292,7 @@ export class AddItemsComponent implements OnInit {
     this.financialService
       .getPurchaseRequests(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        console.log("getPurchaseRequests", res)
+        console.log('getPurchaseRequests', res);
         this.purchaseRequests = res.result.data;
         // console.log(this.purchaseRequests);
         this.total = res.count;
@@ -296,7 +302,7 @@ export class AddItemsComponent implements OnInit {
     this.financialService
       .getPurchaseOrders(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        console.log("getPurchaseOrders", res);
+        console.log('getPurchaseOrders', res);
 
         this.purchaseOrders = res.result.data.filter(
           (order: any) => !order.isDeleted

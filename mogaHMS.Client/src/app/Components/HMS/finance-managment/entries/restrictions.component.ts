@@ -25,8 +25,8 @@ export class RestrictionsComponent {
   restrictionForm!: FormGroup;
   //
   restrictions: any[] = [];
-  restrictionTypes: any[] = [];
-  accountingGuidance: any[] = [];
+  selectedRestriction: any = null;
+  filterentries: any[] = [];
   total: number = 0;
   pagingFilterModel: any = {
     pageSize: 16,
@@ -120,14 +120,36 @@ export class RestrictionsComponent {
 
   ngOnInit(): void {
     this.getDailyRestrictions();
-    this.getRestrictionsTypes();
-    this.getAccountingGuidance();
     this.loadAccounts();
     this.getCostCenters();
     // this.restrictionForm.valueChanges.subscribe(value => {
     //   console.log("Form Value:", value);
     //   console.log("Form Valid:", this.restrictionForm.valid);
     // });
+  }
+
+  openEntryDetails(id: number) {
+    this.getEntryById(id);
+
+    const modalElement = document.getElementById('entryDetailsModal');
+    if (modalElement) {
+      let modal = bootstrap.Modal.getInstance(modalElement);
+      if (!modal) {
+        modal = new bootstrap.Modal(modalElement);
+      }
+      modal.show();
+    }
+  }
+  getEntryById(id: number) {
+    this.financialService.getDailyRestrictionsById(id).subscribe({
+      next: (res: any) => {
+        this.selectedRestriction = res.result;
+        console.log('selectedRestriction', this.selectedRestriction);
+      },
+      error: (err) => {
+        console.error('Error fetching entry', err);
+      },
+    });
   }
 
   applyFilters() {
@@ -336,34 +358,16 @@ export class RestrictionsComponent {
   }
   getDailyRestrictions() {
     this.financialService
-      .getDailyRestrictions(this.pagingFilterModel)
+      .getDailyRestrictions(
+        this.pagingFilterModel.currentPage,
+        this.pagingFilterModel.pageSize,
+        this.pagingFilterModel.searchText
+      )
       .subscribe((res: any) => {
         this.restrictions = res.result.data;
         this.total = res.totalCount;
         console.log('Restrictions:', this.restrictions);
         this.applyFilters();
-      });
-  }
-  getRestrictionsTypes() {
-    this.financialService
-      .getDailyRestrictionsTypes(this.pagingFilterModel)
-      .subscribe({
-        next: (res) => {
-          this.restrictionTypes = res.results;
-          this.total = res.totalCount;
-          console.log('Types:', this.restrictionTypes);
-        },
-      });
-  }
-  getAccountingGuidance() {
-    this.financialService
-      .getAccountingGuidance(this.pagingFilterModel)
-      .subscribe({
-        next: (res) => {
-          this.accountingGuidance = res.results;
-          this.total = res.totalCount;
-          console.log('Accounting Guidance:', this.accountingGuidance);
-        },
       });
   }
   //
@@ -472,6 +476,89 @@ export class RestrictionsComponent {
       default:
         return 'غير محدد';
     }
+  }
+  getTotalDebitForShow(entry: any): number {
+    return entry.details.reduce(
+      (total: number, d: any) => total + (d.debit || 0),
+      0
+    );
+  }
+
+  getTotalCreditForShow(entry: any): number {
+    return entry.details.reduce(
+      (total: number, d: any) => total + (d.credit || 0),
+      0
+    );
+  }
+  getArabicName(name: string): string {
+    switch (name) {
+      case 'Treasury':
+        return 'الخزينة';
+      case 'Manufacturing':
+        return 'التصنيع';
+      case 'Banks':
+        return 'البنوك';
+      case 'Stores':
+        return 'المخازن';
+      case 'Revenues':
+        return 'الإيرادات';
+      case 'Accrual':
+        return 'الاستحقاق';
+      case 'OpeningEntry':
+        return 'قيد افتتاحي';
+      case 'ClosingEntry':
+        return 'قيد اقفال';
+      case 'CompoundEntry':
+        return 'قيد مركب';
+      case 'DoubleEntry':
+        return 'قيد مزدوج';
+      default:
+        return name;
+    }
+  }
+  generateEntryPDFById(id: number) {}
+  exportToPDF(id: number) {}
+  getTotalDebit(): number {
+    return (
+      this.selectedRestriction?.details?.reduce(
+        (acc: number, x: any) => acc + x.debit,
+        0
+      ) || 0
+    );
+  }
+
+  getTotalCredit(): number {
+    return (
+      this.selectedRestriction?.details?.reduce(
+        (acc: number, x: any) => acc + x.credit,
+        0
+      ) || 0
+    );
+  }
+  postDailyEntry(id: number | undefined) {
+    if (!id) return;
+
+    this.financialService.postDailyEntry(id).subscribe((result) => {
+      if (result.isSuccess) {
+        this.messageService.add({
+          severity: 'success',
+          summary: 'نجاح',
+          detail: 'تم ترحيل القيد بنجاح',
+        });
+        this.getDailyRestrictions();
+      } else {
+        this.messageService.add({
+          severity: 'error',
+          summary: 'خطأ',
+          detail: result.message || 'حدث خطأ أثناء الترحيل',
+        });
+      }
+    });
+  }
+
+  getCostCenterName(id: number): string {
+    const costCenter = this.costCenters.find((cc: any) => cc.id === id);
+    return costCenter ? costCenter.nameAR : '---';
   }
   //
   printRestriction(id: number) {}

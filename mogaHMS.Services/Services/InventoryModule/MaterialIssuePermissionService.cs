@@ -156,7 +156,7 @@ namespace mogaHMS.Services.Services.InventoryModule
 
                 // ================== 7) Accounting ==================
                 var totalAmount = permission.Items.Sum(i => i.TotalPrice);
-                if (issueType == MaterialIssueType.Doctor && request.TargetId.HasValue)
+                if (issueType == MaterialIssueType.DoctorTransfer && request.TargetId.HasValue)
                 {
                     await _unitOfWork.Repository<DoctorFinancialTransaction>()
                         .AddAsync(new DoctorFinancialTransaction
@@ -595,7 +595,7 @@ namespace mogaHMS.Services.Services.InventoryModule
         {
             switch (type)
             {
-                case MaterialIssueType.Transfer:
+                case MaterialIssueType.StoreTransfer:
                     {
                         var targetStore = await _unitOfWork.Repository<Store>()
                             .GetByIdAsync(targetId ?? 0, cancellationToken);
@@ -625,7 +625,7 @@ namespace mogaHMS.Services.Services.InventoryModule
                         );
                     }
 
-                case MaterialIssueType.Doctor:
+                case MaterialIssueType.DoctorTransfer:
                     {
                         var doctor = await _unitOfWork.Repository<Doctor>()
                             .GetByIdAsync(targetId ?? 0, cancellationToken);

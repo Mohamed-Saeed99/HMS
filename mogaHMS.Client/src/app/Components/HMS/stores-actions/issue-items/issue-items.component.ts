@@ -17,7 +17,6 @@ import { AdmissionService } from '../../../../Services/HMS/admission.service';
 export class IssueItemsComponent implements OnInit {
   filterForm!: FormGroup;
   addPermissionForm!: FormGroup;
-  TitleList = ['المخازن', 'إذن صرف'];
   //
   adds: any[] = [];
   total: number = 0;
@@ -26,23 +25,18 @@ export class IssueItemsComponent implements OnInit {
     currentPage: 1,
   };
   pagingFilterModelSelect: any = {
-    pageSize: 100,
+    pageSize: 1000,
     currentPage: 1,
     filterList: [],
   };
   isFilter: boolean = true;
   allItems: any[] = [];
-  suppliers: any[] = [];
   stores: any[] = [];
-  purchaseRequests: any[] = [];
-  // branchs:any[] = [];
+  doctors!: any;
   allRequests: any[] = [];
   jobDeps: any[] = [];
   //
-  username =
-    sessionStorage.getItem('firstName') +
-    '' +
-    sessionStorage.getItem('lastName');
+  username = sessionStorage.getItem('fullName');
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -60,11 +54,18 @@ export class IssueItemsComponent implements OnInit {
 
     return `${dateStr} - الساعة ${timeStr}`;
   }
+
+  isEditMode: boolean = false;
+  currentMaterialIssuePermissionId: number | null = null;
+  printedPermissionData: any;
+  documentNumber: number;
+  branchName: string;
+  storeName: string;
+  depName: string;
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
-    private staffService: StaffService,
-    private admissionService: AdmissionService
+    private staffService: StaffService
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -76,9 +77,11 @@ export class IssueItemsComponent implements OnInit {
         new Date().toISOString().substring(0, 10),
         [todayDateValidator],
       ],
-      disbursementRequestId: ['', Validators.required],
       storeId: ['', Validators.required],
-      jobDepartmentId: ['', Validators.required],
+      disbursementRequestId: ['', Validators.required],
+      type: ['', Validators.required],
+      targetId: ['', Validators.required],
+      isAutoIssue: [false],
       items: this.fb.array([this.createItemGroup()]),
       notes: [''],
     });
@@ -86,33 +89,59 @@ export class IssueItemsComponent implements OnInit {
   ngOnInit(): void {
     this.getItems();
     this.getMaterialIssuePermissions();
-    this.getSuppliers();
     this.getStores();
-    // this.getPurchaseRequests();
-    // this.getBranches();
-    this.getMedicalDeps();
+    this.getDoctors();
     this.getAllRequests();
     this.getDeps();
     //
     this.addPermissionForm
       .get('disbursementRequestId')
       ?.valueChanges.subscribe((id) => {
-        if (id) {
-          this.financialService.getIssueRequestById(id).subscribe((res) => {
-            const data = res.results;
-            console.log('Data:', data);
+        if (!id) return;
+
+        this.financialService.getIssueRequestById(id).subscribe((res) => {
+          const data = res.result;
+
+          this.addPermissionForm.patchValue({
+            type: data.type,
+            notes: data.notes,
+            storeId: data.storeId ?? null,
+          });
+          this.onTypeChange();
+          setTimeout(() => {
             this.addPermissionForm.patchValue({
-              jobDepartmentId: data.jobDepartmentId,
-              notes: data.notes,
-            });
-            const itemsControl = this.items;
-            itemsControl.clear();
-            data.items.forEach((item: any) => {
-              itemsControl.push(this.createItemGroup(item));
+              targetId: data.targetId,
             });
           });
-        }
+
+          const itemsControl = this.items;
+          itemsControl.clear();
+          data.items.forEach((item: any) => {
+            itemsControl.push(this.createItemGroup(item));
+          });
+        });
       });
+  }
+  availableQuantity: number = 0;
+  itemIdForStoreBalance: number = 0;
+  onStoreSelect() {
+    this.fetchStoreBalanceForBOM(this.addPermissionForm.get('storeId')?.value);
+  }
+  fetchStoreBalanceForBOM(storeId: number) {
+    this.items.controls.forEach((ctrl, index) => {
+      const itemId = ctrl.get('itemId')?.value;
+
+      this.financialService
+        .getItemStoreBalance(itemId, storeId)
+        .subscribe((res) => {
+          const available = res.result.availableQuantity;
+          (this.items.at(index) as FormGroup).patchValue({
+            availableQuantity: available,
+          });
+
+          console.log(`Item ${itemId} → availableQuantity = `, available);
+        });
+    });
   }
   createItemGroup(item: any = null): FormGroup {
     const unitPriceValue = item?.priceAfterTax ?? 1;
@@ -126,6 +155,7 @@ export class IssueItemsComponent implements OnInit {
         Validators.required,
       ],
       totalPrice: [quantityValue * unitPriceValue, Validators.required],
+      availableQuantity: [this.availableQuantity || 0],
     });
     group.get('quantity')?.valueChanges.subscribe((qty) => {
       const price = group.get('unitPrice')?.value || 0;
@@ -167,7 +197,7 @@ export class IssueItemsComponent implements OnInit {
     this.financialService
       .getMaterialIssuePermissions(this.pagingFilterModel)
       .subscribe((res: any) => {
-        this.adds = res.results;
+        this.adds = res.result.data;
         this.total = res.totalCount;
         console.log('Issues:', this.adds);
         this.applyFilters();
@@ -182,40 +212,29 @@ export class IssueItemsComponent implements OnInit {
         this.total = res.count;
       });
   }
-  getSuppliers() {
-    this.financialService
-      .getSuppliers(this.pagingFilterModelSelect)
-      .subscribe((res: any) => {
-        this.suppliers = res.results;
-        console.log('Suppliers:', this.suppliers);
-        this.total = res.count;
-      });
+  getDoctors() {
+    this.staffService.getDoctors('', 1, 10000).subscribe({
+      next: (data: any) => {
+        this.doctors = data.result.data.map((d: any) => ({
+          ...d,
+          name: d.fullName,
+        }));
+        console.log(data);
+      },
+      error: (err) => {
+        console.error('Failed to fetch doctors:', err);
+      },
+    });
   }
   getStores() {
     this.financialService
       .getStores(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        this.stores = res.result.data;
+        this.stores = res.result;
         console.log('Stores:', this.stores);
         this.total = res.count;
       });
   }
-  medicalDeps!: any;
-  getMedicalDeps() {
-    this.admissionService.getDepartments().subscribe({
-      next: (res: any) => {
-        this.medicalDeps = res.result.data;
-        console.log('Medical Deps:', this.medicalDeps);
-      },
-    });
-  }
-  // getPurchaseRequests(){
-  //   this.financialService.getPurchaseRequests(this.pagingFilterModelSelect).subscribe((res:any)=>{
-  //     this.purchaseRequests=res.results;
-  //     console.log('Purchase Requests:',this.purchaseRequests);
-  //     this.total=res.count;
-  //   })
-  // }
   getAllRequests() {
     this.financialService.getApprovedIssueRequests().subscribe((res: any) => {
       this.allRequests = res.result.data;
@@ -223,24 +242,26 @@ export class IssueItemsComponent implements OnInit {
       this.total = res.count;
     });
   }
-  filterChecked(filters: FilterModel[]) {
-    this.pagingFilterModel.currentPage = 1;
-    this.pagingFilterModel.filterList = filters;
-    if (filters.some((i) => i.categoryName == 'SearchText'))
-      this.pagingFilterModel.searchText = filters.find(
-        (i) => i.categoryName == 'SearchText'
-      )?.itemValue;
-    else this.pagingFilterModel.searchText = '';
-    this.getItems();
+  getDeps() {
+    this.staffService
+      .getJobDepartment(
+        this.pagingFilterModelSelect.searchText,
+        this.pagingFilterModelSelect.currentPage,
+        this.pagingFilterModelSelect.pageSize,
+        this.pagingFilterModelSelect.filterList
+      )
+      .subscribe({
+        next: (data: any) => {
+          this.jobDeps = data.result;
+          console.log('Deps', this.jobDeps);
+          this.total = data.totalCount;
+        },
+        error: (err) => {
+          console.error('فشل تحميل بيانات الأقسام:', err);
+        },
+      });
   }
   //
-  isEditMode: boolean = false;
-  currentMaterialIssuePermissionId: number | null = null;
-  printedPermissionData: any;
-  documentNumber: number;
-  branchName: string;
-  storeName: string;
-  depName: string;
   addPermission() {
     if (this.addPermissionForm.invalid) {
       this.addPermissionForm.markAllAsTouched();
@@ -379,41 +400,7 @@ export class IssueItemsComponent implements OnInit {
       }
     });
   }
-  //
-  // getBranches(){
-  //   this.financialService.getBranches(this.pagingFilterModelSelect).subscribe({
-  //     next:(res:any)=>{
-  //       this.branchs = res;
-  //       console.log('Branchs' , this.branchs);
 
-  //     }
-  //   })
-  // }
-  getDeps() {
-    this.staffService
-      .getJobDepartment(
-        this.pagingFilterModelSelect.searchText,
-        this.pagingFilterModelSelect.currentPage,
-        this.pagingFilterModelSelect.pageSize,
-        this.pagingFilterModelSelect.filterList
-      )
-      .subscribe({
-        next: (data: any) => {
-          this.jobDeps = data.results;
-          console.log('Deps', this.jobDeps);
-          this.total = data.totalCount;
-        },
-        error: (err) => {
-          console.error('فشل تحميل بيانات الأقسام:', err);
-        },
-      });
-  }
-  // getBranchName(id:number){
-  //   return this.branchs.find(b => b.id === id)?.nameAr || '';
-  // }
-  getStoreName(id: number) {
-    return this.stores.find((s) => s.id === id)?.nameAr || '';
-  }
   //
   dataForRePrint: any;
   rePrintPermission(id: number) {
@@ -484,6 +471,44 @@ export class IssueItemsComponent implements OnInit {
         element.style.display = 'none';
       });
   }
+  targetOptions!: any;
+  onTypeChange() {
+    const type = this.addPermissionForm.get('type')?.value;
+
+    this.addPermissionForm.get('targetId')?.reset();
+
+    switch (type) {
+      case 'StoreTransfer':
+        this.targetOptions = this.stores;
+        break;
+
+      case 'DepartmentTransfer':
+        this.targetOptions = this.jobDeps;
+        break;
+
+      case 'DoctorTransfer':
+        this.targetOptions = this.doctors;
+        break;
+
+      default:
+        this.targetOptions = [];
+    }
+  }
+  getDisbursementTypeArabic(type: string): string {
+    switch (type) {
+      case 'DoctorTransfer':
+        return 'صرف لطبيب';
+      case 'StoreTransfer':
+        return 'تحويل مخازن';
+      case 'DepartmentTransfer':
+        return 'صرف أقسام';
+      case 'Waste':
+        return 'هالك / إعدام';
+      default:
+        return type;
+    }
+  }
+
   //
   resetForm() {
     this.addPermissionForm.reset();

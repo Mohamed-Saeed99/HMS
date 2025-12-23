@@ -218,39 +218,41 @@ export class MenueService {
     {
       displayName: 'التقاير',
       icon: 'fa-solid fa-file-invoice',
-      isGroup: true,
-      subMenus: [
-        {
-          displayName: 'حساب الأستاذ',
-          icon: 'fa-solid fa-circle',
-          route: '/hms/reports/ledger-report',
-          pageName: 'LedgerReport',
-        },
-        {
-          displayName: 'حركة المخزن',
-          icon: 'fa-solid fa-circle',
-          route: '/hms/reports/store-movement',
-          pageName: 'StoreMovement',
-        },
-        {
-          displayName: 'حركة الصنف',
-          icon: 'fa-solid fa-circle',
-          route: '/hms/reports/item-movement',
-          pageName: 'ItemMovement',
-        },
-        {
-          displayName: 'حد الطلب',
-          icon: 'fa-solid fa-circle',
-          route: '/hms/reports/item-order-limit',
-          pageName: 'ItemOrderLimit',
-        },
-        {
-          displayName: 'تقييم المخزون',
-          icon: 'fa-solid fa-circle',
-          route: '/hms/reports/store-rate',
-          pageName: 'StoreRate',
-        },
-      ],
+      isGroup: false,
+      route: '/hms/reports',
+      pageName: 'Reports',
+      // subMenus: [
+      //   {
+      //     displayName: 'حساب الأستاذ',
+      //     icon: 'fa-solid fa-circle',
+      //     route: '/hms/reports/ledger-report',
+      //     pageName: 'LedgerReport',
+      //   },
+      //   {
+      //     displayName: 'حركة المخزن',
+      //     icon: 'fa-solid fa-circle',
+      //     route: '/hms/reports/store-movement',
+      //     pageName: 'StoreMovement',
+      //   },
+      //   {
+      //     displayName: 'حركة الصنف',
+      //     icon: 'fa-solid fa-circle',
+      //     route: '/hms/reports/item-movement',
+      //     pageName: 'ItemMovement',
+      //   },
+      //   {
+      //     displayName: 'حد الطلب',
+      //     icon: 'fa-solid fa-circle',
+      //     route: '/hms/reports/item-order-limit',
+      //     pageName: 'ItemOrderLimit',
+      //   },
+      //   {
+      //     displayName: 'تقييم المخزون',
+      //     icon: 'fa-solid fa-circle',
+      //     route: '/hms/reports/store-rate',
+      //     pageName: 'StoreRate',
+      //   },
+      // ],
     },
     {
       displayName: 'إعدادات النظام',

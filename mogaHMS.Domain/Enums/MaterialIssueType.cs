@@ -10,16 +10,16 @@ namespace mogaHMS.Domain.Enums
     public enum MaterialIssueType
     {
         [EnumMember(Value = "مستهلكات طبيب")]
-        Doctor,
+        DoctorTransfer,
 
         [EnumMember(Value = "تحويل لمخزن آخر")]
-        Transfer,
+        StoreTransfer,
 
         [EnumMember(Value = "هالك")]
         Waste,
 
         [EnumMember(Value = "صرف اقسام")]
-        Department,
+        DepartmentTransfer,
 
     }
 }

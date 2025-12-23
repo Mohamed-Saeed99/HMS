@@ -349,7 +349,7 @@
                                      </ng-select>
                                   </div> -->
 
-                  <div class="col-md-3">
+                  <div class="col-md-1">
                     <label class="form-label">الكمية</label>
                     <input
                       type="number"
@@ -358,7 +358,7 @@
                     />
                   </div>
 
-                  <div class="col-md-3">
+                  <div class="col-md-1">
                     <label class="form-label">السعر</label>
                     <input
                       type="number"
@@ -367,12 +367,36 @@
                     />
                   </div>
 
-                  <div class="col-md-3">
+                  <div class="col-md-2">
                     <label class="form-label">الإجمالي</label>
                     <input
                       type="number"
                       class="form-control shadow-none"
                       formControlName="totalPrice"
+                    />
+                  </div>
+
+                  <div
+                    class="col-md-2"
+                    *ngIf="item.get('hasExpiryDate')?.value"
+                  >
+                    <label class="form-label">تاريخ الإنتاج</label>
+                    <input
+                      type="date"
+                      class="form-control shadow-none"
+                      formControlName="productionDate"
+                    />
+                  </div>
+
+                  <div
+                    class="col-md-2"
+                    *ngIf="item.get('hasExpiryDate')?.value"
+                  >
+                    <label class="form-label">تاريخ الانتهاء</label>
+                    <input
+                      type="date"
+                      class="form-control shadow-none"
+                      formControlName="expiryDate"
                     />
                   </div>
 
@@ -434,394 +458,353 @@
     </div>
   </div>
 </div>
-
-<div
-  #printSection
-  id="receiptPrintArea"
-  dir="rtl"
-  class="shadow py-2 px-4 my-4 bg-white"
-  style="max-width: 900px; margin: auto"
->
-  <div class="border rounded">
-    <div class="d-flex justify-content-evenly align-items-center">
-      <img
-        src="assets/vendors/imgs/logo.png"
-        alt="logo"
-        style="height: 100px"
-      />
-      <h5 class="fw-bold mb-1">
-        إذن الإستلام <span class="text-primary"> {{ addNumber }}</span>
-      </h5>
-    </div>
-    <div class="container-fluid">
-      <div class="row mt-4" style="font-size: 16px">
-        <hr />
-        <div class="col-6">
-          <p><strong>التاريخ:</strong> {{ savedOrderData?.permissionDate }}</p>
-          <p><strong>اسم المورد:</strong> {{ savedOrderData?.supplierName }}</p>
-          <p>
-            <strong>رقم المستند:</strong> {{ savedOrderData?.documentNumber }}
-          </p>
-          <p><strong>نوع الإضافة:</strong> فاتورة مورد</p>
-        </div>
-        <div class="col-6">
-          <p>
-            <strong>المخزن:</strong> {{ savedOrderData?.storeName || "---" }}
-          </p>
-          <p><strong>العملة:</strong> جنيه مصري</p>
-          <p>
-            <strong>رقم القيد:</strong>
-            {{ savedOrderData?.restrictionNumber || "---" }}
-          </p>
-          <p><strong>ملاحظات:</strong> {{ savedOrderData?.notes || "-" }}</p>
-        </div>
-        <hr />
+<div class="d-none">
+  <div
+    #printSection
+    id="receiptPrintArea"
+    dir="rtl"
+    class="shadow py-2 px-4 my-4 bg-white"
+    style="max-width: 900px; margin: auto"
+  >
+    <div class="border rounded">
+      <div class="d-flex justify-content-evenly align-items-center">
+        <img
+          src="assets/vendors/imgs/logo.png"
+          alt="logo"
+          style="height: 100px"
+        />
+        <h5 class="fw-bold mb-1">
+          إذن الإستلام <span class="text-primary"> {{ addNumber }}</span>
+        </h5>
       </div>
+      <div class="container-fluid">
+        <div class="row mt-4" style="font-size: 16px">
+          <hr />
+          <div class="col-6">
+            <p>
+              <strong>التاريخ:</strong> {{ savedOrderData?.permissionDate }}
+            </p>
+            <p>
+              <strong>اسم المورد:</strong> {{ savedOrderData?.supplierName }}
+            </p>
+            <p>
+              <strong>رقم المستند:</strong> {{ savedOrderData?.documentNumber }}
+            </p>
+            <p><strong>نوع الإضافة:</strong> فاتورة مورد</p>
+          </div>
+          <div class="col-6">
+            <p>
+              <strong>المخزن:</strong> {{ savedOrderData?.storeName || "---" }}
+            </p>
+            <p><strong>العملة:</strong> جنيه مصري</p>
+            <p>
+              <strong>رقم القيد:</strong>
+              {{ savedOrderData?.restrictionNumber || "---" }}
+            </p>
+            <p><strong>ملاحظات:</strong> {{ savedOrderData?.notes || "-" }}</p>
+          </div>
+          <hr />
+        </div>
 
-      <div class="table-responsive">
-        <table class="table table-bordered">
-          <thead>
-            <tr>
-              <th>م</th>
-              <th>اسم الصنف</th>
-              <th>الكمية</th>
-              <th>تكلفة الصنف</th>
-              <th>الإجمالي</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let item of savedOrderData?.items; let i = index">
-              <td>{{ i + 1 }}</td>
-              <td>{{ item.itemName }}</td>
-              <td>{{ item.quantity }}</td>
-              <td>{{ item.unitPrice | number : "1.2-2" }} ج.م</td>
-              <td>{{ item.totalPrice | number : "1.2-2" }} ج.م</td>
-            </tr>
-          </tbody>
-          <tfoot class="fw-bold bg-light">
-            <tr>
-              <td colspan="4">الإجمالي</td>
-              <td colspan="1">{{ getTotal() | number : "1.2-2" }} ج.م</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>م</th>
+                <th>اسم الصنف</th>
+                <th>الكمية</th>
+                <th>تكلفة الصنف</th>
+                <th>الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of savedOrderData?.items; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ item.itemName }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.unitPrice | number : "1.2-2" }} ج.م</td>
+                <td>{{ item.totalPrice | number : "1.2-2" }} ج.م</td>
+              </tr>
+            </tbody>
+            <tfoot class="fw-bold bg-light">
+              <tr>
+                <td colspan="4">الإجمالي</td>
+                <td colspan="1">{{ getTotal() | number : "1.2-2" }} ج.م</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
 
-      <hr class="my-4" />
-      <div class="row text-center">
-        <div class="col-6">
-          <p class="mt-2">أمين المخزن</p>
-          <hr style="width: 60%; margin: auto" />
+        <hr class="my-4" />
+        <div class="row text-center">
+          <div class="col-6">
+            <p class="mt-2">أمين المخزن</p>
+            <hr style="width: 60%; margin: auto" />
+          </div>
+          <div class="col-6">
+            <p class="mt-2">المستلم</p>
+            <hr style="width: 60%; margin: auto" />
+          </div>
         </div>
-        <div class="col-6">
-          <p class="mt-2">المستلم</p>
-          <hr style="width: 60%; margin: auto" />
-        </div>
-      </div>
 
-      <hr class="my-4" />
-      <div class="row">
-        <div class="col-6">
-          <p><strong>المستخدم:</strong> {{ username }}</p>
-        </div>
-        <div class="col-6">
-          <p><strong>التاريخ:</strong> {{ today }}</p>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div style="page-break-before: always"></div>
-  <div class="border rounded mt-2">
-    <div class="d-flex justify-content-evenly align-items-center">
-      <img
-        src="assets/vendors/imgs/logo.png"
-        alt="logo"
-        style="height: 100px"
-      />
-      <h5 class="fw-bold mb-1">
-        قيد رقم
-        <span class="text-primary">
-          {{ savedOrderData?.restrictionNumber }}</span
-        >
-      </h5>
-    </div>
-    <div class="container-fluid">
-      <div class="row mt-4" style="font-size: 16px">
-        <div class="col-6">
-          <p><strong>التاريخ:</strong> {{ savedOrderData?.permissionDate }}</p>
-        </div>
-        <div class="col-6">
-          <p>
-            <strong>التوجيه المحاسبي:</strong>
-            {{ savedOrderData?.accountingGuidanceName || "--" }}
-          </p>
-        </div>
-      </div>
-
-      <table class="table table-bordered mt-4">
-        <thead class="bg-primary text-white">
-          <tr>
-            <th>م</th>
-            <th>التفاصيل</th>
-            <th>القيمة</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>1</td>
-            <td>من حــ\ {{ savedOrderData?.supplierName }}</td>
-            <td>{{ savedOrderData?.totalAmount | number : "1.2-2" }} ج.م</td>
-          </tr>
-          <tr>
-            <td>2</td>
-            <td>إلى حــ\ {{ savedOrderData?.storeName }}</td>
-            <td>{{ savedOrderData?.totalAmount | number : "1.2-2" }} ج.م</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <hr class="my-4" />
-      <div class="row">
-        <div class="col-12">
-          <p><strong>ملاحظات:</strong> {{ data.notes || "-" }}</p>
-        </div>
-      </div>
-      <hr class="my-4" />
-      <div class="row">
-        <div class="col-6">
-          <p><strong>المستخدم:</strong> {{ username }}</p>
-        </div>
-        <div class="col-6">
-          <p><strong>التاريخ:</strong> {{ today }}</p>
+        <hr class="my-4" />
+        <div class="row">
+          <div class="col-6">
+            <p><strong>المستخدم:</strong> {{ username }}</p>
+          </div>
+          <div class="col-6">
+            <p><strong>التاريخ:</strong> {{ today }}</p>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-</div>
-
-<div
-  #printSection
-  id="reReceiptPrintArea"
-  dir="rtl"
-  class="shadow py-2 px-4 my-4 bg-white"
-  style="max-width: 900px; margin: auto"
->
-  <div class="border rounded">
-    <div class="d-flex justify-content-evenly align-items-center">
-      <img
-        src="assets/vendors/imgs/logo.png"
-        alt="logo"
-        style="height: 100px"
-      />
-      <!-- <h4 class="text-center">  <span class="text-primary"> {{ savedOrderData?.permissionNumber }}</span></h4> -->
-      <h5 class="fw-bold mb-1">
-        إذن الإستلام
-        <span class="text-primary">
-          {{ savedOrderData?.permissionNumber }}</span
-        >
-      </h5>
-    </div>
-    <div class="container-fluid">
-      <div class="row mt-4" style="font-size: 16px">
-        <hr />
-        <div class="col-6">
-          <p><strong>التاريخ:</strong> {{ savedOrderData?.permissionDate }}</p>
-          <p><strong>اسم المورد:</strong> {{ savedOrderData?.supplierName }}</p>
-          <p>
-            <strong>رقم المستند:</strong> {{ savedOrderData?.documentNumber }}
-          </p>
-          <p><strong>نوع الإضافة:</strong> فاتورة مورد</p>
-        </div>
-        <div class="col-6">
-          <p>
-            <strong>المخزن:</strong> {{ savedOrderData?.storeName || "---" }}
-          </p>
-          <p><strong>العملة:</strong> جنيه مصري</p>
-          <p>
-            <strong>رقم القيد:</strong>
-            {{ savedOrderData?.dailyRestriction?.restrictionNumber || "---" }}
-          </p>
-          <p><strong>ملاحظات:</strong> {{ savedOrderData?.notes || "-" }}</p>
-        </div>
-        <hr />
+    <div style="page-break-before: always"></div>
+    <div class="border rounded mt-2">
+      <div class="d-flex justify-content-evenly align-items-center">
+        <img
+          src="assets/vendors/imgs/logo.png"
+          alt="logo"
+          style="height: 100px"
+        />
+        <h5 class="fw-bold mb-1">
+          قيد رقم
+          <span class="text-primary">
+            {{ savedOrderData?.restrictionNumber }}</span
+          >
+        </h5>
       </div>
-
-      <div class="table-responsive">
-        <table class="table table-bordered">
-          <thead>
-            <tr>
-              <th>م</th>
-              <th>اسم الصنف</th>
-              <th>الكمية</th>
-              <th>تكلفة الصنف</th>
-              <th>الإجمالي</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let item of savedOrderData?.items; let i = index">
-              <td>{{ i + 1 }}</td>
-              <td>{{ item.itemName }}</td>
-              <td>{{ item.quantity }}</td>
-              <td>{{ item.unitPrice | number : "1.2-2" }} ج.م</td>
-              <td>{{ item.totalPrice | number : "1.2-2" }} ج.م</td>
-            </tr>
-          </tbody>
-          <tfoot class="fw-bold bg-light">
-            <tr>
-              <td colspan="4">الإجمالي</td>
-              <td colspan="1">{{ getTotal() | number : "1.2-2" }} ج.م</td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-
-      <hr class="my-4" />
-      <div class="row text-center">
-        <div class="col-6">
-          <p class="mt-2">أمين المخزن</p>
-          <hr style="width: 60%; margin: auto" />
-        </div>
-        <div class="col-6">
-          <p class="mt-2">المستلم</p>
-          <hr style="width: 60%; margin: auto" />
-        </div>
-      </div>
-
-      <hr class="my-4" />
-      <div class="row">
-        <div class="col-6">
-          <p><strong>المستخدم:</strong> {{ username }}</p>
-        </div>
-        <div class="col-6">
-          <p><strong>التاريخ:</strong> {{ today }}</p>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div style="page-break-before: always"></div>
-  <div class="border rounded mt-2">
-    <div class="d-flex justify-content-evenly align-items-center">
-      <img
-        src="assets/vendors/imgs/logo.png"
-        alt="logo"
-        style="height: 100px"
-      />
-      <h5 class="fw-bold mb-1">
-        قيد رقم
-        <span class="text-primary">
-          {{ savedOrderData?.dailyRestriction?.restrictionNumber }}</span
-        >
-      </h5>
-    </div>
-    <div class="container-fluid">
-      <div class="row mt-4" style="font-size: 16px">
-        <div class="col-6">
-          <p><strong>التاريخ:</strong> {{ savedOrderData?.permissionDate }}</p>
-        </div>
-        <div class="col-6">
-          <p>
-            <strong>التوجيه المحاسبي:</strong>
-            {{
-              savedOrderData?.dailyRestriction?.accountingGuidanceName || "--"
-            }}
-          </p>
-        </div>
-      </div>
-
-      <table class="table table-bordered mt-4">
-        <thead class="bg-primary text-white">
-          <tr>
-            <th>م</th>
-            <th>التفاصيل</th>
-            <th>القيمة</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>1</td>
-            <td>من حــ\ {{ savedOrderData?.supplierName }}</td>
-            <td>{{ getTotal() | number : "1.2-2" }} ج.م</td>
-          </tr>
-          <tr>
-            <td>2</td>
-            <td>إلى حــ\ {{ savedOrderData?.storeName }}</td>
-            <td>{{ getTotal() | number : "1.2-2" }} ج.م</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <hr class="my-4" />
-      <div class="row">
-        <div class="col-12">
-          <p><strong>ملاحظات:</strong> {{ data.notes || "-" }}</p>
-        </div>
-      </div>
-      <hr class="my-4" />
-      <div class="row">
-        <div class="col-6">
-          <p><strong>المستخدم:</strong> {{ username }}</p>
-        </div>
-        <div class="col-6">
-          <p><strong>التاريخ:</strong> {{ today }}</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- <div #printEntrySection id="journalPrintArea" dir="rtl" class="border rounded shadow p-4 my-4 " style="max-width: 900px; margin: auto;">
-    <h3 class="text-center">قيد رقم {{ data.documentNumber }}</h3>
-    <div class="container-fluid">
-        <div class="row mt-4" style="font-size: 16px;">
-            <div class="col-6">
-                <p><strong>التاريخ:</strong> {{ data.permissionDate }}</p>
-                <p><strong>رقم القيد:</strong> {{ data.documentNumber }}</p>
-            </div>
-            <div class="col-6">
-                <p><strong>التوجيه المحاسبي:</strong> {{ data.fin || '--' }}</p>
-            </div>
+      <div class="container-fluid">
+        <div class="row mt-4" style="font-size: 16px">
+          <div class="col-6">
+            <p>
+              <strong>التاريخ:</strong> {{ savedOrderData?.permissionDate }}
+            </p>
+          </div>
+          <div class="col-6">
+            <p>
+              <strong>التوجيه المحاسبي:</strong>
+              {{ savedOrderData?.accountingGuidanceName || "--" }}
+            </p>
+          </div>
         </div>
 
         <table class="table table-bordered mt-4">
-            <thead class="bg-primary text-white">
-                <tr>
-                    <th>م</th>
-                    <th>التفاصيل</th>
-                    <th>القيمة</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>1</td>
-                    <td>من حساب {{ savedOrderData?.supplierName }}</td>
-                    <td>{{ savedOrderData?.totalAmount | number:'1.2-2' }} ج.م</td>
-                </tr>
-                <tr>
-                    <td>2</td>
-                    <td>إلى حساب {{ savedOrderData?.storeName }}</td>
-                    <td>{{ savedOrderData?.totalAmount | number:'1.2-2' }} ج.م</td>
-                </tr>
-            </tbody>
+          <thead class="bg-primary text-white">
+            <tr>
+              <th>م</th>
+              <th>التفاصيل</th>
+              <th>القيمة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>من حــ\ {{ savedOrderData?.supplierName }}</td>
+              <td>{{ savedOrderData?.totalAmount | number : "1.2-2" }} ج.م</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>إلى حــ\ {{ savedOrderData?.storeName }}</td>
+              <td>{{ savedOrderData?.totalAmount | number : "1.2-2" }} ج.م</td>
+            </tr>
+          </tbody>
         </table>
 
-        <hr class="my-4">
+        <hr class="my-4" />
         <div class="row">
-            <div class="col-12">
-                <p><strong>ملاحظات:</strong> {{ data.notes || '-' }}</p>
-            </div>
+          <div class="col-12">
+            <p><strong>ملاحظات:</strong> {{ data.notes || "-" }}</p>
+          </div>
         </div>
-        <hr class="my-4">
+        <hr class="my-4" />
         <div class="row">
-            <div class="col-6">
+          <div class="col-6">
             <p><strong>المستخدم:</strong> {{ username }}</p>
-            </div>
-            <div class="col-6">
-            <p><strong>تاريخ الطباعة:</strong> {{ today }}</p>
-            </div>
+          </div>
+          <div class="col-6">
+            <p><strong>التاريخ:</strong> {{ today }}</p>
+          </div>
         </div>
+      </div>
     </div>
-</div> -->
+  </div>
 
+  <div
+    #printSection
+    id="reReceiptPrintArea"
+    dir="rtl"
+    class="shadow py-2 px-4 my-4 bg-white"
+    style="max-width: 900px; margin: auto"
+  >
+    <div class="border rounded">
+      <div class="d-flex justify-content-evenly align-items-center">
+        <img
+          src="assets/vendors/imgs/logo.png"
+          alt="logo"
+          style="height: 100px"
+        />
+        <!-- <h4 class="text-center">  <span class="text-primary"> {{ savedOrderData?.permissionNumber }}</span></h4> -->
+        <h5 class="fw-bold mb-1">
+          إذن الإستلام
+          <span class="text-primary">
+            {{ savedOrderData?.permissionNumber }}</span
+          >
+        </h5>
+      </div>
+      <div class="container-fluid">
+        <div class="row mt-4" style="font-size: 16px">
+          <hr />
+          <div class="col-6">
+            <p>
+              <strong>التاريخ:</strong> {{ savedOrderData?.permissionDate }}
+            </p>
+            <p>
+              <strong>اسم المورد:</strong> {{ savedOrderData?.supplierName }}
+            </p>
+            <p>
+              <strong>رقم المستند:</strong> {{ savedOrderData?.documentNumber }}
+            </p>
+            <p><strong>نوع الإضافة:</strong> فاتورة مورد</p>
+          </div>
+          <div class="col-6">
+            <p>
+              <strong>المخزن:</strong> {{ savedOrderData?.storeName || "---" }}
+            </p>
+            <p><strong>العملة:</strong> جنيه مصري</p>
+            <p>
+              <strong>رقم القيد:</strong>
+              {{ savedOrderData?.dailyRestriction?.restrictionNumber || "---" }}
+            </p>
+            <p><strong>ملاحظات:</strong> {{ savedOrderData?.notes || "-" }}</p>
+          </div>
+          <hr />
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>م</th>
+                <th>اسم الصنف</th>
+                <th>الكمية</th>
+                <th>تكلفة الصنف</th>
+                <th>الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of savedOrderData?.items; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ item.itemName }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.unitPrice | number : "1.2-2" }} ج.م</td>
+                <td>{{ item.totalPrice | number : "1.2-2" }} ج.م</td>
+              </tr>
+            </tbody>
+            <tfoot class="fw-bold bg-light">
+              <tr>
+                <td colspan="4">الإجمالي</td>
+                <td colspan="1">{{ getTotal() | number : "1.2-2" }} ج.م</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <hr class="my-4" />
+        <div class="row text-center">
+          <div class="col-6">
+            <p class="mt-2">أمين المخزن</p>
+            <hr style="width: 60%; margin: auto" />
+          </div>
+          <div class="col-6">
+            <p class="mt-2">المستلم</p>
+            <hr style="width: 60%; margin: auto" />
+          </div>
+        </div>
+
+        <hr class="my-4" />
+        <div class="row">
+          <div class="col-6">
+            <p><strong>المستخدم:</strong> {{ username }}</p>
+          </div>
+          <div class="col-6">
+            <p><strong>التاريخ:</strong> {{ today }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="page-break-before: always"></div>
+    <div class="border rounded mt-2">
+      <div class="d-flex justify-content-evenly align-items-center">
+        <img
+          src="assets/vendors/imgs/logo.png"
+          alt="logo"
+          style="height: 100px"
+        />
+        <h5 class="fw-bold mb-1">
+          قيد رقم
+          <span class="text-primary">
+            {{ savedOrderData?.dailyRestriction?.restrictionNumber }}</span
+          >
+        </h5>
+      </div>
+      <div class="container-fluid">
+        <div class="row mt-4" style="font-size: 16px">
+          <div class="col-6">
+            <p>
+              <strong>التاريخ:</strong> {{ savedOrderData?.permissionDate }}
+            </p>
+          </div>
+          <div class="col-6">
+            <p>
+              <strong>التوجيه المحاسبي:</strong>
+              {{
+                savedOrderData?.dailyRestriction?.accountingGuidanceName || "--"
+              }}
+            </p>
+          </div>
+        </div>
+
+        <table class="table table-bordered mt-4">
+          <thead class="bg-primary text-white">
+            <tr>
+              <th>م</th>
+              <th>التفاصيل</th>
+              <th>القيمة</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>من حــ\ {{ savedOrderData?.supplierName }}</td>
+              <td>{{ getTotal() | number : "1.2-2" }} ج.م</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>إلى حــ\ {{ savedOrderData?.storeName }}</td>
+              <td>{{ getTotal() | number : "1.2-2" }} ج.م</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <hr class="my-4" />
+        <div class="row">
+          <div class="col-12">
+            <p><strong>ملاحظات:</strong> {{ data.notes || "-" }}</p>
+          </div>
+        </div>
+        <hr class="my-4" />
+        <div class="row">
+          <div class="col-6">
+            <p><strong>المستخدم:</strong> {{ username }}</p>
+          </div>
+          <div class="col-6">
+            <p><strong>التاريخ:</strong> {{ today }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="modal fade" id="confirmationModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content" dir="rtl">

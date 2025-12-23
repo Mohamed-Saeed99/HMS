@@ -78,7 +78,7 @@
             <span class="fw-bold">{{ issue.number }}</span>
           </td>
           <td class="text-secondary">{{ issue.date | date : "yyyy-MM-dd" }}</td>
-          <td>{{ issue.jobDepartmentName }}</td>
+          <td>{{ issue.targetName }}</td>
           <td>
             <p
               class="text-white status-pill fw-bold"
@@ -180,7 +180,7 @@
         <form [formGroup]="issuseRequestForm" (ngSubmit)="addIssueRequest()">
           <div class="p-3 mb-3">
             <div class="row gy-3">
-              <div class="col-md-6">
+              <div class="col-md-4">
                 <label class="form-label">التاريخ</label>
                 <input
                   type="date"
@@ -195,18 +195,28 @@
                 </div>
               </div>
 
-              <div class="col-md-6">
+              <div class="col-md-4">
+                <label class="form-label">نوع الصرف</label>
+                <select
+                  class="form-select shadow-none"
+                  formControlName="type"
+                  (change)="onTypeChange()"
+                >
+                  <option value="" selected disabled>اختر نوع الصرف</option>
+                  <option value="StoreTransfer">تحويل مخازن</option>
+                  <option value="DepartmentTransfer">صرف أقسام</option>
+                  <option value="DoctorTransfer">صرف لطبيب</option>
+                </select>
+              </div>
+
+              <div class="col-md-4">
                 <label class="form-label">جهة الطلب</label>
-                <!-- <select class="form-select shadow-none" formControlName="jobDepartmentId">
-                                    <option value="" selected disabled>اختر جهة الطلب</option>
-                                    <option *ngFor="let dep of jobDeps" [value]="dep.id">{{ dep.name }}</option>
-                                </select> -->
                 <ng-select
-                  [items]="jobDeps"
+                  [items]="targets"
                   bindLabel="name"
                   bindValue="id"
                   placeholder="اختر جهة الطلب"
-                  formControlName="jobDepartmentId"
+                  formControlName="targetId"
                   class="text-end shadow-none w-100"
                   [searchable]="true"
                 >
@@ -227,7 +237,7 @@
                                     </select> -->
                     <ng-select
                       [items]="allItems"
-                      bindLabel="nameAr"
+                      bindLabel="name"
                       bindValue="id"
                       placeholder="اختر الصنف"
                       formControlName="itemId"
@@ -302,7 +312,7 @@
     </div>
   </div>
 </div>
-
+<!-- 
 <div
   id="printableIssue"
   dir="rtl"
@@ -365,7 +375,7 @@
       <p><strong>التاريخ:</strong> {{ today }}</p>
     </div>
   </div>
-</div>
+</div> -->
 
 <div
   id="rePrintableIssue"
@@ -385,7 +395,7 @@
   </div>
 
   <div class="mb-4">
-    <strong>جهة الطلب:</strong> {{ reSavedIssueData?.jobDepartmentName }}
+    <strong>جهة الطلب:</strong> {{ reSavedIssueData?.targetName }}
   </div>
 
   <div class="table-responsive">
@@ -400,7 +410,7 @@
       <tbody>
         <tr *ngFor="let item of reSavedIssueData?.items; let i = index">
           <td>{{ i + 1 }}</td>
-          <td>{{ item.itemNameAr || getItemName(item.itemId) }}</td>
+          <!-- <td>{{ item.itemNameAr || getItemName(item.itemId) }}</td> -->
           <td>{{ item.quantity }}</td>
         </tr>
       </tbody>

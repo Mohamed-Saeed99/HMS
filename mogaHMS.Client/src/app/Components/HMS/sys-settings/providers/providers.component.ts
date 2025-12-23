@@ -67,7 +67,11 @@ export class ProvidersComponent {
   }
   getProviders() {
     this.financialService
-      .getSuppliers(this.pagingFilterModel)
+      .getAllProviders(
+        this.pagingFilterModel.currentPage,
+        this.pagingFilterModel.pageSize,
+        this.pagingFilterModel.searchText
+      )
       .subscribe((res: any) => {
         this.providers = res.result.data;
         console.log(this.providers);

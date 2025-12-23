@@ -1,0 +1,1073 @@
+<div class="col-12">
+  <h4 class="fw-bold border-bottom pb-2">
+    <i class="fa-solid text-blue fa-chart-line mx-2"></i> تقارير الأداء العام
+  </h4>
+</div>
+
+<div class="row">
+  <div
+    class="col-lg-6 mt-3"
+    *ngFor="
+      let report of [
+        {
+          key: 'companyPerformance',
+          modal: '#campanyPerformanceFilterModal',
+          icon: 'fa-chart-line',
+          title: 'تقرير الأداء العام للشركة'
+        },
+        {
+          key: 'revenuesExpenses',
+          modal: '#incomeExpensesModal',
+          icon: 'fa-money-bill-trend-up',
+          title: 'الإيرادات والمصروفات الشهرية'
+        },
+
+        {
+          key: 'kpi',
+          modal: '#kpiReportFilterModal',
+          icon: 'fa-gauge-high',
+          title: 'مؤشرات الأداء الرئيسية (KPIs)'
+        },
+        {
+          key: 'cashFlow',
+          modal: '#cashFlowFilterModal',
+          icon: 'fa-money-bill-wave',
+          title: 'التدفقات النقدية'
+        }
+      ]
+    "
+  >
+    <a
+      (click)="openReport(report)"
+      data-bs-toggle="modal"
+      [attr.data-bs-target]="report.modal"
+      class="card text-decoration-none"
+    >
+      <div class="card-body">
+        <i class="fa-solid {{ report.icon }} fa-2x mb-2"></i>
+        <h5 class="card-title">{{ report.title }}</h5>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- ============================================= تقرير الأداء العام للشركة ================================================================ -->
+
+<div
+  class="modal fade"
+  id="campanyPerformanceFilterModal"
+  tabindex="-1"
+  aria-labelledby="campanyPerformanceFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="campanyPerformanceFilterModalLabel">
+          تقرير الأداء العام للشركة
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="campanyPerformanceForm">
+          <div class="mb-3">
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+            <div
+              *ngIf="
+                campanyPerformanceForm.get('fromDate')?.invalid &&
+                campanyPerformanceForm.get('fromDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+            <div
+              *ngIf="
+                campanyPerformanceForm.get('toDate')?.invalid &&
+                campanyPerformanceForm.get('toDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="campanyPerformanceForm.invalid"
+          (click)="applyCompanyPerformanceFilter()"
+          data-bs-dismiss="modal"
+        >
+          عرض النتائج
+        </button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="campanyPerformanceReportModal"
+  tabindex="-1"
+  aria-labelledby="campanyPerformanceReportModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title">تقرير الأداء العام للشركة</h5>
+      </div>
+
+      <div class="modal-body">
+        <div id="printCampanyPerformanceReport" *ngIf="campanyPerformanceData">
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>الإيرادات الكلية</th>
+                <th>المصروفات الكلية</th>
+                <th>صافي الربح</th>
+                <th>هامش الربح الصافي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  {{
+                    campanyPerformanceData.financialSummary.totalRevenue
+                      | number : "1.2-2"
+                  }}
+                  جنيه
+                </td>
+                <td>
+                  {{
+                    campanyPerformanceData.financialSummary.totalExpenses
+                      | number : "1.2-2"
+                  }}
+                  جنيه
+                </td>
+                <td class="text-success fw-bold">
+                  {{
+                    campanyPerformanceData.financialSummary.netProfit
+                      | number : "1.2-2"
+                  }}
+                  جنيه
+                </td>
+                <td>
+                  {{ campanyPerformanceData.financialSummary.netProfitMargin }}
+                  %
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h6 class="fw-bold mt-4 mb-3 text-center">
+            ⚙️ المؤشرات والنسب المالية
+          </h6>
+          <table class="table table-sm table-bordered text-center align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>الهامش الإجمالي</th>
+                <th>العائد على الاستثمار (ROI)</th>
+                <th>كفاءة التدفق النقدي</th>
+                <th>معدل التحصيل</th>
+                <th>نسبة المصروفات للإيرادات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  {{ campanyPerformanceData.financialRatios.grossMargin }} %
+                </td>
+                <td>{{ campanyPerformanceData.financialRatios.roi }} %</td>
+                <td>
+                  {{
+                    campanyPerformanceData.financialRatios.cashFlowEfficiency
+                  }}%
+                </td>
+                <td>
+                  {{
+                    campanyPerformanceData.operationalIndicators.collectionRate
+                  }}%
+                </td>
+                <td>
+                  {{
+                    campanyPerformanceData.operationalIndicators
+                      .expenseToRevenueRatio
+                  }}%
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="alert alert-info mt-3">
+            <strong>📋 ملاحظات:</strong>
+            <ul class="mb-0">
+              <li
+                *ngFor="let note of campanyPerformanceData.performanceInsights"
+              >
+                {{ note }}
+              </li>
+            </ul>
+          </div>
+          <div class="mt-5">
+            <h6 class="fw-bold text-center mb-3">
+              📊 الرسوم البيانية التوضيحية
+            </h6>
+
+            <div class="row">
+              <div class="col-lg-6 mb-4">
+                <div
+                  id="revenueExpensesChart"
+                  style="height: 350px; direction: ltr"
+                ></div>
+              </div>
+              <div class="col-lg-6 mb-4">
+                <div
+                  id="financialSummaryChart"
+                  style="height: 350px; direction: ltr"
+                ></div>
+              </div>
+            </div>
+
+            <div class="row justify-content-center">
+              <div class="col-lg-12">
+                <div
+                  id="financialRatiosChart"
+                  style="height: 350px; direction: ltr"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          *ngIf="!campanyPerformanceData"
+          class="text-center text-muted py-4"
+        >
+          <i class="fa fa-spinner fa-spin"></i> جاري تحميل بيانات التقرير...
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================= تقرير الأداء العام للشركة ================================================================ -->
+
+<!-- ============================================= تقرير الإيرادات والمصروفات الشهرية ================================================================ -->
+
+<div
+  class="modal fade"
+  id="incomeExpensesModal"
+  tabindex="-1"
+  aria-labelledby="incomeExpensesModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="incomeExpensesModalLabel">
+          تقرير الإيرادات والمصروفات الشهرية
+        </h5>
+      </div>
+      <form
+        [formGroup]="profitsLossesFilterForm"
+        (ngSubmit)="applyProfitsLossesFilter()"
+      >
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">السنة</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="year"
+              placeholder="اختر السنة"
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">الشهر</label>
+            <select class="form-select" formControlName="month">
+              <option *ngFor="let m of months" [value]="m.value">
+                {{ m.name }}
+              </option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button
+            type="submit"
+            class="btn btn-primary"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#incomeExpensesReportModal"
+          >
+            <i class="fa fa-print me-2"></i>
+            عرض التقرير
+          </button>
+
+          <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+            إغلاق
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="incomeExpensesReportModal"
+  tabindex="-1"
+  aria-labelledby="incomeExpensesReportModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h4 class="modal-title" id="incomeExpensesReportModalLabel">
+          تقرير الإيرادات والمصروفات الشهرية
+        </h4>
+      </div>
+
+      <div
+        id="printIncomeOutcomeReport"
+        class="modal-body"
+        *ngIf="profitsLossesData; else noData"
+      >
+        <h5 class="text-success fw-bold mb-3">الإيرادات</h5>
+        <table class="table table-bordered text-center align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>البند</th>
+              <th>الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let rev of profitsLossesData.revenues">
+              <td>{{ rev.accountName }}</td>
+              <td class="text-success fw-bold">
+                {{ rev.totalAmount | number : "1.2-2" }} جنيه
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="table-success fw-bold">
+              <td>إجمالي الإيرادات</td>
+              <td>
+                {{ profitsLossesData.totalRevenues | number : "1.2-2" }} جنيه
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <hr />
+
+        <h5 class="text-danger fw-bold mb-3">المصروفات</h5>
+        <table class="table table-bordered text-center align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>البند</th>
+              <th>الإجمالي</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let exp of profitsLossesData.expenses">
+              <td>{{ exp.accountName }}</td>
+              <td class="text-danger fw-bold">
+                {{ exp.totalAmount | number : "1.2-2" }} جنيه
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="table-danger fw-bold">
+              <td>إجمالي المصروفات</td>
+              <td>
+                {{ profitsLossesData.totalExpenses | number : "1.2-2" }} جنيه
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <hr />
+
+        <h5 class="fw-bold mb-3">الأرباح</h5>
+        <table class="table table-bordered text-center">
+          <tbody>
+            <tr>
+              <td class="fw-bold">صافي الربح</td>
+              <td
+                [ngClass]="{
+                  'text-success': profitsLossesData.netProfit >= 0,
+                  'text-danger': profitsLossesData.netProfit < 0
+                }"
+              >
+                {{ profitsLossesData.netProfit | number : "1.2-2" }} جنيه
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <hr />
+
+        <div *ngIf="profitsLossesData">
+          <div id="incomeExpensesChart" style="height: 400px"></div>
+          <div id="incomeExpensesPie" style="height: 400px"></div>
+        </div>
+      </div>
+
+      <ng-template #noData>
+        <div class="text-center py-4 text-muted">
+          <i class="fa-solid fa-circle-exclamation fa-2x mb-2"></i>
+          <p>لا توجد بيانات لهذا الشهر</p>
+        </div>
+      </ng-template>
+
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================= تقرير الإيرادات والمصروفات الشهرية ================================================================ -->
+
+<!-- ============================================= تقرير المؤشرات الرئيسية ================================================================ -->
+
+<div
+  class="modal fade"
+  id="kpiReportFilterModal"
+  tabindex="-1"
+  aria-labelledby="kpiReportFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h4 class="modal-title" id="kpiReportFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i> تقرير مؤشرات
+          الأداء الرئيسية (KPIs)
+        </h4>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="filterKPIForm">
+          <div>
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+              required
+            />
+          </div>
+
+          <div class="mt-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="toDate"
+              required
+            />
+          </div>
+        </form>
+
+        <div class="text-center mt-3">
+          <button
+            class="btn btn-primary"
+            [disabled]="filterKPIForm.invalid"
+            (click)="getKPIReport()"
+            data-bs-dismiss="modal"
+            data-bs-toggle="modal"
+            data-bs-target="#kpiReportModal"
+          >
+            <i class="fa-solid fa-eye mx-2"></i>عرض التقرير
+          </button>
+          <button class="btn btn-danger mx-2" data-bs-dismiss="modal">
+            إغلاق
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="kpiReportModal"
+  tabindex="-1"
+  aria-labelledby="kpiReportModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content rounded-4 shadow-lg">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="kpiReportModalLabel">
+          📊 تقرير مؤشرات الأداء الرئيسية (KPIs)
+        </h5>
+      </div>
+
+      <div class="modal-body" dir="rtl">
+        <div class="container" id="printKpiReport">
+          <div class="kpi-section mb-4">
+            <h4 class="fw-bold text-primary mb-3">💰 المؤشرات المالية</h4>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">هامش الربح الصافي</span>
+                  <span class="kpi-value"
+                    >{{ kpiData?.financial?.netProfitMargin }} %</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">صافي الربح الفعلي</span>
+                  <span class="kpi-value"
+                    >{{
+                      kpiData?.financial?.actualNetProfit | number : "1.2-2"
+                    }}
+                    جنيه</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">الإيرادات الإجمالية</span>
+                  <span class="kpi-value"
+                    >{{
+                      kpiData?.financial?.totalRevenue | number : "1.2-2"
+                    }}
+                    جنيه</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">المصروفات التشغيلية</span>
+                  <span class="kpi-value"
+                    >{{
+                      kpiData?.financial?.operatingExpenses | number : "1.2-2"
+                    }}
+                    جنيه</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">معدل التحصيل</span>
+                  <span class="kpi-value"
+                    >{{ kpiData?.financial?.collectionRate }} %</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">العائد على الاستثمار</span>
+                  <span class="kpi-value">{{ kpiData?.financial?.roi }} %</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-section mb-4">
+            <h4 class="fw-bold text-primary mb-3">⚙️ المؤشرات التشغيلية</h4>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">كفاءة الإنتاج</span>
+                  <span class="kpi-value"
+                    >{{
+                      kpiData?.operational?.productionEfficiency || 95
+                    }}
+                    %</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">معدل العيوب</span>
+                  <span class="kpi-value"
+                    >{{ kpiData?.operational?.defectRate || 3 }} %</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">الالتزام بالتسليم</span>
+                  <span class="kpi-value"
+                    >{{
+                      kpiData?.operational?.deliveryCompliance || 98
+                    }}
+                    %</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-section mb-4">
+            <h4 class="fw-bold text-primary mb-3">👥 مؤشرات الموارد البشرية</h4>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">معدل دوران الموظفين</span>
+                  <span class="kpi-value"
+                    >{{ kpiData?.hr?.turnoverRate || 0 }} %</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">نسبة الالتزام بالحضور</span>
+                  <span class="kpi-value"
+                    >{{ kpiData?.hr?.attendanceRate || 0 }} %</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">متوسط تقييم الأداء</span>
+                  <span class="kpi-value"
+                    >{{ kpiData?.hr?.averageRatingPercentage || 0 }} %</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-section mb-4">
+            <h4 class="fw-bold text-primary mb-3">🛒 مؤشرات المبيعات</h4>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">نسبة تحقيق التارجت</span>
+                  <span class="kpi-value"
+                    >{{ kpiData?.sales?.targetAchievement || 0 }} %</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">معدل نمو المبيعات</span>
+                  <span class="kpi-value"
+                    >{{ kpiData?.sales?.salesGrowth || 10 }} %</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">متوسط قيمة الفاتورة</span>
+                  <span class="kpi-value"
+                    >{{
+                      kpiData?.sales?.averageInvoiceValue | number : "1.2-2"
+                    }}
+                    جنيه</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">عدد العملاء الجدد</span>
+                  <span class="kpi-value"
+                    >{{ kpiData?.sales?.newCustomers }}
+                  </span>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">معدل الاحتفاظ بالعملاء</span>
+                  <span class="kpi-value"
+                    >{{ kpiData?.sales?.customerRetention }} %</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-section mb-4">
+            <h4 class="fw-bold text-primary mb-3">📦 مؤشرات المخزون</h4>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">معدل دوران المخزون</span>
+                  <span class="kpi-value">
+                    {{
+                      kpiData?.inventory?.inventoryTurnover | number : "1.2-2"
+                    }}
+                  </span>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">نسبة الأصناف الراكدة</span>
+                  <span class="kpi-value"
+                    >{{ kpiData?.inventory?.overstockRatio }} %</span
+                  >
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="kpi-card">
+                  <span class="kpi-title">دقة الجرد</span>
+                  <span class="kpi-value"
+                    >{{ kpiData?.inventory?.inventoryAccuracy }} %</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- القسم السادس: الرسوم البيانية -->
+          <div class="kpi-section mb-4">
+            <h4 class="fw-bold text-primary mb-3">📈 الرسوم البيانية</h4>
+            <div class="row g-4">
+              <div class="col-md-12">
+                <div id="revenueExpensesKPIChart" style="height: 300px"></div>
+              </div>
+              <div class="col-md-6">
+                <div id="financialRatiosPieChart" style="height: 300px"></div>
+              </div>
+              <div class="col-md-6">
+                <div id="roiCollectionChart" style="height: 300px"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- القسم السادس: ملخص التحليل -->
+          <div class="kpi-section mb-4">
+            <h4 class="fw-bold text-primary mb-3">📊 ملخص التحليل</h4>
+            <div class="row g-3">
+              <!-- نقاط القوة -->
+              <div class="col-md-4">
+                <div class="kpi-card bg-success text-white">
+                  <span class="kpi-title text-white">نقاط القوة</span>
+                  <ul class="kpi-list">
+                    <li
+                      *ngFor="let item of kpiData?.analysisSummary?.strengths"
+                    >
+                      {{ item }}
+                    </li>
+                    <li *ngIf="!kpiData?.analysisSummary?.strengths?.length">
+                      —
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              <!-- مجالات التحسين -->
+              <div class="col-md-4">
+                <div class="kpi-card bg-warning text-dark">
+                  <span class="kpi-title text-white">مجالات التحسين</span>
+                  <ul class="kpi-list">
+                    <li
+                      *ngFor="
+                        let item of kpiData?.analysisSummary?.improvementAreas
+                      "
+                    >
+                      {{ item }}
+                    </li>
+                    <li
+                      *ngIf="
+                        !kpiData?.analysisSummary?.improvementAreas?.length
+                      "
+                    >
+                      —
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- المؤشرات الخطرة -->
+              <div class="col-md-4">
+                <div class="kpi-card bg-danger text-white">
+                  <span class="kpi-title text-white">المؤشرات الخطرة</span>
+                  <ul class="kpi-list">
+                    <li
+                      *ngFor="
+                        let item of kpiData?.analysisSummary?.redZoneIndicators
+                      "
+                    >
+                      {{ item }}
+                    </li>
+                    <li
+                      *ngIf="
+                        !kpiData?.analysisSummary?.redZoneIndicators?.length
+                      "
+                    >
+                      —
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetFilters()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================= تقرير المؤشرات الرئيسية ================================================================ -->
+
+<!-- ============================================= تقرير التدفقات النقدية ================================================================ -->
+
+<div
+  class="modal fade"
+  id="cashFlowFilterModal"
+  tabindex="-1"
+  aria-labelledby="cashFlowFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="cashFlowFilterModalLabel">
+          تقرير التدفقات النقدية
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="cashFlowForm">
+          <div class="mb-3">
+            <label class="form-label">السنة</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="fromDate"
+            />
+            <div
+              *ngIf="
+                cashFlowForm.get('fromDate')?.invalid &&
+                cashFlowForm.get('fromDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="cashFlowForm.invalid"
+          (click)="applyCashFlowFilter()"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#cashFlowReportModal"
+        >
+          <i class="fa fa-eye me-2"></i>
+          عرض النتائج
+        </button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- عرض بيانات تقرير التدفقات النقدية -->
+<div
+  class="modal fade"
+  id="cashFlowReportModal"
+  tabindex="-1"
+  aria-labelledby="cashFlowReportModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="cashFlowReportModalLabel">
+          تقرير التدفقات النقدية لسنة {{ cashFlowData?.year }}
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div
+          id="printCashFlow"
+          class="table-responsive"
+          *ngIf="cashFlowData?.details?.length; else noData"
+        >
+          <!-- 🔹 الأنشطة التشغيلية -->
+          <h6 class="fw-bold text-primary mt-3 mb-2">الأنشطة التشغيلية</h6>
+          <table class="table table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>البند</th>
+                <th class="text-end">القيمة (جنيه)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let d of cashFlowData.details.slice(0, 5)"
+                [ngClass]="{
+                  'fw-bold table-success': d.accountName.includes(
+                    'التدفقات من الأنشطة التشغيلية'
+                  ),
+                  'text-danger': d.amount < 0,
+                  'text-success': d.amount > 0
+                }"
+              >
+                <td>{{ d.accountName }}</td>
+                <td class="text-end">{{ d.amount | number : "1.2-2" }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- 🔹 الأنشطة الاستثمارية -->
+          <h6 class="fw-bold text-info mt-4 mb-2">الأنشطة الاستثمارية</h6>
+          <table class="table table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>البند</th>
+                <th class="text-end">القيمة (جنيه)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let d of cashFlowData.details.slice(5, 6)"
+                [ngClass]="{
+                  'fw-bold table-info': d.accountName.includes(
+                    'التدفقات من الأنشطة الاستثمارية'
+                  ),
+                  'text-danger': d.amount < 0,
+                  'text-success': d.amount > 0
+                }"
+              >
+                <td>{{ d.accountName }}</td>
+                <td class="text-end">{{ d.amount | number : "1.2-2" }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- 🔹 الأنشطة التمويلية -->
+          <h6 class="fw-bold text-warning mt-4 mb-2">الأنشطة التمويلية</h6>
+          <table class="table table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>البند</th>
+                <th class="text-end">القيمة (جنيه)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let d of cashFlowData.details.slice(6, 7)"
+                [ngClass]="{
+                  'fw-bold table-warning': d.accountName.includes(
+                    'التدفقات من الأنشطة التمويلية'
+                  ),
+                  'text-danger': d.amount < 0,
+                  'text-success': d.amount > 0
+                }"
+              >
+                <td>{{ d.accountName }}</td>
+                <td class="text-end">{{ d.amount | number : "1.2-2" }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- 🔹 النقدية أول وآخر المدة -->
+          <h6 class="fw-bold text-secondary mt-4 mb-2">النقدية</h6>
+          <table class="table table-bordered align-middle">
+            <tbody>
+              <tr>
+                <td>النقدية أول المدة</td>
+                <td class="text-end">
+                  {{ cashFlowData.beginningCash | number : "1.2-2" }}
+                </td>
+              </tr>
+              <tr class="fw-bold table-success">
+                <td>النقدية آخر المدة</td>
+                <td class="text-end">
+                  {{ cashFlowData.endingCash | number : "1.2-2" }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- 🔹 صافي التدفق النقدي العام -->
+          <div class="text-center mt-4">
+            <h5 class="fw-bold">
+              صافي التدفق النقدي الكلي:
+              <span
+                [ngClass]="{
+                  'text-success': cashFlowData.endingCash >= 0,
+                  'text-danger': cashFlowData.endingCash < 0
+                }"
+              >
+                {{ cashFlowData.endingCash | number : "1.2-2" }} جنيه
+              </span>
+            </h5>
+          </div>
+        </div>
+
+        <!-- 🔸 في حالة عدم وجود بيانات -->
+        <ng-template #noData>
+          <p class="text-center text-muted my-3">
+            لا توجد بيانات لعرض تقرير التدفقات النقدية.
+          </p>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetFilters()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

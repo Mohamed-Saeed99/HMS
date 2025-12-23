@@ -54,4 +54,11 @@ namespace mogaHMS.Domain.Contracts.Inventory.Items
                 : null;
 
     }
+
+    public class ItemStoreBalanceResponse
+    {
+        public int ItemId { get; set; }
+        public int StoreId { get; set; }
+        public decimal AvailableQuantity { get; set; }
+    }
 }

@@ -1,0 +1,928 @@
+<div class="col-12">
+  <h4 class="fw-bold border-bottom pb-2">
+    <i class="fa-solid text-blue fa-users mx-2"></i> تقارير الموارد البشرية
+  </h4>
+</div>
+
+<div class="row">
+  <div
+    class="col-lg-4 mt-3"
+    *ngFor="
+      let report of [
+        {
+          key: 'attendance',
+          modal: '#attendanceReportModal',
+          icon: 'fa-calendar-check',
+          title: 'الحضور والانصراف'
+        },
+        {
+          key: 'monthlySalaries',
+          modal: '#salariesModal',
+          icon: 'fa-money-check-dollar',
+          title: 'الرواتب الشهرية'
+        },
+        {
+          key: 'TaxandInsurance',
+          modal: '#insuranceModal',
+          icon: 'fa-file-contract',
+          title: 'التأمينات والضرائب على المرتبات'
+        },
+        {
+          key: 'employeeVacations',
+          modal: '#vacationsModal',
+          icon: 'fa-plane',
+          title: 'الإجازات'
+        },
+        {
+          key: 'employeeRatings',
+          modal: '#employeeRatingsModal',
+          icon: 'fa-star',
+          title: 'تقييم الموظفين'
+        },
+        {
+          key: 'punishments',
+          modal: '#punishmentsModal',
+          icon: 'fa-gavel',
+          title: 'العقوبات'
+        },
+        {
+          key: 'employeeTurnover',
+          modal: '#turnoverModal',
+          icon: 'fa-people-arrows',
+          title: 'دوران العمالة (التحاق / استقالات)'
+        }
+      ]
+    "
+  >
+    <a
+      (click)="openReport(report)"
+      data-bs-toggle="modal"
+      [attr.data-bs-target]="report.modal"
+      class="card text-decoration-none"
+    >
+      <div class="card-body">
+        <i class="fa-solid {{ report.icon }} fa-2x mb-2"></i>
+        <h5 class="card-title">{{ report.title }}</h5>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- ==================================================== تقرير الحضور والانصراف ===================================================================== -->
+
+<div
+  class="modal fade"
+  id="attendanceReportModal"
+  tabindex="-1"
+  aria-labelledby="attendanceReportLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="attendanceReportLabel">
+          تقرير حضور الموظفين
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div
+          class="border rounded p-3 mb-4 d-flex align-items-center justify-content-center flex-wrap gap-2"
+        >
+          <label class="fw-semibold me-2 mb-0">اختر الشهر:</label>
+          <select
+            class="form-select"
+            [(ngModel)]="selectedMonth"
+            (change)="loadAttendanceReport()"
+            style="width: 120px"
+          >
+            <option value="" disabled selected>اختر الشهر</option>
+            <option *ngFor="let month of monthsList" [value]="month">
+              {{ month }}
+            </option>
+          </select>
+
+          <label class="fw-semibold me-2 mb-0">اختر السنة:</label>
+          <select
+            class="form-select"
+            [(ngModel)]="selectedYear"
+            (change)="loadAttendanceReport()"
+            style="width: 120px"
+          >
+            <option value="" disabled selected>اختر السنة</option>
+            <option *ngFor="let year of yearsList" [value]="year">
+              {{ year }}
+            </option>
+          </select>
+        </div>
+
+        <div
+          *ngIf="!selectedMonth || !selectedYear"
+          class="alert alert-info text-center"
+        >
+          يرجى اختيار الشهر والسنة لعرض تقرير الحضور.
+        </div>
+
+        <div
+          *ngIf="selectedMonth && selectedYear && attendanceReport.length > 0"
+          id="printAttendance"
+        >
+          <table
+            class="table table-bordered table-striped text-center align-middle"
+          >
+            <thead class="table-dark">
+              <tr>
+                <th>#</th>
+                <th>الاسم</th>
+                <th>الوظيفة</th>
+                <th>الشهر</th>
+                <th>السنة</th>
+                <th>ساعات الشيفت</th>
+                <th>عدد الايام</th>
+                <th>الساعات المطلوبة</th>
+                <th>ساعات البصمة</th>
+                <th>عدد الايام الفعلية</th>
+                <th>العطلات الرسمية</th>
+                <th>ايام الجمع</th>
+                <th>عدد الايام الاجمالية</th>
+                <th>الإضافات/الخصومات</th>
+                <th>صافي الايام</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let a of attendanceReport; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ a.employeeName }}</td>
+                <td>{{ a.jobTitle }}</td>
+                <td>{{ a.month }}</td>
+                <td>{{ a.year }}</td>
+                <td>{{ a.shiftHours }}</td>
+                <td>{{ a.daysNumbers }}</td>
+                <td>{{ a.requiredHours }}</td>
+                <td>{{ a.fingerprintHours }}</td>
+                <td>{{ a.actualDays }}</td>
+                <td>{{ a.officalHolidays }}</td>
+                <td>{{ a.fridays }}</td>
+                <td>{{ a.totalDays }}</td>
+                <td>{{ a.additionalOrDiscount }}</td>
+                <td>{{ a.netDays }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div
+          *ngIf="selectedMonth && selectedYear && attendanceReport.length === 0"
+          class="alert alert-warning text-center"
+        >
+          لا توجد سجلات حضور لهذا الشهر والسنة.
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button class="btn btn-danger mx-2" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================================================== تقرير الحضور والانصراف ===================================================================== -->
+
+<!-- ==================================================== تقرير الرواتب الشهرية ===================================================================== -->
+
+<div
+  class="modal fade"
+  id="salariesModal"
+  tabindex="-1"
+  aria-labelledby="salariesModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="salariesModalLabel">
+          تقرير الرواتب الشهرية
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div
+          class="border rounded p-3 mb-4 d-flex align-items-center justify-content-center flex-wrap gap-2"
+        >
+          <label class="fw-semibold me-2 mb-0">اختر الشهر:</label>
+          <select
+            class="form-select"
+            [(ngModel)]="selectedSalariesMonth"
+            (change)="loadMonthlySalaries()"
+            style="width: 120px"
+          >
+            <option value="" disabled selected>اختر الشهر</option>
+            <option *ngFor="let month of monthsList" [value]="month">
+              {{ month }}
+            </option>
+          </select>
+
+          <label class="fw-semibold me-2 mb-0">اختر السنة:</label>
+          <select
+            class="form-select"
+            [(ngModel)]="selectedSalariesYear"
+            (change)="loadMonthlySalaries()"
+            style="width: 120px"
+          >
+            <option value="" disabled selected>اختر السنة</option>
+            <option *ngFor="let year of yearsList" [value]="year">
+              {{ year }}
+            </option>
+          </select>
+        </div>
+
+        <div
+          *ngIf="!selectedSalariesMonth || !selectedSalariesYear"
+          class="alert alert-info text-center"
+        >
+          يرجى اختيار الشهر والسنة لعرض تقرير الرواتب.
+        </div>
+
+        <div
+          *ngIf="
+            selectedSalariesMonth &&
+            selectedSalariesYear &&
+            employees.length > 0
+          "
+          id="printSalaries"
+        >
+          <table
+            class="table table-bordered table-striped text-center align-middle"
+          >
+            <thead class="table-dark">
+              <tr>
+                <th>#</th>
+                <th>اسم الموظف</th>
+                <th>الوظيفة</th>
+                <th>القسم</th>
+                <th>المرتب الأساسي</th>
+                <th>البدلات</th>
+                <th>الخصومات<br /><span>(الضرائب و التأمينات)</span></th>
+                <th>الجزاءات</th>
+                <th>تسوية الحضور</th>
+                <th>صافي المرتب</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let emp of employees; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ emp.fullName }}</td>
+                <td>{{ emp.jobTitle }}</td>
+                <td>{{ emp.department }}</td>
+                <td>{{ emp.basicSalary | number : "1.2-2" }}</td>
+                <td>{{ emp.allowances | number : "1.2-2" }}</td>
+                <td>{{ emp.deductions | number : "1.2-2" }}</td>
+                <td>{{ emp.punishments | number : "1.2-2" }}</td>
+                <td>{{ emp.attendanceAdjustment | number : "1.2-2" }}</td>
+                <td class="fw-bold text-primary">
+                  {{ emp.netSalary | number : "1.2-2" }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="text-end mt-4" *ngIf="employees.length > 0">
+            <hr class="my-2" />
+            <div *ngFor="let dept of getDepartmentTotals()">
+              <p>
+                <strong>إجمالي صافي مرتبات قسم {{ dept.department }}:</strong>
+                {{ dept.total | number : "1.2-2" }} جنيه
+              </p>
+            </div>
+
+            <hr class="my-2" />
+
+            <p>
+              <strong>إجمالي صافي المرتبات الكلي:</strong>
+              {{ getTotalNetSalary() | number : "1.2-2" }} جنيه
+            </p>
+          </div>
+        </div>
+
+        <div
+          *ngIf="
+            selectedSalariesMonth &&
+            selectedSalariesYear &&
+            employees.length === 0
+          "
+          class="alert alert-warning text-center"
+        >
+          لا توجد بيانات رواتب لهذا الشهر والسنة.
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="downloadPdf()"
+          [disabled]="!employees.length"
+        >
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button class="btn btn-danger mx-2" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================================================== تقرير الرواتب الشهرية ===================================================================== -->
+
+<!-- ==================================================== تقرير التأمينات والضرايب ===================================================================== -->
+
+<div
+  class="modal fade"
+  id="insuranceModal"
+  tabindex="-1"
+  aria-labelledby="insuranceModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h4 class="modal-title" id="insuranceModalLabel">
+          تقرير التأمينات والضرائب
+        </h4>
+      </div>
+
+      <div class="modal-body">
+        <div
+          id="printInsuranceTax"
+          *ngIf="
+            employeeInsuranceTax && employeeInsuranceTax.length;
+            else noInsuranceTaxData
+          "
+        >
+          <table class="table table-bordered align-middle text-center">
+            <thead class="table-light">
+              <tr>
+                <th>اسم الموظف</th>
+                <th>الوظيفة</th>
+                <th>القسم</th>
+                <th>المرتب الأساسي</th>
+                <th>نسبة التأمين</th>
+                <th>نسبة الضريبة</th>
+                <th>قيمة التأمين</th>
+                <th>قيمة الضريبة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let emp of employeeInsuranceTax">
+                <td>{{ emp.fullName }}</td>
+                <td>{{ emp.jobTitle }}</td>
+                <td>{{ emp.department }}</td>
+                <td>{{ emp.basicSalary | number : "1.2-2" }} جنيه</td>
+                <td>{{ emp.insurancePercent }}%</td>
+                <td>{{ emp.taxPercent }}%</td>
+                <td>{{ emp.insuranceValue | number : "1.2-2" }} جنيه</td>
+                <td>{{ emp.taxValue | number : "1.2-2" }} جنيه</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="p-3 mb-3 border rounded shadow-sm d-flex flex-wrap gap-3">
+            <h5 class="w-100 mb-2">إجماليات التأمينات والضرائب لكل قسم:</h5>
+            <div
+              *ngFor="let dept of getTotalsByDepartment() | keyvalue"
+              class="d-flex align-items-center gap-2 p-2 border rounded"
+            >
+              <strong>{{ dept.key }}:</strong>
+              <span class="text-success"
+                >التأمين:
+                {{ dept.value.insurance | number : "1.2-2" }} جنيه</span
+              >،
+              <span class="text-danger"
+                >الضريبة: {{ dept.value.tax | number : "1.2-2" }} جنيه</span
+              >
+            </div>
+          </div>
+          <div class="p-3 border rounded shadow-sm">
+            <p class="mb-1">
+              <strong>إجمالي التأمينات:</strong>
+              <span class="text-success"
+                >{{ getTotalInsuranceValue() | number : "1.2-2" }} جنيه</span
+              >
+            </p>
+            <p class="mb-0">
+              <strong>إجمالي الضرائب:</strong>
+              <span class="text-danger"
+                >{{ getTotalTaxValue() | number : "1.2-2" }} جنيه</span
+              >
+            </p>
+          </div>
+        </div>
+        <ng-template #noInsuranceTaxData>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x mb-2"></i>
+            <p>لا توجد بيانات حالياً</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetFilters()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================================================== تقرير التأمينات والضرايب ===================================================================== -->
+<!--                                                 Employee Vacations Report Modal                         -->
+<div
+  class="modal fade"
+  vacationsModal
+  id="vacationsModal"
+  tabindex="-1"
+  aria-labelledby="employeeVacationsLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="employeeVacationsLabel">
+          تقرير إجازات الموظف
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div
+          class="border rounded p-3 mb-4 d-flex align-items-center justify-content-center flex-wrap gap-2"
+        >
+          <label class="fw-semibold me-2 mb-0">اختر الموظف:</label>
+          <select
+            class="form-select"
+            [(ngModel)]="selectedEmployeeName"
+            (change)="loadEmployeeVacations()"
+          >
+            <option value="" disabled selected>اختر الموظف</option>
+            <option *ngFor="let emp of employeesList" [value]="emp.fullName">
+              {{ emp.fullName }}
+            </option>
+          </select>
+        </div>
+
+        <div *ngIf="!selectedEmployeeName" class="alert alert-info text-center">
+          يرجى اختيار موظف لعرض تقرير الإجازات.
+        </div>
+
+        <div
+          *ngIf="selectedEmployeeName && employeeVacations.length > 0"
+          id="printVacation"
+        >
+          <table
+            class="table table-bordered table-striped text-center align-middle"
+          >
+            <thead class="table-dark">
+              <tr>
+                <th>#</th>
+                <th>الاسم</th>
+                <th>الوظيفة</th>
+                <th>القسم</th>
+                <th>نوع الإجازة</th>
+                <th>من تاريخ</th>
+                <th>إلى تاريخ</th>
+                <th>المدة (أيام)</th>
+                <th>ملاحظات</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let v of employeeVacations; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ v.employeeName }}</td>
+                <td>{{ v.jobTitle }}</td>
+                <td>{{ v.department }}</td>
+                <td>{{ vacationTypeMap[v.type] || "غير محدد" }}</td>
+                <td>{{ v.fromDate | date : "dd/MM/yyyy" }}</td>
+                <td>{{ v.toDate | date : "dd/MM/yyyy" }}</td>
+                <td>{{ v.period || 0 }}</td>
+                <td>{{ v.notes || "-" }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div
+          *ngIf="selectedEmployeeName && employeeVacations.length === 0"
+          class="alert alert-warning text-center"
+        >
+          لا توجد إجازات مسجلة لهذا الموظف.
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="downloadPdf()"
+          [disabled]="!employeeVacations.length"
+        >
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button class="btn btn-danger mx-2" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--              Employee Vacations Report Modal            -->
+<!-- فلتر تقرير أداء  -->
+
+<div
+  class="modal fade"
+  id="employeeRatingsModal"
+  tabindex="-1"
+  aria-labelledby="employeeRatingsModalLabel"
+  aria-hidden="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h4 class="modal-title" id="employeeRatingsModalLabel">
+          تقرير تقييم الموظفين
+        </h4>
+      </div>
+
+      <div class="modal-body">
+        <div
+          class="table-responsive"
+          id="printEmployeeRatings"
+          *ngIf="employeeRatings && employeeRatings.length; else noRatings"
+        >
+          <table class="table table-bordered align-middle text-center">
+            <thead class="table-light">
+              <tr>
+                <th>الاسم</th>
+                <th>الوظيفة</th>
+                <th>القسم</th>
+                <th>تاريخ التعيين</th>
+                <th>التقييم</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let emp of employeeRatings">
+                <td>{{ emp.fullName }}</td>
+                <td>{{ emp.jobTitle }}</td>
+                <td>{{ emp.department }}</td>
+                <td>{{ emp.hireDate | date : "dd/MM/yyyy" }}</td>
+                <!-- <td>
+                  <ng-container *ngFor="let star of [].constructor(emp.rate)">
+                    <i class="bi bi-star-fill text-warning"></i>
+                  </ng-container>
+                </td> -->
+                <td>{{ emp.rate }}%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="p-3 mb-3 border rounded shadow-sm d-flex flex-wrap gap-3">
+          <h5 class="w-100 mb-2">متوسط تقييم كل قسم:</h5>
+
+          <div
+            *ngFor="let dept of getAverageRateByDepartment() | keyvalue"
+            class="d-flex align-items-center gap-2 p-2 border rounded"
+          >
+            <strong>{{ dept.key }}:</strong>
+
+            <!-- <ng-container
+              *ngFor="let star of [].constructor(roundValue(dept.value))"
+            >
+              <i class="bi bi-star-fill text-warning"></i>
+            </ng-container> -->
+
+            <span class="ms-2 text-muted"
+              >({{ dept.value | number : "1.1-1" }}%)</span
+            >
+          </div>
+        </div>
+
+        <ng-template #noRatings>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x mb-2"></i>
+            <p>لا توجد بيانات حالياً</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button class="btn btn-danger" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- فلتر تقرير أداء الموردين -->
+
+<!--              Employee Punishment Report Modal           -->
+<div
+  class="modal fade"
+  id="punishmentsModal"
+  tabindex="-1"
+  aria-labelledby="employeePunishmentsLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="employeePunishmentsLabel">
+          تقرير عقوبات الموظف
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div
+          class="border rounded p-3 mb-4 d-flex align-items-center justify-content-center flex-wrap gap-2"
+        >
+          <label class="fw-semibold me-2 mb-0">اختر الموظف:</label>
+          <select
+            class="form-select"
+            [(ngModel)]="selectedEmployeeName"
+            (change)="loadEmployeePunishments()"
+          >
+            <option value="" disabled selected>اختر الموظف</option>
+            <option *ngFor="let emp of employeesList" [value]="emp.fullName">
+              {{ emp.fullName }}
+            </option>
+          </select>
+        </div>
+
+        <div *ngIf="!selectedEmployeeName" class="alert alert-info text-center">
+          يرجى اختيار موظف لعرض تقرير العقوبات.
+        </div>
+
+        <div
+          *ngIf="selectedEmployeeName && employeePunishments.length > 0"
+          id="printPunishment"
+        >
+          <table
+            class="table table-bordered table-striped text-center align-middle"
+          >
+            <thead class="table-dark">
+              <tr>
+                <th>#</th>
+                <th>الاسم</th>
+                <th>الوظيفة</th>
+                <th>القسم</th>
+                <th>نوع العقوبة</th>
+                <th>السبب</th>
+                <th>الخصم</th>
+                <th>التاريخ</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let p of employeePunishments; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ p.employeeName }}</td>
+                <td>{{ p.jobTitle }}</td>
+                <td>{{ p.department }}</td>
+                <td>{{ getpunishmentType(p.punishmentType) }}</td>
+                <td>{{ p.deductionReason || "-" }}</td>
+                <td>{{ p.deductionAmount || 0 }}</td>
+                <td>{{ p.punishmentDate | date : "dd/MM/yyyy" }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div
+          *ngIf="selectedEmployeeName && employeePunishments.length === 0"
+          class="alert alert-warning text-center"
+        >
+          لا توجد عقوبات مسجلة لهذا الموظف.
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          (click)="downloadPdf()"
+          [disabled]="!employeePunishments.length"
+        >
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button class="btn btn-danger mx-2" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--              Employee Punishment Report Modal           -->
+
+<!--                employee Turnover Report    turnoverModal          -->
+<div
+  class="modal fade"
+  id="turnoverModal"
+  tabindex="-1"
+  aria-labelledby="turnoverModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="turnoverModalLabel">تقرير دوران العمالة</h5>
+      </div>
+
+      <div class="modal-body">
+        <div
+          *ngIf="
+            employeeTurnoverReport.employees &&
+              employeeTurnoverReport.employees.length;
+            else noemployeeTurnoverReport
+          "
+          id="printTurnover"
+        >
+          <table
+            class="table table-bordered table-striped text-center align-middle"
+          >
+            <thead class="table-dark">
+              <tr>
+                <th>الاسم</th>
+                <th>الوظيفة</th>
+                <th>القسم</th>
+                <th>تاريخ التعيين</th>
+                <th>تاريخ انتهاء الخدمة</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let emp of employeeTurnoverReport.employees">
+                <td>{{ emp.fullName }}</td>
+                <td>{{ emp.jobTitle }}</td>
+                <td>{{ emp.department }}</td>
+                <td>{{ emp.hireDate | date : "dd/MM/yyyy" }}</td>
+                <td>
+                  {{
+                    emp.resignationDate
+                      ? (emp.resignationDate | date : "dd/MM/yyyy")
+                      : "-"
+                  }}
+                </td>
+                <td>
+                  <span
+                    [ngClass]="{
+                      'text-danger':
+                        emp.status === 'Suspended' || emp.status === 'OnLeave'
+                    }"
+                  >
+                    {{
+                      emp.status === "Active"
+                        ? "نشط"
+                        : emp.status === "Inactive"
+                        ? "غير نشط"
+                        : emp.status === "Suspended"
+                        ? "مفصول"
+                        : emp.status === "OnLeave"
+                        ? "مستقيل"
+                        : "غير معروف"
+                    }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="p-3 border rounded mt-3 text-center">
+            <h6 class="mb-2 fw-bold">
+              إجمالي الموظفين: {{ employeeTurnoverReport.totalEmployees }}
+            </h6>
+            <h6 class="mb-2 fw-bold text-danger">
+              عدد المستقيلين: {{ employeeTurnoverReport.resignedEmployees }}
+            </h6>
+
+            <h5>
+              معدل الدوران العام:
+              <span
+                [ngClass]="
+                  employeeTurnoverReport.turnoverRate > 15
+                    ? 'text-danger'
+                    : employeeTurnoverReport.turnoverRate > 8
+                    ? 'text-warning'
+                    : 'text-success'
+                "
+                class="fw-bold"
+              >
+                {{ employeeTurnoverReport.turnoverRate }}%
+              </span>
+            </h5>
+
+            <p
+              class="mt-2 small fw-semibold"
+              [ngClass]="
+                employeeTurnoverReport.turnoverRate > 15
+                  ? 'text-danger'
+                  : employeeTurnoverReport.turnoverRate > 8
+                  ? 'text-warning'
+                  : 'text-success'
+              "
+            >
+              {{
+                employeeTurnoverReport.turnoverRate > 15
+                  ? "⚠️ معدل الدوران مرتفع ويحتاج تدخل سريع"
+                  : employeeTurnoverReport.turnoverRate > 8
+                  ? "🟡 معدل الدوران متوسط ويُفضل متابعته"
+                  : "✅ معدل الدوران منخفض والوضع مستقر"
+              }}
+            </p>
+          </div>
+
+          <div class="p-3 mt-4 border rounded">
+            <h5 class="mb-3 text-center fw-bold">معدل دوران العمالة لكل قسم</h5>
+            <div class="row text-center">
+              <div
+                class="col-md-4 mb-3"
+                *ngFor="let dept of employeeTurnoverReport.departmentRates"
+              >
+                <div class="p-3 border rounded shadow-sm h-100">
+                  <strong>{{ dept.department }}:</strong>
+                  <span
+                    [ngClass]="
+                      dept.rate > 15
+                        ? 'text-danger fw-bold'
+                        : dept.rate > 8
+                        ? 'text-warning fw-bold'
+                        : 'text-success fw-bold'
+                    "
+                  >
+                    {{ dept.rate }}%
+                  </span>
+
+                  <p
+                    class="mt-2 small fw-semibold"
+                    [ngClass]="
+                      dept.rate > 15
+                        ? 'text-danger'
+                        : dept.rate > 8
+                        ? 'text-warning'
+                        : 'text-success'
+                    "
+                  >
+                    {{
+                      dept.rate > 15
+                        ? "⚠️ معدل مرتفع ويتطلب اهتمام"
+                        : dept.rate > 8
+                        ? "🟡 معدل متوسط يمكن تحسينه"
+                        : "✅ معدل ممتاز واستقرار جيد"
+                    }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ng-template #noemployeeTurnoverReport>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x mb-2"></i>
+            <p>لا توجد بيانات حالياً</p>
+          </div>
+        </ng-template>
+
+        <div class="modal-footer justify-content-center">
+          <button
+            type="button"
+            class="btn btn-primary"
+            (click)="downloadPdf()"
+            [disabled]="!employeeTurnoverReport.employees.length"
+          >
+            <i class="fa fa-print me-2"></i> طباعة التقرير
+          </button>
+          <button class="btn btn-danger mx-2" data-bs-dismiss="modal">
+            إغلاق
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!--                employee Turnover Report              -->

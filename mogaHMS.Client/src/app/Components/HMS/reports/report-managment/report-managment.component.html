@@ -1,0 +1,114 @@
+<main id="reports" @fadeIn>
+  <div class="container-fluid">
+    <div class="row">
+      <!-- ====== Tabs ====== -->
+      <ul class="nav nav-tabs row p-0" id="reportsTabs" role="tablist">
+        <div class="col-2">
+          <button
+            class="nav-link w-100 active w-100"
+            id="general-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#general"
+            type="button"
+            role="tab"
+          >
+            <i class="fa-solid fa-chart-line mx-2"></i> الإدارة العامة
+          </button>
+        </div>
+        <div class="col-2">
+          <button
+            class="nav-link w-100"
+            id="medical-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#medical"
+            type="button"
+            role="tab"
+          >
+            <i class="fa-solid fa-file-medical"></i>
+            التقارير الطبية
+          </button>
+        </div>
+        <div class="col-2">
+          <button
+            class="nav-link w-100"
+            id="finance-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#finance"
+            type="button"
+            role="tab"
+          >
+            <i class="fa-solid fa-coins mx-2"></i> المحاسبة والمالية
+          </button>
+        </div>
+        <div class="col-2">
+          <button
+            class="nav-link w-100"
+            id="hr-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#hr"
+            type="button"
+            role="tab"
+          >
+            <i class="fa-solid fa-users mx-2"></i> الموارد البشرية
+          </button>
+        </div>
+        <div class="col-2">
+          <button
+            class="nav-link w-100"
+            id="purchases-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#purchases"
+            type="button"
+            role="tab"
+          >
+            <i class="fa-solid fa-truck mx-2"></i> المشتريات والموردين
+          </button>
+        </div>
+        <div class="col-2">
+          <button
+            class="nav-link w-100"
+            id="inventory-tab"
+            data-bs-toggle="tab"
+            data-bs-target="#inventory"
+            type="button"
+            role="tab"
+          >
+            <i class="fa-solid fa-boxes-stacked mx-2"></i> المخزون والمستودعات
+          </button>
+        </div>
+      </ul>
+
+      <div class="tab-content mt-4">
+        <!-- ================= الإدارة العامة ================= -->
+        <div class="tab-pane fade show active" id="general" role="tabpanel">
+          <app-general-reports></app-general-reports>
+        </div>
+
+        <!-- ================= التقارير الطبية ================= -->
+        <div class="tab-pane fade show" id="medical" role="tabpanel">
+          <app-medical-reports></app-medical-reports>
+        </div>
+
+        <!-- ================= المحاسبة والمالية ================= -->
+        <div class="tab-pane fade" id="finance" role="tabpanel">
+          <app-finance-reports></app-finance-reports>
+        </div>
+
+        <!-- ================= الموارد البشرية ================= -->
+        <div class="tab-pane fade" id="hr" role="tabpanel">
+          <app-hr-reports></app-hr-reports>
+        </div>
+
+        <!-- ================= المشتريات والموردين ================= -->
+        <div class="tab-pane fade" id="purchases" role="tabpanel">
+          <app-purchases-reports></app-purchases-reports>
+        </div>
+
+        <!-- ================= المخزون والمستودعات ================= -->
+        <div class="tab-pane fade" id="inventory" role="tabpanel">
+          <app-inventory-reports></app-inventory-reports>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

@@ -58,5 +58,12 @@ namespace mogaHMS.Services.Specifications
                 AddInclude(x => x.ReceiptPermission);
             }
         }
+        public class ItemsByIdsSpecification : BaseSpecification<Item>
+        {
+            public ItemsByIdsSpecification(IEnumerable<int> itemIds)
+                : base(x => itemIds.Contains(x.Id))
+            {
+            }
+        }
     }
 }

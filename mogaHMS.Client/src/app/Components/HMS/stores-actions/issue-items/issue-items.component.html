@@ -74,7 +74,7 @@
         #collapse="ngbCollapse"
         [(ngbCollapse)]="isFilter"
       >
-        <div class="d-flex align-items-center">
+        <!-- <div class="d-flex align-items-center">
           <ng-container>
             <app-filters
               [filterData]="allItems"
@@ -86,7 +86,7 @@
               (filterChanged)="filterChecked($event)"
             ></app-filters>
           </ng-container>
-        </div>
+        </div> -->
       </div>
     </div>
     <table class="table table-hover mt-4">
@@ -116,8 +116,8 @@
         >
           <td class="fw-bold">{{ add.permissionNumber }}</td>
           <td>{{ add.permissionDate | date : "yyyy-MM-dd" }}</td>
-          <td>{{ add.typeName }}</td>
-          <td>{{ add.storeName }}</td>
+          <td>{{ getDisbursementTypeArabic(add.type) }}</td>
+          <td>{{ add.targetName }}</td>
           <td>
             <button
               type="button"
@@ -233,15 +233,43 @@
                   [searchable]="true"
                 >
                 </ng-select>
+
+                <div
+                  class="text-danger"
+                  *ngIf="addPermissionForm.get('disbursementRequestId')?.errors?.['required'] && addPermissionForm.get('disbursementRequestId')?.touched"
+                >
+                  الرجاء اختيار رقم طلب الصرف
+                </div>
               </div>
 
-              <div class="col-md-3">
-                <label class="form-label">صرف من</label>
-                <!-- <select class="form-select shadow-none text-end" formControlName="storeId">
-                                    <option disabled selected value="">اختر صرف من</option>
-                                    <option *ngFor="let store of stores" [value]="store.id">{{ store.name }}</option>
+              <div class="col-lg-2">
+                <label class="form-label"
+                  >نوع الصرف
+                  <span class="text-danger fw-bold fs-5">*</span></label
+                >
+                <select
+                  class="form-select shadow-none text-end"
+                  formControlName="type"
+                  (change)="onTypeChange()"
+                >
+                  <option disabled selected [value]="null">
+                    اختر نوع الصرف
+                  </option>
+                  <option value="StoreTransfer">تحويل مخازن</option>
+                  <option value="DepartmentTransfer">صرف أقسام</option>
+                  <option value="DoctorTransfer">صرف لطبيب</option>
+                </select>
 
-                                </select> -->
+                <div
+                  class="text-danger"
+                  *ngIf="addPermissionForm.get('type')?.errors?.['required'] && addPermissionForm.get('type')?.touched"
+                >
+                  الرجاء اختيار نوع الصرف
+                </div>
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label">صرف من</label>
                 <ng-select
                   [items]="stores"
                   bindLabel="name"
@@ -250,26 +278,33 @@
                   formControlName="storeId"
                   [searchable]="true"
                   class="text-end w-100"
+                  (change)="onStoreSelect()"
                 >
                 </ng-select>
               </div>
 
-              <div class="col-md-3">
-                <label class="form-label">صرف إلى</label>
-                <!-- <select class="form-select shadow-none text-end" formControlName="branchId">
-                                    <option disabled selected value="">اختر صرف إلى</option>
-                                    <option *ngFor="let branch of branchs" [value]="branch.id">{{ branch.name }}</option>
-                                </select> -->
+              <div class="col-lg-2">
+                <label class="form-label"
+                  >صرف إلى
+                  <span class="text-danger fw-bold fs-5">*</span></label
+                >
                 <ng-select
-                  [items]="jobDeps"
+                  [items]="targetOptions"
                   bindLabel="name"
                   bindValue="id"
                   placeholder="اختر صرف إلى"
-                  formControlName="jobDepartmentId"
+                  formControlName="targetId"
                   class="text-end shadow-none w-100"
                   [searchable]="true"
                 >
                 </ng-select>
+
+                <div
+                  class="text-danger"
+                  *ngIf="addPermissionForm.get('targetId')?.errors?.['required'] && addPermissionForm.get('targetId')?.touched"
+                >
+                  الرجاء اختيار صرف إلى
+                </div>
               </div>
 
               <div formArrayName="items">
@@ -330,6 +365,33 @@
                       type="number"
                       class="form-control shadow-none bg-light"
                       formControlName="totalPrice"
+                      readonly
+                    />
+                  </div>
+
+                  <div
+                    class="col-md-2"
+                    *ngIf="addPermissionForm.get('storeId')?.value"
+                  >
+                    <label
+                      class="form-label"
+                      [ngClass]="
+                        item.get('quantity')?.value >
+                        item.get('availableQuantity')?.value
+                          ? 'text-danger'
+                          : item.get('quantity')?.value ==
+                            item.get('availableQuantity')?.value
+                          ? 'text-warning'
+                          : 'text-success'
+                      "
+                    >
+                      الكمية المتاحة
+                    </label>
+
+                    <input
+                      type="number"
+                      class="form-control shadow-none bg-light"
+                      formControlName="availableQuantity"
                       readonly
                     />
                   </div>

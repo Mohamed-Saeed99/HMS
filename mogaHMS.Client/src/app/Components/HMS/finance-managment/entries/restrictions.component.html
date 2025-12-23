@@ -92,71 +92,59 @@
           <th>رقم القيد</th>
           <th>التاريخ</th>
           <th>المبلغ</th>
+          <th>نوع القيد</th>
           <th>التوجيه المحاسبي</th>
           <th>الإجراءات</th>
         </tr>
       </thead>
-      <tbody *ngIf="restrictions?.length > 0">
+
+      <tbody *ngIf="restrictions">
         <tr
           *ngFor="
-            let restriction of restrictions
-              | paginate
-                : {
-                    id: 'paginate',
-                    itemsPerPage: pagingFilterModel.pageSize,
-                    currentPage: pagingFilterModel.currentPage,
-                    totalItems: total
-                  }
+            let entry of filterentries.length ? filterentries : restrictions
           "
-          [ngClass]="{ isDeleted: restriction.isDeleted }"
-          (click)="openRestriction(restriction.id)"
+          [ngClass]="{
+            'deleted-row': entry.isDeleted,
+            'from-transaction-row': entry.isFromTransaction
+          }"
+          [attr.title]="
+            entry.isFromTransaction ? 'هذا القيد ناتج عن قيد حركة' : null
+          "
+          (click)="openEntryDetails(entry.id)"
           style="cursor: pointer"
         >
-          <td class="fw-bold">{{ restriction.restrictionNumber }}</td>
-          <td>{{ restriction.restrictionDate | date : "yyyy-MM-dd" }}</td>
-          <td>{{ restriction.details?.[0]?.credit | number:'1.2-2' }} ج.م</td>
+          <td class="id">{{ entry.restrictionNumber }}</td>
           <td>
-            {{ mapAccountingGuidanceToArabic(restriction.accountingGuidance) }}
+            {{ entry.restrictionDate | date : "dd/MM/yyyy, hh:mm a" }}
           </td>
+          <td>{{ getTotalDebitForShow(entry) | number : "1.2-2" }} جنيه</td>
+          <td>{{ getArabicName(entry.restrictionType) }}</td>
+          <td>{{ getArabicName(entry.accountingGuidance) }}</td>
           <td>
-            <!-- <button
-              type="button"
-              class="btn btn-primary mx-2"
-              (click)="printRestriction(restriction.id)"
-            >
-              <i class="fa fa-print"></i>
-            </button> -->
             <button
-              *ngIf="restriction.isDeleted == false"
+              *ngIf="entry?.isDeleted == false"
               type="button"
               class="btn btn-warning mx-2"
-              (click)="editRestriction(restriction.id)"
+              (click)="editRestriction(entry.id)"
             >
               <i class="fa fa-edit"></i>
             </button>
             <button
-              *ngIf="restriction.isDeleted == false"
+              *ngIf="entry?.isDeleted == false"
               type="button"
               class="btn btn-danger mx-2"
-              (click)="deleteRestriction(restriction.id)"
+              (click)="deleteRestriction(entry.id)"
             >
               <i class="fa fa-trash"></i>
             </button>
             <button
-              *ngIf="restriction.isDeleted == true"
+              *ngIf="entry?.isDeleted == true"
               type="button"
               class="btn btn-danger mx-2"
-              (click)="restoreRestriction(restriction.id)"
+              (click)="restoreRestriction(entry.id)"
             >
               <i class="fa fa-undo"></i>
             </button>
-          </td>
-        </tr>
-      </tbody>
-      <tbody *ngIf="restrictions?.length === 0">
-        <tr>
-          <td colspan="8" class="text-center text-muted">
-            لا يوجد قيود حتى الآن
           </td>
         </tr>
       </tbody>
@@ -394,6 +382,138 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="entryDetailsModal"
+  tabindex="-1"
+  aria-labelledby="entryDetailsLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="entryDetailsLabel">تفاصيل القيد اليومي</h5>
+      </div>
+
+      <div class="modal-body p-4" id="printableEntryDetails">
+        <h4>📄 معلومات القيد</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>رقم القيد : </strong>
+            <span>{{ selectedRestriction?.restrictionNumber || "---" }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong>تاريخ القيد : </strong>
+            <span>{{
+              selectedRestriction?.restrictionDate | date : "yyyy-MM-dd"
+            }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong>وقت القيد : </strong>
+            <span>{{
+              selectedRestriction?.restrictionDate | date : "HH:mm"
+            }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong>نوع القيد : </strong>
+            <span>{{
+              getArabicName(selectedRestriction?.restrictionType) || "---"
+            }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong>التوجيه المحاسبي : </strong>
+            <span>{{
+              getArabicName(selectedRestriction?.accountingGuidance) || "---"
+            }}</span>
+          </div>
+          <div class="col-lg-8">
+            <strong>الوصف : </strong>
+            <span>{{ selectedRestriction?.description || "---" }}</span>
+          </div>
+        </div>
+
+        <hr />
+
+        <h4>📊 تفاصيل الحسابات</h4>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover text-center">
+            <thead class="table-primary">
+              <tr>
+                <th>الحساب</th>
+                <th>مدين</th>
+                <th>دائن</th>
+                <!-- <th>مركز التكلفة</th> -->
+                <th>ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let detail of selectedRestriction?.details">
+                <td>
+                  {{ detail.debit > 0 ? "من" : detail.credit > 0 ? "إلى" : "" }}
+                  حـ / {{ detail.accountName }}
+                </td>
+                <td>{{ detail.debit | number : "1.2-2" }}</td>
+                <td>{{ detail.credit | number : "1.2-2" }}</td>
+                <!-- <td>
+                    {{
+                      detail.costCenterName ||
+                        getCostCenterName(detail.costCenterId)
+                    }}
+                  </td> -->
+                <td>{{ detail.note || "---" }}</td>
+              </tr>
+            </tbody>
+            <tfoot class="table-light">
+              <tr>
+                <th>الإجمالي</th>
+                <th>{{ getTotalDebit() | number : "1.2-2" }}</th>
+                <th>{{ getTotalCredit() | number : "1.2-2" }}</th>
+                <th colspan="2"></th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <hr />
+      </div>
+
+      <div class="modal-footer row">
+        <div class="col-4 m-0">
+          <button
+            class="btn col-12 btn-outline-primary"
+            (click)="exportToPDF(selectedRestriction?.id)"
+          >
+            تحويل إلى PDF
+          </button>
+        </div>
+        <div class="col-4 m-0">
+          <button
+            *ngIf="!selectedRestriction?.isPosted"
+            class="btn col-12 btn-success"
+            (click)="postDailyEntry(selectedRestriction?.id)"
+          >
+            ترحيل
+          </button>
+          <button
+            *ngIf="selectedRestriction?.isPosted"
+            class="btn col-12 btn-success"
+            (click)="postDailyEntry(selectedRestriction?.id)"
+          >
+            إلغاء الترحيل
+          </button>
+        </div>
+        <div class="col-4 m-0">
+          <button class="btn col-12 btn-danger" data-bs-dismiss="modal">
+            إغلاق
+          </button>
+        </div>
       </div>
     </div>
   </div>

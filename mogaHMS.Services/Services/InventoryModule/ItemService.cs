@@ -260,5 +260,38 @@ namespace mogaHMS.Services.Services.InventoryModule
                 return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
             }
         }
+
+        public async Task<ApiResponse<ItemStoreBalanceResponse>> GetItemStoreBalanceAsync(int itemId, int storeId, CancellationToken cancellationToken = default)
+        {
+            try
+            {
+                var batches = await _unitOfWork.Repository<ItemBatch>()
+                    .Query(b => b.ItemId == itemId
+                             && b.StoreId == storeId
+                             && b.RemainingQuantity > 0
+                             && (b.IsDeleted == false || b.IsDeleted == null)
+                             && (!b.ExpiryDate.HasValue || b.ExpiryDate.Value >= DateTime.Now))
+                    .ToListAsync(cancellationToken);
+
+                _logger.LogInformation("Direct query batches for ItemId {ItemId} in StoreId {StoreId}: {BatchCount}",
+                    itemId, storeId, batches.Count);
+
+                var totalAvailable = batches.Sum(b => b.RemainingQuantity);
+
+                var response = new ItemStoreBalanceResponse
+                {
+                    ItemId = itemId,
+                    StoreId = storeId,
+                    AvailableQuantity = totalAvailable
+                };
+
+                return ApiResponse<ItemStoreBalanceResponse>.Success(AppErrors.Success, response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error getting item balance for ItemId {ItemId} in StoreId {StoreId}", itemId, storeId);
+                return ApiResponse<ItemStoreBalanceResponse>.Failure(AppErrors.TransactionFailed);
+            }
+        }
     }
 }

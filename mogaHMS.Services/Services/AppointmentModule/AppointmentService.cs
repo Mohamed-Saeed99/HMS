@@ -472,14 +472,15 @@ namespace mogaHMS.Services.Services.AppointmentModule
                 var labServices = labOrders
                     .SelectMany(o => o.Results.Select(r => new
                     {
-                        o.AssignedTechnicianId,
+                        r.PerformedById,
                         r.MedicalServiceDetail.MedicalServiceId,
                         r.MedicalServiceDetail.MedicalService.Name,
                         r.MedicalServiceDetail.MedicalService.Price
                     }))
+                    .Where(x => x.PerformedById.HasValue)
                     .GroupBy(x => new
                     {
-                        x.AssignedTechnicianId,
+                        x.PerformedById,
                         x.MedicalServiceId,
                         x.Name,
                         x.Price
@@ -487,7 +488,7 @@ namespace mogaHMS.Services.Services.AppointmentModule
                     .Select(g => new ShiftMedicalService
                     {
                         ShiftId = openShift.Id,
-                        DoctorId = g.Key.AssignedTechnicianId,
+                        DoctorId = g.Key.PerformedById,
                         MedicalServiceId = g.Key.MedicalServiceId,
                         MedicalServiceName = g.Key.Name,
                         Count = g.Count(),
@@ -501,14 +502,14 @@ namespace mogaHMS.Services.Services.AppointmentModule
                 var radiologyServices = radiologyOrders
                     .SelectMany(o => o.Results.Select(r => new
                     {
-                        o.AssignedTechnicianId,
+                        r.PerformedById,
                         r.MedicalServiceDetail.MedicalServiceId,
                         r.MedicalServiceDetail.MedicalService.Name,
                         r.MedicalServiceDetail.MedicalService.Price
                     }))
                     .GroupBy(x => new
                     {
-                        x.AssignedTechnicianId,
+                        x.PerformedById,
                         x.MedicalServiceId,
                         x.Name,
                         x.Price
@@ -516,7 +517,7 @@ namespace mogaHMS.Services.Services.AppointmentModule
                     .Select(g => new ShiftMedicalService
                     {
                         ShiftId = openShift.Id,
-                        DoctorId = g.Key.AssignedTechnicianId,
+                        DoctorId = g.Key.PerformedById,
                         MedicalServiceId = g.Key.MedicalServiceId,
                         MedicalServiceName = g.Key.Name,
                         Count = g.Count(),

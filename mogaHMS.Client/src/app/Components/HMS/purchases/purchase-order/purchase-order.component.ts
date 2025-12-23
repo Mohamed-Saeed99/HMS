@@ -173,7 +173,11 @@ export class PurchaseOrderComponent {
 
   getSuppliers() {
     this.financialService
-      .getSuppliers(this.pagingFilterModelSelect)
+      .getAllProviders(
+        this.pagingFilterModelSelect.currentPage,
+        this.pagingFilterModelSelect.pageSize,
+        ''
+      )
       .subscribe((res: any) => {
         console.log('allSuppliers', res);
         this.allSuppliers = res.result.data;

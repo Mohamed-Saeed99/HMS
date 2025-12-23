@@ -14,7 +14,7 @@ namespace mogaHMS.Domain.Interfaces.Inventory
         Task<ApiResponse<string>> DeleteItemAsync(int id, CancellationToken cancellationToken = default);
         Task<ApiResponse<ItemResponse>> GetItemByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<ApiResponse<PagedResponse<ItemResponse>>> GetAllItemsAsync(SearchRequest request, CancellationToken cancellationToken = default);
-
+        Task<ApiResponse<ItemStoreBalanceResponse>> GetItemStoreBalanceAsync(int itemId, int storeId, CancellationToken cancellationToken = default);
         Task<ApiResponse<string>> AddItemOpeningBalance(int id, ItemOpeningBalanceRequest request, CancellationToken cancellationToken = default);
     }
 }

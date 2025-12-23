@@ -1,5 +1,5 @@
 export const environment = {
   production: false,
-  // baseUrl: 'https://infinity-hms-test.runasp.net/api/',
-  baseUrl: 'https://localhost:7185/api/',
+  baseUrl: 'https://hms-api.mogasoft.net/api/',
+  // baseUrl: 'https://localhost:7185/api/',
 };

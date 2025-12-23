@@ -396,10 +396,11 @@
             <tbody>
               <tr *ngFor="let row of structuredTable; let i = index">
                 <td>{{ i + 1 }}</td>
-                <td>{{ row.nameAr }}</td>
+                <td>{{ row.name }}</td>
                 <td>
                   {{ row[supplierNames[0]]?.quantity || 0 }}
                 </td>
+
                 <td *ngFor="let supplier of supplierNames">
                   {{
                     row[supplier]?.unitPrice
@@ -439,67 +440,78 @@
   </div>
 </div>
 
-<div id="printableOffers" dir="rtl" class="p-4 border rounded">
-  <div class="d-flex justify-content-around align-items-center mb-4">
-    <img src="assets/vendors/imgs/logo.png" alt="logo" style="height: 100px" />
-    <div class="text-center">
-      <h5 class="fw-bold mb-1">
-        كشف تفريغ عطائات طلب أسعار
-        <span class="text-primary"> {{ purNumber }}</span> عن توريدات
-      </h5>
-      <div>
-        <strong>التاريخ:</strong> {{ quotationDate | date : "yyyy-MM-dd" }}
+<div class="d-none">
+  <div id="printableOffers" dir="rtl" class="p-4 border rounded">
+    <div class="d-flex justify-content-around align-items-center mb-4">
+      <img
+        src="assets/vendors/imgs/logo.png"
+        alt="logo"
+        style="height: 100px"
+      />
+      <div class="text-center">
+        <h5 class="fw-bold mb-1">
+          كشف تفريغ عطائات طلب أسعار
+          <span class="text-primary"> {{ purNumber }}</span> عن توريدات
+        </h5>
+        <div>
+          <strong>التاريخ:</strong> {{ quotationDate | date : "yyyy-MM-dd" }}
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="table-responsive mb-4">
-    <table class="table table-bordered">
-      <thead class="table-light">
-        <tr>
-          <th>م</th>
-          <th>اسم الصنف</th>
-          <th>الكمية</th>
-          <th *ngFor="let supplier of supplierNames">المورد: {{ supplier }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let row of structuredTable; let i = index">
-          <td>{{ i + 1 }}</td>
-          <td>{{ row.nameAr }}</td>
-          <td>{{ row[supplierNames[0]]?.quantity || 0 }}</td>
-          <td *ngFor="let supplier of supplierNames">
-            {{
-              row[supplier]?.unitPrice ? row[supplier].unitPrice + " ج.م" : "-"
-            }}
-          </td>
-        </tr>
-      </tbody>
-      <tfoot class="table-light fw-bold">
-        <tr>
-          <td colspan="3">الإجمالي</td>
-          <td *ngFor="let supplier of supplierNames">
-            {{ getTotalForSupplier(supplier) }} ج.م
-          </td>
-        </tr>
-      </tfoot>
-    </table>
-  </div>
+    <div class="table-responsive mb-4">
+      <table class="table table-bordered">
+        <thead class="table-light">
+          <tr>
+            <th>م</th>
+            <th>اسم الصنف</th>
+            <th>الكمية</th>
+            <th *ngFor="let supplier of supplierNames">
+              المورد: {{ supplier }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of structuredTable; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ row.nameAr }}</td>
+            <td>{{ row[supplierNames[0]]?.quantity || 0 }}</td>
+            <td *ngFor="let supplier of supplierNames">
+              {{
+                row[supplier]?.unitPrice
+                  ? row[supplier].unitPrice + " ج.م"
+                  : "-"
+              }}
+            </td>
+          </tr>
+        </tbody>
+        <tfoot class="table-light fw-bold">
+          <tr>
+            <td colspan="3">الإجمالي</td>
+            <td *ngFor="let supplier of supplierNames">
+              {{ getTotalForSupplier(supplier) }} ج.م
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
 
-  <div class="text-center mb-4">
-    <h5>
-      تم الترسية على المورد:
-      <span class="text-success">{{ getWinningSupplier() }}</span>
-    </h5>
-  </div>
+    <div class="text-center mb-4">
+      <h5>
+        تم الترسية على المورد:
+        <span class="text-success">{{ getWinningSupplier() }}</span>
+      </h5>
+    </div>
 
-  <div class="mt-5">
-    <strong>ملاحظات لجنة البت في الإعتماد:</strong>
-    <div
-      style="border: 1px dashed #aaa; padding: 30px 15px; margin-top: 10px"
-    ></div>
+    <div class="mt-5">
+      <strong>ملاحظات لجنة البت في الإعتماد:</strong>
+      <div
+        style="border: 1px dashed #aaa; padding: 30px 15px; margin-top: 10px"
+      ></div>
+    </div>
   </div>
 </div>
+
 <div class="modal fade" id="offerDetailsModal" tabindex="-1" aria-hidden="true">
   <div
     class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"

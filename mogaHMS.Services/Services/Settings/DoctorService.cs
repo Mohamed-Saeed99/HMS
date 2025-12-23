@@ -328,7 +328,6 @@ public class DoctorService : IDoctorService
 
     public async Task<ApiResponse<DoctorFinancialSummaryResponse>>GetDoctorFinancialSummaryAsync(int doctorId, DateTime? from = null, DateTime? to = null, CancellationToken cancellationToken = default)
     {
-        // ===== Get Doctor =====
         var doctor = await _unitOfWork.Repository<Doctor>()
             .GetByIdAsync(doctorId, cancellationToken);
 
@@ -336,7 +335,6 @@ public class DoctorService : IDoctorService
             return ApiResponse<DoctorFinancialSummaryResponse>
                 .Failure(AppErrors.NotFound);
 
-        // ===== Get Percentage =====
         var setting = await _unitOfWork.Repository<DoctorFinancialSetting>()
             .Query(x => x.DoctorId == doctorId && !x.IsDeleted)
             .FirstOrDefaultAsync(cancellationToken);
@@ -347,7 +345,6 @@ public class DoctorService : IDoctorService
 
         var percentage = setting.Percentage / 100m;
 
-        // ===== Gross Revenue (Services) =====
         var servicesQuery = _unitOfWork.Repository<ShiftMedicalService>()
             .Query(x => x.DoctorId == doctorId);
 
@@ -361,7 +358,6 @@ public class DoctorService : IDoctorService
             await servicesQuery.SumAsync(x => (decimal?)x.TotalPrice, cancellationToken)
             ?? 0m;
 
-        // ===== Expenses =====
         var expensesQuery = _unitOfWork.Repository<DoctorFinancialTransaction>()
             .Query(x =>
                 x.DoctorId == doctorId &&
@@ -377,7 +373,6 @@ public class DoctorService : IDoctorService
             await expensesQuery.SumAsync(x => (decimal?)x.Amount, cancellationToken)
             ?? 0m;
 
-        // ===== Final Calculation =====
         var netRevenue = grossRevenue - expenses;
         if (netRevenue < 0) netRevenue = 0;
 

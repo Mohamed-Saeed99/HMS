@@ -85,17 +85,24 @@ public class RadiologyService : IRadiologyOrderService
 
             var today = DateTime.UtcNow.Date;
 
-            var number = await _unitOfWork.Repository<RadiologyOrder>()
-                .Query(r =>
-                    !r.IsDeleted &&
-                    r.CreatedOn.Date == today)
+            var radiologyNumber = await _unitOfWork.Repository<LabOrder>()
+                .Query(a =>
+                    !a.IsDeleted &&
+                    a.AppointmentDate.HasValue &&
+                    a.AppointmentDate.Value.Date == today &&
+                    a.MedicalServiceDetails.Any(ms =>
+                        ms.MedicalService != null
+                    )
+                )
                 .CountAsync(cancellationToken) + 1;
+
             var openShift = await _appointmentService.GetOrCreateOpenShiftAsync(cancellationToken);
             var order = new RadiologyOrder
             {
                 PatientId = patient.Id,
                 EncounterId = encounter.Id,
-                AppointmentRadiologyNumber = number,
+                AppointmentDate = DateTime.UtcNow,
+                AppointmentRadiologyNumber = radiologyNumber,
                 Status = RadiologyStatus.Pending,
                 PaymentMethod = request.PaymentMethod,
                 ShiftId = openShift.Id,

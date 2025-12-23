@@ -66,7 +66,7 @@
                       totalItems: total
                     }
             "
-            (click)="opendepDetails(dep.id)"
+            [ngClass]="{ isDeleted: dep.isDeleted }"
             style="cursor: pointer"
           >
             <td class="text-secondary">{{ dep.id }}</td>
@@ -80,12 +80,15 @@
             </td>
             <td
               class="text-secondary"
-              [ngClass]="dep.status === 'نشط' ? 'text-success' : 'text-danger'"
+              [ngClass]="
+                dep.status === 'Active' ? 'text-success' : 'text-danger'
+              "
             >
-              {{ dep.status }}
+              {{ mapStatusToArabic(dep.status) }}
             </td>
             <td>
               <button
+                *ngIf="dep.isDeleted == false"
                 type="button"
                 class="btn btn-primary mx-2"
                 (click)="editDep(dep.id)"
@@ -93,11 +96,20 @@
                 <i class="fa fa-edit"></i>
               </button>
               <button
+                *ngIf="dep.isDeleted == false"
                 type="button"
                 class="btn btn-danger mx-2"
                 (click)="deleteDep(dep.id)"
               >
                 <i class="fa fa-trash"></i>
+              </button>
+              <button
+                *ngIf="dep.isDeleted == true"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="restoreDep(dep.id)"
+              >
+                <i class="fa fa-undo"></i>
               </button>
             </td>
           </tr>

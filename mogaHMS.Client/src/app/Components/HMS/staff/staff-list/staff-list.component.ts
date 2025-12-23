@@ -12,6 +12,8 @@ import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
 import { FilterModel } from '../../../../Models/Generics/PagingFilterModel';
 import html2pdf from 'html2pdf.js';
 import { Router } from '@angular/router';
+import { MessageService } from 'primeng/api';
+
 declare var bootstrap: any;
 @Component({
   selector: 'app-staff-list',
@@ -46,7 +48,8 @@ export class StaffListComponent implements OnInit, OnDestroy {
   constructor(
     private staffService: StaffService,
     private fb: FormBuilder,
-    private router: Router
+    private router: Router,
+    private messageService: MessageService
   ) {
     this.filterForm = this.fb.group({
       Search: [''],
@@ -136,7 +139,8 @@ export class StaffListComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: (res) => {
-          const results = Array.isArray(res?.results) ? res.results : [];
+          console.log('getEmployees', res);
+          const results = Array.isArray(res?.result.data) ? res.result.data : [];
           this.employees = results.map((employee: any) => {
             switch (employee.type) {
               case 'ممرض':
@@ -150,11 +154,6 @@ export class StaffListComponent implements OnInit, OnDestroy {
                 break;
               default:
                 employee.type = employee.type || 'غير محدد';
-            }
-            if (employee.status === 'نشط') {
-              employee.status = 'متاح';
-            } else {
-              employee.status = 'غير متاح';
             }
             return employee;
           });
@@ -216,29 +215,23 @@ export class StaffListComponent implements OnInit, OnDestroy {
   getEmployeeById(id: number) {
     this.staffService.getStaffById(id).subscribe({
       next: (res) => {
-        const employee = res.results;
+        const employee = res.result;
         employee.gender =
           employee.gender === 'Male'
             ? 'ذكر'
             : employee.gender === 'Female'
-            ? 'أنثى'
-            : 'غير محدد';
-        employee.status =
-          employee.status === 'Active'
-            ? 'نشط'
-            : employee.status === 'Inactive'
-            ? 'غير نشط'
-            : 'غير معروف';
+              ? 'أنثى'
+              : 'غير محدد';
         employee.maritalStatus =
           employee.maritalStatus === 'Single'
             ? 'أعزب'
             : employee.maritalStatus === 'Married'
-            ? 'متزوج'
-            : employee.maritalStatus === 'Divorced'
-            ? 'مطلق'
-            : employee.maritalStatus === 'Widowed'
-            ? 'أرمل'
-            : 'غير معروف';
+              ? 'متزوج'
+              : employee.maritalStatus === 'Divorced'
+                ? 'مطلق'
+                : employee.maritalStatus === 'Widowed'
+                  ? 'أرمل'
+                  : 'غير معروف';
         const insuranceAmount =
           employee.basicSalary * (employee.insurance / 100);
         const taxAmount = employee.basicSalary * (employee.tax / 100);
@@ -290,9 +283,8 @@ export class StaffListComponent implements OnInit, OnDestroy {
 
     const options = {
       margin: 0.5,
-      filename: `تفاصيل_الموظف_${
-        this.selectedEmployee?.fullName || 'بدون_اسم'
-      }.pdf`,
+      filename: `تفاصيل_الموظف_${this.selectedEmployee?.fullName || 'بدون_اسم'
+        }.pdf`,
       image: { type: 'jpeg', quality: 0.98 },
       html2canvas: { scale: 2 },
       jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' },
@@ -301,8 +293,101 @@ export class StaffListComponent implements OnInit, OnDestroy {
     html2pdf().from(element).set(options).save();
   }
 
-  suspendEmployee() {
-    if (this.selectedEmployee) {
+  inActiveEmployee() {
+    this.staffService.updateInActiveStaffStatus(this.selectedEmployee.id, 'Inactive').subscribe({
+      next: () => {
+        this.getEmployees();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'نجاح',
+          detail: 'تم تعليق الموظف بنجاح'
+        });
+      },
+      error: (err) => {
+        console.error('Error updating employee status', err);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'خطأ',
+          detail: 'حدث خطأ أثناء تعليق الموظف'
+        });
+      }
+    });
+  }
+  activeEmployee() {
+    this.staffService.updateActiveStaffStatus(this.selectedEmployee.id, 'Active').subscribe({
+      next: () => {
+        this.getEmployees();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'نجاح',
+          detail: 'تم تنشيط الموظف بنجاح'
+        });
+      },
+      error: (err) => {
+        console.error('Error updating employee status', err);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'خطأ',
+          detail: 'حدث خطأ أثناء تنشيط الموظف'
+        });
+      }
+    });
+  }
+  onLeaveEmployee() {
+    this.staffService.updateOnLeaveStaffStatus(this.selectedEmployee.id, 'OnLeave').subscribe({
+      next: () => {
+        this.getEmployees();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'نجاح',
+          detail: 'تم إقالة الموظف بنجاح'
+        });
+      },
+      error: (err) => {
+        console.error('Error updating employee status', err);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'خطأ',
+          detail: 'حدث خطأ أثناء إقالة الموظف'
+        });
+      }
+    });
+  }
+
+  suspendedEmployee() {
+    this.staffService.updateSuspendedStaffStatus(this.selectedEmployee.id, 'Suspended').subscribe({
+      next: () => {
+        this.getEmployees();
+        this.messageService.add({
+          severity: 'success',
+          summary: 'نجاح',
+          detail: 'تم فصل الموظف بنجاح'
+        });
+      },
+      error: (err) => {
+        console.error('Error updating employee status', err);
+        this.messageService.add({
+          severity: 'error',
+          summary: 'خطأ',
+          detail: 'حدث خطأ أثناء فصل الموظف'
+        });
+      }
+    });
+  }
+
+  getStatusName(status: string) {
+    switch (status) {
+      case 'Active':
+        return 'نشط';
+      case 'Inactive':
+        return 'غير نشط';
+      case 'Suspended':
+        return 'مفصول';
+      case 'OnLeave':
+        return 'مستقيل';
+      default:
+        return 'غير معروف';
     }
   }
+
 }

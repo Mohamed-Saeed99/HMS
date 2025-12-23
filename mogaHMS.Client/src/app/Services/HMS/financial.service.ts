@@ -285,29 +285,29 @@ export class FinancialService {
   }
   //
   getDispensePermissions(pagingFilter: PagingFilterModel) {
-    return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'DispensePermission?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
+    return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'DispensePermissions?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
   getDispensePermissionsById(id: number) {
-    return this.http.get<any>(this.baseUrl + 'DispensePermission/' + id);
+    return this.http.get<any>(this.baseUrl + 'DispensePermissions/' + id);
   }
   addDispensePermission(dispensePermission: any) {
-    return this.http.post<any>(this.baseUrl + 'DispensePermission', dispensePermission);
+    return this.http.post<any>(this.baseUrl + 'DispensePermissions', dispensePermission);
   }
   updateDispensePermission(id: number, dispensePermission: any) {
-    return this.http.put<any>(this.baseUrl + 'DispensePermission/' + id, dispensePermission);
+    return this.http.put<any>(this.baseUrl + 'DispensePermissions/' + id, dispensePermission);
   }
   deleteDispensePermission(id: number) {
-    return this.http.delete<any>(this.baseUrl + 'DispensePermission/' + id);
+    return this.http.delete<any>(this.baseUrl + 'DispensePermissions/' + id);
   }
   //
   getTreasuries(pagingFilter: PagingFilterModel) {
-    return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'Treasuries?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
+    return this.http.get<any>(this.baseUrl + 'Treasuries?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
   }
   getEnabledTreasuries() {
     return this.http.get<any>(this.baseUrl + 'Treasuries/Movement/Enabled');
   }
   enableTreasury(id: number) {
-    return this.http.put<any>(this.baseUrl + `Treasuries/Movement/${id}/Re-Enable`, {});
+    return this.http.put<any>(this.baseUrl + `Treasuries/movement/${id}/re-enable`, {});
   }
   reDesaibleTreasury(id: number) {
     return this.http.put<any>(this.baseUrl + `Treasuries/Movement/${id}/Re-Disable`, {});
@@ -318,8 +318,11 @@ export class FinancialService {
   disableTreasury(id: number, closeInDate: any) {
     return this.http.put<any>(this.baseUrl + `Treasuries/Movement/${id}/Disable?closeInDate=${closeInDate}`, {});
   }
-  getTreasuriesMovements(id: number) {
-    return this.http.get<any>(this.baseUrl + 'Treasuries/Movement/' + id);
+  getTreasuriesMovements() {
+    return this.http.get<any>(this.baseUrl + 'Treasuries/all-movements');
+  }
+  getTreasuryMovementById(id: number) {
+    return this.http.get<any>(this.baseUrl + 'Treasuries/movement/' + id);
   }
   getTreasuriesById(id: number) {
     return this.http.get<any>(this.baseUrl + 'Treasuries/' + id);

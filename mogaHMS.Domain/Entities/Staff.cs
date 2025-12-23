@@ -29,7 +29,7 @@ namespace mogaHMS.Domain.Entities
 
 
         public int? JobTitleId { get; set; }
-        public int? JobTypeId { get; set; }
+        public JobType? JobType { get; set; }
         public int? JobLevelId { get; set; }
         public int? JobDepartmentId { get; set; }
         public int? BranchId { get; set; }
@@ -53,17 +53,17 @@ namespace mogaHMS.Domain.Entities
 
         public Branch? Branch { get; set; }
 
-        //public JobTitle? JobTitle { get; set; } = default!;
-        //public JobType? JobType { get; set; } = default!;
-        //public JobLevel? JobLevel { get; set; } = default!;
-        //public JobDepartment? JobDepartment { get; set; }
-        //public ICollection<StaffAttachments> StaffAttachments { get; set; } = new HashSet<StaffAttachments>();
-        //public ICollection<EmployeeAdvance> EmployeeAdvances { get; set; } = new HashSet<EmployeeAdvance>();
-        //public ICollection<AttendanceSalary> AttendanceSalaries { get; set; } = new HashSet<AttendanceSalary>();
+        public JobTitle? JobTitle { get; set; } = default!;
+        
+        public JobLevel? JobLevel { get; set; } = default!;
+        public JobDepartment? JobDepartment { get; set; }
+        public ICollection<StaffAttachments> StaffAttachments { get; set; } = new HashSet<StaffAttachments>();
+        public ICollection<EmployeeAdvance> EmployeeAdvances { get; set; } = new HashSet<EmployeeAdvance>();
+        public ICollection<AttendanceSalary> AttendanceSalaries { get; set; } = new HashSet<AttendanceSalary>();
         //public ICollection<TaskManagement> Tasks { get; set; } = new HashSet<TaskManagement>();
         //public ICollection<MeetingActivity> Meetings { get; set; } = new List<MeetingActivity>();
-        //public ICollection<Attendance> Attendances { get; set; } = new List<Attendance>();
-        //public ICollection<Punishment> Punishments { get; set; } = new List<Punishment>();
+        public ICollection<Attendance> Attendances { get; set; } = new List<Attendance>();
+        public ICollection<Punishment> Punishments { get; set; } = new List<Punishment>();
 
 
     }

@@ -17,7 +17,7 @@ import { ErrorResponseModel } from '../../Models/Generics/ErrorResponseModel';
 })
 export class StaffService {
   baseUrl = environment.baseUrl;
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
   getStaff() {
     return this.http.get<any>(`${this.baseUrl}Staff`);
   }
@@ -78,6 +78,23 @@ export class StaffService {
   deleteStaff(id: number) {
     return this.http.delete<any>(`${this.baseUrl}Staff/${id}`);
   }
+
+  updateInActiveStaffStatus(id: number, status: string) {
+    return this.http.put<any>(`${this.baseUrl}Staff/inActive/${id}`, { status });
+  }
+
+  updateOnLeaveStaffStatus(id: number, status: string) {
+    return this.http.put<any>(`${this.baseUrl}Staff/onLeave/${id}`, { status });
+  }
+
+  updateSuspendedStaffStatus(id: number, status: string) {
+    return this.http.put<any>(`${this.baseUrl}Staff/suspended/${id}`, { status });
+  }
+  updateActiveStaffStatus(id: number, status: string) {
+    return this.http.put<any>(`${this.baseUrl}Staff/active/${id}`, { status });
+  }
+
+
   // ===========================================================================
   getDoctors(
     searchTerm: string,
@@ -88,7 +105,7 @@ export class StaffService {
   ) {
     return this.http.get(
       this.baseUrl +
-        `doctors?PageNumber=${pageNumber}&PageSize=${pageSize}&SortBy=${sortBy}&SortDescending=${sortDescending}&SearchTerm=${searchTerm}`
+      `doctors?PageNumber=${pageNumber}&PageSize=${pageSize}&SortBy=${sortBy}&SortDescending=${sortDescending}&SearchTerm=${searchTerm}`
     );
   }
 
@@ -200,23 +217,23 @@ export class StaffService {
       .set('PageSize', pageSize.toString())
       .set('FilterList', JSON.stringify(filterList));
 
-    return this.http.get<any>(`${this.baseUrl}JobDepartment`, { params });
+    return this.http.get<any>(`${this.baseUrl}JobDepartments`, { params });
   }
 
   getJobDepartmentById(id: number) {
-    return this.http.get<any>(`${this.baseUrl}JobDepartment/${id}`);
+    return this.http.get<any>(`${this.baseUrl}JobDepartments/${id}`);
   }
   addJobDepartment(jobDepartment: any) {
-    return this.http.post<any>(`${this.baseUrl}JobDepartment`, jobDepartment);
+    return this.http.post<any>(`${this.baseUrl}JobDepartments`, jobDepartment);
   }
   updateJobDeprtment(id: number, jobDepartment: any) {
     return this.http.put<any>(
-      `${this.baseUrl}JobDepartment/${id}`,
+      `${this.baseUrl}JobDepartments/${id}`,
       jobDepartment
     );
   }
   deleteJobDepartment(id: number) {
-    return this.http.delete<any>(`${this.baseUrl}JobDepartment/${id}`);
+    return this.http.delete<any>(`${this.baseUrl}JobDepartments/${id}`);
   }
 
   // ================================= Penalty ==========================================
@@ -224,8 +241,8 @@ export class StaffService {
   GetPenaltiesByEmployeeId(employeeId, model: PagingFilterModel) {
     return this.http.post<PagedResponseModel<EmployeePenaltyModel[]>>(
       this.baseUrl +
-        'Penalty/GetPenaltiesByEmployeeId?EmployeeId=' +
-        employeeId,
+      'Penalty/GetPenaltiesByEmployeeId?EmployeeId=' +
+      employeeId,
       model
     );
   }
@@ -233,8 +250,8 @@ export class StaffService {
   GetEmployeeContractDetails(EmployeeId: number) {
     return this.http.get<EmployeeContractModel>(
       this.baseUrl +
-        'Penalty/GetEmployeeContractDetails?EmployeeId=' +
-        EmployeeId
+      'Penalty/GetEmployeeContractDetails?EmployeeId=' +
+      EmployeeId
     );
   }
 
@@ -275,8 +292,8 @@ export class StaffService {
   GetVacationsByEmployeeId(employeeId, model: PagingFilterModel) {
     return this.http.post<PagedResponseModel<EmployeeVacationModel[]>>(
       this.baseUrl +
-        'Vacation/GetVacationsByEmployeeId?EmployeeId=' +
-        employeeId,
+      'Vacation/GetVacationsByEmployeeId?EmployeeId=' +
+      employeeId,
       model
     );
   }
@@ -312,8 +329,8 @@ export class StaffService {
   GetAdvancesByEmployeeId(employeeId, model: PagingFilterModel) {
     return this.http.post<PagedResponseModel<EmployeeAdvanceModel[]>>(
       this.baseUrl +
-        'EmployeeAdvances/GetAdvancesByEmployeeId?EmployeeId=' +
-        employeeId,
+      'EmployeeAdvances/GetAdvancesByEmployeeId?EmployeeId=' +
+      employeeId,
       model
     );
   }
@@ -321,8 +338,8 @@ export class StaffService {
   AddNewEmployeeAdvance(employeeId: number, model: EmployeeAdvanceModel) {
     return this.http.post<any>(
       this.baseUrl +
-        'EmployeeAdvances/AddNewEmployeeAdvance?EmployeeId=' +
-        employeeId,
+      'EmployeeAdvances/AddNewEmployeeAdvance?EmployeeId=' +
+      employeeId,
       model
     );
   }
@@ -330,8 +347,8 @@ export class StaffService {
   EditEmployeeAdvance(employeeId: number, model: EmployeeAdvanceModel) {
     return this.http.post<any>(
       this.baseUrl +
-        'EmployeeAdvances/EditEmployeeAdvance?EmployeeId=' +
-        employeeId,
+      'EmployeeAdvances/EditEmployeeAdvance?EmployeeId=' +
+      employeeId,
       model
     );
   }
@@ -339,8 +356,8 @@ export class StaffService {
   DeleteEmployeeAdvance(employeeAdvanceId: number) {
     return this.http.get<any>(
       this.baseUrl +
-        'EmployeeAdvances/DeleteEmployeeAdvance?EmployeeAdvanceId=' +
-        employeeAdvanceId
+      'EmployeeAdvances/DeleteEmployeeAdvance?EmployeeAdvanceId=' +
+      employeeAdvanceId
     );
   }
 
@@ -350,7 +367,7 @@ export class StaffService {
   ) {
     return this.http.get<any>(
       this.baseUrl +
-        `EmployeeAdvances/ApproveEmployeeAdvance?EmployeeAdvanceId=${employeeAdvanceId}&IsApproved=${isApproved}`
+      `EmployeeAdvances/ApproveEmployeeAdvance?EmployeeAdvanceId=${employeeAdvanceId}&IsApproved=${isApproved}`
     );
   }
 
@@ -369,10 +386,10 @@ export class StaffService {
     month = month ?? new Date().getMonth() + 1;
     return this.http.post<PagedResponseModel<EmployeeSalarySummaryModel[]>>(
       this.baseUrl +
-        'Attendance/GetEmployeeSalarySummary?Year=' +
-        year +
-        '&Month=' +
-        month,
+      'Attendance/GetEmployeeSalarySummary?Year=' +
+      year +
+      '&Month=' +
+      month,
       model
     );
   }

@@ -92,12 +92,12 @@ export class DiscountNoticeComponent implements OnInit {
     this.applyFilters();
   }
   //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   getDiscountNotifications() {
     this.financialService
       .getDebitNotification(this.pagingFilterModel)
       .subscribe((res: any) => {
-        this.discounts = res.results;
+        this.discounts = res.result.data;
         this.total = res.count;
         this.applyFilters();
       });
@@ -179,7 +179,7 @@ export class DiscountNoticeComponent implements OnInit {
 
     this.financialService.getDebitNotificationById(id).subscribe({
       next: (data) => {
-        this.order = data.results;
+        this.order = data.result;
         console.log(this.order);
         this.discountNoticeGroup.patchValue({
           date: this.order.date,
@@ -240,6 +240,46 @@ export class DiscountNoticeComponent implements OnInit {
       }
     });
   }
+  restoreDiscountNotification(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل أنت متأكد من استعادة إشعار خصم؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.financialService.deleteDebitNotification(id).subscribe({
+          next: (res: any) => {
+            this.getDiscountNotifications();
+            if (res.isSuccess) {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'تم الاستعادة بنجاح',
+                detail: 'تم حذف الإشعار بنجاح',
+              });
+            } else {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'فشل الاستعادة',
+                detail: 'فشل استعادة الإشعار',
+              });
+            }
+          },
+          error: (err) => {
+            console.error('فشل استعادة إشعار إضافة:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل الاستعادة',
+            });
+          },
+        });
+      }
+    });
+  }
   //
   filterChecked(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;
@@ -254,13 +294,14 @@ export class DiscountNoticeComponent implements OnInit {
   //
   getBanks() {
     this.banksService.getBanks(this.pagingFilterModel).subscribe((res: any) => {
-      this.banks = res.results;
+      this.banks = res.result.data;
     });
   }
   getAccounts() {
     this.settingsService.GetAccountTreeHierarchicalData('').subscribe({
-      next: (res: any[]) => {
-        this.accounts = this.extractLeafAccounts(res);
+      next: (res: any) => {
+        this.accounts = this.extractLeafAccounts(res.result);
+        // this.accounts = res.result;
         console.log('Accs:', this.accounts);
       },
       error: (err: any) => {
@@ -273,7 +314,7 @@ export class DiscountNoticeComponent implements OnInit {
     let result: any[] = [];
 
     for (const node of nodes) {
-      if (node.isGroup === false) {
+      if (node.isParent === false) {
         result.push(node);
       }
       if (node.children && node.children.length > 0) {

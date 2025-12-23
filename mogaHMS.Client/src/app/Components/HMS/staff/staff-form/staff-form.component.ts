@@ -24,12 +24,12 @@ import { PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel
 export class StaffFormComponent implements OnInit {
   employeeForm: FormGroup;
   selectedFiles: File[] = [];
-  // 
+  //
   jobDepartments: any;
   jobTitles: any;
   jobTypes: any;
   jobLevels: any;
-  branches: any;
+
   filteredJobTitles: any;
   pagingFilterModel: PagingFilterModel = {
     pageSize: 100,
@@ -37,7 +37,7 @@ export class StaffFormComponent implements OnInit {
     filterList: []
   }
   netSalary: number;
-  // 
+  //
   employeeId: number;
   constructor(
     private fb: FormBuilder,
@@ -63,14 +63,13 @@ export class StaffFormComponent implements OnInit {
       address: ['', Validators.required],
       type: [''],
       hireDate: ['', Validators.required],
-      // 
-      branchId: ['', Validators.required],
+      //
       basicSalary: [null, Validators.required],
-      allowances: [null , [Validators.required , Validators.min(0)]],
+      allowances: [null, [Validators.required, Validators.min(0)]],
       tax: [null, [Validators.required, Validators.min(0), Validators.max(100)]],
       insurance: [null, [Validators.required, Validators.min(0), Validators.max(100)]],
       vacationDays: [null, [Validators.required, Validators.min(0), Validators.max(30)]],
-      // 
+      //
       status: ['Active', Validators.required],
       maritalStatus: ['', Validators.required],
       notes: [''],
@@ -78,9 +77,9 @@ export class StaffFormComponent implements OnInit {
       JobDepartmentId: ['', Validators.required],
       JobLevelId: ['', Validators.required],
       JobTitleId: [{ value: '', disabled: true }, Validators.required],
-      JobTypeId: ['', Validators.required],
+      JobType: ['', Validators.required],
       userName: [''],
-      password: ['' , Validators.minLength(8)],
+      password: ['', Validators.minLength(8)],
       isAuthorized: [null, Validators.required]
     });
     this.employeeForm.get('basicSalary')!.valueChanges.subscribe(() => this.calculateNetSalary());
@@ -163,7 +162,7 @@ export class StaffFormComponent implements OnInit {
   onSubmit() {
     console.log(this.employeeForm.value);
     console.log(this.employeeId);
-    
+
     if (this.employeeForm.invalid) {
       this.messageService.add({
         severity: 'error',
@@ -209,7 +208,7 @@ export class StaffFormComponent implements OnInit {
         },
       });
     }
-    
+
     else {
       this.staffService.addStaff(formData).subscribe({
         next: (res: any) => {
@@ -222,16 +221,16 @@ export class StaffFormComponent implements OnInit {
             setTimeout(() => {
               this.router.navigate(['/hms/staff/list']);
             }, 1000);
-          }else{
+          } else {
             this.messageService.add({
               severity: 'error',
               summary: 'فشل',
               detail: 'فشل في إضافة الموظف',
             });
-            console.log('add',res);
+            console.log('add', res);
             console.log(res.message);
             console.log(res.errors);
-            
+
           }
         },
         error: () => {
@@ -244,21 +243,18 @@ export class StaffFormComponent implements OnInit {
       });
     }
   }
-  
-  loadStaffData() { 
+
+  loadStaffData() {
     forkJoin({
       jobDepartments: this.staffService.getJobDepartment('', 1, 100),
       jobTitles: this.staffService.getJobTitles('', 1, 100),
-      jobTypes: this.staffService.getJobTypes('', 1, 100),
       jobLevels: this.staffService.getJobLevels('', 1, 100),
-      branches: this.staffService.GetBranches(this.pagingFilterModel)
     }).subscribe({
       next: (data) => {
-        this.jobDepartments = data.jobDepartments.results;
-        this.jobTypes = data.jobTypes.results;
-        this.jobTitles = data.jobTitles.results;
-        this.jobLevels = data.jobLevels.results;
-        this.branches = data.branches.results;
+        console.log("loadStaffData", data);
+        this.jobDepartments = data.jobDepartments.result;
+        this.jobTitles = data.jobTitles.result;
+        this.jobLevels = data.jobLevels.result;
         if (this.employeeData?.jobDepartmentId) {
           this.onDepartmentChange(this.employeeData.jobDepartmentId);
           this.employeeForm.patchValue({
@@ -271,14 +267,14 @@ export class StaffFormComponent implements OnInit {
       }
     })
   }
-  
-  
-  // 
+
+
+  //
   employeeData = null;
   loadEmployeeData(id: number) {
     this.staffService.getStaffById(id).subscribe({
       next: (res: any) => {
-        this.employeeData = res.results;
+        this.employeeData = res.result;
         this.employeeId = this.employeeData.id;
         console.log(this.employeeData);
         this.employeeForm.patchValue({
@@ -288,9 +284,9 @@ export class StaffFormComponent implements OnInit {
           phoneNumber: this.employeeData.phoneNumber,
           email: this.employeeData.email,
           address: this.employeeData.address,
-          type: this.employeeData.type ?? '', 
+          type: this.employeeData.type ?? '',
           hireDate: this.employeeData.hireDate,
-          branchId: this.employeeData.branchId,
+
           basicSalary: this.employeeData.basicSalary ?? 0,
           tax: this.employeeData.tax ?? 0,
           insurance: this.employeeData.insurance ?? 0,
@@ -301,7 +297,7 @@ export class StaffFormComponent implements OnInit {
           notes: this.employeeData.notes,
           JobDepartmentId: this.employeeData.jobDepartmentId,
           JobLevelId: this.employeeData.jobLevelId,
-          JobTypeId: this.employeeData.jobTypeId,
+          JobType: this.employeeData.jobType,
           isAuthorized: this.employeeData.isAuthorized ?? null,
           userName: this.employeeData.userName ?? '',
           password: '',
@@ -320,11 +316,11 @@ export class StaffFormComponent implements OnInit {
       return;
     }
     this.filteredJobTitles = this.jobTitles.filter((x: any) => x.jobDepartmentId === deptId);
-  
+
     if (this.filteredJobTitles.length > 0) {
       this.employeeForm.get('JobTitleId')?.enable();
     } else {
       this.employeeForm.get('JobTitleId')?.disable();
     }
-  }   
+  }
 }

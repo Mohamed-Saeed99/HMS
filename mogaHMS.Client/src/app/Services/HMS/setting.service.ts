@@ -42,7 +42,7 @@ export class SettingService {
   }
 
   GetAccountTreeHierarchicalData(SearchText: string) {
-    return this.http.get<any>(this.baseUrl + 'AccountTree/GetAccountTreeHierarchicalData?SearchText=' + SearchText);
+    return this.http.get<any>(this.baseUrl + 'Accounting/AccountTree/Hierarchical?SearchText=' + SearchText);
   }
 
   DeleteAccountTree(accountId: number) {

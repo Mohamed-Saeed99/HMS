@@ -95,7 +95,7 @@ export class AddItemsComponent implements OnInit {
       notes: [''],
       items: this.fb.array([this.createItemGroup()]),
       storeId: [''],
-      supplierId: [''],
+      targetId: [''],
       purchaseOrderId: [''],
     });
   }
@@ -112,7 +112,7 @@ export class AddItemsComponent implements OnInit {
   createItemGroup(): FormGroup {
     return this.fb.group({
       id: ['', Validators.required],
-      unit: ['', Validators.required],
+      unit: ['',],
       quantity: [1, Validators.required],
       unitPrice: [1, Validators.required],
       totalPrice: [''],
@@ -133,6 +133,42 @@ export class AddItemsComponent implements OnInit {
     }
   }
 
+  // setupQuotationSelectionListener() {
+  //   this.addPermissionForm
+  //     .get('purchaseOrderId')
+  //     ?.valueChanges.subscribe((id: number) => {
+  //       if (id) {
+  //         this.financialService
+  //           .getPurchaseOrdersById(id)
+  //           .subscribe((res: any) => {
+  //             const order = res.result;
+  //             console.log('order', order);
+
+  //             this.addPermissionForm.patchValue({
+  //               supplierId: order.supplierId,
+  //               notes: order.description || '',
+  //             });
+  //             this.items.clear();
+  //             order.items.forEach((item: any) => {
+  //               this.items.push(
+  //                 this.fb.group({
+  //                   id: [item.id, Validators.required],
+  //                   unit: [item.unit || ''],
+  //                   quantity: [
+  //                     item.requestedQuantity || 1,
+  //                     Validators.required,
+  //                   ],
+  //                   unitPrice: [item.unitPrice || 0, Validators.required],
+  //                   totalPrice: [item.totalPrice || 0],
+  //                   notes: [''],
+  //                 })
+  //               );
+  //             });
+  //           });
+  //       }
+  //     });
+  // }
+
   setupQuotationSelectionListener() {
     this.addPermissionForm
       .get('purchaseOrderId')
@@ -141,28 +177,36 @@ export class AddItemsComponent implements OnInit {
           this.financialService
             .getPurchaseOrdersById(id)
             .subscribe((res: any) => {
-              const order = res.results;
+              const order = res.result;
+              const purchaseRequestId = order.purchaseRequestId;
+              this.financialService
+                .getPurchaseRequestsById(purchaseRequestId)
+                .subscribe((res: any) => {
+                  const request = res.result;
+                  console.log(request);
+                  this.addPermissionForm.patchValue({
+                    storeId: request.storeId,
+                  });
+                });
               console.log(order);
 
               this.addPermissionForm.patchValue({
-                supplierId: order.supplierId,
+                targetId: order.supplierId,
                 notes: order.description || '',
               });
               this.items.clear();
               order.items.forEach((item: any) => {
-                this.items.push(
-                  this.fb.group({
-                    id: [item.id, Validators.required],
-                    unit: [item.unit || '', Validators.required],
-                    quantity: [
-                      item.requestedQuantity || 1,
-                      Validators.required,
-                    ],
-                    unitPrice: [item.unitPrice || 0, Validators.required],
-                    totalPrice: [item.totalPrice || 0],
-                    notes: [''],
-                  })
-                );
+                const group = this.fb.group({
+                  itemId: [item.itemId, Validators.required],
+                  quantity: [item.requestedQuantity || 1, Validators.required],
+                  unitPrice: [item.unitPrice || 0, Validators.required],
+                  totalPrice: [item.requestedQuantity * item.unitPrice],
+                  notes: [''],
+                  hasExpiryDate: [item.hasExpiryDate],
+                  productionDate: [item.hasExpiryDate ? '' : null],
+                  expiryDate: [item.hasExpiryDate ? '' : null],
+                });
+                this.items.push(group);
               });
             });
         }
@@ -178,7 +222,7 @@ export class AddItemsComponent implements OnInit {
   }
 
   //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   getReceiptPermissions() {
     this.financialService
@@ -186,7 +230,8 @@ export class AddItemsComponent implements OnInit {
       .subscribe({
         next: (res: any) => {
           this.total = res.totalCount;
-          this.adds = res.results;
+          this.adds = res.result.data;
+
           this.cdr.detectChanges();
           console.log('Results:', this.adds);
         },
@@ -205,7 +250,7 @@ export class AddItemsComponent implements OnInit {
     this.financialService
       .getItems(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        this.allItems = res.results;
+        this.allItems = res.result.data;
         console.log('Items', this.allItems);
         this.total = res.count;
       });
@@ -214,7 +259,7 @@ export class AddItemsComponent implements OnInit {
     this.financialService
       .getUnits(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        this.allUnits = res.results;
+        this.allUnits = res.result;
         console.log('Units', this.allUnits);
         this.total = res.count;
       });
@@ -223,7 +268,7 @@ export class AddItemsComponent implements OnInit {
     this.financialService
       .getSuppliers(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        this.suppliers = res.results;
+        this.suppliers = res.result.data;
         // console.log('Supps',this.suppliers);
         this.total = res.count;
       });
@@ -232,7 +277,7 @@ export class AddItemsComponent implements OnInit {
     this.financialService
       .getStores(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        this.stores = res.results;
+        this.stores = res.result;
         console.log('Stores', this.stores);
         this.total = res.count;
       });
@@ -241,7 +286,8 @@ export class AddItemsComponent implements OnInit {
     this.financialService
       .getPurchaseRequests(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        this.purchaseRequests = res.results;
+        console.log("getPurchaseRequests", res)
+        this.purchaseRequests = res.result.data;
         // console.log(this.purchaseRequests);
         this.total = res.count;
       });
@@ -250,11 +296,17 @@ export class AddItemsComponent implements OnInit {
     this.financialService
       .getPurchaseOrders(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        this.purchaseOrders = res.results;
+        console.log("getPurchaseOrders", res);
+
+        this.purchaseOrders = res.result.data.filter(
+          (order: any) => !order.isDeleted
+        );
+
         console.log('Orders:', this.purchaseOrders);
         this.total = res.count;
       });
   }
+
   filterChecked(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = filters;
@@ -278,7 +330,7 @@ export class AddItemsComponent implements OnInit {
 
     const formData = this.addPermissionForm.value;
 
-    const supplierName = this.getSupplierName(formData.supplierId);
+    const supplierName = this.getSupplierName(formData.targetId);
     const storeName = this.getStoreName(formData.storeId);
 
     const itemsWithNames = formData.items.map((item: any) => {
@@ -299,6 +351,7 @@ export class AddItemsComponent implements OnInit {
       items: itemsWithNames,
       totalAmount,
     };
+    console.log('PAYLOAD:', formData);
 
     if (this.isEditMode && this.currentpurchaseOrderId) {
       this.financialService
@@ -326,7 +379,7 @@ export class AddItemsComponent implements OnInit {
             return;
           }
           this.getReceiptPermissions();
-          const supplier = this.getSupplierName(formData.supplierId);
+          const supplier = this.getSupplierName(formData.targetId);
           const store = this.getStoreName(formData.storeId);
 
           const itemsWithNames = formData.items.map((item: any) => {
@@ -352,6 +405,7 @@ export class AddItemsComponent implements OnInit {
           };
 
           this.printReceipt(this.savedOrderData);
+          this.getReceiptPermissions();
 
           // this.addPermissionForm.reset();
           if (res.isSuccess === true) {
@@ -384,14 +438,13 @@ export class AddItemsComponent implements OnInit {
 
     this.financialService.getReceiptPermissionsById(id).subscribe({
       next: (data) => {
-        this.permission = data.results;
+        this.permission = data.result;
         const itemsArray = this.addPermissionForm.get('items') as FormArray;
         itemsArray.clear();
         this.permission.items.forEach((item: any) => {
           itemsArray.push(
             this.fb.group({
               id: [item.id, Validators.required],
-              unit: [item.unit, Validators.required],
               quantity: [item.quantity, Validators.required],
               unitPrice: [item.unitPrice, Validators.required],
               totalPrice: [item.totalPrice, Validators.required],
@@ -399,7 +452,7 @@ export class AddItemsComponent implements OnInit {
           );
         });
         this.addPermissionForm.patchValue({
-          supplierId: this.permission.supplierId,
+          targetId: this.permission.targetId,
           documentNumber: this.permission.documentNumber,
           permissionDate: this.permission.permissionDate,
           notes: this.permission.notes,
@@ -435,6 +488,29 @@ export class AddItemsComponent implements OnInit {
           },
           error: (err) => {
             console.error('فشل حذف إذن الإستلام:', err);
+          },
+        });
+      }
+    });
+  }
+  restorePermission(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل أنت متأكد من استعادة إذن الإستلام؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.financialService.deleteReceiptPermission(id).subscribe({
+          next: () => {
+            this.getReceiptPermissions();
+          },
+          error: (err) => {
+            console.error('فشل استعادة إذن الإستلام:', err);
           },
         });
       }
@@ -567,67 +643,49 @@ export class AddItemsComponent implements OnInit {
       });
   }
   //
-  generateReceiptPermissionPDFById(orderId: number) {
-    this.financialService.getReceiptPermissionsById(orderId).subscribe(
-      (res: any) => {
-        const data = res?.results;
-        if (!data) {
-          alert('لا يوجد بيانات لإذن الإستلام');
-          return;
-        }
-        this.savedOrderData = data;
-        console.log('Data for Print:', this.savedOrderData);
-
-        this.addPermissionForm.patchValue({
-          orderDate: data.permissionDate,
-          documentNumber: data.documentNumber,
-          supplierId: data.supplierId,
-        });
-        const itemFormArray = this.fb.array(
-          data.items.map((item: any) =>
-            this.fb.group({
-              id: item.itemId,
-              quantity: item.quantity,
-              unitPrice: item.unitPrice,
-              totalPrice: item.totalPrice,
-              unit: item.unit,
-              notes: '',
-            })
-          )
-        );
-        this.addPermissionForm.setControl('items', itemFormArray);
-        this.cdr.detectChanges();
+  generateReceiptPermissionPDFById(id: number) {
+    this.financialService.getReceiptPermissionsById(id).subscribe({
+      next: (res: any) => {
+        this.savedOrderData = res.result;
+        console.log(this.savedOrderData);
         setTimeout(() => {
-          const element = document.getElementById('reReceiptPrintArea');
-          if (!element) {
-            console.error('عنصر إذن الإستلام غير موجود');
-            return;
-          }
-          element.classList.remove('d-none');
-          html2pdf()
-            .set({
-              margin: 0.5,
-              filename: `إذن_استلام_رقم_${data.permissionNumber}.pdf`,
-              image: { type: 'jpeg', quality: 0.98 },
+          const element = document.getElementById('printableReciptPermission');
+          if (!element) return;
+          document.body.classList.add('print-mode');
+          if (element) {
+            const opt = {
+              margin: 0,
+              filename:
+                'إذن_استلام_رقم_ ' +
+                this.savedOrderData.permissionNumber +
+                '.pdf',
+              image: { type: 'jpeg' as const, quality: 0.98 },
               html2canvas: { scale: 2 },
-              jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-            })
-            .from(element)
-            .save()
-            .then(() => {
-              element.classList.add('d-none');
-            })
-            .catch((err) => {
-              console.error('حدث خطأ أثناء الطباعة:', err);
-              element.classList.add('d-none');
-            });
-        }, 300);
+              jsPDF: {
+                unit: 'in',
+                format: 'a4',
+                orientation: 'portrait' as const,
+              },
+            };
+            html2pdf()
+              .set(opt)
+              .from(element)
+              .save()
+              .then(() => {
+                document.body.classList.remove('print-mode');
+                element.classList.add('d-none');
+              })
+              .catch(() => {
+                document.body.classList.remove('print-mode');
+                element.classList.add('d-none');
+              });
+          }
+        }, 500);
       },
-      (err) => {
-        console.error('فشل تحميل إذن الإستلام للطباعة:', err);
-        alert('حدث خطأ أثناء تحميل إذن الإستلام.');
-      }
-    );
+      error: (err) => {
+        console.error('فشل تحميل بيانات إذن الإستلام:', err);
+      },
+    });
   }
   cleanUpBackdrop() {
     document.body.classList.remove('modal-open');

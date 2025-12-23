@@ -92,7 +92,7 @@ export class AddNoticeComponent {
     this.applyFilters();
   }
   //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   restrictionData!: any;
   addAdditionNotification() {
@@ -170,10 +170,10 @@ export class AddNoticeComponent {
 
     this.financialService.getAdditionNotificationsById(id).subscribe({
       next: (data) => {
-        this.order = data.results;
+        this.order = data.result;
         console.log(this.order);
         this.addNoticeGroup.patchValue({
-          date: this.order.date,
+          date: this.order.date ? this.order.date.substring(0, 10) : null,
           bankId: this.order.bankId,
           accountId: this.order.accountId,
           checkNumber: this.order.checkNumber,
@@ -232,11 +232,52 @@ export class AddNoticeComponent {
       }
     });
   }
+  restoreAdditionNotification(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل أنت متأكد من استعادة إشعار إضافة؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.financialService.deleteAdditionNotification(id).subscribe({
+          next: (res: any) => {
+            this.getAdditionNotifications();
+            if (res.isSuccess) {
+              this.toastService.add({
+                severity: 'success',
+                summary: 'تم الاستعادة بنجاح',
+                detail: 'تم استعادة الإشعار بنجاح',
+              });
+            } else {
+              this.toastService.add({
+                severity: 'error',
+                summary: 'فشل الاستعادة',
+                detail: 'فشل استعادة الإشعار',
+              });
+            }
+          },
+          error: (err) => {
+            console.error('فشل استعادة إشعار إضافة:', err);
+            this.toastService.add({
+              severity: 'error',
+              summary: 'فشل الاستعادة',
+              detail: 'فشل استعادة الإشعار',
+            });
+          },
+        });
+      }
+    });
+  }
   getAdditionNotifications() {
     this.financialService
       .getAdditionNotifications(this.pagingFilterModel)
       .subscribe((res: any) => {
-        this.additionNotifications = res.results;
+        this.additionNotifications = res.result.data;
         this.total = res.count;
         this.applyFilters();
       });
@@ -255,7 +296,8 @@ export class AddNoticeComponent {
   //
   getBanks() {
     this.banksService.getBanks(this.pagingFilterModel).subscribe((res: any) => {
-      this.banks = res.results;
+      console.log("getBanks", res)
+      this.banks = res.result.data;
     });
   }
   // getAccounts(){
@@ -264,10 +306,12 @@ export class AddNoticeComponent {
   //   })
   // }
   //
+
   getAccounts() {
     this.settingsService.GetAccountTreeHierarchicalData('').subscribe({
-      next: (res: any[]) => {
-        this.accounts = this.extractLeafAccounts(res);
+      next: (res: any) => {
+        this.accounts = this.extractLeafAccounts(res.result);
+        // this.accounts = res.result;
         console.log('Accs:', this.accounts);
       },
       error: (err: any) => {
@@ -280,7 +324,7 @@ export class AddNoticeComponent {
     let result: any[] = [];
 
     for (const node of nodes) {
-      if (node.isGroup === false) {
+      if (node.isParent === false) {
         result.push(node);
       }
       if (node.children && node.children.length > 0) {

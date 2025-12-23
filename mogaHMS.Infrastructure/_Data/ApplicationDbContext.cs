@@ -88,6 +88,8 @@ public class ApplicationDbContext
 
     public DbSet<StaffTreasury> StaffTreasuries => Set<StaffTreasury>();
 
+    public DbSet<StaffAttachments> StaffAttachments => Set<StaffAttachments>();
+
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<BillOfMaterial> BillOfMaterials => Set<BillOfMaterial>();
@@ -114,6 +116,23 @@ public class ApplicationDbContext
     public DbSet<InvoiceItem> InvoiceItems => Set<InvoiceItem>();
 
     public DbSet<InvoicePayment> InvoicePayments => Set<InvoicePayment>();
+
+    public DbSet<Attendance> Attendances => Set<Attendance>();
+    public DbSet<AttendanceSalary> AttendanceSalaries => Set<AttendanceSalary>();
+    public DbSet<EmployeeAdvance> EmployeeAdvances => Set<EmployeeAdvance>();
+    public DbSet<EmployeeSalary> EmployeeSalaries => Set<EmployeeSalary>();
+
+    public DbSet<AdvanceType> AdvanceTypes => Set<AdvanceType>();
+
+    public DbSet<JobDepartment> JobDepartments => Set<JobDepartment>();
+    public DbSet<JobLevel> JobLevels => Set<JobLevel>();
+    public DbSet<JobTitle> JobTitles => Set<JobTitle>();
+    public DbSet<Punishment> Punishments => Set<Punishment>();
+    public DbSet<Vacation> Vacations => Set<Vacation>();
+
+
+
+
 
     public override Task<int> SaveChangesAsync(
         CancellationToken cancellationToken = default)

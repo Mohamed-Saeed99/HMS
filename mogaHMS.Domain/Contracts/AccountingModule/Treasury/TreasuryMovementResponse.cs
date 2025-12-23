@@ -18,6 +18,7 @@ namespace mogaHMS.Domain.Contracts.AccountingModule.Treasury
         public DateTime? OpenedIn { get; set; }
         public DateTime? ClosedIn { get; set; }
         public bool IsClosed { get; set; }
+        public bool? IsReEnabled { get; set; }
         public decimal TotalCredits { get; set; }
         public decimal TotalDebits { get; set; }
         public decimal Balance { get; set; }

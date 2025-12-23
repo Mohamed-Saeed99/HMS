@@ -116,6 +116,7 @@
                     totalItems: total
                   }
           "
+          [ngClass]="{ isDeleted: add.isDeleted }"
           (click)="openMainGroup(add.id)"
           style="cursor: pointer"
         >
@@ -126,19 +127,20 @@
             {{ add.permissionDate | date : "yyyy-MM-dd" }}
           </td>
           <!-- <td>{{ add.typeName }}</td> -->
-          <td>{{ add.supplierName }}</td>
+          <td>{{ add.targetName }}</td>
           <td>{{ add.purchaseOrderNumber }}</td>
           <td>{{ add.documentNumber }}</td>
           <!-- <td>{{ add.audit?.createdBy || '-' }}</td>
                     <td>{{ add.audit?.updatedBy || '-' }}</td> -->
           <td>
-            <button
+            <!-- <button
               class="btn btn-primary mx-1"
               (click)="generateReceiptPermissionPDFById(add.id)"
             >
               <i class="fa fa-print"></i>
-            </button>
+            </button> -->
             <button
+              *ngIf="add.isDeleted == false"
               type="button"
               class="btn btn-warning mx-1"
               (click)="editPermission(add.id)"
@@ -146,11 +148,20 @@
               <i class="fa fa-edit"></i>
             </button>
             <button
+              *ngIf="add.isDeleted == false"
               type="button"
               class="btn btn-danger mx-1"
               (click)="deletePermission(add.id)"
             >
               <i class="fa fa-trash"></i>
+            </button>
+            <button
+              *ngIf="add.isDeleted == true"
+              type="button"
+              class="btn btn-danger mx-1"
+              (click)="restorePermission(add.id)"
+            >
+              <i class="fa fa-undo"></i>
             </button>
           </td>
         </tr>
@@ -293,7 +304,7 @@
                   bindLabel="name"
                   bindValue="id"
                   placeholder="اختر اسم المورد"
-                  formControlName="supplierId"
+                  formControlName="targetId"
                   class="text-end shadow-none w-100"
                   [searchable]="true"
                 >
@@ -314,10 +325,10 @@
                                     </select> -->
                     <ng-select
                       [items]="allItems"
-                      bindLabel="nameAr"
+                      bindLabel="name"
                       bindValue="id"
                       placeholder="اختر الصنف"
-                      formControlName="id"
+                      formControlName="itemId"
                       class="text-end shadow-none w-100"
                       [searchable]="true"
                     >

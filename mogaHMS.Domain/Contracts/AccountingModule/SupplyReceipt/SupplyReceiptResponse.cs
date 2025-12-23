@@ -23,8 +23,7 @@ namespace mogaHMS.Domain.Contracts.AccountingModule.SupplyReceipt
         public string? CostCenterName { get; set; }
         public PartialDailyRestrictionResponse DailyRestriction { get; set; } = new();
 
-        public bool HasInvoice { get; set; }
-        public int? InvoiceId { get; set; }
-        public string? InvoiceNumber { get; set; }
+        public PaymentType? PaymentType { get; set; }
+
     }
 }

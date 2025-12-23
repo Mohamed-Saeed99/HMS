@@ -7,6 +7,7 @@ import { FilterModel } from '../../../../Models/Generics/PagingFilterModel';
 declare var bootstrap: any;
 import html2pdf from 'html2pdf.js';
 import { todayDateValidator } from '../../../../validators/today-date.validator';
+import { MessageService } from 'primeng/api';
 
 @Component({
   selector: 'app-supply-receipt',
@@ -58,7 +59,8 @@ export class SupplyReceiptComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
-    private settingService: SettingService
+    private settingService: SettingService,
+    private messageService: MessageService
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -69,10 +71,11 @@ export class SupplyReceiptComponent implements OnInit {
       date: [new Date().toISOString().substring(0, 10), [todayDateValidator]],
       treasuryId: ['', Validators.required],
       receivedFrom: ['', Validators.required],
-      accountId: ['', Validators.required],
+      accountId: [null, Validators.required],
       amount: ['', Validators.required],
       costCenterId: ['', Validators.required],
       description: [''],
+      paymentType: [null, Validators.required]
     });
   }
   ngOnInit(): void {
@@ -80,12 +83,19 @@ export class SupplyReceiptComponent implements OnInit {
     this.getSupplyReceipts();
     this.getCostCenters();
     this.getAccounts();
+    this.addPermissionForm.valueChanges.subscribe(value => {
+      console.log('Form Values:', value);
+    });
+    this.addPermissionForm.statusChanges.subscribe(status => {
+      console.log('Form Status:', status); // "VALID" أو "INVALID"
+    });
+
   }
   getSupplyReceipts() {
     this.financialService
       .getSupplyReceipts(this.pagingFilterModel)
       .subscribe((res: any) => {
-        this.adds = res.results;
+        this.adds = res.result.data;
         console.log('Supply Receipts : ', this.adds);
       });
   }
@@ -103,7 +113,7 @@ export class SupplyReceiptComponent implements OnInit {
     this.applyFilters();
   }
   //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   isEditMode: boolean = false;
   currentSupplyReceiptId: number | null = null;
@@ -146,6 +156,19 @@ export class SupplyReceiptComponent implements OnInit {
             this.generateCombinedPDF();
             // this.closeModal();
             // this.addPermissionForm.reset();
+            if (res.isSuccess) {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'تم الحفظ بنجاح',
+                detail: 'تم حفظ الإشعار بنجاح',
+              });
+            } else {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'فشل الحفظ',
+                detail: 'فشل حفظ الإشعار',
+              });
+            }
           },
           error: (err) => {
             console.error('فشل الإضافة:', err);
@@ -160,7 +183,7 @@ export class SupplyReceiptComponent implements OnInit {
 
     this.financialService.getSupplyReceiptsById(id).subscribe({
       next: (data) => {
-        this.supplyReceipt = data.results;
+        this.supplyReceipt = data.result;
         console.log(this.supplyReceipt);
         this.addPermissionForm.patchValue({
           date: this.supplyReceipt.date,
@@ -170,6 +193,7 @@ export class SupplyReceiptComponent implements OnInit {
           amount: this.supplyReceipt.amount,
           costCenterId: this.supplyReceipt.costCenterId,
           description: this.supplyReceipt.description,
+          paymentType: this.supplyReceipt.paymentType as 'Cash' | 'Credit',
         });
         const modal = new bootstrap.Modal(
           document.getElementById('addSupplyReceiptModal')!
@@ -204,19 +228,42 @@ export class SupplyReceiptComponent implements OnInit {
       }
     });
   }
+  restoreSupplyReceipt(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل تريد استعادة هذا الإيصال؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.financialService.deleteSupplyReceipt(id).subscribe({
+          next: () => {
+            this.getSupplyReceipts();
+          },
+          error: (err) => {
+            console.error('فشل الاستعادة:', err);
+          },
+        });
+      }
+    });
+  }
   //
   getTreasury() {
     this.financialService
       .getTreasuries(this.pagingFilterModel)
       .subscribe((res: any) => {
-        this.treasuries = res.results;
+        this.treasuries = res.result.data;
         console.log('Treasuries : ', this.treasuries);
       });
   }
   getCostCenters() {
     this.settingService.GetCostCenterTreeHierarchicalData('').subscribe({
-      next: (res: any[]) => {
-        this.costCenters = this.extractLeafCostCenter(res);
+      next: (res: any) => {
+        this.costCenters = this.extractLeafCostCenter(res.result);
         console.log('Filterated Cost Centers:', this.costCenters);
       },
       error: (err: any) => {
@@ -226,8 +273,9 @@ export class SupplyReceiptComponent implements OnInit {
   }
   getAccounts() {
     this.settingService.GetAccountTreeHierarchicalData('').subscribe({
-      next: (res: any[]) => {
-        this.accounts = this.extractLeafAccounts(res);
+      next: (res: any) => {
+        console.log("getAccounts", res.result)
+        this.accounts = this.extractLeafAccounts(res.result);
         console.log('Accs:', this.accounts);
       },
       error: (err: any) => {
@@ -237,15 +285,15 @@ export class SupplyReceiptComponent implements OnInit {
   }
   extractLeafAccounts(nodes: any[]): any[] {
     let result: any[] = [];
-
     for (const node of nodes) {
-      if (node.isGroup === false) {
+      if (node.isParent === false) {
         result.push(node);
       }
-      if (node.children && node.children.length > 0) {
+      if (Array.isArray(node.children) && node.children.length > 0) {
         result = result.concat(this.extractLeafAccounts(node.children));
       }
     }
+
     return result;
   }
   extractLeafCostCenter(nodes: any[]): any[] {
@@ -437,5 +485,14 @@ export class SupplyReceiptComponent implements OnInit {
         }, 300);
       }
     });
+  }
+  paymentTypes = [
+    { label: 'نقدي', value: 'Cash' },
+    { label: 'أجل', value: 'Credit' }
+  ];
+  resetForm() {
+    this.addPermissionForm.reset();
+    this.isEditMode = false;
+    this.currentSupplyReceiptId = null;
   }
 }

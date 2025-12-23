@@ -214,7 +214,9 @@
         <form [formGroup]="restrictionForm" (ngSubmit)="addRestriction()">
           <div class="row mb-3">
             <div class="col-md-4">
-              <label class="form-label" for="date">التاريخ</label>
+              <label class="form-label" for="date"
+                >التاريخ<span class="text-danger">*</span></label
+              >
               <input
                 type="date"
                 formControlName="restrictionDate"
@@ -230,7 +232,7 @@
 
             <div class="col-md-4">
               <label class="form-label" for="restrictionTypeId"
-                >نوع القيد</label
+                >نوع القيد<span class="text-danger">*</span></label
               >
 
               <select
@@ -241,11 +243,17 @@
                 <option value="CompoundEntry">قيد مركب</option>
                 <option value="DoubleEntry">قيد مزدوج</option>
               </select>
+              <div
+                class="text-danger"
+                *ngIf="restrictionForm.get('restrictionTypeId')?.errors?.['required'] && restrictionForm.get('restrictionTypeId')?.touched"
+              >
+                يرجى إدخال نوع القيد
+              </div>
             </div>
 
             <div class="col-md-4">
               <label class="form-label" for="accountingGuidanceId">
-                التوجيه المحاسبي
+                التوجيه المحاسبي<span class="text-danger">*</span>
               </label>
 
               <select
@@ -263,6 +271,12 @@
                 <option value="OpeningEntry">قيد افتتاحي</option>
                 <option value="ClosingEntry">قيد إقفال</option>
               </select>
+              <div
+                class="text-danger"
+                *ngIf="restrictionForm.get('accountingGuidanceId')?.errors?.['required'] && restrictionForm.get('accountingGuidanceId')?.touched"
+              >
+                يرجى إدخال التوجيه المحاسبي
+              </div>
             </div>
           </div>
           <div class="row mb-3">
@@ -284,7 +298,9 @@
               [formGroupName]="i"
             >
               <div class="col-md-3">
-                <label class="form-label">الحساب</label>
+                <label class="form-label"
+                  >الحساب<span class="text-danger">*</span></label
+                >
                 <ng-select
                   [items]="accounts"
                   bindLabel="nameAR"
@@ -298,7 +314,9 @@
               </div>
 
               <div class="col-md-2">
-                <label class="form-label">مدين</label>
+                <label class="form-label"
+                  >مدين<span class="text-danger">*</span></label
+                >
                 <input
                   type="number"
                   class="form-control shadow-none"
@@ -307,7 +325,9 @@
               </div>
 
               <div class="col-md-2">
-                <label class="form-label">دائن</label>
+                <label class="form-label"
+                  >دائن<span class="text-danger">*</span></label
+                >
                 <input
                   type="number"
                   class="form-control shadow-none"
@@ -316,7 +336,9 @@
               </div>
 
               <div class="col-md-4">
-                <label class="form-label">مركز التكلفة</label>
+                <label class="form-label"
+                  >مركز التكلفة<span class="text-danger">*</span></label
+                >
                 <ng-select
                   [items]="costCenters"
                   bindLabel="nameAR"

@@ -11,6 +11,7 @@ using mogaHMS.Domain.Interfaces.Dashboard;
 using mogaHMS.Domain.Interfaces.Emergency;
 using mogaHMS.Domain.Interfaces.EncGenerator;
 using mogaHMS.Domain.Interfaces.HMS;
+using mogaHMS.Domain.Interfaces.HR_Module;
 using mogaHMS.Domain.Interfaces.Inventory;
 using mogaHMS.Domain.Interfaces.Labs;
 using mogaHMS.Domain.Interfaces.Notifications;
@@ -22,10 +23,12 @@ using mogaHMS.Services.Services.AccountingModule;
 using mogaHMS.Services.Services.AdmissionModule;
 using mogaHMS.Services.Services.AppointmentModule;
 using mogaHMS.Services.Services.Auth;
+using mogaHMS.Services.Services.Common;
 using mogaHMS.Services.Services.Dashboard;
 using mogaHMS.Services.Services.EmergencyModule;
 using mogaHMS.Services.Services.EncGeneratorFunction;
 using mogaHMS.Services.Services.HMS;
+using mogaHMS.Services.Services.HR_Module;
 using mogaHMS.Services.Services.InventoryModule;
 using mogaHMS.Services.Services.LabModule;
 using mogaHMS.Services.Services.Notifications;
@@ -42,6 +45,7 @@ public static class ServicesModuleDependencies
     public static IServiceCollection AddServicesModuleDependencies(this IServiceCollection services)
     {
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ISQLHelper, SQLHelper>();
 
         services.AddScoped<IPatientService, PatientService>();
         services.AddScoped<IAdmissionService, AdmissionService>();
@@ -92,6 +96,20 @@ public static class ServicesModuleDependencies
         services.AddScoped<IPriceQuotationService, PriceQuotationService>();
         services.AddScoped<IPurchaseRequestService, PurchaseRequestService>();
         services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
+        services.AddScoped<IAdditionNotificationService, AdditionNotificationService>();
+
+
+        /////
+        services.AddScoped<IAttendanceService, AttendanceService>();
+        services.AddScoped<IEmployeeAdvancesService, EmployeeAdvancesService>();
+        services.AddScoped<IJobDepartmentService, JobDepartmentService>();
+        services.AddScoped<IJobLevelService, JobLevelService>();
+        services.AddScoped<IJobTitleService, JobTitleService>();
+        services.AddScoped<IPunishmentService, PunishmentService>();
+        services.AddScoped<IStaffSalariesService, StaffSalariesService>();
+        services.AddScoped<IStaffService, StaffService>();
+        services.AddScoped<IVacationService, VacationService>();
+
 
 
         services.AddMapsterConfig();

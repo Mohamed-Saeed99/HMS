@@ -100,6 +100,7 @@
                     totalItems: total
                   }
           "
+          [ngClass]="{ isDeleted: add.isDeleted }"
           (click)="openMainGroup(add.id)"
           style="cursor: pointer"
         >
@@ -108,26 +109,36 @@
           <td>{{ add.bankName }}</td>
           <td>{{ add.amount + " ج.م" }}</td>
           <td>
-            <button
+            <!-- <button
               type="button"
               class="btn btn-primary mx-2"
               (click)="printDiscountNotification(add.id)"
             >
               <i class="fa fa-print"></i>
-            </button>
+            </button> -->
             <button
               type="button"
+              *ngIf="add.isDeleted == false"
               class="btn btn-warning mx-2"
               (click)="editDiscountNotification(add.id)"
             >
               <i class="fa fa-edit"></i>
             </button>
             <button
+              *ngIf="add.isDeleted == false"
               type="button"
               class="btn btn-danger mx-2"
               (click)="deleteDiscountNotification(add.id)"
             >
               <i class="fa fa-trash"></i>
+            </button>
+            <button
+              *ngIf="add.isDeleted == true"
+              type="button"
+              class="btn btn-danger mx-2"
+              (click)="restoreDiscountNotification(add.id)"
+            >
+              <i class="fa fa-undo"></i>
             </button>
           </td>
         </tr>
@@ -197,7 +208,7 @@
           <div class="p-3 mb-3">
             <div class="row gy-3">
               <div class="col-md-4">
-                <label>التاريخ</label>
+                <label>التاريخ<span class="text-danger">*</span></label>
                 <input
                   type="date"
                   class="form-control shadow-none text-end"
@@ -212,7 +223,7 @@
               </div>
 
               <div class="col-md-4">
-                <label>اسم البنك</label>
+                <label>اسم البنك<span class="text-danger">*</span></label>
                 <ng-select
                   [items]="banks"
                   bindLabel="name"
@@ -223,38 +234,62 @@
                   [searchable]="true"
                 >
                 </ng-select>
+                <div
+                  class="text-danger"
+                  *ngIf="discountNoticeGroup.get('bankId')?.errors?.['required'] && discountNoticeGroup.get('bankId')?.touched"
+                >
+                  يرجى اختيار البنك
+                </div>
               </div>
 
               <div class="col-md-4">
-                <label>اسم الحساب</label>
+                <label>اسم الحساب<span class="text-danger">*</span></label>
                 <ng-select
                   [items]="accounts"
                   bindLabel="nameAR"
-                  bindValue="accountId"
+                  bindValue="id"
                   placeholder="اختر الحساب"
                   formControlName="accountId"
                   class="text-end shadow-none w-100"
                   [searchable]="true"
                 >
                 </ng-select>
+                <div
+                  class="text-danger"
+                  *ngIf="discountNoticeGroup.get('accountId')?.errors?.['required'] && discountNoticeGroup.get('accountId')?.touched"
+                >
+                  يرجى اختيار الحساب
+                </div>
               </div>
 
               <div class="col-md-6">
-                <label>المبلغ</label>
+                <label>المبلغ<span class="text-danger">*</span></label>
                 <input
                   type="number"
                   class="form-control shadow-none text-end"
                   formControlName="amount"
                 />
+                <div
+                  class="text-danger"
+                  *ngIf="discountNoticeGroup.get('amount')?.errors?.['required'] && discountNoticeGroup.get('amount')?.touched"
+                >
+                  يرجى إدخال المبلغ
+                </div>
               </div>
 
               <div class="col-md-6">
-                <label>رقم الشيك</label>
+                <label>رقم الشيك<span class="text-danger">*</span></label>
                 <input
                   type="text"
                   class="form-control shadow-none text-end"
                   formControlName="checkNumber"
                 />
+                <div
+                  class="text-danger"
+                  *ngIf="discountNoticeGroup.get('checkNumber')?.errors?.['required'] && discountNoticeGroup.get('checkNumber')?.touched"
+                >
+                  يرجى إدخال رقم الشيك
+                </div>
               </div>
 
               <div class="col-md-12">

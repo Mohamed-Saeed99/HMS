@@ -65,7 +65,7 @@
                       totalItems: total
                     }
             "
-            (click)="openjobTypeDetails(jobType.id)"
+            [ngClass]="{ isDeleted: jobType.isDeleted }"
             style="cursor: pointer"
           >
             <td class="text-secondary">{{ jobType.id }}</td>
@@ -80,13 +80,14 @@
             <td
               class="text-secondary"
               [ngClass]="
-                jobType.status === 'نشط' ? 'text-success' : 'text-danger'
+                jobType.status === 'Active' ? 'text-success' : 'text-danger'
               "
             >
-              {{ jobType.status }}
+              {{ mapStatusToArabic(jobType.status) }}
             </td>
             <td>
               <button
+                *ngIf="jobType.isDeleted == false"
                 type="button"
                 class="btn btn-primary mx-2"
                 (click)="editJobType(jobType.id)"
@@ -94,11 +95,20 @@
                 <i class="fa fa-edit"></i>
               </button>
               <button
+                *ngIf="jobType.isDeleted == false"
                 type="button"
                 class="btn btn-danger mx-2"
                 (click)="deleteJobType(jobType.id)"
               >
                 <i class="fa fa-trash"></i>
+              </button>
+              <button
+                *ngIf="jobType.isDeleted == true"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="restoreJobType(jobType.id)"
+              >
+                <i class="fa fa-undo"></i>
               </button>
             </td>
           </tr>

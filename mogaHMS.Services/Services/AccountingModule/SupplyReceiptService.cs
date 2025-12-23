@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using mogaHMS.Domain.Contracts.AccountingModule.DailyRestriction;
 using mogaHMS.Domain.Contracts.AccountingModule.SupplyReceipt;
+using mogaHMS.Domain.Entities;
 using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Services.Specifications;
 using mogaHMS.Services.Validators;
@@ -292,6 +293,7 @@ namespace mogaHMS.Services.Services.AccountingModule
                 IsDeleted = sr.IsDeleted,
                 AccountId = sr.AccountId,
                 AccountNumber = sr.Account?.AccountNumber,
+                PaymentType = sr.PaymentType,
                 DailyRestriction = sr.DailyRestriction != null ? new PartialDailyRestrictionResponse
                 {
                     Id = sr.DailyRestriction.Id,
@@ -358,8 +360,7 @@ namespace mogaHMS.Services.Services.AccountingModule
                     To = supplyReceipt.Account?.NameAR ?? ""
                 },
 
-                HasInvoice = supplyReceipt.HasInvoice,
-                InvoiceId = supplyReceipt.InvoiceId,
+                PaymentType = supplyReceipt.PaymentType,
             };
 
 
@@ -433,6 +434,7 @@ namespace mogaHMS.Services.Services.AccountingModule
                 supplyReceipt.TreasuryId = request.TreasuryId;
                 supplyReceipt.PaymentType = Enum.Parse<PaymentType>(request.PaymentType);
                 supplyReceipt.InvoiceId = request.HasInvoice ? request.InvoiceId : null;
+                supplyReceipt.PaymentType = supplyReceipt.PaymentType;
 
                 _unitOfWork.Repository<SupplyReceipt>().Update(supplyReceipt);
 

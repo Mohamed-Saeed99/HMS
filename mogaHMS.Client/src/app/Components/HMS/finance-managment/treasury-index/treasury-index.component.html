@@ -4,7 +4,10 @@
     <!-- <h2 class="text-center fw-bold">حركة الخزينة</h2> -->
     <div class="row">
       <div class="col-lg-4 mt-3">
-        <a routerLink="supply-receipt" class="card text-decoration-none">
+        <a
+          routerLink="/hms/finance-managment/treasury/supply-receipt"
+          class="card text-decoration-none"
+        >
           <div class="card-body">
             <i class="fa-solid fa-receipt"></i>
             <h5 class="card-title">إيصال توريد</h5>
@@ -12,7 +15,10 @@
         </a>
       </div>
       <div class="col-lg-4 mt-3">
-        <a routerLink="exchange-permission" class="card text-decoration-none">
+        <a
+          routerLink="/hms/finance-managment/treasury/exchange-permission"
+          class="card text-decoration-none"
+        >
           <div class="card-body">
             <i class="fa-solid fa-money-bill-transfer"></i>
             <h5 class="card-title">إذن صرف خزينة</h5>
@@ -99,7 +105,9 @@
           <div class="p-3 mb-3">
             <div class="row gy-3">
               <div class="col-lg-6">
-                <label class="form-label">الخزينة</label>
+                <label class="form-label"
+                  >الخزينة<span class="text-danger">*</span></label
+                >
                 <select
                   class="form-select shadow-none text-end"
                   formControlName="treasuryId"
@@ -109,10 +117,18 @@
                     <option [value]="treasury.id">{{ treasury.name }}</option>
                   </ng-container>
                 </select>
+                <div
+                  class="text-danger"
+                  *ngIf="closeTreasuryForm.get('treasuryId')?.errors?.['required'] && closeTreasuryForm.get('treasuryId')?.touched"
+                >
+                  يرجى اختيار الخزينة
+                </div>
               </div>
 
               <div class="col-lg-6">
-                <label class="form-label">حتى تاريخ</label>
+                <label class="form-label"
+                  >حتى تاريخ<span class="text-danger">*</span></label
+                >
                 <input
                   type="date"
                   class="form-control shadow-none text-end"
@@ -135,6 +151,14 @@
               [disabled]="closeTreasuryForm.invalid"
             >
               إغلاق حركة الخزينة
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger mx-2"
+              data-bs-dismiss="modal"
+              (click)="closeTreasuryForm.reset()"
+            >
+              إغلاق
             </button>
           </div>
         </form>
@@ -172,7 +196,9 @@
                                 <input type="date" class="form-control shadow-none text-end" formControlName="date" />
                             </div> -->
               <div class="col-lg-6">
-                <label class="form-label">الخزينة</label>
+                <label class="form-label"
+                  >الخزينة<span class="text-danger">*</span></label
+                >
                 <select
                   class="form-select shadow-none text-end"
                   formControlName="treasuryId"
@@ -183,10 +209,18 @@
                     <option [value]="treasury.id">{{ treasury.name }}</option>
                   </ng-container>
                 </select>
+                <div
+                  class="text-danger"
+                  *ngIf="openTreasuryForm.get('treasuryId')?.errors?.['required'] && openTreasuryForm.get('treasuryId')?.touched"
+                >
+                  يرجى اختيار الخزينة
+                </div>
               </div>
 
               <div class="col-lg-6">
-                <label class="form-label">حركة الخزينة</label>
+                <label class="form-label"
+                  >حركة الخزينة<span class="text-danger">*</span></label
+                >
                 <select
                   class="form-select shadow-none text-end"
                   formControlName="movementId"
@@ -195,14 +229,21 @@
                   <option disabled selected value="">اختر حركة الخزينة</option>
                   <ng-container *ngFor="let movement of movements">
                     <option
-                      [value]="movement.movementId"
+                      [value]="movement.id"
                       *ngIf="movement.isClosed === true"
                     >
                       حركة خزينة رقم {{ movement.treasuryNumber }} |
-                      {{ movement.openedIn }} - {{ movement.closedIn }}
+                      {{ movement.openedIn | date : "dd/MM/yyyy" }} -
+                      {{ movement.closedIn | date : "dd/MM/yyyy" }}
                     </option>
                   </ng-container>
                 </select>
+                <div
+                  class="text-danger"
+                  *ngIf="openTreasuryForm.get('movementId')?.errors?.['required'] && openTreasuryForm.get('movementId')?.touched"
+                >
+                  يرجى اختيار الخزينة
+                </div>
               </div>
 
               <div class="col-lg-12">
@@ -223,6 +264,14 @@
               [disabled]="openTreasuryForm.invalid"
             >
               فتح حركة الخزينة
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger mx-2"
+              data-bs-dismiss="modal"
+              (click)="openTreasuryForm.reset()"
+            >
+              إغلاق
             </button>
           </div>
         </form>
@@ -245,18 +294,14 @@
           إعادة إغلاق حركة الخزينة
         </h5>
       </div>
-      <div
-        class="modal-body"
-        style="
-          background-image: url('assets/vendors/imgs/pattern.png');
-          background-size: cover;
-        "
-      >
+      <div class="modal-body">
         <form [formGroup]="recloseTreasuryForm" (ngSubmit)="reCloseTreasury()">
           <div class="p-3 mb-3">
             <div class="row gy-3">
               <div class="col-lg-6">
-                <label class="form-label">الخزينة</label>
+                <label class="form-label"
+                  >الخزينة<span class="text-danger">*</span></label
+                >
                 <select
                   class="form-select shadow-none text-end"
                   formControlName="treasuryId"
@@ -267,10 +312,18 @@
                     <option [value]="treasury.id">{{ treasury.name }}</option>
                   </ng-container>
                 </select>
+                <div
+                  class="text-danger"
+                  *ngIf="recloseTreasuryForm.get('treasuryId')?.errors?.['required'] && recloseTreasuryForm.get('treasuryId')?.touched"
+                >
+                  يرجى اختيار الخزينة
+                </div>
               </div>
 
               <div class="col-lg-6">
-                <label class="form-label">حركة الخزينة</label>
+                <label class="form-label"
+                  >حركة الخزينة<span class="text-danger">*</span></label
+                >
                 <select
                   class="form-select shadow-none text-end"
                   formControlName="movementId"
@@ -279,17 +332,21 @@
                   <option disabled selected value="">اختر حركة الخزينة</option>
                   <ng-container *ngFor="let movement of movements">
                     <option
-                      [value]="movement.movementId"
-                      *ngIf="
-                        movement.isReEnabled === true &&
-                        movement.isClosed === false
-                      "
+                      [value]="movement.id"
+                      *ngIf="movement.isClosed === false"
                     >
                       حركة خزينة رقم {{ movement.treasuryNumber }} |
-                      {{ movement.openedIn }} - {{ movement.closedIn }}
+                      {{ movement.openedIn | date : "dd/MM/yyyy" }} -
+                      {{ movement.closedIn | date : "dd/MM/yyyy" }}
                     </option>
                   </ng-container>
                 </select>
+                <div
+                  class="text-danger"
+                  *ngIf="recloseTreasuryForm.get('movementId')?.errors?.['required'] && recloseTreasuryForm.get('movementId')?.touched"
+                >
+                  يرجى اختيار حركة الخزينة
+                </div>
               </div>
 
               <div class="col-lg-12">
@@ -307,9 +364,17 @@
             <button
               type="submit"
               class="btn-blue px-5"
-              [disabled]="closeTreasuryForm.invalid"
+              [disabled]="recloseTreasuryForm.invalid"
             >
               إغلاق حركة الخزينة
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger mx-2"
+              data-bs-dismiss="modal"
+              (click)="recloseTreasuryForm.reset()"
+            >
+              إغلاق
             </button>
           </div>
         </form>
@@ -346,7 +411,9 @@
           <div class="p-3 mb-3">
             <div class="row gy-3">
               <div class="col-lg-6">
-                <label class="form-label">الخزينة</label>
+                <label class="form-label"
+                  >الخزينة<span class="text-danger">*</span></label
+                >
                 <select
                   class="form-select shadow-none text-end"
                   formControlName="treasuryId"
@@ -357,9 +424,17 @@
                     <option [value]="treasury.id">{{ treasury.name }}</option>
                   </ng-container>
                 </select>
+                <div
+                  class="text-danger"
+                  *ngIf="treasuryReportForm.get('treasuryId')?.errors?.['required'] && treasuryReportForm.get('treasuryId')?.touched"
+                >
+                  يرجى اختيار الخزينة
+                </div>
               </div>
               <div class="col-lg-6">
-                <label class="form-label">حركة الخزينة</label>
+                <label class="form-label"
+                  >حركة الخزينة<span class="text-danger">*</span></label
+                >
                 <select
                   class="form-select shadow-none text-end"
                   formControlName="movementId"
@@ -367,13 +442,19 @@
                 >
                   <option disabled selected value="">اختر حركة الخزينة</option>
                   <ng-container *ngFor="let movement of movements">
-                    <option [value]="movement.movementId">
+                    <option [value]="movement.id">
                       حركة خزينة رقم {{ movement.treasuryNumber }} |
-                      {{ movement.openedIn }} -
-                      {{ movement.closedIn ? movement.closedIn : "مفتوحة" }}
+                      {{ movement.openedIn | date : "dd/MM/yyyy" }} -
+                      {{ movement.closedIn ? movement.closedIn : "سارية" }}
                     </option>
                   </ng-container>
                 </select>
+                <div
+                  class="text-danger"
+                  *ngIf="treasuryReportForm.get('movementId')?.errors?.['required'] && treasuryReportForm.get('movementId')?.touched"
+                >
+                  يرجى اختيار حركة الخزينة
+                </div>
               </div>
             </div>
           </div>
@@ -385,6 +466,14 @@
               [disabled]="treasuryReportForm.invalid"
             >
               كشف حركة الخزينة
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger mx-2"
+              data-bs-dismiss="modal"
+              (click)="treasuryReportForm.reset()"
+            >
+              إغلاق
             </button>
           </div>
         </form>
@@ -510,9 +599,7 @@
                   <td>
                     <div class="fw-bold">إجمالي المقبوضات</div>
                     <div style="color: green">
-                      {{
-                        treasuryReportData?.totalCredits | number : "1.2-2"
-                      }}
+                      {{ treasuryReportData?.totalCredits | number : "1.2-2" }}
                       ج.م
                     </div>
                   </td>

@@ -65,21 +65,22 @@ export class StaffDepManagmentComponent implements OnInit {
         this.pagingFilterModel.filterList
       )
       .subscribe({
-        next: (data: any) => {
-          this.jobDeps = data.results;
-          this.total = data.totalCount;
+        next: (res: any) => {
+          console.log('getDeps', res);
+          this.jobDeps = res.result;
+          this.total = res.totalCount;
         },
-        error: (err) => {},
+        error: (err) => { },
       });
   }
-  opendepDetails(id: number) {
-    this.staffService.getJobDepartmentById(id).subscribe({
-      next: (data: any) => {
-        this.jobDepartment = data.results;
-        this.jobDepsForm.patchValue(this.jobDepartment);
-      },
-    });
-  }
+  // opendepDetails(id: number) {
+  //   this.staffService.getJobDepartmentById(id).subscribe({
+  //     next: (data: any) => {
+  //       this.jobDepartment = data.results;
+  //       this.jobDepsForm.patchValue(this.jobDepartment);
+  //     },
+  //   });
+  // }
   applyFilters(filter: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = filter;
@@ -166,12 +167,12 @@ export class StaffDepManagmentComponent implements OnInit {
 
     this.staffService.getJobDepartmentById(id).subscribe({
       next: (data) => {
-        this.dep = data.results;
+        this.dep = data.result;
         console.log('dep:', this.dep);
         // this.jobDepsForm.reset();
         this.jobDepsForm.get('name')?.setValue('');
         this.jobDepsForm.get('description')?.setValue('');
-        let statusValue = this.dep.status === 'نشط' ? 'Active' : 'Inactive';
+        let statusValue = this.dep.status === 'Active' ? 'Active' : 'Inactive';
         this.jobDepsForm.patchValue({
           name: this.dep.name,
           status: statusValue,
@@ -226,11 +227,57 @@ export class StaffDepManagmentComponent implements OnInit {
       }
     });
   }
+  restoreDep(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل تريد استعادة هذا القسم؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.staffService.deleteJobDepartment(id).subscribe({
+          next: (res: any) => {
+            this.getDeps();
+            if (res.isSuccess == true) {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'تم الاستعادة بنجاح',
+                detail: 'تم استعادة القسم بنجاح',
+              });
+            } else {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'فشل الاستعادة',
+                detail: 'فشل استعادة القسم',
+              });
+            }
+          },
+          error: (err) => {
+            console.error('فشل الاستعادة:', err);
+          },
+        });
+      }
+    });
+  }
   resetFormOnClose() {
     // this.jobDepsForm.reset();
     this.jobDepsForm.get('name')?.setValue('');
     this.jobDepsForm.get('description')?.setValue('');
     this.isEditMode = false;
     this.currentDepId = null;
+  }
+  mapStatusToArabic(status: string): string {
+    switch (status) {
+      case 'Active':
+        return 'نشط';
+      case 'Inactive':
+        return 'غير نشط';
+      default:
+        return 'غير معروف';
+    }
   }
 }

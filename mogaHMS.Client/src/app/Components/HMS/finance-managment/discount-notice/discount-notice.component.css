@@ -1,3 +1,6 @@
-#discount-notice{
-    min-height: 100vh;
+#discount-notice {
+  min-height: 100vh;
+}
+.isDeleted td {
+  background-color: red !important;
 }

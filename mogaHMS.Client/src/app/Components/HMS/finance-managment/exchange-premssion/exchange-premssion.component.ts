@@ -6,6 +6,7 @@ import { FilterModel } from '../../../../Models/Generics/PagingFilterModel';
 import { SettingService } from '../../../../Services/HMS/setting.service';
 import html2pdf from 'html2pdf.js';
 import { todayDateValidator } from '../../../../validators/today-date.validator';
+import { MessageService } from 'primeng/api';
 declare var bootstrap: any;
 
 @Component({
@@ -61,7 +62,8 @@ export class ExchangePremssionComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
-    private settingsService: SettingService
+    private settingsService: SettingService,
+    private messageService: MessageService
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -99,13 +101,13 @@ export class ExchangePremssionComponent implements OnInit {
     this.applyFilters();
   }
   //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   getDispensePermissions() {
     this.financialService
       .getDispensePermissions(this.pagingFilterModel)
       .subscribe((res: any) => {
-        this.exchanges = res.results;
+        this.exchanges = res.result.data;
         console.log('exchanges', this.exchanges);
         this.total = res.count;
         this.applyFilters();
@@ -124,7 +126,7 @@ export class ExchangePremssionComponent implements OnInit {
     this.financialService
       .getTreasuries(this.pagingFilterModel)
       .subscribe((res: any) => {
-        this.treasuries = res.results;
+        this.treasuries = res.result.data;
         console.log('treasuries', this.treasuries);
         this.total = res.count;
       });
@@ -179,6 +181,9 @@ export class ExchangePremssionComponent implements OnInit {
           next: () => {
             this.getDispensePermissions();
             console.log('تم التعديل بنجاح');
+            this.exPermissionForm.reset();
+            this.isEditMode = false;
+            this.cuerrentExchangePermissionId = null;
           },
           error: (err) => {
             console.error('فشل التعديل:', err);
@@ -194,6 +199,19 @@ export class ExchangePremssionComponent implements OnInit {
           this.getDispensePermissions();
           this.generateCombinedPDF();
           // this.exPermissionForm.reset();
+          if (res.isSuccess) {
+            this.messageService.add({
+              severity: 'success',
+              summary: 'تم الحفظ بنجاح',
+              detail: 'تم حفظ الإشعار بنجاح',
+            });
+          } else {
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل الحفظ',
+              detail: 'فشل حفظ الإشعار',
+            });
+          }
         },
         error: (err) => {
           console.error('فشل الإضافة:', err);
@@ -208,20 +226,20 @@ export class ExchangePremssionComponent implements OnInit {
 
     this.financialService.getDispensePermissionsById(id).subscribe({
       next: (data) => {
-        this.permission = data.results;
+        this.permission = data.result;
         console.log(this.permission);
         this.exPermissionForm.patchValue({
-          supplierId: this.permission.supplierId,
-          documentNumber: this.permission.documentNumber,
-          permissionDate: this.permission.permissionDate,
+          date: this.permission.date?.substring(0, 10),
+          treasuryId: this.permission.treasuryId,
+          dispenseTo: this.permission.dispenseTo,
+          accountId: this.permission.accountId,
+          costCenterId: this.permission.costCenterId,
+          amount: this.permission.amount,
           notes: this.permission.notes,
-          items: this.permission.items,
-          storeId: this.permission.storeId,
-          purchaseRequestId: this.permission.purchaseRequestId,
         });
 
         const modal = new bootstrap.Modal(
-          document.getElementById('addPermissionModal')!
+          document.getElementById('addExchangePermissionModal')!
         );
         modal.show();
       },
@@ -254,11 +272,35 @@ export class ExchangePremssionComponent implements OnInit {
       }
     });
   }
+  restorePermission(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل أنت متأكد من استعادة طلب الشراء؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.financialService.deleteDispensePermission(id).subscribe({
+          next: () => {
+            this.getDispensePermissions();
+            console.log('تم الاستعادة بنجاح');
+          },
+          error: (err) => {
+            console.error('فشل استعادة طلب الشراء:', err);
+          },
+        });
+      }
+    });
+  }
   //
   getAccounts() {
     this.settingsService.GetAccountTreeHierarchicalData('').subscribe({
-      next: (res: any[]) => {
-        this.accounts = this.extractLeafAccounts(res);
+      next: (res: any) => {
+        this.accounts = this.extractLeafAccounts(res.result);
         console.log('Accs:', this.accounts);
       },
       error: (err: any) => {
@@ -269,22 +311,22 @@ export class ExchangePremssionComponent implements OnInit {
 
   extractLeafAccounts(nodes: any[]): any[] {
     let result: any[] = [];
-
     for (const node of nodes) {
-      if (node.isGroup === false) {
+      if (node.isParent === false) {
         result.push(node);
       }
-      if (node.children && node.children.length > 0) {
+      if (Array.isArray(node.children) && node.children.length > 0) {
         result = result.concat(this.extractLeafAccounts(node.children));
       }
     }
+
     return result;
   }
 
   getCostCenters() {
     this.settingsService.GetCostCenterTreeHierarchicalData('').subscribe({
-      next: (res: any[]) => {
-        this.costCenters = this.extractLeafCostCenter(res);
+      next: (res: any) => {
+        this.costCenters = this.extractLeafCostCenter(res.result);
         console.log('Filterated Cost Centers:', this.costCenters);
       },
       error: (err: any) => {
@@ -496,5 +538,10 @@ export class ExchangePremssionComponent implements OnInit {
         console.log('error');
       }
     });
+  }
+  resetForm() {
+    this.exPermissionForm.reset();
+    this.isEditMode = false;
+    this.cuerrentExchangePermissionId = null;
   }
 }

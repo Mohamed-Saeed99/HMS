@@ -13,7 +13,7 @@ namespace mogaHMS.Domain.Entities
         public string? ContactNumber { get; set; }
         public string? Email { get; set; }
 
-        //public ICollection<Attendance> Attendances { get; set; } = new List<Attendance>();
+        public ICollection<Attendance> Attendances { get; set; } = new List<Attendance>();
 
 
         // Navigation properties

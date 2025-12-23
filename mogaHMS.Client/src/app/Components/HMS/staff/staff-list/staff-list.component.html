@@ -50,7 +50,7 @@
           <tr>
             <th>الإسم</th>
             <th>الوظيفة</th>
-            <th>تاريخ التعيين</th>
+            <th>القسم</th>
             <th>الحالة</th>
           </tr>
         </thead>
@@ -85,16 +85,16 @@
               {{ employee.jobTitleName || "غير محدد" }}
             </td>
             <td class="text-secondary fw-semibold">
-              {{ employee.hireDate | date : "yyyy/MM/dd" }}
+              {{ employee.jobDepartmentName || "غير محدد" }}
             </td>
             <td>
               <span
                 [ngClass]="{
-                  'text-success': employee.status === 'متاح',
-                  'text-secondary': employee.status !== 'متاح'
+                  'text-success': employee.status === 'Active',
+                  'text-secondary': employee.status !== 'Active'
                 }"
               >
-                {{ employee.status }}
+                {{ getStatusName(employee.status) }}
               </span>
             </td>
           </tr>
@@ -173,10 +173,6 @@
               <strong>الحالة الاجتماعية:</strong>
               <span>{{ selectedEmployee?.maritalStatus || "---" }}</span>
             </div>
-            <div class="col-lg-4">
-              <strong>تاريخ الميلاد:</strong>
-              <span>{{ selectedEmployee?.dateOfBirth || "---" }}</span>
-            </div>
           </div>
 
           <hr />
@@ -192,16 +188,16 @@
               <span>{{ selectedEmployee?.jobDepartmentName || "---" }}</span>
             </div>
             <div class="col-lg-4">
-              <strong>الفرع:</strong>
-              <span>{{ selectedEmployee?.branchName || "---" }}</span>
-            </div>
-            <div class="col-lg-4">
               <strong>تاريخ التعيين:</strong>
-              <span>{{ selectedEmployee?.hireDate || "---" }}</span>
+              <span>{{
+                selectedEmployee?.hireDate || "---" | date : "yyyy/MM/dd"
+              }}</span>
             </div>
             <div class="col-lg-4">
               <strong>الحالة:</strong>
-              <span> {{ selectedEmployee?.status || "---" }} </span>
+              <span>
+                {{ getStatusName(selectedEmployee?.status) || "---" }}
+              </span>
             </div>
           </div>
 
@@ -270,7 +266,7 @@
       </div>
 
       <div class="modal-footer row">
-        <div class="col-4 m-0">
+        <div class="col-3 m-0">
           <button
             class="btn col-12 btn-outline-warning"
             (click)="editEmployee()"
@@ -278,24 +274,70 @@
             تعديل البيانات
           </button>
         </div>
-        <!-- <div class="col-4 m-0">
-                    <button class="btn col-12 btn-outline-info" (click)="print()">طباعة</button>
-                </div> -->
-        <div class="col-4 m-0">
+        <div class="col-3 m-0">
           <button
+            *ngIf="
+              selectedEmployee?.status === 'Active' ||
+              selectedEmployee?.status === 'متاح' ||
+              selectedEmployee?.status === 'نشط' ||
+              selectedEmployee?.status === 'OnLeave' ||
+              selectedEmployee?.status === 'Suspended'
+            "
+            [disabled]="
+              selectedEmployee?.status === 'Suspended' ||
+              selectedEmployee?.status === 'OnLeave'
+            "
             class="btn col-12 btn-outline-primary"
-            (click)="exportToPDF()"
-          >
-            تحويل إلى PDF
-          </button>
-        </div>
-        <div class="col-4 m-0">
-          <button
-            class="btn col-12 btn-outline-primary"
-            (click)="suspendEmployee()"
+            (click)="inActiveEmployee()"
+            data-bs-dismiss="modal"
           >
             تعليق مؤقت
           </button>
+          <button
+            *ngIf="
+              selectedEmployee?.status === 'Inactive' ||
+              selectedEmployee?.status === 'غير متاح' ||
+              selectedEmployee?.status === 'غير نشط'
+            "
+            class="btn col-12 btn-outline-primary"
+            [disabled]="
+              selectedEmployee?.status === 'Suspended' ||
+              selectedEmployee?.status === 'OnLeave'
+            "
+            (click)="activeEmployee()"
+            data-bs-dismiss="modal"
+          >
+            تفعيل الموظف
+          </button>
+        </div>
+        <div class="col-2 m-0">
+          <button
+            class="btn col-12 btn-outline-primary"
+            (click)="suspendedEmployee()"
+            [disabled]="
+              selectedEmployee?.status === 'Suspended' ||
+              selectedEmployee?.status === 'OnLeave'
+            "
+            data-bs-dismiss="modal"
+          >
+            فصل الموظف
+          </button>
+        </div>
+        <div class="col-2 m-0">
+          <button
+            class="btn col-12 btn-outline-primary"
+            (click)="onLeaveEmployee()"
+            [disabled]="
+              selectedEmployee?.status === 'Suspended' ||
+              selectedEmployee?.status === 'OnLeave'
+            "
+            data-bs-dismiss="modal"
+          >
+            إقالة الموظف
+          </button>
+        </div>
+        <div class="col-2 m-0">
+          <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
         </div>
       </div>
     </div>

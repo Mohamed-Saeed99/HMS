@@ -343,6 +343,7 @@ namespace mogaHMS.Services.Services.AccountingModule
                 TreasuryId = mov.TreasuryId,
                 TreasuryName = mov.Treasury.Name,
                 IsClosed = mov.IsClosed,
+                
 
             }).ToListAsync(cancellationToken);
 
@@ -382,7 +383,8 @@ namespace mogaHMS.Services.Services.AccountingModule
                     OpenedIn = x.OpenedIn,
                     TreasuryId = x.TreasuryId,
                     TreasuryName = x.Treasury.Name,
-                    IsClosed = x.IsClosed
+                    IsClosed = x.IsClosed,
+                    IsReEnabled = true,
                 })
                 .ToListAsync(cancellationToken);
 

@@ -56,7 +56,7 @@ export class StaffClassManagmentComponent implements OnInit {
   getTypes() {
     this.staffService.getJobTypes(this.pagingFilterModel.searchText, this.pagingFilterModel.currentPage, this.pagingFilterModel.pageSize, this.pagingFilterModel.filterList).subscribe({
       next: (res) => {
-        this.jobTypes = res.results;
+        this.jobTypes = res.result;
         this.total = res.totalCount;
       },
       error: (err) => {
@@ -69,21 +69,21 @@ export class StaffClassManagmentComponent implements OnInit {
     this.getTypes();
   }
 
-  openjobTypeDetails(id: number) {
-    this.staffService.getJobTypeById(id).subscribe({
-      next: (res) => {
-        this.selectedJobType = res.results;
-        this.jobTypeForm.patchValue(this.selectedJobType);
-      },
-      error: (err) => {
-      }
-    })
-  }
+  // openjobTypeDetails(id: number) {
+  //   this.staffService.getJobTypeById(id).subscribe({
+  //     next: (res) => {
+  //       this.selectedJobType = res.results;
+  //       this.jobTypeForm.patchValue(this.selectedJobType);
+  //     },
+  //     error: (err) => {
+  //     }
+  //   })
+  // }
   onPageChange(event: any) {
     this.pagingFilterModel.currentPage = event.page;
     this.getTypes();
   }
-  // 
+  //
   // addJobType() {
   //   this.staffService.addJobType(this.jobTypeForm.value).subscribe({
   //     next: (res) => {
@@ -109,138 +109,184 @@ export class StaffClassManagmentComponent implements OnInit {
   //   })
   // }
   isEditMode: boolean = false;
-    currentJobTypeId: number | null = null;
-      addJobType() {
-            if (this.jobTypeForm.invalid) {
-              this.jobTypeForm.markAllAsTouched();
-              return;
+  currentJobTypeId: number | null = null;
+  addJobType() {
+    if (this.jobTypeForm.invalid) {
+      this.jobTypeForm.markAllAsTouched();
+      return;
+    }
+
+    const formData = this.jobTypeForm.value;
+
+    if (this.isEditMode && this.currentJobTypeId !== null) {
+      this.staffService.updateJobType(this.currentJobTypeId, formData).subscribe({
+        next: (data: any) => {
+          console.log(data);
+          this.getTypes();
+          // this.jobTypeForm.reset();
+          this.jobTypeForm.get('name')?.setValue('');
+          this.jobTypeForm.get('description')?.setValue('');
+          this.isEditMode = false;
+          this.currentJobTypeId = null;
+          this.messageservice.add({
+            severity: 'success',
+            summary: 'تم التعديل بنجاح',
+            detail: 'تم تعديل التصنيف بنجاح',
+          });
+          setTimeout(() => {
+            const modalElement = document.getElementById('addjobTypeModal');
+            if (modalElement) {
+              const modalInstance = bootstrap.Modal.getInstance(modalElement);
+              modalInstance?.hide();
             }
-          
-            const formData = this.jobTypeForm.value;
-          
-            if (this.isEditMode && this.currentJobTypeId !== null) {
-              this.staffService.updateJobType(this.currentJobTypeId, formData).subscribe({
-                next: (data:any) => {
-                  console.log(data);
-                  this.getTypes();
-                  // this.jobTypeForm.reset();
-                  this.jobTypeForm.get('name')?.setValue('');
-                  this.jobTypeForm.get('description')?.setValue('');
-                  this.isEditMode = false;
-                  this.currentJobTypeId = null;
-                  this.messageservice.add({
-                    severity: 'success',
-                    summary: 'تم التعديل بنجاح',
-                    detail: 'تم تعديل التصنيف بنجاح',
-                  });
-                  setTimeout(() => {
-                    const modalElement = document.getElementById('addjobTypeModal');
-                    if (modalElement) {
-                      const modalInstance = bootstrap.Modal.getInstance(modalElement);
-                      modalInstance?.hide();
-                    }
-                    this.resetFormOnClose();
-                  }, 1000);
-                },
-                error: (err) => {
-                  console.error('فشل التعديل:', err);
-                }
-              });
-            } else {
-              this.staffService.addJobType(formData).subscribe({
-                next: (res:any) => {
-                  console.log(res);
-                  this.getTypes();
-                  // this.jobTypeForm.reset();
-                  this.jobTypeForm.get('name')?.setValue('');
-                  this.jobTypeForm.get('description')?.setValue('');
-                  if(res.isSuccess==true){
-                    this.messageservice.add({
-                      severity: 'success',
-                      summary: 'تم الإضافة بنجاح',
-                      detail: 'تم إضافة التصنيف بنجاح',
-                    });
-                  }else{
-                    this.messageservice.add({
-                      severity: 'error',
-                      summary: 'فشل الإضافة',
-                      detail: 'فشل إضافة التصنيف',
-                    });
-                  }
-                },
-                error: (err) => {
-                  console.error('فشل الإضافة:', err);
-                }
-              });
-            }
-          }
-          jobType!:any;
-          editJobType(id: number) {
-            this.isEditMode = true;
-            this.currentJobTypeId = id;
-          
-            this.staffService.getJobTypeById(id).subscribe({
-              next: (data) => {
-                // this.jobTypeForm.reset();
-                this.jobTypeForm.get('name')?.setValue('');
-                this.jobTypeForm.get('description')?.setValue('');
-                this.jobType=data.results;
-                console.log(this.jobType);
-                let statusValue = this.jobType.status === 'نشط' ? 'Active' : 'Inactive';
-                this.jobTypeForm.patchValue({
-                  name: this.jobType.name,
-                  status: statusValue,
-                  description: this.jobType.description,
-                });
-                const modal = new bootstrap.Modal(document.getElementById('addjobTypeModal')!);
-                modal.show();
-              },
-              error: (err) => {
-                console.error('فشل تحميل بيانات التصنيف:', err);
-              }
+            this.resetFormOnClose();
+          }, 1000);
+        },
+        error: (err) => {
+          console.error('فشل التعديل:', err);
+        }
+      });
+    } else {
+      this.staffService.addJobType(formData).subscribe({
+        next: (res: any) => {
+          console.log(res);
+          this.getTypes();
+          // this.jobTypeForm.reset();
+          this.jobTypeForm.get('name')?.setValue('');
+          this.jobTypeForm.get('description')?.setValue('');
+          if (res.isSuccess == true) {
+            this.messageservice.add({
+              severity: 'success',
+              summary: 'تم الإضافة بنجاح',
+              detail: 'تم إضافة التصنيف بنجاح',
+            });
+          } else {
+            this.messageservice.add({
+              severity: 'error',
+              summary: 'فشل الإضافة',
+              detail: 'فشل إضافة التصنيف',
             });
           }
-      deleteJobType(id: number) {
-        Swal.fire({
-          title: 'هل أنت متأكد؟',
-          text: 'هل تريد حذف هذا التصنيف؟',
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonColor: '#3085d6',
-          cancelButtonColor: '#d33',
-          confirmButtonText: 'نعم، حذف',
-          cancelButtonText: 'إلغاء'
-        }).then((result) => {
-          if (result.isConfirmed) {
-            this.staffService.deleteJobType(id).subscribe({
-              next: (res:any) => {
-                this.getTypes();
-                if(res.isSuccess==true){
-                  this.messageservice.add({
-                    severity: 'success',
-                    summary: 'تم الحذف بنجاح',
-                    detail: 'تم حذف التصنيف بنجاح',
-                  });
-                }else{
-                  this.messageservice.add({
-                    severity: 'error',
-                    summary: 'فشل الحذف',
-                    detail: 'فشل حذف التصنيف',
-                  });
-                }
-              },
-              error: (err) => {
-                console.error('فشل الحذف:', err);
-              }
-            });
-          }
-        });
-      }
-      resetFormOnClose() {
+        },
+        error: (err) => {
+          console.error('فشل الإضافة:', err);
+        }
+      });
+    }
+  }
+  jobType!: any;
+  editJobType(id: number) {
+    this.isEditMode = true;
+    this.currentJobTypeId = id;
+
+    this.staffService.getJobTypeById(id).subscribe({
+      next: (data) => {
         // this.jobTypeForm.reset();
         this.jobTypeForm.get('name')?.setValue('');
         this.jobTypeForm.get('description')?.setValue('');
-        this.isEditMode = false;
-        this.currentJobTypeId = null;
+        this.jobType = data.result;
+        console.log(this.jobType);
+        let statusValue = this.jobType.status === 'Active' ? 'Active' : 'Inactive';
+        this.jobTypeForm.patchValue({
+          name: this.jobType.name,
+          status: statusValue,
+          description: this.jobType.description,
+        });
+        const modal = new bootstrap.Modal(document.getElementById('addjobTypeModal')!);
+        modal.show();
+      },
+      error: (err) => {
+        console.error('فشل تحميل بيانات التصنيف:', err);
       }
+    });
+  }
+  deleteJobType(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل تريد حذف هذا التصنيف؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، حذف',
+      cancelButtonText: 'إلغاء'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.staffService.deleteJobType(id).subscribe({
+          next: (res: any) => {
+            this.getTypes();
+            if (res.isSuccess == true) {
+              this.messageservice.add({
+                severity: 'success',
+                summary: 'تم الحذف بنجاح',
+                detail: 'تم حذف التصنيف بنجاح',
+              });
+            } else {
+              this.messageservice.add({
+                severity: 'error',
+                summary: 'فشل الحذف',
+                detail: 'فشل حذف التصنيف',
+              });
+            }
+          },
+          error: (err) => {
+            console.error('فشل الحذف:', err);
+          }
+        });
+      }
+    });
+  }
+  restoreJobType(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل تريد استعادة هذا التصنيف؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.staffService.deleteJobType(id).subscribe({
+          next: (res: any) => {
+            this.getTypes();
+            if (res.isSuccess == true) {
+              this.messageservice.add({
+                severity: 'success',
+                summary: 'تم الاستعادة بنجاح',
+                detail: 'تم الاستعادة التصنيف بنجاح',
+              });
+            } else {
+              this.messageservice.add({
+                severity: 'error',
+                summary: 'فشل الاستعادة',
+                detail: 'فشل استعادة التصنيف',
+              });
+            }
+          },
+          error: (err) => {
+            console.error('فشل الاستعادة:', err);
+          }
+        });
+      }
+    });
+  }
+  resetFormOnClose() {
+    // this.jobTypeForm.reset();
+    this.jobTypeForm.get('name')?.setValue('');
+    this.jobTypeForm.get('description')?.setValue('');
+    this.isEditMode = false;
+    this.currentJobTypeId = null;
+  }
+  mapStatusToArabic(status: string): string {
+    switch (status) {
+      case 'Active':
+        return 'نشط';
+      case 'Inactive':
+        return 'غير نشط';
+      default:
+        return 'غير معروف';
+    }
+  }
 }

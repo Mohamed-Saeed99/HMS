@@ -88,6 +88,15 @@ export class TreasuryIndexComponent {
     this.getEnabledTreasuries();
     this.getDisabledTreasuries();
     this.getAccounts();
+    this.recloseTreasuryForm.valueChanges.subscribe(value => {
+      console.log('Form Value:', value);
+    });
+    this.recloseTreasuryForm.valueChanges.subscribe(() => {
+      if (this.recloseTreasuryForm.valid) {
+        console.log('Form is valid');
+      }
+    });
+
   }
   submitCloseTreasury() {
     this.financialService
@@ -140,11 +149,12 @@ export class TreasuryIndexComponent {
       });
   }
   submitOpenTreasury() {
+    console.log("openTreasuryForm.value.movementId", this.openTreasuryForm.value)
     this.financialService
       .enableTreasury(this.openTreasuryForm.value.movementId)
       .subscribe({
         next: (res: any) => {
-          console.log(res);
+          console.log("res", res);
           this.getTreasuries();
           console.log(this.openTreasuryForm.value.movementId);
           console.log('تم فتح الخزينة بنجاح');
@@ -170,7 +180,7 @@ export class TreasuryIndexComponent {
   getTreasuries() {
     this.financialService.getTreasuries(this.pagingFilterModel).subscribe({
       next: (res) => {
-        this.treasuries = res.results;
+        this.treasuries = res.result.data;
         console.log('Treasures', this.treasuries);
       },
       error: (err) => {
@@ -181,8 +191,21 @@ export class TreasuryIndexComponent {
   onTreasuryChange(event: Event) {
     const treasuryId = +(event.target as HTMLSelectElement).value;
     const selectedTreasury = this.treasuries.find((t) => t.id === treasuryId);
-    this.movements = selectedTreasury?.movements || [];
+    console.log('treasuryId', treasuryId);
+    this.financialService.getTreasuriesMovements().subscribe({
+      next: (res: any) => {
+        this.movements = res.result.data.filter(
+          (m: any) => m.treasuryId === treasuryId
+        );
+        console.log('Movements', this.movements);
+      },
+      error: (err) => {
+        console.log(err);
+      },
+    });
+    console.log('selectedTreasury', selectedTreasury);
     this.treasuryReportForm.patchValue({ movementId: '' });
+    console.log('treasuryReportForm', this.treasuryReportForm.value);
   }
   getEnabledTreasuries() {
     this.financialService.getEnabledTreasuries().subscribe({
@@ -223,12 +246,14 @@ export class TreasuryIndexComponent {
   // }
   showTreasuryReport() {
     const movementId = this.treasuryReportForm.value.movementId;
+    console.log(movementId);
 
     if (!movementId) return;
 
-    this.financialService.getTreasuriesMovements(movementId).subscribe({
-      next: (res) => {
-        this.treasuryReportData = res.results;
+    this.financialService.getTreasuryMovementById(movementId).subscribe({
+      next: (res: any) => {
+        console.log("showTreasuryReport", res)
+        this.treasuryReportData = res.result;
         const transactions = this.treasuryReportData.transactions;
 
         if (transactions && transactions.length > 0) {
@@ -285,8 +310,8 @@ export class TreasuryIndexComponent {
   }
   getAccounts() {
     this.settingService.GetAccountTreeHierarchicalData('').subscribe({
-      next: (res: any[]) => {
-        this.accounts = this.extractLeafAccounts(res);
+      next: (res: any) => {
+        this.accounts = this.extractLeafAccounts(res.result);
         console.log('Accs:', this.accounts);
       },
       error: (err: any) => {

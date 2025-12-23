@@ -1,12 +1,15 @@
 .table-vp-height {
-    height: calc(100vh - 350px);
+  height: calc(100vh - 350px);
 }
 
- ::ng-deep ngb-offcanvas-panel {
-    width: 35% !important;
+::ng-deep ngb-offcanvas-panel {
+  width: 35% !important;
 }
 
 .add-vacation-panel {
-    width: 35% !important;
-    /* background-color: red; */
+  width: 35% !important;
+  /* background-color: red; */
+}
+.isDeleted td {
+  background-color: red !important;
 }

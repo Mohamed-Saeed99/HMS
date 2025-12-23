@@ -12,7 +12,6 @@ import { StaffClassManagmentComponent } from './staff-class-managment/staff-clas
 import { StaffDepManagmentComponent } from './staff-dep-managment/staff-dep-managment.component';
 import { StaffProgressionManagmentComponent } from './staff-progression-managment/staff-progression-managment.component';
 import { StaffJobManagementComponent } from './staff-job-management/staff-job-management.component';
-import { StaffLevelsComponent } from './staff-levels/staff-levels.component';
 import { AttendanceFormComponent } from './attendance-form/attendance-form.component';
 import { TableModule } from 'primeng/table';
 import { SharedModule } from '../../../Shared/shared.module';
@@ -33,7 +32,6 @@ import { HrSalariesComponent } from './hr-salaries/hr-salaries.component';
     StaffDepManagmentComponent,
     StaffProgressionManagmentComponent,
     StaffJobManagementComponent,
-    StaffLevelsComponent,
     AttendanceFormComponent,
     HrPenaltyComponent,
     HrVacationComponent,

@@ -1,67 +1,241 @@
-<div class="table-card border radius-10 overflow-hidden shadow-sm">
-  <div
-    class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
-  >
-    <div class="d-flex align-items-center gap-2">
-      <!-- <button
-        [disabled]="showExportLoader"
-        (click)="exportData()"
-        class="btn btn-outline-success d-flex align-items-center gap-2 border rounded px-3"
-      >
-        <i class="fas fa-file-download"></i>
-        <span>تصدير CSV</span>
-      </button> -->
-      <!-- <app-upload-importer-file [importerName]="'CostCenterImporter'">
-            </app-upload-importer-file> -->
-      <!-- <div ngbDropdown class="d-inline-block me-2">
-                <button type="button" class="btn btn-secondary btn-lg me-2" id="dropdownBasic1" ngbDropdownToggle>
-                    العمليات
-                </button>
-                <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
-                    <button ngbDropdownItem (click)="dataUpdated(true)">تحديث</button>
-                    <button ngbDropdownItem (click)="downloadImporterTemplate()">تحميل القالب</button>
-                    <button ngbDropdownItem (click)="exportData()">تصدير حسابات</button>
-                </div>
-            </div> -->
+<main id="cost-center">
+  <div class="container-fluid">
+    <div class="top">
+      <div class="d-flex justify-content-between align-items-center">
+        <nav aria-label="breadcrumb">
+          <ol
+            class="breadcrumb mb-0 justify-content-center flex-row-reverse"
+            dir="rtl"
+          >
+            <li class="breadcrumb-item active" aria-current="page">
+              مراكز التكلفة
+            </li>
+            <li class="breadcrumb-item">
+              <a routerLink="/dashboard">إدارة الشركة</a>
+            </li>
+          </ol>
+        </nav>
 
-      <!-- <button (click)="dataUpdated(true)" class="btn btn-secondary btn-lg d-flex align-items-center fs-6 me-2 px-3 mb-1">
-              <i class="fas fa-sync-alt"></i>
-              <span class="ms-2">تحديث</span>
-            </button>
-            <button class="btn btn-secondary btn-lg d-flex align-items-center fs-6 me-2 px-3 mb-1">
-              <i class="fas fa-trash-alt"></i>
-              <span class="ms-2">حذف</span>
-            </button>
-            <button class="btn btn-secondary btn-lg d-flex align-items-center fs-6 me-2 px-3 mb-1">
-              <i class="fas fa-eye"></i>
-              <span class="ms-2">معاينة</span>
-            </button> -->
+        <div class="d-flex gap-2">
+          <button class="btn-blue" (click)="createCostCenter(null)">
+            إضافة مركز تكلفة رئيسي
+          </button>
+          <button class="btn-outline-blue">تصدير CSV</button>
+          <button class="btn-outline-orange" (click)="toggleAll()">
+            {{ allExpanded ? "قفل الكل" : "فتح الكل" }}
+          </button>
+        </div>
+      </div>
     </div>
-    <div class="row mt-3">
-      <div class="col-md-9">
-        <div class="d-flex align-items-center">
-          <ng-container>
-            <!-- <app-erp-filters [FilterList]="filterList" (filterChanged)="filterChecked($event)" [searchPlaceholder]="'البحث برقم القيد ...'"></app-erp-filters> -->
+
+    <p-toast position="top-left"></p-toast>
+
+    <!-- <div class="input-group my-3">
+      <input [(ngModel)]="searchText"  (ngModelChange)="search()" type="text" placeholder="إبحث بإستخدام إسم المركز" class="form-control">
+    </div> -->
+    <div class="col-12 my-3">
+      <div class="search-wrapper">
+        <input
+          type="text"
+          class="form-control search-input"
+          [(ngModel)]="searchText"
+          (ngModelChange)="search()"
+          placeholder="ابحث بإستخدام إسم المركز"
+        />
+        <span class="search-icon">
+          <i class="bi bi-search"></i>
+        </span>
+      </div>
+    </div>
+
+    <ng-container *ngFor="let center of hierarchicalCostCenters">
+      <ng-container
+        *ngTemplateOutlet="
+          treeTemplate;
+          context: { $implicit: center, level: 0 }
+        "
+      ></ng-container>
+    </ng-container>
+
+    <ng-template #treeTemplate let-center let-level="level">
+      <div
+        class="account"
+        [style.margin-right.px]="level * 20"
+        [ngStyle]="{
+          color: center.highlight
+            ? 'var(--second-color)'
+            : 'var(--text-color-2)'
+        }"
+      >
+        <div
+          class="flex items-center gap-2 flex-1"
+          (click)="center.children?.length ? toggle(center) : null"
+        >
+          <i
+            *ngIf="center.isParent"
+            class="fa-solid"
+            [ngClass]="center.expanded ? 'fa-minus' : 'fa-plus'"
+            style="transition: transform 0.3s"
+          ></i>
+          <span
+            [ngClass]="level === 0 ? 'fs-5' : 'fs-6'"
+            style="transition: font-size 0.3s"
+          >
+            {{ center.costCenterNumber }} - {{ center.nameAR }}
+          </span>
+        </div>
+
+        <div class="flex gap-2">
+          <button
+            *ngIf="center.isParent"
+            (click)="createCostCenter(center); $event.stopPropagation()"
+            class="btn-blue mx-2"
+          >
+            إنشاء مركز
+          </button>
+          <button
+            (click)="editCostCenter(center.id); $event.stopPropagation()"
+            class="btn btn-warning mx-2"
+          >
+            تعديل
+          </button>
+          <button
+            *ngIf="!center.isParent"
+            (click)="deleteCostCenter(center.id); $event.stopPropagation()"
+            class="btn btn-danger mx-2"
+          >
+            حذف
+          </button>
+        </div>
+      </div>
+
+      <div
+        [@slideToggle]="center.expanded ? 'expanded' : 'collapsed'"
+        class="overflow-hidden"
+      >
+        <ng-container *ngIf="center.children && center.children.length">
+          <ng-container *ngFor="let child of center.children">
+            <ng-container
+              *ngTemplateOutlet="
+                treeTemplate;
+                context: { $implicit: child, level: level + 1 }
+              "
+            ></ng-container>
           </ng-container>
-        </div>
+        </ng-container>
       </div>
-      <div class="col-md-3"></div>
-    </div>
+    </ng-template>
   </div>
-  <div class="bg-white">
-    <div class="card radius-10 border-0 card-shadow">
-      <div class="card-header bg-white">
-        <h6 class="fw-bold m-0">مراكز التكلفة</h6>
+</main>
+
+<!-- Modal -->
+<div
+  class="modal fade"
+  id="addCostCenterModal"
+  tabindex="-1"
+  aria-labelledby="addCostCenterModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addCostCenterModalLabel">
+          {{ isEditMode ? "تعديل مركز تكلفة" : "إضافة مركز تكلفة جديد" }}
+        </h5>
       </div>
-      <div class="card-body bg-light">
-        <div class="row">
-          <!-- <div class="col-lg-6">
-            <app-cost-center-tree
-              (selectedCostCenter)="selectedCostCenter($event)"
-              [reloadData]="reloadData"
-            ></app-cost-center-tree>
-          </div> -->
-        </div>
+
+      <div class="modal-body">
+        <form [formGroup]="costCenterForm" (ngSubmit)="addCostCenter()">
+          <div class="row align-items-end p-3">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">اسم المركز (عربي)</label>
+              <input
+                type="text"
+                formControlName="nameAR"
+                class="form-control shadow-none text-end"
+                placeholder="ادخل اسم المركز بالعربية"
+              />
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">اسم المركز (إنجليزي)</label>
+              <input
+                type="text"
+                formControlName="nameEN"
+                class="form-control shadow-none text-end"
+                placeholder="ادخل اسم المركز بالإنجليزية"
+              />
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label d-block mb-2">هل هو مركز رئيسي؟</label>
+              <div class="form-check form-check-inline">
+                <input
+                  type="radio"
+                  id="isParentYes"
+                  class="form-check-input"
+                  [value]="true"
+                  formControlName="isParent"
+                />
+                <label for="isParentYes" class="form-check-label">نعم</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input
+                  type="radio"
+                  id="isParentNo"
+                  class="form-check-input"
+                  [value]="false"
+                  formControlName="isParent"
+                />
+                <label for="isParentNo" class="form-check-label">لا</label>
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label d-block mb-2">هل المركز نشط؟</label>
+              <div class="form-check form-check-inline">
+                <input
+                  type="radio"
+                  id="isActiveYes"
+                  class="form-check-input"
+                  [value]="true"
+                  formControlName="isActive"
+                />
+                <label for="isActiveYes" class="form-check-label">نعم</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input
+                  type="radio"
+                  id="isActiveNo"
+                  class="form-check-input"
+                  [value]="false"
+                  formControlName="isActive"
+                />
+                <label for="isActiveNo" class="form-check-label">لا</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center mt-3">
+            <button
+              type="submit"
+              class="btn-blue px-4"
+              [disabled]="costCenterForm.invalid"
+            >
+              {{ isEditMode ? "حفظ التعديلات" : "إضافة مركز التكلفة" }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-danger mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetForm()"
+            >
+              إغلاق
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>

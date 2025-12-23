@@ -98,8 +98,8 @@ namespace mogaHMS.Services.Services.HR_Module
 
                 if (punishment == null)
                     return ApiResponse<string>.Failure(AppErrors.NotFound);
-
                 punishment.IsDeleted = !punishment.IsDeleted;
+
 
                 _unitOfWork.Repository<Punishment>().Update(punishment);
                 await _unitOfWork.CompleteAsync(cancellationToken);

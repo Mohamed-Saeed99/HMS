@@ -22,15 +22,18 @@ export class HrPenaltyComponent implements OnInit {
   TitleList = ['الموارد البشرية', 'الجزاءات'];
   VacationData: any[] = [];
   employeeSelectorData: FormDropdownModel[] = [];
-  penaltyTypeSelectorData: FormDropdownModel[] = [];
+  penaltyTypeSelectorData: any[] = [];
   selectedPenaltyId: number;
   showLoader: boolean = false;
   showAddLoader: boolean = false;
   employeeContract: EmployeeContractModel;
   selectedEmployeeId: number = null;
   isUpdate: boolean = false;
+  pageSize = 16;
+  currentPage = 1;
+  totalCount = 0;
 
-  employeePenaltyModel: EmployeePenaltyModel = {} as EmployeePenaltyModel;
+  employeePenaltyModel: any;
   employeePenaltyFilter: PagingFilterModel = {
     filterList: [],
     pageSize: 10,
@@ -40,6 +43,7 @@ export class HrPenaltyComponent implements OnInit {
   employeePenaltyResponse: PagedResponseModel<EmployeePenaltyModel[]> = {
     results: [],
   };
+  penalties: any[] = [];
 
   public formGroup: FormGroup;
   public formErrors = {
@@ -47,11 +51,11 @@ export class HrPenaltyComponent implements OnInit {
     employeeId: '',
     penaltyTypeId: '',
     executionDate: '',
-    deductionByDays: '',
     deductionAmount: '',
-    totalDeduction: '',
     reason: '',
   };
+  filterList: any[];
+  searchText: string;
 
   constructor(
     private modalService: NgbModal,
@@ -59,11 +63,34 @@ export class HrPenaltyComponent implements OnInit {
     private datePipe: DatePipe,
     private offcanvasService: NgbOffcanvas,
     private staffService: StaffService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.getActiveEmployeesSelector();
+    this.loadPenalties();
   }
+
+  loadPenalties() {
+    this.staffService.getAllPenalties(
+      this.searchText,
+      this.currentPage,
+      this.pageSize,
+      this.filterList
+    ).subscribe(
+      (res: any) => {
+        console.log('Penalties Response:', res);
+        // لو الـ API عنده result فقط بدون pagination
+        this.penalties = res.result;
+        // لو الـ API بترجع totalCount (لو عندك pagination)
+        this.totalCount = res.totalCount ?? res.result.length;
+        console.log('Penalties:', this.penalties);
+      },
+      (err) => {
+        console.error('Error fetching penalties', err);
+      }
+    );
+  }
+
 
   getPenaltiesByEmployeeId() {
     if (!this.checkEmployee()) return;
@@ -128,15 +155,7 @@ export class HrPenaltyComponent implements OnInit {
         employeeId: [null],
         penaltyTypeId: [null, [Validators.required]],
         executionDate: [null, [Validators.required]],
-        deductionByDays: [
-          null,
-          [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9])?$/)],
-        ],
         deductionAmount: [null],
-        totalDeduction: [
-          null,
-          [Validators.required, Validators.pattern(/^[0-9]+(\.[0-9])?$/)],
-        ],
         reason: [null, [Validators.required]],
       },
       {
@@ -148,93 +167,126 @@ export class HrPenaltyComponent implements OnInit {
           CustomValidators.endDateGreaterThanStartDate('fromDate', 'toDate'),
         ],
       }
+
     );
 
-    this.formGroup.get('deductionByDays').valueChanges.subscribe(() => {
-      this.calculateTotalDeduction();
-    });
-
-    this.formGroup.get('deductionAmount').valueChanges.subscribe(() => {
-      this.calculateTotalDeduction();
+    // this.formGroup.get('deductionAmount').valueChanges.subscribe(() => {
+    //   this.calculateTotalDeduction();
+    // });
+    this.formGroup.valueChanges.subscribe(values => {
+      console.log('Form valueChanges:', values);
     });
   }
 
   saveEmployeePenalty() {
+    console.log('Form Group Value:', this.formGroup.value);
     this.employeePenaltyModel = this.formGroup.value;
-
+    console.log('Saving Penalty Model:', this.employeePenaltyModel);
     if (this.employeePenaltyModel?.penaltyId) this.editEmployeePenalty();
     else this.addNewEmployeePenalty();
   }
-
   addNewEmployeePenalty() {
     this.showAddLoader = true;
-    this.staffService
-      .AddNewEmployeePenalty(this.selectedEmployeeId, this.employeePenaltyModel)
-      .subscribe(
-        (data) => {
+    console.log('Adding Penalty for Employee ID:', this.selectedEmployeeId);
+
+    const penaltyType = this.formGroup.value.penaltyTypeId ?? 'Warning';
+    const executionDate = this.formGroup.value.executionDate
+      ? new Date(this.formGroup.value.executionDate).toISOString()
+      : new Date().toISOString();
+
+    const formData = new FormData();
+    formData.append('StaffId', this.selectedEmployeeId.toString());
+    formData.append('PunishmentType', penaltyType);
+    formData.append('DeductionReason', this.formGroup.value.reason || '');
+    formData.append('DeductionAmount', Number(this.formGroup.value.deductionAmount ?? 0).toString());
+    formData.append('PunishmentDate', executionDate);
+    formData.append('Notes', this.formGroup.value.notes || '');
+
+    formData.forEach((value, key) => console.log(key, value));
+
+    this.staffService.AddNewEmployeePenalty(this.selectedEmployeeId, formData)
+      .subscribe({
+        next: (data) => {
           if (data?.isSuccess) {
+            this.loadPenalties();
             this.formGroup?.reset();
             this.offcanvasService?.dismiss();
             this.getPenaltiesByEmployeeId();
-          } else {
           }
           this.showAddLoader = false;
         },
-        (err) => {
-          this.showAddLoader = false;
-        },
-        () => {
+        error: (err) => {
+          console.error('Penalty Add Error:', err);
           this.showAddLoader = false;
         }
-      );
+      });
+  }
+
+
+
+  openEditSidePanel(content: any, penaltyModel: any = null) {
+    this.isUpdate = false;
+    this.buildForm();
+
+    if (penaltyModel) {
+      this.fillEditForm(penaltyModel);
+      console.log('Editing Penalty Model:', penaltyModel);
+    }
+
+    this.formGroup.patchValue({ employeeId: penaltyModel?.staffId || this.selectedEmployeeId });
+    this.getPenaltyTypesSelector();
+
+    this.offcanvasService.open(content, {
+      panelClass: 'add-new-panel',
+      position: 'end',
+    });
   }
 
   editEmployeePenalty() {
     this.showAddLoader = true;
     this.staffService
-      .EditEmployeePenalty(this.selectedEmployeeId, this.employeePenaltyModel)
-      .subscribe(
-        (data) => {
+      .EditEmployeePenalty(this.employeePenaltyModel.penaltyId, this.employeePenaltyModel)
+      .subscribe({
+        next: (data) => {
           if (data?.isSuccess) {
             this.formGroup?.reset();
             this.offcanvasService?.dismiss();
             this.getPenaltiesByEmployeeId();
-          } else {
           }
           this.showAddLoader = false;
         },
-        (err) => {
-          this.showAddLoader = false;
-        },
-        () => {
+        error: (err) => {
+          console.error('Penalty Edit Error:', err);
           this.showAddLoader = false;
         }
-      );
-  }
-
-  getPenaltyTypesSelector() {
-    this.staffService
-      .GetPenaltyTypesSelector()
-      .subscribe((data: FormDropdownModel[]) => {
-        this.penaltyTypeSelectorData = data;
       });
   }
 
-  fillEditForm(penaltyModel: EmployeePenaltyModel) {
+  //to do
+  getPenaltyTypesSelector() {
+    this.penaltyTypeSelectorData = [
+      { id: 'Warning', name: 'لفت نظر' },
+      { id: 'Deduction', name: 'خصم' }
+    ];
+  }
+
+  fillEditForm(penaltyModel: any) {
     this.isUpdate = true;
+    console.log('Filling Edit Form with Penalty Model:', penaltyModel);
     this.formGroup.patchValue({
-      penaltyId: penaltyModel.penaltyId,
-      employeeId: this.selectedEmployeeId,
-      penaltyTypeId: penaltyModel.penaltyTypeId,
+      penaltyId: penaltyModel.id,
+      // employeeId: this.selectedEmployeeId,
+      employeeId: penaltyModel.staffId || this.selectedEmployeeId,
+      penaltyTypeId: penaltyModel.punishmentType,
       executionDate: this.datePipe.transform(
-        penaltyModel.executionDate,
+        penaltyModel.punishmentDate,
         'yyyy-MM-dd'
       ),
-      deductionByDays: penaltyModel.deductionByDays,
       moneyAmount: penaltyModel.moneyAmount,
       deductionAmount: penaltyModel.deductionAmount,
-      reason: penaltyModel.reason,
+      reason: penaltyModel.deductionReason,
     });
+    console.log('Form Group after patching:', this.formGroup.value);
   }
 
   openDeleteModal(content: any, penaltyDateId: number) {
@@ -243,12 +295,19 @@ export class HrPenaltyComponent implements OnInit {
   }
 
   getActiveEmployeesSelector() {
-    this.staffService
-      .GetActiveEmployeesSelector()
-      .subscribe((data: FormDropdownModel[]) => {
-        this.employeeSelectorData = data;
+    this.staffService.getAllStaff(this.currentPage, this.pageSize)
+      .subscribe((res) => {
+        this.employeeSelectorData = res.result.data
+          .filter((e: any) => e.status === 'Active')
+          .map((e: any) => ({
+            value: e.id,
+            name: e.fullName
+          }));
+
+        console.log('employeeSelectorData:', this.employeeSelectorData);
       });
   }
+
 
   filterChecked(filterItems: FilterModel[]) {
     this.employeePenaltyFilter.filterList = filterItems;
@@ -261,12 +320,34 @@ export class HrPenaltyComponent implements OnInit {
   }
 
   deleteEmployeePenalty() {
+
     this.showAddLoader = true;
+    console.log('Deleting Penalty ID:', this.selectedPenaltyId);
     this.staffService.DeleteEmployeePenalty(this.selectedPenaltyId).subscribe(
+      (data) => {
+        console.log('Delete Penalty Response:', data);
+        if (data?.isSuccess) {
+          this.modalService?.dismissAll();
+          this.loadPenalties();
+        } else {
+        }
+        this.showAddLoader = false;
+      },
+      (err) => {
+        this.showAddLoader = false;
+      },
+      () => {
+        this.showAddLoader = false;
+      }
+    );
+  }
+  restoreEmployeePenalty(id: number) {
+    this.showAddLoader = true;
+    this.staffService.DeleteEmployeePenalty(id).subscribe(
       (data) => {
         if (data?.isSuccess) {
           this.modalService?.dismissAll();
-          this.getPenaltiesByEmployeeId();
+          this.loadPenalties();
         } else {
         }
         this.showAddLoader = false;
@@ -280,21 +361,19 @@ export class HrPenaltyComponent implements OnInit {
     );
   }
 
-  calculateTotalDeduction() {
-    let deductionByDays = this.formGroup.get('deductionByDays').value;
-    let deductionAmount = this.formGroup.get('deductionAmount').value;
-    let salaryPerHour = 0;
-    if (deductionByDays == null) deductionByDays = 0;
-    if (deductionAmount == null) deductionAmount = 0;
-    if (this.employeeContract && this.employeeContract?.basicSalary)
-      salaryPerHour = this.employeeContract?.basicSalary / 30;
-    this.formGroup
-      .get('totalDeduction')
-      .setValue(
-        Math.round(
-          Number(deductionByDays) * Number(salaryPerHour) +
-            Number(deductionAmount)
-        )
-      );
-  }
+  // calculateTotalDeduction() {
+  //   let deductionAmount = this.formGroup.get('deductionAmount').value;
+  //   let salaryPerHour = 0;
+  //   if (deductionAmount == null) deductionAmount = 0;
+  //   if (this.employeeContract && this.employeeContract?.basicSalary)
+  //     salaryPerHour = this.employeeContract?.basicSalary / 30;
+  //   this.formGroup
+  //     .get('totalDeduction')
+  //     .setValue(
+  //       Math.round(
+  //         Number(salaryPerHour) +
+  //         Number(deductionAmount)
+  //       )
+  //     );
+  // }
 }

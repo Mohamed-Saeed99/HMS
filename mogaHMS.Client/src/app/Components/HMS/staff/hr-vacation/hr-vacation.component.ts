@@ -40,6 +40,10 @@ export class HrVacationComponent implements OnInit {
   alternativeEmployeeId: number = null;
   showAlternativeSelector = false;
   isUpdate: boolean = false;
+  employeeVacations: any
+  pageSize = 16;
+  currentPage = 1;
+  totalCount = 0;
   constructor(private modalService: NgbModal,
     private staffService: StaffService,
     private form: FormBuilder,
@@ -48,13 +52,28 @@ export class HrVacationComponent implements OnInit {
 
   ngOnInit(): void {
     this.getActiveEmployeesSelector();
+    this.loadVacations();
   }
+  loadVacations() {
+    this.staffService.getAllEmployeeVacations(this.PagingFilterModel)
+      .subscribe((res: any) => {
+        console.log('Vacation Response:', res);
+        this.employeeVacations = res.result.data;
+        this.totalCount = res.totalCount;
+        console.log('Vacations:', res);
+      }, err => {
+        console.error('Error fetching vacations', err);
+      });
+  }
+
+
   getVacationsByEmployeeId() {
     if (!this.checkEmployee())
       return;
 
     this.showLoader = true;
     this.staffService.GetVacationsByEmployeeId(this.selectedEmployeeId, this.PagingFilterModel).subscribe(data => {
+      console.log('Vacations Data:', data);
       this.employeeVacationResponse.results = data.results;
       this.employeeVacationResponse.totalCount = data.totalCount;
       let obj = this.employeeSelectorData.find(x => x.value == this.selectedEmployeeId);
@@ -75,12 +94,16 @@ export class HrVacationComponent implements OnInit {
   }
 
   checkEmployee() {
-    if (!this.selectedEmployeeId) {
+    if (this.selectedEmployeeId == null) { // null أو undefined
+      console.log('selectedEmployeeId:', this.selectedEmployeeId);
       alert('من فضلك اختر من قائمة الموظفين');
       return false;
     }
-    return true;
+
+    return true; // موجود رقم
   }
+
+
 
   showAlternativeEmployeeSelector() {
     if (this.showAlternativeSelector == true)
@@ -149,12 +172,14 @@ export class HrVacationComponent implements OnInit {
   }
 
   editEmployeeVacation() {
+    console.log('Editing Employee Vacation:', this.employeeVacationModel);
     this.showAddLoader = true;
-    this.staffService.EditEmployeeVacation(this.selectedEmployeeId, this.employeeVacationModel).subscribe(data => {
+    this.staffService.EditEmployeeVacation(this.employeeVacationModel.vacationId, this.employeeVacationModel).subscribe(data => {
+      console.log('Edit Vacation Response:', data);
       if (data?.isSuccess) {
         this.formGroup?.reset();
         this.offcanvasService?.dismiss();
-        this.getVacationsByEmployeeId();
+        this.loadVacations();
       }
       else {
       }
@@ -164,9 +189,19 @@ export class HrVacationComponent implements OnInit {
     }, () => {
       this.showAddLoader = false;
     });
-
-
   }
+  openEditSidePanel(content: any, vacationModel: EmployeeVacationModel = null) {
+    console.log('Opening Edit Side Panel for Vacation Model:', vacationModel);
+    this.isUpdate = false;
+    this.buildForm();
+    if (vacationModel)
+      this.fillEditForm(vacationModel);
+
+    this.formGroup.patchValue({ employeeId: this.selectedEmployeeId });
+    this.getVacationTypesSelector();
+    this.offcanvasService.open(content, { panelClass: 'add-vacation-panel', position: 'end' });
+  }
+
   getVacationTypesSelector() {
     this.staffService.GetVacationTypesSelector().subscribe((data: GeneralSelectorModel[]) => {
       this.vacationTypeSelectorData = data;
@@ -176,6 +211,7 @@ export class HrVacationComponent implements OnInit {
 
   fillEditForm(vacationModel: EmployeeVacationModel) {
     this.isUpdate = true;
+    console.log('Editing Vacation Model:', vacationModel);
     this.formGroup.patchValue({
       vacationId: vacationModel.vacationId,
       employeeId: this.selectedEmployeeId,
@@ -190,14 +226,26 @@ export class HrVacationComponent implements OnInit {
 
   openDeleteModal(content: any, vacationId: number) {
     this.selectedVacationId = vacationId;
+    console.log('Selected Vacation ID for deletion:', this.selectedVacationId);
     this.modalService.open(content, { centered: true, size: 'md' });
   }
 
   getActiveEmployeesSelector() {
-    this.staffService.GetActiveEmployeesSelector().subscribe((data: GeneralSelectorModel[]) => {
-      this.employeeSelectorData = data;
-    });
+    this.staffService.getAllStaff(this.currentPage, this.pageSize)
+      .subscribe((res) => {
+        this.employeeSelectorData = res.result.data
+          .filter((e: any) => e.status === 'Active')
+          .map((e: any) => ({
+            value: e.id,
+            name: e.fullName
+          }));
+
+        console.log('employeeSelectorData:', this.employeeSelectorData);
+      });
   }
+
+
+
 
   filterChecked(filterItems: FilterModel[]) {
     this.PagingFilterModel.filterList = filterItems;
@@ -212,9 +260,10 @@ export class HrVacationComponent implements OnInit {
   deleteVacation() {
     this.showAddLoader = true;
     this.staffService.DeleteVacation(this.selectedVacationId).subscribe(data => {
+      console.log('Delete Vacation Response:', data);
       if (data?.isSuccess) {
         this.modalService?.dismissAll();
-        this.getVacationsByEmployeeId();
+        // this.getVacationsByEmployeeId();
       }
       else {
       }

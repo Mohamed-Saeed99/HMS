@@ -9,11 +9,32 @@ import Swal from 'sweetalert2';
 import html2pdf from 'html2pdf.js';
 declare var bootstrap: any;
 import * as XLSX from 'xlsx-js-style';
+import { animate, state, style, transition, trigger } from '@angular/animations';
 
 @Component({
   selector: 'app-account-tree-container',
   templateUrl: './account-tree-container.component.html',
   styleUrl: './account-tree-container.component.css',
+  providers: [MessageService],
+  animations: [
+    trigger('slideToggle', [
+      state('collapsed', style({ height: '0px', opacity: 0, padding: '0px' })),
+      state('expanded', style({ height: '*', opacity: 1, padding: '*' })),
+      transition('collapsed <=> expanded', animate('300ms ease')),
+    ]),
+    trigger('fadeInOut', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'scale(0.8)' }),
+        animate('200ms ease-out', style({ opacity: 1, transform: 'scale(1)' })),
+      ]),
+      transition(':leave', [
+        animate(
+          '200ms ease-in',
+          style({ opacity: 0, transform: 'scale(0.8)' })
+        ),
+      ]),
+    ]),
+  ],
 })
 export class AccountTreeContainerComponent implements OnInit {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
@@ -217,8 +238,8 @@ export class AccountTreeContainerComponent implements OnInit {
           this.accountData.accountNature === 'Debit'
             ? 1
             : this.accountData.accountNature === 'Credit'
-            ? 2
-            : null;
+              ? 2
+              : null;
         this.accountForm.patchValue({
           nameAR: this.accountData.nameAR,
           nameEN: this.accountData.nameEN,
@@ -304,7 +325,7 @@ export class AccountTreeContainerComponent implements OnInit {
       );
     }
   }
-  resetForm() {}
+  resetForm() { }
   //
   getAccountColor(level: number, highlight: boolean = false): string {
     if (highlight) return 'var(--second-color)';

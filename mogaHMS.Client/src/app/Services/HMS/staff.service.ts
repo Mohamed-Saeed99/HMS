@@ -11,6 +11,7 @@ import { GeneralSelectorModel } from '../../Models/Generics/GeneralSelectorModel
 import { EmployeeAdvanceModel } from '../../Models/HMS/Staff/EmployeeAdvanceModel';
 import { EmployeeSalarySummaryModel } from '../../Models/HMS/Staff/EmployeeSalarySummaryModel';
 import { ErrorResponseModel } from '../../Models/Generics/ErrorResponseModel';
+import { catchError, Observable, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -243,6 +244,22 @@ export class StaffService {
 
   // ================================= Penalty ==========================================
 
+  getAllPenalties(
+    searchText: string = '',
+    currentPage: number = 1,
+    pageSize: number = 10,
+    filterList: any[] = []
+  ) {
+    let params = new HttpParams()
+      .set('SearchText', (searchText ?? '').toString())
+      .set('CurrentPage', currentPage.toString())
+      .set('PageSize', pageSize.toString())
+      .set('FilterList', JSON.stringify(filterList));
+
+    return this.http.get<any>(`${this.baseUrl}Punishment`, { params });
+
+  }
+
   GetPenaltiesByEmployeeId(employeeId, model: PagingFilterModel) {
     return this.http.post<PagedResponseModel<EmployeePenaltyModel[]>>(
       this.baseUrl +
@@ -260,19 +277,30 @@ export class StaffService {
     );
   }
 
-  AddNewEmployeePenalty(employeeId: number, model: EmployeePenaltyModel) {
-    return this.http.post<any>(
-      this.baseUrl + 'Penalty/AddNewEmployeePenalty?EmployeeId=' + employeeId,
-      model
+  // AddNewEmployeePenalty(employeeId: number, model: EmployeePenaltyModel) {
+  //   return this.http.post<any>(
+  //     this.baseUrl + 'Penalty/AddNewEmployeePenalty?EmployeeId=' + employeeId,
+  //     model
+  //   );
+  // }
+  AddNewEmployeePenalty(employeeId: number, model: any) {
+    return this.http.post<any>(this.baseUrl + 'Punishment', model);
+  }
+
+
+
+  EditEmployeePenalty(penaltyId: number, model: EmployeePenaltyModel) {
+    const formData = new FormData();
+    Object.keys(model).forEach(key => {
+      formData.append(key, model[key]);
+    });
+
+    return this.http.put<any>(
+      `${this.baseUrl}Punishment/${penaltyId}`,
+      formData
     );
   }
 
-  EditEmployeePenalty(employeeId: number, model: EmployeePenaltyModel) {
-    return this.http.post<any>(
-      this.baseUrl + 'Penalty/EditEmployeePenalty?EmployeeId=' + employeeId,
-      model
-    );
-  }
 
   GetPenaltyTypesSelector() {
     return this.http.get<FormDropdownModel[]>(
@@ -287,15 +315,19 @@ export class StaffService {
   }
 
   DeleteEmployeePenalty(PenaltyId: number) {
-    return this.http.get<any>(
-      this.baseUrl + 'Penalty/DeleteEmployeePenalty?PenaltyId=' + PenaltyId
-    );
+    return this.http.delete<any>(`${this.baseUrl}Punishment/${PenaltyId}`);
   }
 
-  // ================================= Vacation ==========================================
 
-  GetVacationsByEmployeeId(employeeId, model: PagingFilterModel) {
+  // ================================= Vacation ==========================================
+  getAllEmployeeVacations(model: PagingFilterModel): Observable<PagedResponseModel<EmployeeVacationModel[]>> {
     return this.http.post<PagedResponseModel<EmployeeVacationModel[]>>(
+      `${this.baseUrl}Vacation/GetAllEmployeeVacationsData`,
+      model
+    );
+  }
+  GetVacationsByEmployeeId(employeeId, model: PagingFilterModel) {
+    return this.http.post<any>(
       this.baseUrl +
       'Vacation/GetVacationsByEmployeeId?EmployeeId=' +
       employeeId,
@@ -319,7 +351,7 @@ export class StaffService {
 
   GetVacationTypesSelector() {
     return this.http.get<GeneralSelectorModel[]>(
-      this.baseUrl + 'Vacation/GetVacationTypesSelector'
+      this.baseUrl + 'Vacation/GetVacationTypes'
     );
   }
 
@@ -401,19 +433,120 @@ export class StaffService {
 
   // ================================= Attendance ==========================================
 
-  AddAttendaceSalaries(Model: any) {
-    return this.http.post<any>(
-      this.baseUrl + 'Attendance/AddAttendaceSalaries',
-      Model
+  // AddAttendaceSalaries(Model: any) {
+  //   return this.http.post<any>(
+  //     this.baseUrl + 'Attendance/AddAttendaceSalaries',
+  //     Model
+  //   );
+  // }
+
+  // GetAllAttendanceSalaries(filter: PagingFilterModel) {
+  //   return this.http.post<any>(
+  //     this.baseUrl + 'Attendance/GetAllAttendanceSalaries',
+  //     filter
+  //   );
+  // }
+  importCsv(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post(`${this.baseUrl}Attendance/import-csv`, formData).pipe(
+      catchError((err) => {
+        console.error('Error importing CSV', err);
+        return of({ message: 'حدث خطأ أثناء استيراد CSV' });
+      })
     );
   }
 
-  GetAllAttendanceSalaries(filter: PagingFilterModel) {
-    return this.http.post<any>(
-      this.baseUrl + 'Attendance/GetAllAttendanceSalaries',
-      filter
+  importExcel(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post(`${this.baseUrl}Attendance/import-excel`, formData).pipe(
+      catchError((err) => {
+        console.error('Error importing Excel', err);
+        return of({ message: 'حدث خطأ أثناء استيراد Excel' });
+      })
     );
   }
+  getAttendance(params: any = {}): Observable<any> {
+    return this.http.get(`${this.baseUrl}Attendance`, { params }).pipe(
+      catchError((err) => {
+        console.error('Error fetching attendance', err);
+        return of({ result: [] });
+      })
+    );
+  }
+
+  getAttendanceById(id: number): Observable<any> {
+    return this.http.get(`${this.baseUrl}Attendance/${id}`).pipe(
+      catchError((err) => {
+        console.error(`Error fetching attendance ${id}`, err);
+        return of({ message: 'حدث خطأ أثناء جلب الحضور' });
+      })
+    );
+  }
+
+  addAttendance(data: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}Attendance`, data).pipe(
+      catchError((err) => {
+        console.error('Error adding attendance', err);
+        return of({ message: 'حدث خطأ أثناء إضافة الحضور' });
+      })
+    );
+  }
+
+  updateAttendance(id: number, data: any): Observable<any> {
+    return this.http.put(`${this.baseUrl}Attendance/${id}`, data).pipe(
+      catchError((err) => {
+        console.error(`Error updating attendance ${id}`, err);
+        return of({ message: 'حدث خطأ أثناء تعديل الحضور' });
+      })
+    );
+  }
+
+  deleteAttendance(id: number): Observable<any> {
+    const url = `${this.baseUrl}Attendance/${id}`;
+    return this.http.delete<any>(url).pipe(
+      catchError((err) => {
+        console.error(`Error deleting attendance with ID ${id}`, err);
+        return of({ message: 'حدث خطأ أثناء حذف الحضور' });
+      })
+    );
+  }
+
+
+  approveAttendance(data: any): Observable<any> {
+    return this.http.put(`${this.baseUrl}Attendance/approve`, data).pipe(
+      catchError((err) => {
+        console.error('Error approving attendance', err);
+        return of({ message: 'حدث خطأ أثناء اعتماد الحضور' });
+      })
+    );
+  }
+
+
+  // رفع ملف Excel وعرض الـ Preview
+  previewExcel(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('File', file);
+
+    return this.http.post(`${this.baseUrl}Attendance/preview-excel`, formData).pipe(
+      catchError((err) => {
+        console.error('Error previewing Excel', err);
+        return of({ result: [], message: 'حدث خطأ أثناء عرض المعاينة' });
+      })
+    );
+  }
+
+  // حفظ البيانات بعد المعاينة
+  saveImportedAttendances(attendances: any[]): Observable<any> {
+    return this.http.post(`${this.baseUrl}Attendance/save-imported`, attendances).pipe(
+      catchError((err) => {
+        console.error('Error saving imported attendances', err);
+        return of({ message: 'حدث خطأ أثناء حفظ بيانات الحضور' });
+      })
+    );
+  }
+
   // ================================= Branches ============================================
 
   GetBranches(filter: PagingFilterModel) {

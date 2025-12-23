@@ -150,7 +150,7 @@ namespace mogaHMS.Services.Services.HR_Module
                  {
                      EmployeeId = v.StaffId,
                      EmployeeName = v.Staff.FullName,
-                     VacationId = v.VacationId,
+                     VacationId = v.Id,
                      Type = v.Type,
                      WorkflowStatusId = v.WorkflowStatusId,
                      FromDate = v.FromDate,
@@ -202,7 +202,7 @@ namespace mogaHMS.Services.Services.HR_Module
                         {
                             EmployeeId = emp.Id,
                             EmployeeName = emp.FullName,
-                            VacationId = vacation.VacationId,
+                            VacationId = vacation.Id,
                             Type = vacation.Type,
                             WorkflowStatusId = vacation.WorkflowStatusId,
                             FromDate = vacation.FromDate,

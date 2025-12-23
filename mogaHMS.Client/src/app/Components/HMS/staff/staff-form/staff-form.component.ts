@@ -285,7 +285,9 @@ export class StaffFormComponent implements OnInit {
           email: this.employeeData.email,
           address: this.employeeData.address,
           type: this.employeeData.type ?? '',
-          hireDate: this.employeeData.hireDate,
+          hireDate: this.employeeData.hireDate
+            ? this.employeeData.hireDate.split('T')[0]
+            : null,
 
           basicSalary: this.employeeData.basicSalary ?? 0,
           tax: this.employeeData.tax ?? 0,

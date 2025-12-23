@@ -8,7 +8,6 @@ import { StaffProgressionManagmentComponent } from './staff-progression-managmen
 import { StaffClassManagmentComponent } from './staff-class-managment/staff-class-managment.component';
 import { StaffDepManagmentComponent } from './staff-dep-managment/staff-dep-managment.component';
 import { StaffJobManagementComponent } from './staff-job-management/staff-job-management.component';
-import { StaffLevelsComponent } from './staff-levels/staff-levels.component';
 import { AttendanceFormComponent } from './attendance-form/attendance-form.component';
 import { HrPenaltyComponent } from './hr-penalty/hr-penalty.component';
 import { HrVacationComponent } from './hr-vacation/hr-vacation.component';
@@ -69,11 +68,6 @@ const routes: Routes = [
     component: StaffJobManagementComponent,
     canActivate: [authGuard],
     data: { pageName: 'JobManagement' },
-  },
-  {
-    path: 'job-levels',
-    component: StaffLevelsComponent,
-    canActivate: [authGuard],
   },
   {
     path: 'attendance',

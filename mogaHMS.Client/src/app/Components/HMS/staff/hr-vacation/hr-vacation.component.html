@@ -102,12 +102,10 @@
             <td>{{ item.lastDayWork | date }}</td>
             <td>{{ item.period }}</td>
             <td>
-              {{ item.notes }}
+              {{ mapStatusToArabic(item.notes) }}
             </td>
             <td>
-              <div
-                class="d-flex align-items-center justify-content-center text-center"
-              >
+              <div class="d-flex align-items-center text-center">
                 <button
                   *ngIf="item.isDeleted == false"
                   class="button-table-action btn-edit d-flex align-items-center justify-content-center gap-2 me-2"
@@ -123,6 +121,14 @@
                 >
                   <i class="uil uil-trash-alt"></i>
                   <span>الغاء</span>
+                </button>
+                <button
+                  *ngIf="item.isDeleted == true"
+                  class="button-table-action btn-delete d-flex align-items-center justify-content-center gap-2"
+                  (click)="restoreEmployeeVacation(item.vacationId)"
+                >
+                  <i class="fa fa-undo"></i>
+                  <span>استعادة</span>
                 </button>
               </div>
             </td>
@@ -184,10 +190,10 @@
                 <span class="text-danger">*</span>
               </label>
               <app-general-selector
-                formControlName="vacationTypeId"
+                formControlName="notes"
                 [data]="vacationTypeSelectorData"
                 [showSearch]="true"
-                [placeholder]="'نوع الأجازه'"
+                [placeholder]="'نوع الإجازة'"
               ></app-general-selector>
             </div>
             <div class="row mb-3">
@@ -226,7 +232,7 @@
                 class="form-control nw-form-input"
               />
             </div>
-            <div class="row mb-3">
+            <!-- <div class="row mb-3">
               <label class="form-label d-flex align-items-center gap-2">
                 السبب
               </label>
@@ -236,7 +242,7 @@
                 formControlName="notes"
                 autocomplete="off"
               />
-            </div>
+            </div> -->
           </form>
         </div>
       </div>

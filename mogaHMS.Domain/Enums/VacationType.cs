@@ -34,6 +34,21 @@ namespace mogaHMS.Domain.Enums
         StudyLeave,
 
         [EnumMember(Value = "أبوة")]
-        PaternityLeave
+        PaternityLeave,
+
+        [EnumMember(Value = "راحة")]
+        RestTime,           
+
+        [EnumMember(Value = "شغل خارجي")]
+        ExternalWork,      
+
+        [EnumMember(Value = "تدريب")]
+        Training,           
+
+        [EnumMember(Value = "مؤتمر")]
+        Conference,         
+
+        [EnumMember(Value = "تطوع")]
+        Volunteering       
     }
 }

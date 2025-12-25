@@ -49,7 +49,7 @@ export class HrPenaltyComponent implements OnInit {
   public formErrors = {
     penaltyId: '',
     employeeId: '',
-    penaltyTypeId: '',
+    punishmentType: '',
     executionDate: '',
     deductionAmount: '',
     reason: '',
@@ -153,7 +153,7 @@ export class HrPenaltyComponent implements OnInit {
       {
         penaltyId: [null],
         employeeId: [null],
-        penaltyTypeId: [null, [Validators.required]],
+        punishmentType: [null, [Validators.required]],
         executionDate: [null, [Validators.required]],
         deductionAmount: [null],
         reason: [null, [Validators.required]],
@@ -189,7 +189,7 @@ export class HrPenaltyComponent implements OnInit {
     this.showAddLoader = true;
     console.log('Adding Penalty for Employee ID:', this.selectedEmployeeId);
 
-    const penaltyType = this.formGroup.value.penaltyTypeId ?? 'Warning';
+    const penaltyType = this.formGroup.value.punishmentType;
     const executionDate = this.formGroup.value.executionDate
       ? new Date(this.formGroup.value.executionDate).toISOString()
       : new Date().toISOString();
@@ -203,7 +203,8 @@ export class HrPenaltyComponent implements OnInit {
     formData.append('Notes', this.formGroup.value.notes || '');
 
     formData.forEach((value, key) => console.log(key, value));
-
+    console.log('Form Data prepared for submission:', this.formGroup.value
+    );
     this.staffService.AddNewEmployeePenalty(this.selectedEmployeeId, formData)
       .subscribe({
         next: (data) => {
@@ -244,30 +245,40 @@ export class HrPenaltyComponent implements OnInit {
 
   editEmployeePenalty() {
     this.showAddLoader = true;
-    this.staffService
-      .EditEmployeePenalty(this.employeePenaltyModel.penaltyId, this.employeePenaltyModel)
+
+    const formData = new FormData();
+    formData.append('StaffId', this.formGroup.value.employeeId.toString());
+    formData.append('PunishmentType', this.formGroup.value.punishmentType);
+    formData.append('DeductionAmount', (this.formGroup.value.deductionAmount ?? 0).toString());
+    formData.append('DeductionReason', this.formGroup.value.reason || '');
+    formData.append('PunishmentDate', this.formGroup.value.executionDate);
+    formData.append('Notes', this.formGroup.value.notes || '');
+
+    this.staffService.EditEmployeePenalty(this.formGroup.value.penaltyId, formData)
       .subscribe({
-        next: (data) => {
-          if (data?.isSuccess) {
-            this.formGroup?.reset();
-            this.offcanvasService?.dismiss();
-            this.getPenaltiesByEmployeeId();
-          }
+        next: () => {
           this.showAddLoader = false;
+          this.loadPenalties();
+          this.formGroup?.reset();
+          this.offcanvasService?.dismiss();
+          // this.getPenaltiesByEmployeeId();
         },
         error: (err) => {
-          console.error('Penalty Edit Error:', err);
+          console.error(err.error?.errors);
           this.showAddLoader = false;
         }
       });
   }
 
+
+
   //to do
   getPenaltyTypesSelector() {
     this.penaltyTypeSelectorData = [
-      { id: 'Warning', name: 'لفت نظر' },
-      { id: 'Deduction', name: 'خصم' }
+      { value: 'Warning', name: 'لفت نظر' },
+      { value: 'Deduction', name: 'خصم' }
     ];
+
   }
 
   fillEditForm(penaltyModel: any) {
@@ -277,7 +288,7 @@ export class HrPenaltyComponent implements OnInit {
       penaltyId: penaltyModel.id,
       // employeeId: this.selectedEmployeeId,
       employeeId: penaltyModel.staffId || this.selectedEmployeeId,
-      penaltyTypeId: penaltyModel.punishmentType,
+      punishmentType: penaltyModel.punishmentType,
       executionDate: this.datePipe.transform(
         penaltyModel.punishmentDate,
         'yyyy-MM-dd'
@@ -376,4 +387,15 @@ export class HrPenaltyComponent implements OnInit {
   //       )
   //     );
   // }
+
+  mapStatusToArabic(status: string): string {
+    switch (status) {
+      case 'Warning':
+        return 'لفت نظر';
+      case 'Deduction':
+        return 'خصم';
+      default:
+        return 'غير معروف';
+    }
+  }
 }

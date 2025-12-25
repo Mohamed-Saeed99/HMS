@@ -76,14 +76,12 @@
             [ngClass]="{ isDeleted: item.isDeleted }"
           >
             <td>{{ item.staffName }}</td>
-            <td>{{ item.punishmentType }}</td>
+            <td>{{ mapStatusToArabic(item.punishmentType) }}</td>
             <td>{{ item.punishmentDate | date }}</td>
             <td>{{ item.deductionAmount }}</td>
             <td class="word-break">{{ item.deductionReason }}</td>
             <td>
-              <div
-                class="d-flex align-items-center justify-content-center text-center"
-              >
+              <div class="d-flex align-items-center text-center">
                 <button
                   *ngIf="item.isDeleted == false"
                   class="button-table-action btn-edit d-flex align-items-center justify-content-center gap-2 me-2"
@@ -169,17 +167,17 @@
                 <span class="text-danger">*</span>
               </label>
               <app-general-selector
-                formControlName="penaltyTypeId"
+                formControlName="punishmentType"
                 [data]="penaltyTypeSelectorData"
                 [showSearch]="true"
                 [placeholder]="'نوع الجزاء'"
               ></app-general-selector>
 
               <div
-                *ngIf="formErrors.penaltyTypeId"
+                *ngIf="formErrors.punishmentType"
                 class="text-danger font-small-3 m-03"
               >
-                {{ formErrors.penaltyTypeId }}
+                {{ formErrors.punishmentType }}
               </div>
             </div>
             <div class="row mb-3">

@@ -114,6 +114,20 @@ public static class ServicesModuleDependencies
 
         //
         services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<IStoreReportService, StoreReportService>();
+        services.AddScoped<IAccountReportService, AccountReportService>();
+        services.AddScoped<IKpiService, KPIService>();
+        services.AddScoped<IProfitsLossesReportService, ProfitsLossesReportService>();
+        services.AddScoped<IEmpSalariesReportService, EmpSalariesReportService>();
+        services.AddScoped<IEmpInsuranceTaxReportService, EmpInsuranceTaxReportService>();
+        services.AddScoped<IEmployeeRatingReportService, EmployeeRatingReportService>();
+        services.AddScoped<ICashFlowReportService, CashFlowReportService>();
+        services.AddScoped<ISupplierReportService, SuppliersReportService>();
+        services.AddScoped<IEmpTurnoverReportService, EmpTurnoverReportService>();
+        services.AddScoped<IVacationReportService, VacationReportService>();
+        services.AddScoped<IPunishmentReportService, PunishmentReportService>();
+        services.AddScoped<IAttendanceReportService, AttendanceReportService>();
+
 
 
         services.AddMapsterConfig();

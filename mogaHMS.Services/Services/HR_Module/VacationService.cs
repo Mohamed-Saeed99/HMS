@@ -203,7 +203,6 @@ namespace mogaHMS.Services.Services.HR_Module
                             EmployeeId = emp.Id,
                             EmployeeName = emp.FullName,
                             VacationId = vacation.Id,
-                            Type = vacation.Type,
                             WorkflowStatusId = vacation.WorkflowStatusId,
                             FromDate = vacation.FromDate,
                             ToDate = vacation.ToDate,

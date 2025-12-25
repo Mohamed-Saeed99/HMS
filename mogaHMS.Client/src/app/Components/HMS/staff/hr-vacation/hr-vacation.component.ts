@@ -19,6 +19,7 @@ export class HrVacationComponent implements OnInit {
   employeeVacationsData: EmployeeVacationModel[] = [];
   employeeSelectorData: GeneralSelectorModel[] = [];
   vacationTypeSelectorData: GeneralSelectorModel[] = [];
+
   selectedVacationId: number;
   CategorySearch: any;
   VacationDays: number;
@@ -44,6 +45,7 @@ export class HrVacationComponent implements OnInit {
   pageSize = 16;
   currentPage = 1;
   totalCount = 0;
+
   constructor(private modalService: NgbModal,
     private staffService: StaffService,
     private form: FormBuilder,
@@ -53,6 +55,22 @@ export class HrVacationComponent implements OnInit {
   ngOnInit(): void {
     this.getActiveEmployeesSelector();
     this.loadVacations();
+    this.vacationTypeSelectorData = [
+      { name: 'مرضية', value: 'SickLeave' },
+      { name: 'طارئة', value: 'EmergencyLeave' },
+      { name: 'زواج', value: 'MarriageLeave' },
+      { name: 'وفاة', value: 'BereavementLeave' },
+      { name: 'وضع', value: 'MaternityLeave' },
+      { name: 'سنوية', value: 'AnnualLeave' },
+      { name: 'سفر', value: 'TravelLeave' },
+      { name: 'دراسية', value: 'StudyLeave' },
+      { name: 'أبوة', value: 'PaternityLeave' },
+      { name: 'راحة', value: 'RestTime' },
+      { name: 'شغل خارجي', value: 'ExternalWork' },
+      { name: 'تدريب', value: 'Training' },
+      { name: 'مؤتمر', value: 'Conference' },
+      { name: 'تطوع عملي', value: 'Volunteering' },
+    ];
   }
   loadVacations() {
     this.staffService.getAllEmployeeVacations(this.PagingFilterModel)
@@ -121,7 +139,7 @@ export class HrVacationComponent implements OnInit {
       this.fillEditForm(vacationModel);
 
     this.formGroup.patchValue({ employeeId: this.selectedEmployeeId });
-    this.getVacationTypesSelector();
+    // this.getVacationTypesSelector();
     this.offcanvasService.open(content, { panelClass: 'add-vacation-panel', position: 'end' });
   }
 
@@ -131,11 +149,11 @@ export class HrVacationComponent implements OnInit {
       employeeId: [null],
       isAlternativeAvailable: [false],
       alternativeEmployeeId: [null],
-      vacationTypeId: [null, [Validators.required]],
+      notes: [null, [Validators.required]],
       fromDate: [null, [Validators.required]],
       toDate: [null, [Validators.required]],
       lastDayWork: [null, [Validators.required]],
-      notes: [null],
+      // notes: [null],
     }, {
       validators: [CustomValidators.endDateGreaterThanStartDate('lastDayWork', 'fromDate', 'يجب ان يكون تاريخ بدء الاجازه بعد اخر يوم عمل'),
       CustomValidators.endDateGreaterThanStartDate('fromDate', 'toDate', 'يجب ان يكون تاريخ انهاء الاجازه بعد البدء')],
@@ -199,15 +217,15 @@ export class HrVacationComponent implements OnInit {
       this.fillEditForm(vacationModel);
 
     this.formGroup.patchValue({ employeeId: this.selectedEmployeeId });
-    this.getVacationTypesSelector();
+    // this.getVacationTypesSelector();
     this.offcanvasService.open(content, { panelClass: 'add-vacation-panel', position: 'end' });
   }
 
-  getVacationTypesSelector() {
-    this.staffService.GetVacationTypesSelector().subscribe((data: GeneralSelectorModel[]) => {
-      this.vacationTypeSelectorData = data;
-    });
-  }
+  // getVacationTypesSelector() {
+  //   this.staffService.GetVacationTypesSelector().subscribe((data: GeneralSelectorModel[]) => {
+  //     this.vacationTypeSelectorData = data;
+  //   });
+  // }
 
 
   fillEditForm(vacationModel: EmployeeVacationModel) {
@@ -216,11 +234,11 @@ export class HrVacationComponent implements OnInit {
     this.formGroup.patchValue({
       vacationId: vacationModel.vacationId,
       employeeId: this.selectedEmployeeId,
-      vacationTypeId: vacationModel.vacationTypeId,
+      notes: vacationModel.notes,
       fromDate: this.datePipe.transform(vacationModel.fromDate, 'yyyy-MM-dd'),
       toDate: this.datePipe.transform(vacationModel.toDate, 'yyyy-MM-dd'),
       lastDayWork: this.datePipe.transform(vacationModel.lastDayWork, 'yyyy-MM-dd'),
-      notes: vacationModel.notes,
+      // notes: vacationModel.notes,
     });
   }
 
@@ -276,4 +294,50 @@ export class HrVacationComponent implements OnInit {
       this.showAddLoader = false;
     });
   }
+  mapStatusToArabic(status: string): string {
+    switch (status) {
+      case 'SickLeave':
+        return 'مرضية';
+      case 'EmergencyLeave':
+        return 'طارئة';
+      case 'MarriageLeave':
+        return 'زواج';
+      case 'BereavementLeave':
+        return 'وفاة';
+      case 'MaternityLeave':
+        return 'وضع';
+      case 'AnnualLeave':
+        return 'سنوية';
+      case 'TravelLeave':
+        return 'سفر';
+      case 'StudyLeave':
+        return 'دراسية';
+      case 'PaternityLeave':
+        return 'أبوة';
+      case 'RestTime':
+        return 'راحة';
+      case 'ExternalWork':
+        return 'شغل خارجي';
+      case 'Training':
+        return 'تدريب';
+      case 'Conference':
+        return 'مؤتمر';
+      case 'Volunteering':
+        return 'تطوع عملي';
+      default:
+        return 'غير معروف';
+    }
+  }
+  restoreEmployeeVacation(vacationId: number) {
+    this.staffService.DeleteVacation(vacationId).subscribe(data => {
+      console.log('Delete Vacation Response:', data);
+      if (data?.isSuccess) {
+        this.modalService?.dismissAll();
+        this.loadVacations();
+        // this.getVacationsByEmployeeId();
+      }
+    }
+    );
+  }
+
 }

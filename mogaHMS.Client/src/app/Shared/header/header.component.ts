@@ -34,7 +34,7 @@ export class HeaderComponent {
 
   constructor(
     private router: Router // private notificationsService: NotificationsService, // private notificationHubService: NotificationHubService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.setCurrentDate();
@@ -93,7 +93,7 @@ export class HeaderComponent {
         return 'العيادات الداخلية';
       case '/hms/admissions/add-admission':
         return 'العيادات الداخلية';
-      case '/hms/appointments/list':
+      case '/hms/appointments':
         return 'العيادات الخارجية';
       case '/hms/appointments/add':
         return 'العيادات الخارجية';
@@ -111,6 +111,8 @@ export class HeaderComponent {
         return 'مركز الأشعة';
       case '/hms/staff/list':
         return 'إدارة الموظفين';
+      case '/hms/staff/add':
+        return 'إضافة موظف';
       case '/hms/purchases':
         return 'إدارة المشتريات';
       case '/hms/purchases/purchase-requests':
@@ -149,21 +151,51 @@ export class HeaderComponent {
         return 'إدارة الوظائف';
       case '/hms/staff/vacations':
         return 'إدارة الاجازات';
+      case '/hms/staff/penalties':
+        return 'إدارة الجزاءات';
+      case '/hms/staff/attendance':
+        return 'إدارة الحضور والانصراف';
       case '/hms/reports':
         return 'التقارير';
-      case '/hms/settings/doctors':
+      case '/hms/system-settings':
+        return 'إعدادات النظام';
+      case '/hms/system-settings/insurance-companies':
+        return 'شركات التأمين';
+      case '/hms/system-settings/insurance-companies/add-company':
+        return 'إضافة شركة تأمين';
+      case '/hms/system-settings/suppliers':
+        return 'الموردين';
+      case '/hms/system-settings/medical-departments':
+        return 'الأقسام الطبية';
+      case '/hms/system-settings/medical-services':
+        return 'الخدمات الطبية';
+      case '/hms/system-settings/doctors':
         return 'إعدادات الأطباء';
-      case '/hms/settings/doctors-list':
-        return 'إدارة الأطباء';
+      case '/hms/system-settings/doctors/add-doctor':
+        return 'إضافة طبيب';
+      case '/hms/system-settings/floors':
+        return 'الطوابق';
+      case '/hms/system-settings/rooms':
+        return 'الغرف';
+      case '/hms/system-settings/beds':
+        return 'الأسرة';
+      case '/hms/system-settings/main-groups':
+        return 'إدارة المجموعات الرئيسية';
+      case '/hms/system-settings/item-groups':
+        return 'إدارة محموعات الأصناف';
+      case '/hms/system-settings/units':
+        return 'إدارة الوحدات';
+      case '/hms/system-settings/items':
+        return 'إدارة الأصناف';
       case '/hms/settings/medical-services-list':
         return 'إدارة الخدمات الطبية';
       case '/hms/settings/medical-departments-list':
         return 'إدارة الأقسام';
-      case '/hms/settings/account-tree':
+      case '/hms/system-settings/chart-of-accounts':
         return 'شجرة الحسابات';
-      case 'hms/settings/cost-center-tree':
+      case '/hms/system-settings/cost-centers':
         return 'مراكز التكلفة';
-      case 'hms/fin-tree/year-fin-settings':
+      case '/hms/system-settings/fiscal-years':
         return 'إعدادات السنة المالية';
       case '/hms/staff/progression':
         return 'إدارة التدرج الوظيفي';
@@ -173,21 +205,13 @@ export class HeaderComponent {
         return 'إدارة التأمينات';
       case '/hms/insurance/add-insurance':
         return 'إضافة وكيل تأمين';
-      case '/hms/fin-tree/main-groups':
-        return 'المجموعات الرئيسية';
-      case '/hms/fin-tree/items-group':
-        return 'مجموعة الأصناف';
-      case '/hms/fin-tree/items':
-        return 'الأصناف';
-      case '/hms/fin-tree/units':
-        return 'وحدات الأصناف';
       case '/hms/fin-tree/providers':
         return 'الموردين';
       case '/hms/fin-tree/clients':
         return 'العملاء';
-      case '/hms/fin-tree/boxes':
+      case '/hms/system-settings/treasuries':
         return 'الخزائن';
-      case '/hms/fin-tree/banks':
+      case '/hms/system-settings/banks':
         return 'البنوك';
       case '/hms/fin-tree/accounts':
         return 'الحسابات العامة';
@@ -201,9 +225,9 @@ export class HeaderComponent {
         return 'جرد المخازن';
       case '/hms/fin-tree/treasury':
         return 'حركة الخزينة';
-      case '/hms/fin-tree/treasury/supply-receipt':
+      case '/hms/finance-managment/treasury/supply-receipt':
         return 'إيصال توريد';
-      case '/hms/fin-tree/treasury/exchange-permission':
+      case '/hms/finance-managment/treasury/exchange-permission':
         return 'إذن صرف نقدي';
       case '/hms/fin-tree/bank':
         return 'حركة البنوك';
@@ -219,10 +243,14 @@ export class HeaderComponent {
         return 'طلبات شراء';
       case '/hms/fin-tree/offers':
         return 'عروض أسعار';
-      case '/hms/fin-tree/stores':
+      case '/hms/system-settings/stores':
         return 'المخازن';
-      case '/hms/fin-tree/stores-types':
+      case '/hms/system-settings/store-types':
         return 'أنواع المخازن';
+      case '/hms/settings/apps-managmement':
+        return 'إدارة التطبيقات';
+      case '/hms/settings/permissions':
+        return 'إدارة الصلاحيات';
 
       default:
         console.warn('No matching route found for:', path);

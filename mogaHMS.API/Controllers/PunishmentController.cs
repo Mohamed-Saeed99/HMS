@@ -22,9 +22,13 @@ namespace mogaHMS.API.Controllers
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdatePunishment(int id, [FromForm] PunishmentRequest request, CancellationToken cancellationToken)
         {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
             var result = await _punishmentService.UpdateAsync(id, request, cancellationToken);
-            return result.IsSuccess ? Ok(result) : NotFound(result);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
+
 
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetPunishmentById(int id, CancellationToken cancellationToken)

@@ -294,17 +294,12 @@ export class StaffService {
 
 
 
-  EditEmployeePenalty(penaltyId: number, model: EmployeePenaltyModel) {
-    const formData = new FormData();
-    Object.keys(model).forEach(key => {
-      formData.append(key, model[key]);
-    });
-
-    return this.http.put<any>(
-      `${this.baseUrl}Punishment/${penaltyId}`,
-      formData
-    );
+  EditEmployeePenalty(penaltyId: number, model: any) {
+    return this.http.put(`${this.baseUrl}Punishment/${penaltyId}`, model);
   }
+
+
+
 
 
   GetPenaltyTypesSelector() {

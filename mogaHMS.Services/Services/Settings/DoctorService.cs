@@ -326,12 +326,14 @@ public class DoctorService : IDoctorService
         }
     }
 
-    public async Task<ApiResponse<DoctorFinancialSummaryResponse>>GetDoctorFinancialSummaryAsync(int doctorId, DateTime? from = null, DateTime? to = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DoctorFinancialSummaryResponse>> GetDoctorFinancialSummaryAsync( int doctorId, DateTime? from = null, DateTime? to = null, CancellationToken cancellationToken = default)
     {
         var doctor = await _unitOfWork.Repository<Doctor>()
-            .GetByIdAsync(doctorId, cancellationToken);
+            .Query(d => d.Id == doctorId && !d.IsDeleted)
+            .Include(d => d.Department)
+            .FirstOrDefaultAsync(cancellationToken);
 
-        if (doctor == null || doctor.IsDeleted)
+        if (doctor == null)
             return ApiResponse<DoctorFinancialSummaryResponse>
                 .Failure(AppErrors.NotFound);
 
@@ -349,10 +351,12 @@ public class DoctorService : IDoctorService
             .Query(x => x.DoctorId == doctorId);
 
         if (from.HasValue)
-            servicesQuery = servicesQuery.Where(x => x.CreatedOn >= from);
+            servicesQuery = servicesQuery.Where(x => x.CreatedOn >= from.Value);
 
         if (to.HasValue)
-            servicesQuery = servicesQuery.Where(x => x.CreatedOn <= to);
+            servicesQuery = servicesQuery.Where(x => x.CreatedOn <= to.Value);
+
+        var totalServicesCount = await servicesQuery.CountAsync(cancellationToken);
 
         var grossRevenue =
             await servicesQuery.SumAsync(x => (decimal?)x.TotalPrice, cancellationToken)
@@ -364,10 +368,10 @@ public class DoctorService : IDoctorService
                 x.Type == DoctorTransactionType.MaterialExpense);
 
         if (from.HasValue)
-            expensesQuery = expensesQuery.Where(x => x.Date >= from);
+            expensesQuery = expensesQuery.Where(x => x.Date >= from.Value);
 
         if (to.HasValue)
-            expensesQuery = expensesQuery.Where(x => x.Date <= to);
+            expensesQuery = expensesQuery.Where(x => x.Date <= to.Value);
 
         var expenses =
             await expensesQuery.SumAsync(x => (decimal?)x.Amount, cancellationToken)
@@ -383,12 +387,22 @@ public class DoctorService : IDoctorService
             AppErrors.Success,
             new DoctorFinancialSummaryResponse
             {
+                DoctorId = doctor.Id,
+                DoctorName = doctor.FullName,
+                DepartmentName = doctor.Department?.Name,
+
+                FromDate = from,
+                ToDate = to,
+
+                TotalServicesCount = totalServicesCount,
+
                 GrossRevenue = grossRevenue,
                 Expenses = expenses,
                 NetRevenue = netRevenue,
+
+                DoctorPercentage = setting.Percentage,
                 DoctorShare = doctorShare,
-                HospitalShare = hospitalShare,
-                Percentage = setting.Percentage
+                HospitalShare = hospitalShare
             });
     }
 

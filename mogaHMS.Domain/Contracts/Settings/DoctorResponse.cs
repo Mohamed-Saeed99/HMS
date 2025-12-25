@@ -59,12 +59,22 @@ namespace mogaHMS.Domain.Contracts.Settings
 
     public class DoctorFinancialSummaryResponse
     {
+        public int DoctorId { get; set; }
+        public string DoctorName { get; set; } = string.Empty;
+        public string? DepartmentName { get; set; }
+
+        public DateTime? FromDate { get; set; }
+        public DateTime? ToDate { get; set; }
+
+        public int TotalServicesCount { get; set; }
+
         public decimal GrossRevenue { get; set; }
         public decimal Expenses { get; set; }
         public decimal NetRevenue { get; set; }
+
+        public decimal DoctorPercentage { get; set; }
         public decimal DoctorShare { get; set; }
         public decimal HospitalShare { get; set; }
-        public decimal Percentage { get; set; }
     }
 
 }

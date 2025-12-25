@@ -5,7 +5,7 @@
       <ul class="nav nav-tabs row p-0" id="reportsTabs" role="tablist">
         <div class="col-2">
           <button
-            class="nav-link w-100 active w-100"
+            class="nav-link w-100"
             id="general-tab"
             data-bs-toggle="tab"
             data-bs-target="#general"
@@ -17,7 +17,7 @@
         </div>
         <div class="col-2">
           <button
-            class="nav-link w-100"
+            class="nav-link active w-100"
             id="medical-tab"
             data-bs-toggle="tab"
             data-bs-target="#medical"
@@ -80,12 +80,12 @@
 
       <div class="tab-content mt-4">
         <!-- ================= الإدارة العامة ================= -->
-        <div class="tab-pane fade show active" id="general" role="tabpanel">
+        <div class="tab-pane fade" id="general" role="tabpanel">
           <app-general-reports></app-general-reports>
         </div>
 
         <!-- ================= التقارير الطبية ================= -->
-        <div class="tab-pane fade show" id="medical" role="tabpanel">
+        <div class="tab-pane fade active show" id="medical" role="tabpanel">
           <app-medical-reports></app-medical-reports>
         </div>
 

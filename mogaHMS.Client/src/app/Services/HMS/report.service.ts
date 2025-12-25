@@ -241,101 +241,90 @@ export class ReportService {
       })
     );
   }
-
-  getManufacturingOrders(fromDate: string, toDate: string): Observable<any[]> {
-    const url = `${this.baseUrl}Reports/manufacturing-orders?FromDate=${fromDate}&ToDate=${toDate}`;
-
-    return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
-      map((res) => res.result),
-      catchError((err) => {
-        console.error(
-          `Error fetching manufacturing orders between ${fromDate} and ${toDate}`,
-          err
-        );
-        return of([]);
-      })
-    );
-  }
-  getMaterialConsumption(
-    storeId: number,
+  getMedicalServicesReport(
     fromDate: string,
-    toDate: string
-  ): Observable<any[]> {
-    const url = `${this.baseUrl}Reports/material-consumption?StoreId=${storeId}&FromDate=${fromDate}&ToDate=${toDate}`;
-
-    return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
-      map((res) => res.result),
-      catchError((err) => {
-        console.error(
-          `Error fetching material consumption for store ${storeId} between ${fromDate} and ${toDate}`,
-          err
-        );
-        return of([]);
-      })
+    toDate: string,
+    DepartmentId: number,
+    ServiceType: string
+  ) {
+    return this.http.get<any>(
+      `${this.baseUrl}Reports/medical-services?fromDate=${fromDate}&toDate=${toDate}&DepartmentId=${DepartmentId}&ServiceType=${ServiceType}`
     );
   }
-
-  getManufacturingOperations(
+  getServicesByDepartmentReport(
     fromDate: string,
-    toDate: string
-  ): Observable<any[]> {
-    const url = `${this.baseUrl}Reports/manufacturing-operations?FromDate=${fromDate}&ToDate=${toDate}`;
-
-    return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
-      map((res) => res.result),
-      catchError((err) => {
-        console.error(
-          `Error fetching manufacturing operations between ${fromDate} and ${toDate}`,
-          err
-        );
-        return of([]);
-      })
+    toDate: string,
+    serviceScope: any
+  ) {
+    return this.http.get<any>(
+      `${this.baseUrl}Reports/services-by-department?fromDate=${fromDate}&toDate=${toDate}&ServiceScope=${serviceScope}`
     );
   }
-  getManufacturingOrderCost(
+  getNewReturningPatientsReport(
     fromDate: string,
-    toDate: string
-  ): Observable<any[]> {
-    const url = `${this.baseUrl}Reports/manufacturing-order-cost?FromDate=${fromDate}&ToDate=${toDate}`;
-    return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
-      map((res) => res.result),
-      catchError((err) => {
-        console.error(
-          `Error fetching manufacturing order cost for order between ${fromDate} and ${toDate}`,
-          err
-        );
-        return of([]);
-      })
-    );
-  }
-  getMaterialUsageCost(fromDate: string, toDate: string): Observable<any[]> {
-    const url = `${this.baseUrl}Reports/material-usage-cost?FromDate=${fromDate}&ToDate=${toDate}`;
-    return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
-      map((res) => res.result),
-      catchError((err) => {
-        console.error(
-          `Error fetching material usage cost for order between ${fromDate} and ${toDate}`,
-          err
-        );
-        return of([]);
-      })
-    );
-  }
-  getManufacturingWasteItems(
-    fromDate: string,
-    toDate: string
-  ): Observable<any[]> {
-    const url = `${this.baseUrl}Reports/material-loss?FromDate=${fromDate}&ToDate=${toDate}`;
+    toDate: string,
+    encounterType?: string,
+    doctorId?: number
+  ) {
+    let url =
+      `${this.baseUrl}Reports/patients/new-returning` +
+      `?FromDate=${fromDate}&ToDate=${toDate}`;
 
-    return this.http.get<{ isSuccess: boolean; result: any[] }>(url).pipe(
-      map((res) => res.result),
-      catchError((err) => {
-        console.error(
-          `Error fetching manufacturing waste items for order between ${fromDate} and ${toDate}`,
-          err
-        );
-        return of([]);
-      })
+    if (encounterType) {
+      url += `&EncounterType=${encounterType}`;
+    }
+
+    if (doctorId) {
+      url += `&DoctorId=${doctorId}`;
+    }
+
+    return this.http.get<any>(url);
+  }
+  getTrendsReport(
+    fromDate: string,
+    toDate: string,
+    period: 'Daily' | 'Monthly',
+    departmentId?: number,
+    doctorId?: number
+  ) {
+    let url =
+      `${this.baseUrl}Reports/trends` +
+      `?FromDate=${fromDate}&ToDate=${toDate}&Period=${period}`;
+
+    if (departmentId) {
+      url += `&DepartmentId=${departmentId}`;
+    }
+
+    if (doctorId) {
+      url += `&DoctorId=${doctorId}`;
+    }
+
+    return this.http.get<any>(url);
+  }
+  getPerformanceReport(
+    fromDate: string,
+    toDate: string,
+    target: 'Department' | 'Doctor',
+    departmentId?: number,
+    doctorId?: number
+  ) {
+    let url =
+      `${this.baseUrl}Reports/performance` +
+      `?FromDate=${fromDate}&ToDate=${toDate}&Target=${target}`;
+
+    if (departmentId) {
+      url += `&DepartmentId=${departmentId}`;
+    }
+
+    if (doctorId) {
+      url += `&DoctorId=${doctorId}`;
+    }
+
+    return this.http.get<any>(url);
+  }
+  getExecutiveReport(fromDate: string, toDate: string) {
+    return this.http.get<any>(
+      `${this.baseUrl}Reports/executive?FromDate=${fromDate}&ToDate=${toDate}`
     );
   }
 }

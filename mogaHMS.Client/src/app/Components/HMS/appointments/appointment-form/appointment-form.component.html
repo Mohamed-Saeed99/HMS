@@ -3,13 +3,14 @@
     <div class="card search-patient p-2 col-6 m-auto text-center">
       <h5 class="text-center">بحث عن مريض موجود</h5>
       <div class="col-8 m-auto mt-2">
-        <form [formGroup]="searchFrom">
-          <div class="input-group" (submit)="searchPatientByPhone()">
+        <form [formGroup]="searchFrom" (submit)="searchPatientByPhone()">
+          <div class="input-group">
             <input
               type="search"
               class="form-control shadow-none"
               placeholder="ابحث برقم الهاتف لتعبئة البيانات تلقائيًا .."
               maxlength="11"
+              formControlName="phone"
             />
             <span class="input-group-text">
               <svg

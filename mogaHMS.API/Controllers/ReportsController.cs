@@ -59,19 +59,82 @@ namespace mogaHMS.API.Controllers
         }
 
         [HttpGet("medical-services")]
-        public async Task<ActionResult<ApiResponse<List<MedicalServiceReportResult>>>>
-            GetMedicalServicesReport(
-                [FromQuery] GetMedicalServicesReportRequest request,
-                CancellationToken cancellationToken)
+        public async Task<ActionResult<ApiResponse<List<MedicalServiceReportResult>>>>GetMedicalServicesReport([FromQuery] GetMedicalServicesReportRequest request,CancellationToken cancellationToken)
         {
-            var result = await _reportService
-                .GetMedicalServicesReportAsync(request, cancellationToken);
+            var result = await _reportService.GetMedicalServicesReportAsync(request, cancellationToken);
 
             if (!result.IsSuccess)
                 return BadRequest(result);
 
             return Ok(result);
         }
+
+        [HttpGet("services-by-department")]
+        public async Task<ActionResult<ApiResponse<List<ServicesByDepartmentReportResult>>>> GetServicesByDepartmentReport( [FromQuery] GetServicesByDepartmentReportRequest request, CancellationToken cancellationToken)
+        {
+            var result = await _reportService.GetServicesByDepartmentReportAsync(request, cancellationToken);
+
+            if (!result.IsSuccess)
+                return BadRequest(result);
+
+            return Ok(result);
+        }
+
+        [HttpGet("patients/new-returning")]
+        public async Task<ActionResult<ApiResponse<PatientsStatisticsReportResult>>> GetPatientsNewAndReturningReport([FromQuery] GetPatientsReportRequest request, CancellationToken cancellationToken)
+        {
+            var result = await _reportService.GetPatientsNewAndReturningReportAsync(request, cancellationToken);
+
+            if (!result.IsSuccess)
+                return BadRequest(result);
+
+            return Ok(result);
+        }
+
+        [HttpGet("trends")]
+        public async Task<ActionResult<ApiResponse<TrendsReportResponse>>> GetTrendsReport( [FromQuery] GetTrendsReportRequest request, CancellationToken cancellationToken)
+        {
+            if (request.FromDate == default || request.ToDate == default)
+            {
+                return BadRequest(ApiResponse<TrendsReportResponse>.Failure(
+                    AppErrors.InvalidInput));
+            }
+
+            var result = await _reportService.GetTrendsReportAsync(request, cancellationToken);
+
+            if (!result.IsSuccess)
+                return BadRequest(result);
+
+            return Ok(result);
+        }
+
+        [HttpGet("performance")]
+        public async Task<ActionResult<ApiResponse<PerformanceReportResponse>>> GetPerformanceReport([FromQuery] GetPerformanceReportRequest request, CancellationToken cancellationToken)
+        {
+            if (request.FromDate == default || request.ToDate == default)
+            {
+                return BadRequest(ApiResponse<PerformanceReportResponse>.Failure(AppErrors.InvalidInput));
+            }
+
+            var result = await _reportService.GetPerformanceReportAsync(request, cancellationToken);
+
+            if (!result.IsSuccess)
+                return BadRequest(result);
+
+            return Ok(result);
+        }
+
+        [HttpGet("executive")]
+        public async Task<ActionResult<ApiResponse<ExecutiveReportResponse>>> GetExecutiveReport( [FromQuery] GetExecutiveReportRequest request,CancellationToken cancellationToken)
+        {
+            if (request.FromDate == default || request.ToDate == default)
+                return BadRequest(ApiResponse<ExecutiveReportResponse>.Failure(AppErrors.InvalidInput));
+
+            var result = await _reportService.GetExecutiveReportAsync(request, cancellationToken);
+
+            return Ok(result);
+        }
+
 
 
         [HttpGet("accounts/{accountId}/ledger")]

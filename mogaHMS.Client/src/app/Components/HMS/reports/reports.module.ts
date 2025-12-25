@@ -11,7 +11,7 @@ import { HrReportsComponent } from './hr-reports/hr-reports.component';
 import { PurchasesReportsComponent } from './purchases-reports/purchases-reports.component';
 import { InventoryReportsComponent } from './inventory-reports/inventory-reports.component';
 import { MedicalReportsComponent } from './medical-reports/medical-reports.component';
-
+import { ChartModule } from 'angular-highcharts';
 @NgModule({
   declarations: [
     ReportManagmentComponent,
@@ -28,6 +28,7 @@ import { MedicalReportsComponent } from './medical-reports/medical-reports.compo
     ReactiveFormsModule,
     NgSelectModule,
     ReportsRoutingModule,
+    ChartModule,
   ],
 })
 export class ReportsModule {}

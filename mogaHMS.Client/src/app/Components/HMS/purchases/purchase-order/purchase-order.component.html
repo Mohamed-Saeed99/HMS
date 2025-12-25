@@ -2,22 +2,51 @@
   <div class="container-fluid">
     <p-toast position="top-left"></p-toast>
     <div class="row">
-      <div class="col-md-6">
-        <button
-          class="btn-blue"
-          data-bs-toggle="modal"
-          data-bs-target="#addPurchaseorderModal"
+      <div
+        class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+      >
+        <div class="col-md-8 mb-2">
+          <div class="d-flex align-items-center gap-2">
+            <button
+              class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+              data-bs-toggle="modal"
+              data-bs-target="#addPurchaseorderModal"
+            >
+              <i class="fas fa-plus-circle"></i>
+              إضافة أمر توريد
+            </button>
+            <button
+              class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+              (click)="isFilter = !isFilter"
+              [attr.aria-expanded]="!isFilter"
+            >
+              <i class="uil uil-filter"></i>
+              <span class="navbar-brand m-0"
+                >{{ isFilter ? "عرض" : "اخفاء" }} الفلاتر</span
+              >
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="col-md-12 mt-3"
+          #collapse="ngbCollapse"
+          [(ngbCollapse)]="isFilter"
         >
-          إضافة أمر توريد
-        </button>
-      </div>
-      <div class="col-md-6" *ngIf="total > 0 && purchaseOrders.length > 16">
-        <app-pagination
-          (pageChanged)="onPageChange($event)"
-          [currentPage]="pagingFilterModel.currentPage"
-          [pageSize]="pagingFilterModel.pageSize"
-          [totalCount]="total"
-        ></app-pagination>
+          <div class="d-flex align-items-center">
+            <ng-container>
+              <app-filters
+                [filterData]="allItems"
+                [filterPlaceholder]="'الحالة'"
+                [searchPlaceholder]="
+                  'ابحث بإستخدام رقم الطلب أو رقم الفاتورة ...'
+                "
+                [categoryName]="'Type'"
+                (filterChanged)="onSearchInputChanged($event)"
+              ></app-filters>
+            </ng-container>
+          </div>
+        </div>
       </div>
 
       <div class="col-12 mt-3">
@@ -286,12 +315,20 @@
   </div>
 </div>
 
-<div id="printablePurchaseOrder" dir="rtl" class="border rounded p-4">
+<div
+  *ngIf="purchaseOrderData"
+  id="printablePurchaseOrder"
+  dir="rtl"
+  class="border rounded p-4"
+>
   <div class="d-flex justify-content-around align-items-center mb-4">
     <img src="assets/vendors/imgs/logo.png" alt="logo" style="height: 100px" />
     <div class="text-center">
       <h5 class="fw-bold mb-1">
-        أمر توريد <span class="text-primary">{{ purNumber }}</span>
+        أمر توريد
+        <span class="text-primary">
+          {{ purchaseOrderData.orderNumber }}
+        </span>
       </h5>
     </div>
   </div>
@@ -299,18 +336,26 @@
   <div class="mb-4">
     <div class="row mb-2">
       <div class="mt-1 col-md-6">
-        <strong>التاريخ: </strong>
-        {{ purchaseOrderForm.value.orderDate | date : "yyyy-MM-dd" }}
+        <strong>التاريخ:</strong>
+        {{ purchaseOrderData.orderDate | date : "yyyy-MM-dd" }}
       </div>
+
       <div class="mt-1 col-md-6">
-        <strong>اسم المورد:</strong> {{ selectedSupplier?.name }}
+        <strong>اسم المورد:</strong>
+        {{ purchaseOrderData.supplierName || "----" }}
       </div>
-      <div class="mt-1 col-md-12">
-        <strong>طلب الشراء:</strong> {{ purchaseRequestNumber }}
+
+      <div
+        class="mt-1 col-md-12"
+        *ngIf="purchaseOrderData.purchaseRequestNumber"
+      >
+        <strong>طلب الشراء:</strong>
+        {{ purchaseOrderData.purchaseRequestNumber }}
       </div>
+
       <div class="mt-1 col-md-12">
         <strong>ملاحظات:</strong>
-        {{ purchaseOrderForm.value.description || "---" }}
+        {{ purchaseOrderData.description || "---" }}
       </div>
     </div>
   </div>
@@ -322,19 +367,21 @@
           <th>م</th>
           <th>اسم الصنف</th>
           <th>الكمية</th>
-          <th>السعر</th>
+          <th>سعر الوحدة</th>
           <th>الإجمالي</th>
         </tr>
       </thead>
+
       <tbody>
-        <tr *ngFor="let row of structuredTable; let i = index">
+        <tr *ngFor="let item of purchaseOrderData.items; let i = index">
           <td>{{ i + 1 }}</td>
-          <td>{{ row.nameAr }}</td>
-          <td>{{ row.quantity }}</td>
-          <td>{{ row.unitPrice }} ج.م</td>
-          <td>{{ row.totalPrice }} ج.م</td>
+          <td>{{ item.itemName || "----" }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.unitPrice | number : "1.2-2" }} ج.م</td>
+          <td>{{ item.totalPrice | number : "1.2-2" }} ج.م</td>
         </tr>
       </tbody>
+
       <tfoot>
         <tr class="fw-bold table-light">
           <td colspan="4" class="text-center">الإجمالي الكلي</td>
@@ -360,8 +407,11 @@
   </table>
 
   <div class="row mt-4">
-    <div class="col-md-6"><strong>إسم المستخدم:</strong> {{ userName }}</div>
-    <div class="col-md-6 text-end"><strong>التاريخ:</strong> {{ today }}</div>
+    <div class="col-md-6"><strong>اسم المستخدم:</strong> {{ userName }}</div>
+    <div class="col-md-6 text-end">
+      <strong>تاريخ الطباعة:</strong>
+      {{ purchaseOrderData.createdOn | date : "yyyy-MM-dd HH:mm" }}
+    </div>
   </div>
 </div>
 
@@ -405,7 +455,7 @@
           <th>الإجمالي</th>
         </tr>
       </thead>
-      <tbody>
+      <!-- <tbody>
         <tr *ngFor="let row of structuredTable; let i = index">
           <td>{{ i + 1 }}</td>
           <td>{{ row.nameAr }}</td>
@@ -413,13 +463,13 @@
           <td>{{ row.unitPrice + " ج.م" }}</td>
           <td>{{ row.totalPrice + " ج.م" }}</td>
         </tr>
-      </tbody>
-      <tfoot>
+      </tbody> -->
+      <!-- <tfoot>
         <tr class="fw-bold table-light">
           <td colspan="4" class="text-center">الإجمالي الكلي</td>
           <td>{{ getTotalOrderPrice() | number : "1.2-2" }} ج.م</td>
         </tr>
-      </tfoot>
+      </tfoot> -->
     </table>
   </div>
   <table class="table mt-4">

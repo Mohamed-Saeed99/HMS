@@ -33,10 +33,7 @@ export class AddNoticeComponent {
   currentAdditionNotificationId: number | null = null;
   //
   isFilter: boolean = true;
-  userName =
-    sessionStorage.getItem('firstName') +
-    ' ' +
-    sessionStorage.getItem('lastName');
+  userName = sessionStorage.getItem('fullName');
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -92,7 +89,7 @@ export class AddNoticeComponent {
     this.applyFilters();
   }
   //
-  openMainGroup(id: number) { }
+  openMainGroup(id: number) {}
   //
   restrictionData!: any;
   addAdditionNotification() {
@@ -296,7 +293,7 @@ export class AddNoticeComponent {
   //
   getBanks() {
     this.banksService.getBanks(this.pagingFilterModel).subscribe((res: any) => {
-      console.log("getBanks", res)
+      console.log('getBanks', res);
       this.banks = res.result.data;
     });
   }

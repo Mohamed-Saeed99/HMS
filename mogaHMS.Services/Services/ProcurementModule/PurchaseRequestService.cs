@@ -26,29 +26,20 @@ namespace mogaHMS.Services.Services.ProcurementModule
         private readonly INotificationService _notificationService = notificationService;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
 
-        public async Task<ApiResponse<string>> CreatePurchaseRequestAsync(PurchaseRequestRequest request, CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<PurchaseRequestResponse>> CreatePurchaseRequestAsync( PurchaseRequestRequest request,CancellationToken cancellationToken = default)
         {
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
             try
             {
-                Console.WriteLine("Starting CreatePurchaseRequestAsync...");
-
-                await _unitOfWork.BeginTransactionAsync(cancellationToken);
-                Console.WriteLine("Transaction started.");
-
                 var storeExists = await _unitOfWork.Repository<Store>()
-                                     .AnyAsync(s => s.Id == request.StoreId, cancellationToken);
+                    .AnyAsync(s => s.Id == request.StoreId, cancellationToken);
 
                 if (!storeExists)
                 {
-                    Console.WriteLine("Store not found.");
-                    return ApiResponse<string>.Failure(new ErrorModel("Store not Found", AppStatusCode.NotFound));
+                    return ApiResponse<PurchaseRequestResponse>.Failure(
+                        new ErrorModel("Store not Found", AppStatusCode.NotFound));
                 }
-
-                Console.WriteLine("Store exists. Creating purchase request...");
-
-
-                var token = Guid.NewGuid().ToString();
-                Console.WriteLine($"Generated SecurityToken: {token}");
 
                 var purchaseRequest = new PurchaseRequest
                 {
@@ -62,40 +53,51 @@ namespace mogaHMS.Services.Services.ProcurementModule
                     {
                         ItemId = i.ItemId,
                         Quantity = i.Quantity,
-                        Notes = i.Notes,
+                        Notes = i.Notes
                     }).ToList()
                 };
 
-                await _unitOfWork.Repository<PurchaseRequest>().AddAsync(purchaseRequest, cancellationToken);
-                Console.WriteLine("Purchase request added to repository.");
+                await _unitOfWork.Repository<PurchaseRequest>()
+                    .AddAsync(purchaseRequest, cancellationToken);
 
                 await _unitOfWork.CompleteAsync(cancellationToken);
-                Console.WriteLine("UnitOfWork completed after add.");
 
-
-                Console.WriteLine("Calling SendPurchaseRequestEmail...");
                 await SendPurchaseRequestEmail(purchaseRequest, "created", cancellationToken);
-
                 await SendPurchaseRequestNotification(purchaseRequest, "created", cancellationToken);
 
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
-                Console.WriteLine("Transaction committed.");
 
-                return ApiResponse<string>.Success(AppErrors.AddSuccess, purchaseRequest.RequestNumber);
+                var response = new PurchaseRequestResponse
+                {
+                    Id = purchaseRequest.Id,
+                    StoreId = purchaseRequest.StoreId,
+                    RequestDate = purchaseRequest.RequestDate,
+                    RequestNumber = purchaseRequest.RequestNumber,
+                    Purpose = purchaseRequest.Purpose,
+                    Notes = purchaseRequest.Notes,
+                    DueDate = purchaseRequest.DueDate,
+                    Items = purchaseRequest.Items.Select(i => new PurchaseRequestItemResponse
+                    {
+                        ItemId = i.ItemId,
+                        Quantity = i.Quantity,
+                        Notes = i.Notes
+                    }).ToList()
+                };
+
+                return ApiResponse<PurchaseRequestResponse>
+                    .Success(AppErrors.AddSuccess, response);
             }
             catch (Exception ex)
             {
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                Console.WriteLine("Exception caught in CreatePurchaseRequestAsync: " + ex.Message);
+
                 var message = ex.InnerException?.Message ?? ex.Message;
-                return ApiResponse<string>.Failure(new ErrorModel(message, AppStatusCode.Failed));
+                return ApiResponse<PurchaseRequestResponse>
+                    .Failure(new ErrorModel(message, AppStatusCode.Failed));
             }
         }
 
-        private async Task SendPurchaseRequestEmail(
-    PurchaseRequest request,
-    string action,
-    CancellationToken cancellationToken)
+        private async Task SendPurchaseRequestEmail(PurchaseRequest request,string action,CancellationToken cancellationToken)
         {
             var culture = new CultureInfo("ar-EG");
             var formattedDate = request.RequestDate.Value.ToString("dd MMMM yyyy", culture);
@@ -248,7 +250,6 @@ namespace mogaHMS.Services.Services.ProcurementModule
             await smtp.DisconnectAsync(true, cancellationToken);
         }
 
-
         public async Task<ApiResponse<string>> UpdatePurchaseRequestStatusAsync(int requestId, PurchaseStatus status)
         {
             try
@@ -273,10 +274,6 @@ namespace mogaHMS.Services.Services.ProcurementModule
                 return ApiResponse<string>.Failure(new ErrorModel(ex.Message, AppStatusCode.Failed));
             }
         }
-
-
-
-
 
         public async Task<ApiResponse<string>> DeletePurchaseRequestAsync(int id, CancellationToken cancellationToken = default)
         {
@@ -516,6 +513,7 @@ namespace mogaHMS.Services.Services.ProcurementModule
 
             return ApiResponse<IReadOnlyList<PurchaseRequestResponse>>.Success(AppErrors.Success, list);
         }
+        
         public async Task<ApiResponse<string>> ApprovePurchaseRequestAsync(int id, CancellationToken cancellationToken = default)
         {
             var purchaseRequest = await _unitOfWork.Repository<PurchaseRequest>()
@@ -545,9 +543,7 @@ namespace mogaHMS.Services.Services.ProcurementModule
             return $"PR-{year}-{(count + 1):D5}";
         }
 
-        // ----------- 
         // Notifications
-        // -----------
         private async Task SendPurchaseRequestNotification(PurchaseRequest request, string action, CancellationToken cancellationToken)
         {
             try

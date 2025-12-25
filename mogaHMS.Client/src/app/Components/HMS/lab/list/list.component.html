@@ -1,4 +1,4 @@
-<main id="list-labs" @fadeIn>
+<main id="list-labs">
   <p-toast position="top-left"></p-toast>
   <div class="container-fluid">
     <!-- <div class="row mt-4 mb-3">
@@ -107,7 +107,7 @@
                 </td>
 
                 <td>
-                  {{ order.services[0]?.serviceName || "غير محدد" }}
+                  {{ order?.medicalServiceName || "غير محدد" }}
                 </td>
                 <td>
                   <p

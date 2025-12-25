@@ -31,7 +31,16 @@ namespace mogaHMS.Services.Specifications
             AddIncludes();
             ApplyOrderByDescending(x => x.CreatedOn);
         }
-
+        public class LabOrderWithServicesSpecification : BaseSpecification<LabOrder>
+        {
+            public LabOrderWithServicesSpecification(int orderId)
+                : base(o => o.Id == orderId)
+            {
+                AddInclude(o => o.Patient);
+                AddInclude(o => o.MedicalServiceDetails);
+                AddInclude("MedicalServiceDetails.MedicalService");
+            }
+        }
 
         private void AddIncludes()
         {

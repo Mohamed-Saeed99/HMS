@@ -25,6 +25,7 @@ export class PurchaseOrderComponent {
     filterList: [],
   };
   total: number = 0;
+  isFilter: boolean = true;
   //
   get today(): string {
     const date = new Date();
@@ -43,10 +44,7 @@ export class PurchaseOrderComponent {
 
     return `${dateStr} - الساعة ${timeStr}`;
   }
-  userName =
-    sessionStorage.getItem('firstName') +
-    ' ' +
-    sessionStorage.getItem('lastName');
+  userName = sessionStorage.getItem('fullName');
   purchaseOrderForm!: FormGroup;
   isEditMode: boolean = false;
   currentPurchaseRequestId: number | null = null;
@@ -101,29 +99,6 @@ export class PurchaseOrderComponent {
     this.getPurchaseRequests();
     this.getPriceQutations();
     this.getpurchaseOrders();
-    // this.purchaseOrderForm.get('priceQuotationId')?.valueChanges.subscribe((id: number) => {
-    //   if (id) {
-    //     this.financialService.getOffersById(id).subscribe((res: any) => {
-    //       const price = res.results;
-    //       console.log(price);
-    //       this.purchaseOrderForm.patchValue({
-    //         supplierId: price.supplierId,
-    //         description: price.notes
-    //       });
-
-    //       this.items.clear();
-    //       price.items.forEach((item: any) => {
-    //         this.items.push(this.fb.group({
-    //           itemId: [item.id],
-    //           requestedQuantity: [item.quantity],
-    //           unitPrice: [item.unitPrice],
-    //           totalPrice : [item.total]
-    //         }));
-    //       });
-    //     });
-
-    //   }
-    // });
   }
   getItems() {
     this.financialService
@@ -134,6 +109,10 @@ export class PurchaseOrderComponent {
         console.log('allItems', this.allItems);
         this.setupQuotationSelectionListener();
       });
+  }
+  onSearchInputChanged(value: any) {
+    this.pagingFilterModel.searchText = value;
+    this.getpurchaseOrders();
   }
   purchaseRequestNumber!: any;
   setupQuotationSelectionListener() {
@@ -184,6 +163,7 @@ export class PurchaseOrderComponent {
         this.total = res.totalCount;
       });
   }
+
   getPurchaseRequests() {
     this.financialService
       .getPurchaseRequests(this.pagingFilterModelSelect)
@@ -194,6 +174,7 @@ export class PurchaseOrderComponent {
         console.log('this.purchaseRequests', this.purchaseRequests);
       });
   }
+
   getpurchaseOrders() {
     this.financialService
       .getPurchaseOrders(this.pagingFilterModelSelect)
@@ -224,7 +205,8 @@ export class PurchaseOrderComponent {
   applyFilters() {
     this.getpurchaseOrders();
   }
-  savedOrderData: any;
+
+  purchaseOrderData: any;
   purNumber: number;
   addPurchaseorder() {
     if (this.purchaseOrderForm.invalid) {
@@ -249,11 +231,9 @@ export class PurchaseOrderComponent {
       this.financialService.addPurchaseOrder(formData).subscribe({
         next: (res: any) => {
           if (res.isSuccess) {
-            this.purNumber = res.result;
-            this.buildStructuredTable();
-            console.log('Structured Table:', this.structuredTable);
-            console.log('Purchase Request Number:', this.purchaseRequestNumber);
-            this.printOffers();
+            this.purNumber = res.result.orderNumber;
+            this.purchaseOrderData = res.result;
+            this.generatePurchaseOrderPDF();
             this.getpurchaseOrders();
             this.toastrService.add({
               severity: 'success',
@@ -358,18 +338,15 @@ export class PurchaseOrderComponent {
     });
   }
   //
-  structuredTable: any[] = [];
-  buildStructuredTable() {
-    const items = this.purchaseOrderForm.value.items || [];
-    this.structuredTable = items.map((item: any) => ({
-      nameAr: this.getItemNameById(item.itemId),
-      quantity: item.requestedQuantity,
-      unitPrice: item.unitPrice,
-      totalPrice: item.totalPrice,
-    }));
-  }
-  onQuotationChange() {
-    this.buildStructuredTable();
+  getTotalOrderPrice(): number {
+    if (!this.purchaseOrderData?.items?.length) {
+      return 0;
+    }
+
+    return this.purchaseOrderData.items.reduce(
+      (sum: number, item: any) => sum + (item.totalPrice || 0),
+      0
+    );
   }
 
   get selectedQuotation() {
@@ -387,47 +364,27 @@ export class PurchaseOrderComponent {
     );
   }
 
-  getItemNameById(id: number) {
-    return this.allItems.find((x) => x.id === id)?.nameAr || '';
-  }
-
-  getTotalOrderPrice(): number {
-    const total =
-      this.structuredTable?.reduce(
-        (acc, item) => acc + (+item.totalPrice || 0),
-        0
-      ) || 0;
-    return total;
-  }
-
-  printOffers() {
+  quotationRequestNumberForPrint: string = '';
+  supplierNameForPrint: string = '';
+  structuredTable!: any;
+  generatePurchaseOrderPDF() {
     const element = document.getElementById('printablePurchaseOrder');
-    if (!element) {
-      console.error('العنصر غير موجود');
-      return;
-    }
-    element.style.display = 'block';
-    const opt = {
-      margin: 0.5,
-      filename: 'أمر_توريد_رقم_ ' + this.purNumber + '.pdf',
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2 },
-      jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
-    };
+    if (!element) return;
+    element.classList.remove('d-none');
     html2pdf()
-      .set(opt)
+      .set({
+        margin: 10,
+        filename: `أمر-توريد-${this.purNumber}.pdf`,
+        html2canvas: { scale: 2 },
+        jsPDF: { orientation: 'portrait' },
+      })
       .from(element)
       .save()
       .then(() => {
-        element.style.display = 'none';
-      })
-      .catch((err) => {
-        console.error('حدث خطأ أثناء توليد PDF:', err);
-        element.style.display = 'none';
+        element.classList.add('d-none');
       });
   }
-  quotationRequestNumberForPrint: string = '';
-  supplierNameForPrint: string = '';
+
   generatePurchaseOrderPDFById(orderId: number) {
     this.financialService.getPurchaseOrdersById(orderId).subscribe(
       (res: any) => {

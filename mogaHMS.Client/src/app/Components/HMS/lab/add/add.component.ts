@@ -153,7 +153,7 @@ export class AddComponent implements OnInit {
           } else {
             console.error('printInvoice undefined');
           }
-        }, 0);
+        }, 50);
         this.reservationForm.reset({
           paymentMethod: 'Cash',
         });

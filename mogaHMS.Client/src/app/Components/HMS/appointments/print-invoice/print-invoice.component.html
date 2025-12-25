@@ -1,4 +1,4 @@
-<div class="d-none">
+<div class="print-wrapper">
   <div class="report-container" id="printSection" #printSection>
     <div
       *ngFor="let appointment of appointmentsSelected; let i = index"
@@ -43,7 +43,10 @@
         </tr>
         <tr>
           <td>
-            ميعاد الحجز : <strong>{{ appointment.appointmentDate }}</strong>
+            ميعاد الحجز :
+            <strong
+              >{{ appointment.appointmentDate | date : "dd-MM-yyyy" }}
+            </strong>
           </td>
         </tr>
         <tr>

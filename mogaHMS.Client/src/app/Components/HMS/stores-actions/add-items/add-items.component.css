@@ -112,7 +112,3 @@ td {
       padding: 2rem;
     }
   } */
-
-.isDeleted td {
-  background-color: red !important;
-}

@@ -18,10 +18,7 @@ export class ExchangePremssionComponent implements OnInit {
   // @ViewChild('receiptSection') receiptSection!: ElementRef;
   // @ViewChild('journalSection') journalSection!: ElementRef;
   @ViewChild('printSection') printSection!: ElementRef;
-  userName =
-    sessionStorage.getItem('firstName') +
-    ' ' +
-    sessionStorage.getItem('lastName');
+  userName = sessionStorage.getItem('fullName');
 
   filterForm!: FormGroup;
   TitleList = ['الإدارة المالية', 'حركة الخزينة', 'إذن صرف نقدي'];
@@ -101,7 +98,7 @@ export class ExchangePremssionComponent implements OnInit {
     this.applyFilters();
   }
   //
-  openMainGroup(id: number) { }
+  openMainGroup(id: number) {}
   //
   getDispensePermissions() {
     this.financialService

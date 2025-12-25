@@ -31,7 +31,6 @@ import { FormDropdownModel } from '../../../../Models/Generics/FormDropdownModel
   ],
 })
 export class AppointmentListComponent implements OnInit {
-  TitleList = ['العيادات الخارجية'];
   pagingFilterModel: PagingFilterModel = {
     searchText: '',
     currentPage: 1,
@@ -39,21 +38,23 @@ export class AppointmentListComponent implements OnInit {
     filterList: [],
   };
   isFilter = true;
-  pagedResponseModel: PagedResponseModel<any> = {};
   patients: Patients[] = [];
   patientServices: any[] = [];
   filterForm!: FormGroup;
-  updateEmergencyForm!: FormGroup;
+  totalPrice = 0;
   total = 0;
   //
   selectedAppointment: any;
-  //
-  clinics!: any;
-  AppointmentTypes: FormDropdownModel[] = [
-    { name: 'كشف', value: 'General' },
-    { name: 'استشارة', value: 'Consultation' },
-  ];
   userName = sessionStorage.getItem('fullName');
+  appStatus!: any;
+
+  //
+  medicalServices: any[];
+  totalAmountForShift: any;
+  closedBy: any;
+  closedAt: any;
+  shiftDay = new Date().toLocaleDateString('ar-EG', { weekday: 'long' });
+  shifts!: any;
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -83,17 +84,9 @@ export class AppointmentListComponent implements OnInit {
       Type: [''],
       Search: [''],
     });
-    this.updateEmergencyForm = this.fb.group({
-      newStatus: ['', Validators.required],
-      notes: [''],
-    });
     this.getPatients();
     this.getCounts();
     this.getAllShifts();
-  }
-  getServiceColor(type: string): string {
-    const serviceObj = this.patientServices.find((s) => s.name === type);
-    return serviceObj ? serviceObj.back : '#000';
   }
 
   exportToPDF() {
@@ -159,17 +152,6 @@ export class AppointmentListComponent implements OnInit {
     this.getPatients();
   }
 
-  SearchTextChange() {
-    if (
-      this.filterForm.value.Search.length > 2 ||
-      this.filterForm.value.Search.length == 0
-    ) {
-      this.pagingFilterModel.searchText = this.filterForm.value.Search;
-      this.pagingFilterModel.currentPage = 1;
-      this.getPatients();
-    }
-  }
-
   resetFilters() {
     this.filterForm.reset();
     this.filterForm.patchValue({ Type: '' });
@@ -184,7 +166,6 @@ export class AppointmentListComponent implements OnInit {
     this.pagingFilterModel.currentPage = page.page;
     this.getPatients();
   }
-  totalPrice = 0;
   openAppointmentModal(id: number) {
     this.appointmentService.getAppointmentById(id).subscribe({
       next: (data) => {
@@ -202,7 +183,6 @@ export class AppointmentListComponent implements OnInit {
       },
     });
   }
-  appStatus!: any;
   getCounts() {
     this.appointmentService.getCounts().subscribe({
       next: (res) => {
@@ -216,12 +196,6 @@ export class AppointmentListComponent implements OnInit {
             count: summary.totalGeneral,
             color: 'linear-gradient(237.82deg, #3A86FF 30.69%, #87BFFF 105.5%)',
             back: '#3A86FF',
-          },
-          {
-            name: 'الاستشارات',
-            count: summary.totalConsultation,
-            color: 'linear-gradient(243.59deg, #FFBE0B 33.41%, #FFE8A3 96.19%)',
-            back: '#FFBE0B',
           },
           {
             name: 'قيد الانتظار',
@@ -259,13 +233,6 @@ export class AppointmentListComponent implements OnInit {
     });
   }
 
-  getServiceName(type: string): string {
-    const map: { [key: string]: string } = {
-      Consultation: 'استشارة',
-      General: 'كشف',
-    };
-    return map[type] || type;
-  }
   //
   checkInAppointment(id: number) {
     this.appointmentService.checkInAppointment(id).subscribe({
@@ -370,13 +337,6 @@ export class AppointmentListComponent implements OnInit {
       }
     });
   }
-  //
-  medicalServices: any[];
-  totalAmountForShift: any;
-  closedBy: any;
-  closedAt: any;
-  shiftDay = new Date().toLocaleDateString('ar-EG', { weekday: 'long' });
-  shifts!: any;
   getAllShifts() {
     this.appointmentService.getAllShifts().subscribe({
       next: (data: any) => {
@@ -546,17 +506,6 @@ export class AppointmentListComponent implements OnInit {
     ];
     return days[date.getDay()];
   }
-  //   getStatusColor(status: string): string {
-  //   switch (status) {
-  //     case 'ملغي':
-  //       return '#ff4d4f';
-  //     case 'مكتمل':
-  //       return '#52c41a';
-  //     default:
-  //       return '#000';
-  //   }
-  // }
-
   getStatusColor(status: string): string {
     switch (status) {
       case 'قيد الانتظار':

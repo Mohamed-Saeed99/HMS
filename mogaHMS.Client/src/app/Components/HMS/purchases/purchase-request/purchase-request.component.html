@@ -174,23 +174,12 @@
           <div class="row p-3 mb-3">
             <div class="col-md-4">
               <div class="form-group">
-                <label class="form-label"
-                  >الغرض<span class="text-danger">*</span></label
-                >
+                <label class="form-label">الغرض</label>
                 <input
                   type="text"
                   formControlName="purpose"
                   class="form-control shadow-none text-end"
                 />
-                <div
-                  *ngIf="
-                    purchaseRequestForm.get('purpose')?.invalid &&
-                    purchaseRequestForm.get('purpose')?.touched
-                  "
-                  class="text-danger"
-                >
-                  الغرض مطلوب
-                </div>
               </div>
             </div>
 
@@ -361,6 +350,7 @@
 </div>
 
 <div
+  *ngIf="purchaseRequestData"
   id="printablePurchaseRequest"
   dir="rtl"
   class="container border rounded p-4"
@@ -369,7 +359,10 @@
     <img src="assets/vendors/imgs/logo.png" alt="logo" style="height: 100px" />
     <div class="text-center">
       <h5 class="fw-bold mb-1">
-        طلب شراء <span class="text-primary"> {{ purNumber }}</span>
+        طلب شراء
+        <span class="text-primary">
+          {{ purchaseRequestData.requestNumber }}
+        </span>
       </h5>
     </div>
   </div>
@@ -377,18 +370,27 @@
   <div class="row">
     <div class="col-md-6 mb-2">
       <strong>تاريخ الطلب:</strong>
-      {{ purchaseRequestForm.value.requestDate | date : "yyyy-MM-dd" }}
+      {{ purchaseRequestData.requestDate | date : "yyyy-MM-dd" }}
     </div>
+
     <div class="col-md-6 mb-2">
       <strong>المخزن:</strong>
-      {{ getStoreName(purchaseRequestForm.value.storeId) }}
+      {{ getStoreName(purchaseRequestData.storeId) }}
     </div>
+
     <div class="col-md-6 mb-2">
-      <strong>الغرض:</strong> {{ purchaseRequestForm.value.purpose }}
+      <strong>الغرض:</strong>
+      {{ purchaseRequestData.purpose }}
     </div>
+
     <div class="col-md-6 mb-2">
       <strong>الملاحظات:</strong>
-      {{ purchaseRequestForm.value.notes || "----" }}
+      {{ purchaseRequestData.notes || "----" }}
+    </div>
+
+    <div class="col-md-6 mb-2" *ngIf="purchaseRequestData.dueDate">
+      <strong>تاريخ التسليم:</strong>
+      {{ purchaseRequestData.dueDate | date : "yyyy-MM-dd" }}
     </div>
   </div>
 
@@ -401,7 +403,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let item of purchaseRequestForm.value.items">
+      <tr *ngFor="let item of purchaseRequestData.items">
         <td>{{ getItemName(item.itemId) }}</td>
         <td>{{ item.quantity }}</td>
         <td>{{ item.notes || "----" }}</td>
@@ -423,8 +425,11 @@
   </table>
 
   <div class="row mt-4">
-    <div class="col-md-6"><strong>إسم المستخدم:</strong> {{ userName }}</div>
-    <div class="col-md-6 text-end"><strong>التاريخ:</strong> {{ today }}</div>
+    <div class="col-md-6"><strong>اسم المستخدم:</strong> {{ userName }}</div>
+    <div class="col-md-6 text-end">
+      <strong>تاريخ الطباعة:</strong>
+      {{ purchaseRequestData.createdOn | date : "yyyy-MM-dd HH:mm" }}
+    </div>
   </div>
 </div>
 
@@ -679,6 +684,7 @@
     </div>
   </div>
 </div>
+
 <div
   class="modal fade"
   id="purchaseRequestDetailsModal"

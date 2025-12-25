@@ -34,10 +34,7 @@ export class TreasuryIndexComponent {
   accounts: any[] = [];
   treasuryReportData: any = null;
   //
-  userName =
-    sessionStorage.getItem('firstName') +
-    ' ' +
-    sessionStorage.getItem('lastName');
+  userName = sessionStorage.getItem('fullName');
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -88,7 +85,7 @@ export class TreasuryIndexComponent {
     this.getEnabledTreasuries();
     this.getDisabledTreasuries();
     this.getAccounts();
-    this.recloseTreasuryForm.valueChanges.subscribe(value => {
+    this.recloseTreasuryForm.valueChanges.subscribe((value) => {
       console.log('Form Value:', value);
     });
     this.recloseTreasuryForm.valueChanges.subscribe(() => {
@@ -96,7 +93,6 @@ export class TreasuryIndexComponent {
         console.log('Form is valid');
       }
     });
-
   }
   submitCloseTreasury() {
     this.financialService
@@ -149,12 +145,15 @@ export class TreasuryIndexComponent {
       });
   }
   submitOpenTreasury() {
-    console.log("openTreasuryForm.value.movementId", this.openTreasuryForm.value)
+    console.log(
+      'openTreasuryForm.value.movementId',
+      this.openTreasuryForm.value
+    );
     this.financialService
       .enableTreasury(this.openTreasuryForm.value.movementId)
       .subscribe({
         next: (res: any) => {
-          console.log("res", res);
+          console.log('res', res);
           this.getTreasuries();
           console.log(this.openTreasuryForm.value.movementId);
           console.log('تم فتح الخزينة بنجاح');
@@ -252,7 +251,7 @@ export class TreasuryIndexComponent {
 
     this.financialService.getTreasuryMovementById(movementId).subscribe({
       next: (res: any) => {
-        console.log("showTreasuryReport", res)
+        console.log('showTreasuryReport', res);
         this.treasuryReportData = res.result;
         const transactions = this.treasuryReportData.transactions;
 

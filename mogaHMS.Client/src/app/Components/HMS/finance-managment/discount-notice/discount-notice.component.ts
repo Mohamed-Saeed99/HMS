@@ -31,10 +31,7 @@ export class DiscountNoticeComponent implements OnInit {
   banks!: any[];
   accounts!: any[];
   //
-  userName =
-    sessionStorage.getItem('firstName') +
-    ' ' +
-    sessionStorage.getItem('lastName');
+  userName = sessionStorage.getItem('fullName');
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -92,7 +89,7 @@ export class DiscountNoticeComponent implements OnInit {
     this.applyFilters();
   }
   //
-  openMainGroup(id: number) { }
+  openMainGroup(id: number) {}
   getDiscountNotifications() {
     this.financialService
       .getDebitNotification(this.pagingFilterModel)

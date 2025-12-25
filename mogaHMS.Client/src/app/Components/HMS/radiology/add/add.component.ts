@@ -5,6 +5,7 @@ import { AppointmentService } from '../../../../Services/HMS/appointment.service
 import { LabService } from '../../../../Services/HMS/lab.service';
 import { PatientService } from '../../../../Services/HMS/patient.service';
 import { RadiologyService } from '../../../../Services/HMS/radiology.service';
+import { PrintInvoiceComponent } from '../../appointments/print-invoice/print-invoice.component';
 
 @Component({
   selector: 'app-add',
@@ -15,7 +16,8 @@ export class AddComponent {
   userName = sessionStorage.getItem('fullName');
   currentDate = new Date();
   @ViewChild('printSection', { static: false }) printSectionRef: ElementRef;
-  @ViewChild('printInvoiceComponent') printInvoiceComponent: any;
+  @ViewChild(PrintInvoiceComponent)
+  printInvoice!: PrintInvoiceComponent;
 
   invoiceData: any;
   showInvoice = false;
@@ -48,6 +50,7 @@ export class AddComponent {
   showAdditionalInfo: boolean = false;
   totalPrice = 0;
   //
+  appointmentsSelected!: any;
   constructor(
     private fb: FormBuilder,
     private appointmentService: AppointmentService,
@@ -150,7 +153,16 @@ export class AddComponent {
           summary: 'تم بنجاح',
           detail: 'تم تسجيل الحجز بنجاح',
         });
+        this.appointmentsSelected = [res.result];
+        this.invoiceData = res.result;
 
+        setTimeout(() => {
+          if (this.printInvoice) {
+            this.printInvoice.downloadPDF();
+          } else {
+            console.error('printInvoice undefined');
+          }
+        }, 50);
         this.reservationForm.reset({
           paymentMethod: 'Cash',
         });

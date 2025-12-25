@@ -14,8 +14,7 @@ namespace mogaHMS.Services.Specifications
             AddIncludes();
         }
 
-        public RadiologyOrderSpecification(SearchRequest request)
-    : base(a => !a.IsDeleted)
+        public RadiologyOrderSpecification(SearchRequest request): base(a => !a.IsDeleted)
         {
             if (!string.IsNullOrWhiteSpace(request.SearchTerm))
             {
@@ -30,6 +29,17 @@ namespace mogaHMS.Services.Specifications
 
             AddIncludes();
             ApplyOrderByDescending(x => x.CreatedOn);
+        }
+
+        public class RadiologyOrderWithServicesSpecification: BaseSpecification<RadiologyOrder>
+        {
+            public RadiologyOrderWithServicesSpecification(int orderId)
+                : base(o => o.Id == orderId)
+            {
+                AddInclude(o => o.Patient);
+                AddInclude(o => o.MedicalServiceDetails);
+                AddInclude("MedicalServiceDetails.MedicalService");
+            }
         }
 
         private void AddIncludes()

@@ -11,9 +11,9 @@ namespace mogaHMS.Domain.Contracts.Radiology
     public class RadiologyOrderResponse
     {
         public int Id { get; set; }
-
+        public DateTime? AppointmentDate { get; set; }
         public int RadiologyNumber { get; set; }
-
+        public int PatientId { get; set; }
         public string PatientName { get; set; } = string.Empty;
         public string? PatientPhone { get; set; }
 
@@ -21,8 +21,9 @@ namespace mogaHMS.Domain.Contracts.Radiology
 
         public PaymentMethodType? PaymentMethod { get; set; }
         public BillingStatus BillingStatus { get; set; }
-        public List<RadiologyOrderServiceDto> Services { get; set; } = new();
 
+        public string MedicalServiceName { get; set; }
+        public decimal? MedicalServicePrice { get; set; }
         public DateTime CreatedOn { get; set; }
     }
 

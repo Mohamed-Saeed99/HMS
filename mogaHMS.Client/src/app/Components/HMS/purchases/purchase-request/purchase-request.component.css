@@ -169,6 +169,3 @@ td {
   letter-spacing: 0px;
   text-align: center;
 }
-.isDeleted td {
-  background-color: red !important;
-}

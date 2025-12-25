@@ -514,7 +514,7 @@
               {{
                 row[supplier]?.unitPrice
                   ? row[supplier].unitPrice + " ج.م"
-                  : "-"
+                  : ("-" | number : "1.2-2")
               }}
             </td>
           </tr>
@@ -523,7 +523,7 @@
           <tr>
             <td colspan="3">الإجمالي</td>
             <td *ngFor="let supplier of supplierNames">
-              {{ getTotalForSupplier(supplier) }} ج.م
+              {{ getTotalForSupplier(supplier) | number : "1.2-2" }} ج.م
             </td>
           </tr>
         </tfoot>

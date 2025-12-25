@@ -1,4 +1,6 @@
 ﻿using mogaHMS.Domain.Contracts.ProcurementModule.PurchaseOrder;
+using mogaHMS.Domain.Contracts.ProcurementModule.PurchaseRequest;
+using mogaHMS.Domain.Entities;
 using mogaHMS.Domain.Interfaces.ProcurementModule;
 using mogaHMS.Services.Specifications;
 using System;
@@ -13,7 +15,7 @@ namespace mogaHMS.Services.Services.ProcurementModule
     {
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
-        public async Task<ApiResponse<string>> CreateAsync(PurchaseOrderRequest request, CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<PurchaseOrderResponse>> CreateAsync(PurchaseOrderRequest request, CancellationToken cancellationToken = default)
         {
             try
             {
@@ -21,13 +23,13 @@ namespace mogaHMS.Services.Services.ProcurementModule
                     .AnyAsync(x => x.Id == request.SupplierId, cancellationToken);
 
                 if (!supplierExists)
-                    return ApiResponse<string>.Failure(AppErrors.NotFound, "Supplier not founded!");
+                    return ApiResponse<PurchaseOrderResponse>.Failure(AppErrors.NotFound);
 
                 var purchaseRequestExists = await _unitOfWork.Repository<PurchaseRequest>()
                     .AnyAsync(x => x.Id == request.PurchaseRequestId, cancellationToken);
 
                 if (!purchaseRequestExists)
-                    return ApiResponse<string>.Failure(AppErrors.NotFound, "Purchase request not found!");
+                    return ApiResponse<PurchaseOrderResponse>.Failure(AppErrors.NotFound);
 
                 var order = new PurchaseOrder
                 {
@@ -49,12 +51,27 @@ namespace mogaHMS.Services.Services.ProcurementModule
 
                 await _unitOfWork.Repository<PurchaseOrder>().AddAsync(order, cancellationToken);
                 await _unitOfWork.CompleteAsync(cancellationToken);
-
-                return ApiResponse<string>.Success(AppErrors.AddSuccess, order.OrderNumber);
+                var response = new PurchaseOrderResponse
+                {
+                    Id = order.Id,
+                    OrderNumber = order.OrderNumber,
+                    ReferenceNumber = order.ReferenceNumber,
+                    OrderDate = order.OrderDate,
+                    SupplierId = order.SupplierId,
+                    SupplierName = order?.Supplier?.Name,
+                    Items = order.Items.Select(i => new PurchaseOrderItemResponse
+                    {
+                        ItemId = i.ItemId,
+                        Quantity = i.Quantity,
+                        UnitPrice= i.UnitPrice,
+                        TotalPrice = i.UnitPrice * i.Quantity,
+                    }).ToList()
+                };
+                return ApiResponse<PurchaseOrderResponse>.Success(AppErrors.AddSuccess , response);
             }
             catch (Exception)
             {
-                return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
+                return ApiResponse<PurchaseOrderResponse>.Failure(AppErrors.TransactionFailed);
             }
         }
 

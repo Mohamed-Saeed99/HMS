@@ -1,9 +1,7 @@
 #list-purchase-order {
   min-height: 90vh;
 }
-.isDeleted td {
-  background-color: red !important;
-}
+
 .modal-content {
   position: relative;
 }

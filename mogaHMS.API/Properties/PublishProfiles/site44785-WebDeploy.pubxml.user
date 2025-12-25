@@ -7,7 +7,7 @@ by editing this MSBuild file. In order to learn more about this please visit htt
   <PropertyGroup>
     <TimeStampOfAssociatedLegacyPublishXmlFile />
     <EncryptedPassword>AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAi7Zjk/1iFEW0HYM4LJwqlAAAAAACAAAAAAAQZgAAAAEAACAAAAAN/4RNDrRoUJJ3ZHF32Q9uhj3FOL2go/E3BqHmfXUlKgAAAAAOgAAAAAIAACAAAADzWxMHZeQgeK53aNA8kyy3h+eSRrXEni3WtVaySZYW5SAAAACntJfeoefp60JW5L8E3q0z/lqyX9lrWx1HSXfNfn7+VkAAAAC1mzNvK90toH9ktqoD8bFw9u5YYv0S0dNB5IKy4en6RyD29JQ+bXBsrjwOdt6LXazPvChro2V1Emz4m0q2vfLQ</EncryptedPassword>
-    <History>True|2025-12-16T09:02:48.2792750Z||;True|2025-12-16T11:01:57.3373263+02:00||;True|2025-12-16T10:57:33.0512693+02:00||;</History>
+    <History>True|2025-12-25T10:37:03.5135592Z||;True|2025-12-25T12:26:56.2926866+02:00||;True|2025-12-25T12:16:33.3752414+02:00||;True|2025-12-25T12:14:14.3144513+02:00||;False|2025-12-25T12:13:23.0240986+02:00||;False|2025-12-24T15:15:23.0641846+02:00||;True|2025-12-16T11:02:48.2792750+02:00||;True|2025-12-16T11:01:57.3373263+02:00||;True|2025-12-16T10:57:33.0512693+02:00||;</History>
     <LastFailureDetails />
   </PropertyGroup>
 </Project>

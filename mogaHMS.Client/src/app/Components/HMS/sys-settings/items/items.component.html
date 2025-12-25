@@ -288,7 +288,7 @@
               </div>
             </div>
 
-            <div class="col-md-4 mb-2">
+            <div class="col-md-6 mb-2">
               <label for="orderLimit" class="form-label">حد الطلب</label>
               <input
                 type="number"
@@ -346,6 +346,20 @@
             </div>
 
             <div class="col-md-4 mb-2">
+              <label for="type" class="form-label">نوع الصنف</label>
+              <select
+                class="form-select shadow-none"
+                formControlName="type"
+                id="type"
+              >
+                <option value="" selected disabled>اختر نوع الصنف</option>
+                <option value="Consumable">مستهلكات</option>
+                <option value="Supply">مستلزمات</option>
+                <option value="Drug">دواء</option>
+                <option value="Equipment">جهاز</option>
+              </select>
+            </div>
+            <div class="col-md-4 mb-2">
               <label for="hasBarcode" class="form-label">له باركود؟</label>
               <select
                 class="form-select shadow-none"
@@ -368,34 +382,6 @@
                 <option [value]="true">نعم</option>
                 <option [value]="false">لا</option>
               </select>
-            </div>
-
-            <div class="col-md-6 mb-2">
-              <label for="type" class="form-label">نوع الصنف</label>
-
-              <select
-                class="form-select shadow-none"
-                formControlName="type"
-                id="type"
-              >
-                <option value="" disabled>اختر نوع الصنف</option>
-                <option [value]="'Raw'">خام</option>
-                <option [value]="'Product'">منتج</option>
-                <option [value]="'Service'">خدمة</option>
-              </select>
-
-              <div
-                *ngIf="
-                  itemForm.get('type')?.invalid && itemForm.get('type')?.touched
-                "
-                class="text-danger"
-              >
-                <ng-container
-                  *ngIf="itemForm.get('type')?.errors?.['required']"
-                >
-                  هذا الحقل مطلوب
-                </ng-container>
-              </div>
             </div>
           </div>
 

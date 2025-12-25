@@ -13,7 +13,6 @@ declare var bootstrap: any;
   styleUrl: './items.component.css',
 })
 export class ItemsComponent {
-  TitleList = ['إعدادات النظام', 'إعدادات المخازن', 'الأصناف'];
   filterForm!: FormGroup;
   itemForm!: FormGroup;
   //
@@ -21,14 +20,6 @@ export class ItemsComponent {
   currentItemId: number | null = null;
   //
   isFilter: boolean = true;
-  numericFields = [
-    { name: 'openingBalance', label: 'رصيد أول المدة' },
-    { name: 'cost', label: 'تكلفة الصنف' },
-    { name: 'reorderLimit', label: 'حد الطلب' },
-    { name: 'vat', label: 'ضريبة المبيعات' },
-    { name: 'priceAfterTax', label: 'السعر بعد الضريبة' },
-    { name: 'price', label: 'السعر' },
-  ];
   //
   items: any[] = [];
   total: number = 0;
@@ -37,7 +28,7 @@ export class ItemsComponent {
     currentPage: 1,
   };
   pagingFilterModelSelect: any = {
-    pageSize: 100,
+    pageSize: 1000,
     currentPage: 1,
   };
   groups: any[];
@@ -81,7 +72,7 @@ export class ItemsComponent {
     this.financialService
       .getItemsGroups(this.pagingFilterModelSelect)
       .subscribe((res: any) => {
-        this.groups = res.result;
+        this.groups = res.result.filter((i) => i.isDeleted == false);
         console.log(this.groups);
       });
   }

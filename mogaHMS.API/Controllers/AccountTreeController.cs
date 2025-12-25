@@ -70,19 +70,19 @@ namespace mogaHMS.API.Controllers
         }
 
 
-        //[HttpPost("import")]
-        //[Consumes("multipart/form-data")]
-        //[SwaggerOperation(Summary = "Import Account tree from Excel file",
-        //          Description = "Upload Excel file to import multiple Account tree")]
-        //public async Task<IActionResult> ImportFromExcel([FromForm] LeadImportRequest request, CancellationToken cancellationToken)
-        //{
-        //    if (request.File == null || request.File.Length == 0)
-        //        return BadRequest("لم يتم رفع الملف");
+        [HttpPost("import")]
+        [Consumes("multipart/form-data")]
+        [SwaggerOperation(Summary = "Import Account tree from Excel file",
+                  Description = "Upload Excel file to import multiple Account tree")]
+        public async Task<IActionResult> ImportFromExcel([FromForm] LeadImportRequest request, CancellationToken cancellationToken)
+        {
+            if (request.File == null || request.File.Length == 0)
+                return BadRequest("لم يتم رفع الملف");
 
-        //    using var stream = request.File.OpenReadStream();
-        //    var result = await _accountTreeService.ImportAccountTreeFromExcel(stream, cancellationToken);
-        //    return result.IsSuccess ? Ok(result) : BadRequest(result);
-        //}
+            using var stream = request.File.OpenReadStream();
+            var result = await _accountTreeService.ImportAccountTreeFromExcel(stream, cancellationToken);
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
+        }
 
         //[HttpPost("AccountType/Add")]
         //public async Task<IActionResult> AddAccountType(AccountTypeRequest model)

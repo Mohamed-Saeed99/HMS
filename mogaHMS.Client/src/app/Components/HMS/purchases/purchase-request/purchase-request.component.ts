@@ -36,13 +36,9 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
   stores: any[] = [];
   groups: any[] = [];
   units: any[] = [];
-  TitleList = ['المشتريات', 'طلبات شراء'];
   isFilter: boolean = true;
   //
-  userName =
-    sessionStorage.getItem('firstName') +
-    ' ' +
-    sessionStorage.getItem('lastName');
+  userName = sessionStorage.getItem('fullName');
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -68,7 +64,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
     this.purchaseRequestForm = this.fb.group({
       // requestDate: [new Date().toISOString().substring(0, 10), [todayDateValidator]],
       requestDate: ['', [Validators.required, exactTodayValidator]],
-      purpose: [null, Validators.required],
+      purpose: [null],
       storeId: [null, Validators.required],
       notes: [''],
       items: this.fb.array([this.createItemGroup()]),
@@ -223,6 +219,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
     this.getpurchaseRequests();
   }
   purNumber!: number;
+  purchaseRequestData!: any;
   addPurchaseRequest() {
     if (this.purchaseRequestForm.invalid) {
       this.purchaseRequestForm.markAllAsTouched();
@@ -259,7 +256,8 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
     } else {
       this.financialService.addPurchaseRequest(formData).subscribe({
         next: (res: any) => {
-          this.purNumber = res.results;
+          this.purNumber = res.result.requestNumber;
+          this.purchaseRequestData = res.result;
           if (res.isSuccess === true) {
             this.toastrService.add({
               severity: 'success',
@@ -377,7 +375,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
   //
   getItemName(itemId: number | string): string {
     const item = this.allItems?.find((i) => i.id == itemId);
-    return item ? item.nameAr : '—';
+    return item ? item.name : '—';
   }
 
   getStoreName(storeId: number | string): string {

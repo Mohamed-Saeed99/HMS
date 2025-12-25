@@ -16,9 +16,7 @@
   transition: all 0.3s ease;
   font-weight: 500;
 }
-.isDeleted td {
-  background-color: red !important;
-}
+
 .pattern {
   position: absolute;
   top: 0;

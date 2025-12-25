@@ -8,7 +8,7 @@
   max-width: 1800px !important;
 }
 .account {
-  background-color: var(--header-bg);
+  background-color: whitesmoke;
   color: var(--text-color-2);
   border-radius: 16px !important;
   display: flex;

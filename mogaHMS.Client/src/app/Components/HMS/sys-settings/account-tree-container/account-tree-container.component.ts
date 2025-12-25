@@ -68,7 +68,7 @@ export class AccountTreeContainerComponent implements OnInit {
       nameAR: ['', [Validators.required]],
       nameEN: ['', [Validators.required]],
       accountLevel: [0, [Validators.required]],
-      AccountType: [null, [Validators.required]],
+      accountType: [null, [Validators.required]],
       isParent: [true, [Validators.required]],
       isActive: [true, [Validators.required]],
       costCenterId: [null],
@@ -100,14 +100,11 @@ export class AccountTreeContainerComponent implements OnInit {
   loadFormData() {
     forkJoin({
       accounts: this.financeService.getAllAccounts(),
-      // accountTypes: this.financeService.getAllAccountTypes(1, 100, '', true),
       costCenters: this.financeService.getAllCostCenters(),
     }).subscribe((res: any) => {
       this.accounts = res.accounts.result;
-      // this.accountTypes = res.accountTypes.result.data;
       this.costCenters = this.extractLeafCostCenter(res.costCenters.result);
       console.log('accounts', this.accounts);
-      console.log('accountTypes', this.accountTypes);
       console.log('costCenters', this.costCenters);
     });
   }
@@ -157,12 +154,16 @@ export class AccountTreeContainerComponent implements OnInit {
       nameAR: '',
       nameEN: '',
       accountLevel: newLevel,
-      accountTypeId: '',
+      accountType: '',
       isParent: true,
       isActive: true,
       costCenterId: null,
       accountNature: 1,
     });
+
+    this.accountForm.markAsPristine();
+    this.accountForm.markAsUntouched();
+    this.accountForm.updateValueAndValidity();
 
     this.selectedParent = parent;
 
@@ -213,7 +214,25 @@ export class AccountTreeContainerComponent implements OnInit {
               summary: 'تم الإضافة',
               detail: `${res.message}`,
             });
+
+            const parentId = this.accountForm.get('parentAccountId')?.value;
+            const level = this.accountForm.get('accountLevel')?.value;
             this.accountForm.reset();
+            this.accountForm.patchValue({
+              parentAccountId: parentId,
+              accountLevel: level,
+              isParent: true,
+              isActive: true,
+              AccountType: 'ListFinancialCenters',
+              accountNature: 1,
+              costCenterId: null,
+              nameAR: '',
+              nameEN: '',
+            });
+
+            this.accountForm.markAsPristine();
+            this.accountForm.markAsUntouched();
+            this.accountForm.updateValueAndValidity();
             this.loadAccounts();
           } else {
             this.messageService.add({
@@ -243,8 +262,8 @@ export class AccountTreeContainerComponent implements OnInit {
           this.accountData.accountNature === 'Debit'
             ? 1
             : this.accountData.accountNature === 'Credit'
-              ? 2
-              : null;
+            ? 2
+            : null;
         this.accountForm.patchValue({
           nameAR: this.accountData.nameAR,
           nameEN: this.accountData.nameEN,
@@ -270,8 +289,6 @@ export class AccountTreeContainerComponent implements OnInit {
   deleteAccount(id: number) {
     Swal.fire({
       title: 'هل أنت متأكد؟',
-      background: 'var(--sidebar-bg)',
-      color: 'var(--text-color-2)',
       text: 'هل أنت متأكد من حذف هذا الحساب',
       icon: 'warning',
       showCancelButton: true,
@@ -330,7 +347,7 @@ export class AccountTreeContainerComponent implements OnInit {
       );
     }
   }
-  resetForm() { }
+  resetForm() {}
   //
   getAccountColor(level: number, highlight: boolean = false): string {
     if (highlight) return 'var(--second-color)';

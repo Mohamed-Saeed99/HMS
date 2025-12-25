@@ -8,6 +8,7 @@ using mogaHMS.Domain.Interfaces.ProcurementModule;
 using mogaHMS.Services.Specifications;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -25,29 +26,20 @@ namespace mogaHMS.Services.Services.ProcurementModule
         private readonly INotificationService _notificationService = notificationService;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
 
-        public async Task<ApiResponse<string>> CreatePurchaseRequestAsync(PurchaseRequestRequest request, CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<PurchaseRequestResponse>> CreatePurchaseRequestAsync( PurchaseRequestRequest request,CancellationToken cancellationToken = default)
         {
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
             try
             {
-                Console.WriteLine("Starting CreatePurchaseRequestAsync...");
-
-                await _unitOfWork.BeginTransactionAsync(cancellationToken);
-                Console.WriteLine("Transaction started.");
-
                 var storeExists = await _unitOfWork.Repository<Store>()
-                                     .AnyAsync(s => s.Id == request.StoreId, cancellationToken);
+                    .AnyAsync(s => s.Id == request.StoreId, cancellationToken);
 
                 if (!storeExists)
                 {
-                    Console.WriteLine("Store not found.");
-                    return ApiResponse<string>.Failure(new ErrorModel("Store not Found", AppStatusCode.NotFound));
+                    return ApiResponse<PurchaseRequestResponse>.Failure(
+                        new ErrorModel("Store not Found", AppStatusCode.NotFound));
                 }
-
-                Console.WriteLine("Store exists. Creating purchase request...");
-
-
-                var token = Guid.NewGuid().ToString();
-                Console.WriteLine($"Generated SecurityToken: {token}");
 
                 var purchaseRequest = new PurchaseRequest
                 {
@@ -61,178 +53,202 @@ namespace mogaHMS.Services.Services.ProcurementModule
                     {
                         ItemId = i.ItemId,
                         Quantity = i.Quantity,
-                        Notes = i.Notes,
+                        Notes = i.Notes
                     }).ToList()
                 };
 
-                await _unitOfWork.Repository<PurchaseRequest>().AddAsync(purchaseRequest, cancellationToken);
-                Console.WriteLine("Purchase request added to repository.");
+                await _unitOfWork.Repository<PurchaseRequest>()
+                    .AddAsync(purchaseRequest, cancellationToken);
 
                 await _unitOfWork.CompleteAsync(cancellationToken);
-                Console.WriteLine("UnitOfWork completed after add.");
 
-
-                Console.WriteLine("Calling SendPurchaseRequestEmail...");
                 await SendPurchaseRequestEmail(purchaseRequest, "created", cancellationToken);
-
                 await SendPurchaseRequestNotification(purchaseRequest, "created", cancellationToken);
 
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
-                Console.WriteLine("Transaction committed.");
 
-                return ApiResponse<string>.Success(AppErrors.AddSuccess, purchaseRequest.RequestNumber);
+                var response = new PurchaseRequestResponse
+                {
+                    Id = purchaseRequest.Id,
+                    StoreId = purchaseRequest.StoreId,
+                    RequestDate = purchaseRequest.RequestDate,
+                    RequestNumber = purchaseRequest.RequestNumber,
+                    Purpose = purchaseRequest.Purpose,
+                    Notes = purchaseRequest.Notes,
+                    DueDate = purchaseRequest.DueDate,
+                    Items = purchaseRequest.Items.Select(i => new PurchaseRequestItemResponse
+                    {
+                        ItemId = i.ItemId,
+                        Quantity = i.Quantity,
+                        Notes = i.Notes
+                    }).ToList()
+                };
+
+                return ApiResponse<PurchaseRequestResponse>
+                    .Success(AppErrors.AddSuccess, response);
             }
             catch (Exception ex)
             {
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                Console.WriteLine("Exception caught in CreatePurchaseRequestAsync: " + ex.Message);
+
                 var message = ex.InnerException?.Message ?? ex.Message;
-                return ApiResponse<string>.Failure(new ErrorModel(message, AppStatusCode.Failed));
+                return ApiResponse<PurchaseRequestResponse>
+                    .Failure(new ErrorModel(message, AppStatusCode.Failed));
             }
         }
 
-        private async Task SendPurchaseRequestEmail(PurchaseRequest request, string action, CancellationToken cancellationToken)
+        private async Task SendPurchaseRequestEmail(PurchaseRequest request,string action,CancellationToken cancellationToken)
         {
+            var culture = new CultureInfo("ar-EG");
+            var formattedDate = request.RequestDate.Value.ToString("dd MMMM yyyy", culture);
+
+            var approveUrl = $"https://hms-api.mogasoft.net/api/DisbursementRequest/{request.Id}/approve";
+            var rejectUrl = $"https://hms-api.mogasoft.net/api/DisbursementRequest/{request.Id}/reject";
+
             var email = new MimeMessage();
             email.From.Add(MailboxAddress.Parse("mogasoftpage@gmail.com"));
             email.To.Add(MailboxAddress.Parse("magd@mogasoft.net"));
-            email.Subject = $"طلب شراء {request.RequestNumber} - {action}";
-
-
-
-            var approveUrl = $"https://mogasoft-erp.runasp.net/api/PurchaseRequests/{request.Id}/approve";
-            var rejectUrl = $"https://mogasoft-erp.runasp.net/api/PurchaseRequests/{request.Id}/reject";
+            email.Subject = $"طلب شراء رقم {request.RequestNumber}";
 
             email.Body = new TextPart(MimeKit.Text.TextFormat.Html)
             {
                 Text = $@"
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset='utf-8'>
-<style>
-    body {{
-        font-family: Arial, sans-serif;
-        background-color: #f4f6f9;
-        padding: 20px;
-        margin: 0;
-        direction: rtl;
-        text-align: right;
-    }}
-    .container {{
-        background: white;
-        max-width: 600px;
-        margin: auto;
-        padding: 20px;
-        border-radius: 12px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }}
-    .info {{
-        background: #f8f9fa;
-        padding: 12px;
-        border-radius: 8px;
-        margin-bottom: 15px;
-        color: #34495e;
-    }}
-    .items {{
-        padding: 0;
-        list-style: none;
-    }}
-    .items li {{
-        background: #ecf0f1;
-        padding: 10px;
-        margin-bottom: 8px;
-        border-radius: 6px;
-        font-size: 15px;
-        color: #2c3e50;
-    }}
-    .items li span {{
-        font-weight: bold;
-        color: #16a085;
-    }}
-    .btns {{
-        text-align: center;
-        margin-top: 20px;
-    }}
-    .approve-btn, .reject-btn {{
-        padding: 12px 25px;
-        border-radius: 30px;
-        font-size: 16px;
-        text-decoration: none;
-        font-weight: bold;
-        margin: 5px;
-        display: inline-block;
-        color: white;
-    }}
-    .approve-btn {{ background: #27ae60; }}
-    .reject-btn {{ background: #e74c3c; }}
-    .footer {{
-        text-align: center;
-        font-size: 13px;
-        color: #7f8c8d;
-        margin-top: 25px;
-        border-top: 1px solid #dcdde1;
-        padding-top: 15px;
-    }}
-</style>
-</head>
-<body>
+                <!DOCTYPE html>
+                <html lang='ar'>
+                <head>
+                <meta charset='utf-8'>
+                <style>
+                body {{
+                    font-family: Tahoma, Arial, sans-serif;
+                    background-color: #f4f6f9;
+                    padding: 20px;
+                    direction: rtl;
+                }}
 
-<div class='container'>
+                .container {{
+                    max-width: 700px;
+                    background: #ffffff;
+                    margin: auto;
+                    padding: 20px;
+                    border-radius: 8px;
+                }}
 
-    <h3 style='color:#2c3e50; margin-top:0;'>🛒 طلب شراء — {request.RequestNumber}</h3>
+                h3 {{
+                    margin-top: 0;
+                    color: #2c3e50;
+                }}
 
-    <div class='info'>
-        <p><b>🏪 معرف الفرع:</b> {request.StoreId}</p>
-        <p><b>🎯 الغرض:</b> {request.Purpose}</p>
-        <p><b>📅 تاريخ الطلب:</b> {request.RequestDate:dd MMM yyyy}</p>
-        <p><b>📝 ملاحظات:</b> {request.Notes}</p>
-    </div>
+                .info p {{
+                    margin: 6px 0;
+                }}
 
-    <h4 style='color:#34495e;'>📦 الأصناف المطلوبة</h4>
-    <ul class='items'>
-        {string.Join("", request.Items.Select(i => $@"
-            <li>
-                <span>معرف الصنف:</span> {i.ItemId}<br/>
-                <span>الكمية:</span> {i.Quantity}<br/>
-                <span>ملاحظات:</span> {i.Notes}
-            </li>
-        "))} 
-    </ul>
+                table {{
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-top: 15px;
+                }}
 
-    <div class='btns'>
-        <a href='{approveUrl}' class='approve-btn'>✔ موافقة</a>
-        <a href='{rejectUrl}' class='reject-btn'>✖ رفض</a>
-    </div>
+                table th, table td {{
+                    border: 1px solid #ddd;
+                    padding: 8px;
+                    text-align: center;
+                }}
 
-    <div class='footer'>
-        <p>تم الإرسال عبر نظام الشراء باستخدام MailKit &amp; MimeKit</p>
-        <p>&copy; 2025 جميع الحقوق محفوظة</p>
-    </div>
+                table th {{
+                    background-color: #f1f1f1;
+                }}
 
-</div>
+                .btns {{
+                    text-align: center;
+                    margin-top: 20px;
+                }}
 
-</body>
-</html>",
+                .btn {{
+                    display: inline-block;
+                    padding: 10px 20px;
+                    margin: 0 5px;
+                    color: #fff;
+                    text-decoration: none;
+                    border-radius: 5px;
+                    font-weight: bold;
+                }}
+
+                .approve {{ background-color: #28a745; }}
+                .reject  {{ background-color: #dc3545; }}
+
+                .footer {{
+                    margin-top: 25px;
+                    font-size: 12px;
+                    color: #777;
+                    text-align: center;
+                }}
+                </style>
+                </head>
+
+                <body>
+                <div class='container'>
+                    <h3>🛒 طلب شراء رقم {request.RequestNumber}</h3>
+
+                    <div class='info'>
+                        <p><b>📅 تاريخ الطلب:</b> {formattedDate}</p>
+                        <p><b>🏪 المخزن:</b> {request.Store?.Name ?? $"#{request.StoreId}"}</p>
+                        <p><b>🎯 الغرض:</b> {request.Purpose}</p>
+                        <p><b>📝 ملاحظات:</b> {request.Notes ?? "—"}</p>
+                    </div>
+
+                    <h4>📦 الأصناف المطلوبة</h4>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>اسم الصنف</th>
+                                <th>الكمية</th>
+                                <th>ملاحظات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {string.Join("", request.Items.Select((i, index) => $@"
+                            <tr>
+                                <td>{index + 1}</td>
+                                <td>{i.Item?.Name ?? $"#{i.ItemId}"}</td>
+                                <td>{i.Quantity}</td>
+                                <td>{i.Notes ?? "—"}</td>
+                            </tr>
+                            "))}
+                        </tbody>
+                    </table>
+
+                    <div class='btns'>
+                        <a href='{approveUrl}' class='btn approve'>✔ موافقة</a>
+                        <a href='{rejectUrl}'  class='btn reject'>✖ رفض</a>
+                    </div>
+
+                    <div class='footer'>
+                        <p>تم الإرسال عبر نظام Infinity ERP</p>
+                        <p>© 2025 جميع الحقوق محفوظة</p>
+                    </div>
+                </div>
+                </body>
+                </html>",
                 ContentTransferEncoding = ContentEncoding.Base64
             };
 
+            using var smtp = new MailKit.Net.Smtp.SmtpClient();
+            await smtp.ConnectAsync(
+                "smtp.gmail.com",
+                587,
+                MailKit.Security.SecureSocketOptions.StartTls,
+                cancellationToken);
 
-            try
-            {
-                using var smtp = new MailKit.Net.Smtp.SmtpClient();
-                await smtp.ConnectAsync("smtp.gmail.com", 587, MailKit.Security.SecureSocketOptions.StartTls, cancellationToken);
-                await smtp.AuthenticateAsync("mogasoftpage@gmail.com", "hhgyblcvvntpperd", cancellationToken);
-                await smtp.SendAsync(email, cancellationToken);
-                await smtp.DisconnectAsync(true, cancellationToken);
-            }
-            catch
-            {
-                throw;
-            }
+            await smtp.AuthenticateAsync(
+                "mogasoftpage@gmail.com",
+                "hhgyblcvvntpperd",
+                cancellationToken);
+
+            await smtp.SendAsync(email, cancellationToken);
+            await smtp.DisconnectAsync(true, cancellationToken);
         }
-
-
 
         public async Task<ApiResponse<string>> UpdatePurchaseRequestStatusAsync(int requestId, PurchaseStatus status)
         {
@@ -258,10 +274,6 @@ namespace mogaHMS.Services.Services.ProcurementModule
                 return ApiResponse<string>.Failure(new ErrorModel(ex.Message, AppStatusCode.Failed));
             }
         }
-
-
-
-
 
         public async Task<ApiResponse<string>> DeletePurchaseRequestAsync(int id, CancellationToken cancellationToken = default)
         {
@@ -501,6 +513,7 @@ namespace mogaHMS.Services.Services.ProcurementModule
 
             return ApiResponse<IReadOnlyList<PurchaseRequestResponse>>.Success(AppErrors.Success, list);
         }
+        
         public async Task<ApiResponse<string>> ApprovePurchaseRequestAsync(int id, CancellationToken cancellationToken = default)
         {
             var purchaseRequest = await _unitOfWork.Repository<PurchaseRequest>()
@@ -530,9 +543,7 @@ namespace mogaHMS.Services.Services.ProcurementModule
             return $"PR-{year}-{(count + 1):D5}";
         }
 
-        // ----------- 
         // Notifications
-        // -----------
         private async Task SendPurchaseRequestNotification(PurchaseRequest request, string action, CancellationToken cancellationToken)
         {
             try

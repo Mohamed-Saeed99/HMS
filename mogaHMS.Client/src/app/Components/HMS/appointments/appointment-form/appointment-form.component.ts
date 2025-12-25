@@ -1,23 +1,11 @@
-import {
-  Component,
-  OnInit,
-  ViewChild,
-  ElementRef,
-  Input,
-  ChangeDetectorRef,
-} from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { AppointmentService } from '../../../../Services/HMS/appointment.service';
 import { StaffService } from '../../../../Services/HMS/staff.service';
 import { InsuranceService } from '../../../../Services/HMS/insurance.service';
-import { AdmissionService } from '../../../../Services/HMS/admission.service';
 import { SharedService } from '../../../../Services/shared.service';
 import { MessageService } from 'primeng/api';
-import { PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel';
-import { Router } from '@angular/router';
-declare var bootstrap: any;
-import html2pdf from 'html2pdf.js';
 import { PatientService } from '../../../../Services/HMS/patient.service';
 import { PrintInvoiceComponent } from '../print-invoice/print-invoice.component';
 
@@ -39,7 +27,7 @@ export class AppointmentFormComponent implements OnInit {
   userName = sessionStorage.getItem('fullName');
   currentDate = new Date();
   @ViewChild('printSection', { static: false }) printSectionRef: ElementRef;
-  @ViewChild(PrintInvoiceComponent)
+  @ViewChild('printInvoice')
   printInvoice!: PrintInvoiceComponent;
 
   invoiceData: any;
@@ -230,7 +218,7 @@ export class AppointmentFormComponent implements OnInit {
           } else {
             console.error('printInvoice undefined');
           }
-        }, 0);
+        }, 300);
 
         this.reservationForm.reset({
           paymentMethod: 'Cash',
@@ -337,7 +325,7 @@ export class AppointmentFormComponent implements OnInit {
     const weekDay = this.getWeekDay(date);
 
     this.reservationForm.patchValue({
-      medicalServiceIds: serviceId,
+      medicalServiceIds: [serviceId],
       doctorId: null,
     });
 

@@ -11,7 +11,9 @@ namespace mogaHMS.Domain.Contracts.Labs
     {
         public int Id { get; set; }
 
+        public DateTime? AppointmentDate { get; set; }
         public int LabNumber { get; set; }
+        public int PatientId { get; set; }
 
         public string PatientName { get; set; } = string.Empty;
         public string? PatientPhone { get; set; }
@@ -20,8 +22,9 @@ namespace mogaHMS.Domain.Contracts.Labs
 
         public PaymentMethodType? PaymentMethod { get; set; }
         public BillingStatus BillingStatus { get; set; }
-        public List<LabOrderServiceDto> Services { get; set; } = new();
 
+        public string MedicalServiceName { get; set; }
+        public decimal? MedicalServicePrice { get; set; }
         public DateTime CreatedOn { get; set; }
     }
 

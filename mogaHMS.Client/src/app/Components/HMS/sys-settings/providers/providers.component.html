@@ -186,20 +186,7 @@
       >
         <form [formGroup]="providerForm" (ngSubmit)="addProvider()">
           <div class="row p-3 mb-3">
-            <div class="col-md-3">
-              <div class="form-group">
-                <label class="form-label" for="name">اسم الحساب</label>
-                <ng-select
-                  formControlName="accountId"
-                  [items]="accounts"
-                  bindLabel="nameAR"
-                  bindValue="id"
-                  placeholder="أدخل اسم الحساب"
-                ></ng-select>
-              </div>
-            </div>
-
-            <div class="col-md-9">
+            <div class="col-md-6 mt-3">
               <div class="form-group">
                 <label class="form-label">اسم المورد</label>
                 <input
@@ -220,7 +207,7 @@
               </div>
             </div>
 
-            <div class="col-md-12 mt-3">
+            <div class="col-md-6 mt-3">
               <div class="form-group">
                 <label class="form-label">العنوان</label>
                 <input
@@ -361,27 +348,6 @@
                 <input
                   type="text"
                   formControlName="job"
-                  class="form-control shadow-none text-end"
-                />
-              </div>
-            </div>
-            <div class="col-md-6 mt-3">
-              <div class="form-group">
-                <label class="form-label">الفاكس 1</label>
-                <input
-                  type="text"
-                  formControlName="fax1"
-                  class="form-control shadow-none text-end"
-                />
-              </div>
-            </div>
-
-            <div class="col-md-6 mt-3">
-              <div class="form-group">
-                <label class="form-label">الفاكس 2</label>
-                <input
-                  type="text"
-                  formControlName="fax2"
                   class="form-control shadow-none text-end"
                 />
               </div>

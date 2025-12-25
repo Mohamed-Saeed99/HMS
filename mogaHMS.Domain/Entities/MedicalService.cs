@@ -47,6 +47,8 @@ public class MedicalServiceDetail : BaseEntity
     public Admission? Admission { get; set; }
 
     public DateTime ServiceDate { get; set; } = DateTime.UtcNow;
+    public int? LabOrderId { get; set; }
     public LabOrder? LabOrder { get; set; }
+    public int? RadiologyOrderId { get; set; }
     public RadiologyOrder? RadiologyOrder { get; set; }
 }

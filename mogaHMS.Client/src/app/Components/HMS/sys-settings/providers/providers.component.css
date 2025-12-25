@@ -87,6 +87,3 @@ td {
   text-decoration: none;
   text-align: center !important;
 }
-.isDeleted td {
-  background-color: red !important;
-}

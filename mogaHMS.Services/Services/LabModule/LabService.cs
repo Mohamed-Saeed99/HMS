@@ -1,5 +1,6 @@
 ﻿using mogaHMS.Domain.Contracts.Appointments;
 using mogaHMS.Domain.Contracts.Labs;
+using mogaHMS.Domain.Contracts.Radiology;
 using mogaHMS.Domain.Entities;
 using mogaHMS.Domain.Extensions;
 using mogaHMS.Domain.Interfaces.Appointments;
@@ -11,6 +12,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static mogaHMS.Services.Specifications.LabOrderSpecification;
+using static mogaHMS.Services.Specifications.RadiologyOrderSpecification;
 
 namespace mogaHMS.Services.Services.LabModule;
 
@@ -89,19 +92,20 @@ public class LabService : ILabOrderService
                 .AddAsync(encounter, cancellationToken);
 
             await _unitOfWork.CompleteAsync(cancellationToken);
-
+            var serviceId = request.MedicalServiceIds.First();
             var today = DateTime.UtcNow.Date;
 
             var labNumber = await _unitOfWork.Repository<LabOrder>()
-                .Query(a =>
-                    !a.IsDeleted &&
-                    a.AppointmentDate.HasValue &&
-                    a.AppointmentDate.Value.Date == today &&
-                    a.MedicalServiceDetails.Any(ms =>
-                        ms.MedicalService != null
+                .Query(l =>
+                    !l.IsDeleted &&
+                    l.AppointmentDate.HasValue &&
+                    l.AppointmentDate.Value.Date == today &&
+                    l.MedicalServiceDetails.Any(d =>
+                        d.MedicalServiceId == serviceId
                     )
                 )
                 .CountAsync(cancellationToken) + 1;
+
             var openShift = await _appointmentService.GetOrCreateOpenShiftAsync(cancellationToken);
             var labOrder = new LabOrder
             {
@@ -123,6 +127,7 @@ public class LabService : ILabOrderService
                 new MedicalServiceDetail
                 {
                     MedicalServiceId = id,
+                    LabOrderId = labOrder.Id,
                     EncounterId = encounter.Id,
                     ServiceDate = DateTime.UtcNow,
                     LabOrder = labOrder
@@ -134,16 +139,18 @@ public class LabService : ILabOrderService
             await _unitOfWork.CompleteAsync(cancellationToken);
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
-            return ApiResponse<LabOrderResponse>.Success(
-                AppErrors.AddSuccess,
-                new LabOrderResponse
-                {
-                    Id = labOrder.Id,
-                    LabNumber = labOrder.AppointmentLabNumber,
-                    PatientName = patient.FullName,
-                    Status = labOrder.Status.GetArabicValue(),
-                    CreatedOn = labOrder.CreatedOn
-                });
+            #region Reload & Response
+
+            var orderWithServices =
+                await _unitOfWork.Repository<LabOrder>()
+                    .GetEntityWithSpecAsync(
+                        new LabOrderWithServicesSpecification(labOrder.Id),
+                        cancellationToken);
+
+            return ApiResponse<LabOrderResponse>
+                .Success(AppErrors.AddSuccess, MapToResponse(orderWithServices));
+
+            #endregion
         }
         catch
         {
@@ -351,25 +358,23 @@ public class LabService : ILabOrderService
 
     private static LabOrderResponse MapToResponse(LabOrder o)
     {
+        var firstService = o.MedicalServiceDetails
+            .Select(d => d.MedicalService)
+            .FirstOrDefault();
+
         return new LabOrderResponse
         {
             Id = o.Id,
-
             LabNumber = o.AppointmentLabNumber,
 
             PatientName = o.Patient.FullName,
             PatientPhone = o.Patient.Phone,
-            Services = o.MedicalServiceDetails.Select(d => new LabOrderServiceDto
-            {
-                MedicalServiceDetailId = d.Id,
-                MedicalServiceId = d.MedicalServiceId,
-                ServiceName = d.MedicalService.Name
-            }).ToList(),
 
             Status = o.Status.GetArabicValue(),
-
             PaymentMethod = o.PaymentMethod,
-            BillingStatus = o.BillingStatus,
+
+            MedicalServiceName = firstService?.Name ?? string.Empty,
+            MedicalServicePrice = firstService?.Price ?? 0,
 
             CreatedOn = o.CreatedOn
         };

@@ -5,6 +5,7 @@ using mogaHMS.Domain.Interfaces.Appointments;
 using mogaHMS.Domain.Interfaces.EncGenerator;
 using mogaHMS.Domain.Interfaces.Radiology;
 using mogaHMS.Services.Specifications;
+using static mogaHMS.Services.Specifications.RadiologyOrderSpecification;
 
 namespace mogaHMS.Services.Services.RaiologyModule;
 
@@ -22,15 +23,18 @@ public class RadiologyService : IRadiologyOrderService
         _appointmentService = appointmentService;
     }
 
-    public async Task<ApiResponse<RadiologyOrderResponse>> CreateAsync(CreateRadiologyOrderRequest request,CancellationToken cancellationToken)
+    public async Task<ApiResponse<RadiologyOrderResponse>> CreateAsync(CreateRadiologyOrderRequest request, CancellationToken cancellationToken = default)
     {
         await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
         try
         {
+            #region Patient
+
             var patientRepo = _unitOfWork.Repository<Patient>();
 
-            var patient = await patientRepo.Query(p => p.Phone == request.PatientPhone)
+            var patient = await patientRepo
+                .Query(p => p.Phone == request.PatientPhone)
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (patient == null)
@@ -63,11 +67,20 @@ public class RadiologyService : IRadiologyOrderService
 
             await _unitOfWork.CompleteAsync(cancellationToken);
 
-            if (!request.MedicalServiceIds.Any())
+            #endregion
+
+            #region Validation
+
+            if (request.MedicalServiceIds == null || !request.MedicalServiceIds.Any())
             {
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
                 return ApiResponse<RadiologyOrderResponse>.Failure(AppErrors.InvalidInput);
             }
+
+            #endregion
+
+            #region Encounter
+
             var encounterCode = await _encounterCodeGenerator
                 .GenerateAsync(EncounterType.Diagnostic, cancellationToken);
 
@@ -83,20 +96,26 @@ public class RadiologyService : IRadiologyOrderService
 
             await _unitOfWork.CompleteAsync(cancellationToken);
 
+            #endregion
+
+            #region Radiology Order
+            var serviceId = request.MedicalServiceIds.First();
             var today = DateTime.UtcNow.Date;
 
-            var radiologyNumber = await _unitOfWork.Repository<LabOrder>()
-                .Query(a =>
-                    !a.IsDeleted &&
-                    a.AppointmentDate.HasValue &&
-                    a.AppointmentDate.Value.Date == today &&
-                    a.MedicalServiceDetails.Any(ms =>
-                        ms.MedicalService != null
+            var radiologyNumber = await _unitOfWork.Repository<RadiologyOrder>()
+                .Query(o =>
+                    !o.IsDeleted &&
+                    o.AppointmentDate.HasValue &&
+                    o.AppointmentDate.Value.Date == today &&
+                    o.MedicalServiceDetails.Any(d =>
+                        d.MedicalServiceId == serviceId
                     )
                 )
                 .CountAsync(cancellationToken) + 1;
 
-            var openShift = await _appointmentService.GetOrCreateOpenShiftAsync(cancellationToken);
+            var openShift = await _appointmentService
+                .GetOrCreateOpenShiftAsync(cancellationToken);
+
             var order = new RadiologyOrder
             {
                 PatientId = patient.Id,
@@ -105,7 +124,7 @@ public class RadiologyService : IRadiologyOrderService
                 AppointmentRadiologyNumber = radiologyNumber,
                 Status = RadiologyStatus.Pending,
                 PaymentMethod = request.PaymentMethod,
-                ShiftId = openShift.Id,
+                ShiftId = openShift.Id
             };
 
             await _unitOfWork.Repository<RadiologyOrder>()
@@ -113,13 +132,17 @@ public class RadiologyService : IRadiologyOrderService
 
             await _unitOfWork.CompleteAsync(cancellationToken);
 
+            #endregion
+
+            #region Services
+
             var details = request.MedicalServiceIds.Select(id =>
                 new MedicalServiceDetail
                 {
+                    RadiologyOrderId = order.Id,
                     MedicalServiceId = id,
                     EncounterId = encounter.Id,
-                    ServiceDate = DateTime.UtcNow,
-                    RadiologyOrder = order
+                    ServiceDate = DateTime.UtcNow
                 }).ToList();
 
             await _unitOfWork.Repository<MedicalServiceDetail>()
@@ -128,21 +151,26 @@ public class RadiologyService : IRadiologyOrderService
             await _unitOfWork.CompleteAsync(cancellationToken);
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
-            return ApiResponse<RadiologyOrderResponse>.Success(
-                AppErrors.AddSuccess,
-                new RadiologyOrderResponse
-                {
-                    Id = order.Id,
-                    RadiologyNumber = order.AppointmentRadiologyNumber,
-                    PatientName = patient.FullName,
-                    Status = order.Status.GetArabicValue(),
-                    CreatedOn = order.CreatedOn
-                });
+            #endregion
+
+            #region Reload & Response
+
+            var orderWithServices =
+                await _unitOfWork.Repository<RadiologyOrder>()
+                    .GetEntityWithSpecAsync(
+                        new RadiologyOrderWithServicesSpecification(order.Id),
+                        cancellationToken);
+
+            return ApiResponse<RadiologyOrderResponse>
+                .Success(AppErrors.AddSuccess, MapToResponse(orderWithServices));
+
+            #endregion
         }
         catch
         {
             await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-            return ApiResponse<RadiologyOrderResponse>.Failure(AppErrors.TransactionFailed);
+            return ApiResponse<RadiologyOrderResponse>
+                .Failure(AppErrors.TransactionFailed);
         }
     }
 
@@ -348,22 +376,25 @@ public class RadiologyService : IRadiologyOrderService
 
     private static RadiologyOrderResponse MapToResponse(RadiologyOrder o)
     {
+        var firstService = o.MedicalServiceDetails
+            .Select(d => d.MedicalService)
+            .FirstOrDefault();
+
         return new RadiologyOrderResponse
         {
             Id = o.Id,
             RadiologyNumber = o.AppointmentRadiologyNumber,
+
             PatientName = o.Patient.FullName,
             PatientPhone = o.Patient.Phone,
+
             Status = o.Status.GetArabicValue(),
             PaymentMethod = o.PaymentMethod,
-            BillingStatus = o.BillingStatus,
-            CreatedOn = o.CreatedOn,
-            Services = o.MedicalServiceDetails.Select(d => new RadiologyOrderServiceDto
-            {
-                MedicalServiceDetailId = d.Id,
-                MedicalServiceId = d.MedicalServiceId,
-                ServiceName = d.MedicalService.Name
-            }).ToList(),
+
+            MedicalServiceName = firstService?.Name ?? string.Empty,
+            MedicalServicePrice = firstService?.Price ?? 0,
+
+            CreatedOn = o.CreatedOn
         };
     }
 

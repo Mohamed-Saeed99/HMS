@@ -1,4 +1,6 @@
 ﻿using mogaHMS.Domain.Contracts.ProcurementModule.Supplier;
+using mogaHMS.Domain.Entities;
+using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Domain.Interfaces.ProcurementModule;
 using mogaHMS.Services.Specifications;
 using System;
@@ -9,49 +11,88 @@ using System.Threading.Tasks;
 
 namespace mogaHMS.Services.Services.ProcurementModule
 {
-    public class SupplierService(IUnitOfWork unitOfWork, IMapper mapper) : ISupplierService
+    public class SupplierService(IUnitOfWork unitOfWork, IMapper mapper , IAccountTreeService accountTreeService) : ISupplierService
     {
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
         private readonly IMapper _mapper = mapper;
+        private readonly IAccountTreeService _accountTreeService = accountTreeService;
 
-        public async Task<ApiResponse<string>> CreateSupplierAsync(SupplierRequest request, CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<string>> CreateSupplierAsync( SupplierRequest request, CancellationToken cancellationToken = default)
         {
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
             try
             {
-                if (request.AccountId == null || request.AccountId <= 0)
-                {
-                    return ApiResponse<string>.Failure(AppErrors.TransactionFailed, "يجب تحديد حساب المورد من شجرة الحسابات");
-                }
+                var exists = await _unitOfWork.Repository<Supplier>()
+                    .AnyAsync(x =>
+                        !x.IsDeleted &&
+                        (x.Name == request.Name || x.Phone1 == request.Phone1),
+                        cancellationToken);
 
-                var account = await _unitOfWork.Repository<AccountTree>()
-                    .GetByIdAsync(request.AccountId.Value, cancellationToken);
+                if (exists)
+                    return ApiResponse<string>
+                        .Failure(AppErrors.DuplicateSupplier, "المورد مسجل بالفعل");
 
-                if (account == null)
-                {
-                    return ApiResponse<string>.Failure(AppErrors.TransactionFailed, "الحساب المحدد غير موجود في شجرة الحسابات");
-                }
-
-                var supplier = _mapper.Map<Supplier>(request);
-                supplier.AccountId = account.Id;
                 PaymentType paymentType = PaymentType.Cash;
 
-                // check if payment type is valid as enum
                 if (!string.IsNullOrEmpty(request.PaymentType) &&
-                    !Enum.TryParse<PaymentType>(request.PaymentType, out paymentType))
+                    !Enum.TryParse<PaymentType>(request.PaymentType, true, out paymentType))
                 {
-                    return ApiResponse<string>.Failure(AppErrors.TransactionFailed, "نوع الدفع غير صالح");
+                    return ApiResponse<string>
+                        .Failure(AppErrors.TransactionFailed, "نوع الدفع غير صالح");
                 }
 
-                supplier.PaymentType = paymentType;
+                const int SuppliersLiabilityAccountId = 44;
 
-                await _unitOfWork.Repository<Supplier>().AddAsync(supplier, cancellationToken);
+                var parentAccount = await _unitOfWork.Repository<AccountTree>()
+                    .GetByIdAsync(SuppliersLiabilityAccountId, cancellationToken);
+
+                if (parentAccount == null)
+                    throw new Exception("حساب مستحقات الموردين غير موجود");
+
+                var accountNumberResult =
+                    await _accountTreeService
+                        .GenerateAccountNumberAsync(
+                            SuppliersLiabilityAccountId,
+                            cancellationToken);
+
+                var supplierAccount = new AccountTree
+                {
+                    ParentAccountId = parentAccount.Id,
+                    AccountLevel = parentAccount.AccountLevel + 1,
+                    AccountNumber = accountNumberResult.Result,
+                    NameAR = $"حساب المورد - {request.Name}",
+                    NameEN = $"Supplier - {request.Name}",
+                    AccountType = AccountTypes.ListFinancialCenters,
+                    AccountNature = AccountNature.Credit,
+                    AllowPosting = true,
+                    IsParent = false,
+                    IsActive = true,
+                    PreDebit = 0,
+                    PreCredit = 0
+                };
+
+                await _unitOfWork.Repository<AccountTree>()
+                    .AddAsync(supplierAccount, cancellationToken);
+
                 await _unitOfWork.CompleteAsync(cancellationToken);
 
-                return ApiResponse<string>.Success(AppErrors.AddSuccess, supplier.Id.ToString());
+                var supplier = _mapper.Map<Supplier>(request);
+                supplier.AccountId = supplierAccount.Id;
+                supplier.PaymentType = paymentType;
+
+                await _unitOfWork.Repository<Supplier>()
+                    .AddAsync(supplier, cancellationToken);
+
+                await _unitOfWork.CompleteAsync(cancellationToken);
+                await _unitOfWork.CommitTransactionAsync(cancellationToken);
+
+                return ApiResponse<string>.Success(AppErrors.Success);
             }
-            catch (Exception ex)
+            catch
             {
-                return ApiResponse<string>.Failure(AppErrors.TransactionFailed, ex.Message);
+                await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+                return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
             }
         }
 

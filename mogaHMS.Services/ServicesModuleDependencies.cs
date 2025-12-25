@@ -18,6 +18,7 @@ using mogaHMS.Domain.Interfaces.Notifications;
 using mogaHMS.Domain.Interfaces.Patients;
 using mogaHMS.Domain.Interfaces.ProcurementModule;
 using mogaHMS.Domain.Interfaces.Radiology;
+using mogaHMS.Domain.Interfaces.Reports;
 using mogaHMS.Domain.Interfaces.Settings;
 using mogaHMS.Services.Services.AccountingModule;
 using mogaHMS.Services.Services.AdmissionModule;
@@ -35,6 +36,7 @@ using mogaHMS.Services.Services.Notifications;
 using mogaHMS.Services.Services.PatientModule;
 using mogaHMS.Services.Services.ProcurementModule;
 using mogaHMS.Services.Services.RaiologyModule;
+using mogaHMS.Services.Services.ReportsModule;
 using mogaHMS.Services.Services.Settings;
 using System.Reflection;
 
@@ -110,6 +112,8 @@ public static class ServicesModuleDependencies
         services.AddScoped<IStaffService, StaffService>();
         services.AddScoped<IVacationService, VacationService>();
 
+        //
+        services.AddScoped<IReportService, ReportService>();
 
 
         services.AddMapsterConfig();

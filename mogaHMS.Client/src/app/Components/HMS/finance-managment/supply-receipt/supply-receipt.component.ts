@@ -52,10 +52,7 @@ export class SupplyReceiptComponent implements OnInit {
 
     return `${dateStr} - الساعة ${timeStr}`;
   }
-  userName =
-    sessionStorage.getItem('firstName') +
-    ' ' +
-    sessionStorage.getItem('lastName');
+  userName = sessionStorage.getItem('fullName');
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
@@ -75,7 +72,7 @@ export class SupplyReceiptComponent implements OnInit {
       amount: ['', Validators.required],
       costCenterId: ['', Validators.required],
       description: [''],
-      paymentType: [null, Validators.required]
+      paymentType: [null, Validators.required],
     });
   }
   ngOnInit(): void {
@@ -83,13 +80,12 @@ export class SupplyReceiptComponent implements OnInit {
     this.getSupplyReceipts();
     this.getCostCenters();
     this.getAccounts();
-    this.addPermissionForm.valueChanges.subscribe(value => {
+    this.addPermissionForm.valueChanges.subscribe((value) => {
       console.log('Form Values:', value);
     });
-    this.addPermissionForm.statusChanges.subscribe(status => {
+    this.addPermissionForm.statusChanges.subscribe((status) => {
       console.log('Form Status:', status); // "VALID" أو "INVALID"
     });
-
   }
   getSupplyReceipts() {
     this.financialService
@@ -113,7 +109,7 @@ export class SupplyReceiptComponent implements OnInit {
     this.applyFilters();
   }
   //
-  openMainGroup(id: number) { }
+  openMainGroup(id: number) {}
   //
   isEditMode: boolean = false;
   currentSupplyReceiptId: number | null = null;
@@ -274,7 +270,7 @@ export class SupplyReceiptComponent implements OnInit {
   getAccounts() {
     this.settingService.GetAccountTreeHierarchicalData('').subscribe({
       next: (res: any) => {
-        console.log("getAccounts", res.result)
+        console.log('getAccounts', res.result);
         this.accounts = this.extractLeafAccounts(res.result);
         console.log('Accs:', this.accounts);
       },
@@ -488,7 +484,7 @@ export class SupplyReceiptComponent implements OnInit {
   }
   paymentTypes = [
     { label: 'نقدي', value: 'Cash' },
-    { label: 'أجل', value: 'Credit' }
+    { label: 'أجل', value: 'Credit' },
   ];
   resetForm() {
     this.addPermissionForm.reset();

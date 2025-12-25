@@ -1,5 +1,7 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Http;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -20,5 +22,11 @@ namespace mogaHMS.Domain.Contracts.AccountingModule.AccountTree
         public Double? PreDebit { get; set; }
         public Double? PreCredit { get; set; }
         public AccountNature AccountNature { get; set; }
+    }
+
+    public class LeadImportRequest
+    {
+        [Required]
+        public IFormFile File { get; set; }
     }
 }

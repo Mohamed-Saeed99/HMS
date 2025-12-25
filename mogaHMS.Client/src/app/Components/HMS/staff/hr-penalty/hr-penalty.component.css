@@ -10,6 +10,3 @@
 ::ng-deep ngb-offcanvas-panel {
   width: 35% !important;
 }
-.isDeleted td {
-  background-color: red !important;
-}

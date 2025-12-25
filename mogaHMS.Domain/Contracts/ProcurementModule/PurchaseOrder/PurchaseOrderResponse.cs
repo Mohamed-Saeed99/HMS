@@ -33,6 +33,7 @@ namespace mogaHMS.Domain.Contracts.ProcurementModule.PurchaseOrder
         public decimal RequestedQuantity { get; set; }
         public decimal Quantity { get; set; }
         public decimal UnitPrice { get; set; }
+        public decimal TotalPrice { get; set; }
         public bool HasExpiryDate { get; set; }
     }
 }

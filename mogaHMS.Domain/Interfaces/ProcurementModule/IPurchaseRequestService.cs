@@ -9,7 +9,7 @@ namespace mogaHMS.Domain.Interfaces.ProcurementModule
 {
     public interface IPurchaseRequestService
     {
-        Task<ApiResponse<string>> CreatePurchaseRequestAsync(PurchaseRequestRequest request, CancellationToken cancellationToken = default);
+        Task<ApiResponse<PurchaseRequestResponse>> CreatePurchaseRequestAsync(PurchaseRequestRequest request, CancellationToken cancellationToken = default);
         Task<ApiResponse<string>> UpdatePurchaseRequestStatusAsync(int requestId, PurchaseStatus status);
         Task<ApiResponse<string>> DeletePurchaseRequestAsync(int id, CancellationToken cancellationToken = default);
         Task<ApiResponse<string>> UpdatePurchaseRequestAsync(int id, PurchaseRequestRequest request, CancellationToken cancellationToken = default);

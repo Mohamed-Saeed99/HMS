@@ -337,7 +337,7 @@ export class AppointmentFormComponent implements OnInit {
     const weekDay = this.getWeekDay(date);
 
     this.reservationForm.patchValue({
-      medicalServiceIds: serviceId,
+      medicalServiceIds: [serviceId],
       doctorId: null,
     });
 

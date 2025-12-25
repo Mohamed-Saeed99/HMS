@@ -8,8 +8,9 @@ namespace mogaHMS.Domain.Enums
 {
     public enum ItemType
     {
-        Raw,
-        Product,
-        Service
+        Consumable = 1,
+        Drug = 2,
+        Equipment = 3,
+        Supply = 4
     }
 }

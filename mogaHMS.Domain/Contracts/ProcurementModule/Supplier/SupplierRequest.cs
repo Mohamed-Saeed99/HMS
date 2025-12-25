@@ -9,7 +9,6 @@ namespace mogaHMS.Domain.Contracts.ProcurementModule.Supplier
 {
     public class SupplierRequest
     {
-        public int? AccountId { get; set; }
         public string? Name { get; set; }
         public string? Address { get; set; }
         public string? ResponsibleName1 { get; set; }
@@ -18,8 +17,6 @@ namespace mogaHMS.Domain.Contracts.ProcurementModule.Supplier
         public string? Phone2 { get; set; }
         public string? TaxNumber { get; set; }
         public string? Job { get; set; }
-        public string? Fax1 { get; set; }
-        public string? Fax2 { get; set; }
         public string? Email { get; set; }
         public string? Website { get; set; }
         public string? Notes { get; set; }
@@ -41,8 +38,6 @@ namespace mogaHMS.Domain.Contracts.ProcurementModule.Supplier
         public string? Phone2 { get; set; }
         public string? TaxNumber { get; set; }
         public string? Job { get; set; }
-        public string? Fax1 { get; set; }
-        public string? Fax2 { get; set; }
         public string? Email { get; set; }
         public string? Website { get; set; }
         public string? Notes { get; set; }

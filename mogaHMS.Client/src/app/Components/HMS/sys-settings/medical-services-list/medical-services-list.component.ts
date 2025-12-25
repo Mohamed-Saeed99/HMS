@@ -92,6 +92,18 @@ export class MedicalServicesListComponent implements OnInit {
   get weekDays(): FormArray {
     return this.serviceForm.get('weekDays') as FormArray;
   }
+  selectAllDays() {
+    if (this.weekDays.length === this.weekDaysEnglish.length) {
+      return;
+    }
+
+    this.weekDays.clear();
+
+    this.weekDaysEnglish.forEach((day) => {
+      this.weekDays.push(this.fb.control(day.value));
+    });
+  }
+
   addSchedule() {
     this.weekDays.push(this.fb.control(null, Validators.required));
   }

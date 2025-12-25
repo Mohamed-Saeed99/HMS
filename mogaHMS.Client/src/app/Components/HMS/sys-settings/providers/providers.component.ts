@@ -37,7 +37,6 @@ export class ProvidersComponent {
       SearchText: [],
     });
     this.providerForm = this.fb.group({
-      accountId: [null, Validators.required],
       name: [null, Validators.required],
       address: [null, Validators.required],
       responsibleName1: [null, Validators.required],
@@ -51,9 +50,6 @@ export class ProvidersComponent {
         null,
         [Validators.required, Validators.pattern('^[0-9]{9}$')],
       ],
-      job: [null],
-      fax1: [null],
-      fax2: [null],
       email: ['', [Validators.required, Validators.email]],
       website: [null],
       notes: [null],

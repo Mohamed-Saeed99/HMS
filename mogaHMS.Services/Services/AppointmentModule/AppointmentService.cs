@@ -205,7 +205,6 @@ namespace mogaHMS.Services.Services.AppointmentModule
                 if (appointment == null)
                     return ApiResponse<AppointmentResponse>.Failure(AppErrors.NotFound);
 
-                // ================= Patient =================
                 var patient = appointment.Patient;
 
                 patient.FullName = request.PatientName;
@@ -218,7 +217,6 @@ namespace mogaHMS.Services.Services.AppointmentModule
 
                 _unitOfWork.Repository<Patient>().Update(patient);
 
-                // ================= Appointment Number =================
                 var dateChanged =
                     appointment.AppointmentDate?.Date != request.AppointmentDate.Date;
 
@@ -240,7 +238,6 @@ namespace mogaHMS.Services.Services.AppointmentModule
                             .CountAsync(cancellationToken) + 1;
                 }
 
-                // ================= Appointment =================
                 appointment.AppointmentDate = request.AppointmentDate;
                 appointment.DoctorId = request.DoctorId;
                 appointment.Type = request.AppointmentType;
@@ -250,7 +247,6 @@ namespace mogaHMS.Services.Services.AppointmentModule
 
                 await _unitOfWork.CompleteAsync(cancellationToken);
 
-                // ================= Medical Services =================
                 var serviceRepo = _unitOfWork.Repository<MedicalServiceDetail>();
 
                 var oldServices = appointment.MedicalServiceDetails.ToList();
@@ -382,7 +378,6 @@ namespace mogaHMS.Services.Services.AppointmentModule
                 var appointments = await _unitOfWork.Repository<Appointment>()
                     .Query(a =>
                         a.ShiftId == openShift.Id &&
-                        !a.IsClosed &&
                         a.Status != AppointmentStatus.Cancelled)
                     .Include(a => a.MedicalServiceDetails)
                         .ThenInclude(d => d.MedicalService)
@@ -655,7 +650,6 @@ namespace mogaHMS.Services.Services.AppointmentModule
                     var appointments = await _unitOfWork.Repository<Appointment>()
                         .Query(a =>
                             a.ShiftId == shift.Id &&
-                            !a.IsClosed &&
                             a.Status != AppointmentStatus.Cancelled)
                         .Include(a => a.MedicalServiceDetails)
                             .ThenInclude(d => d.MedicalService)

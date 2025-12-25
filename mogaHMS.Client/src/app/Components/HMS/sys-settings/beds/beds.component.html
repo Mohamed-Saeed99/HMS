@@ -169,7 +169,7 @@
                 >
                   <option value="" selected disabled>اختر الغرفة</option>
                   <option *ngFor="let room of rooms" [value]="room.id">
-                    غرفة رقم {{ room.number }}
+                    غرفة رقم {{ room.number + " __ " + room.wardName }}
                   </option>
                 </select>
               </div>

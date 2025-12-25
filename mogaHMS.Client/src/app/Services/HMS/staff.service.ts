@@ -160,18 +160,20 @@ export class StaffService {
   }
   //
   getJobTitles(
-    searchText: string,
-    currentPage: number,
-    pageSize: number,
+    searchText: string = '',
+    currentPage: number = 1,
+    pageSize: number = 10,
     filterList: any[] = []
   ) {
-    let params = new HttpParams()
-      .set('SearchText', searchText.toString())
-      .set('CurrentPage', currentPage.toString())
-      .set('PageSize', pageSize.toString())
-      .set('FilterList', JSON.stringify(filterList));
+    const params = new HttpParams()
+      .set('searchTerm', searchText ?? '')
+      .set('currentPage', currentPage.toString())
+      .set('pageSize', pageSize.toString())
+      .set('filterList', JSON.stringify(filterList || []));
+
     return this.http.get<any>(`${this.baseUrl}JobTitles`, { params });
   }
+
   getJobTitleById(id: number) {
     return this.http.get<any>(`${this.baseUrl}JobTitles/${id}`);
   }
@@ -186,18 +188,20 @@ export class StaffService {
   }
   //
   getJobLevels(
-    searchText: string,
-    currentPage: number,
-    pageSize: number,
+    searchText: string = '',
+    currentPage: number = 1,
+    pageSize: number = 10,
     filterList: any[] = []
   ) {
-    let params = new HttpParams()
-      .set('SearchText', searchText.toString())
-      .set('CurrentPage', currentPage.toString())
-      .set('PageSize', pageSize.toString())
-      .set('FilterList', JSON.stringify(filterList));
+    const params = new HttpParams()
+      .set('searchTerm', searchText ?? '')
+      .set('currentPage', currentPage.toString())
+      .set('pageSize', pageSize.toString())
+      .set('filterList', JSON.stringify(filterList || []));
+
     return this.http.get<any>(`${this.baseUrl}JobLevels`, { params });
   }
+
   getJobLevelById(id: number) {
     return this.http.get<any>(`${this.baseUrl}JobLevels/${id}`);
   }
@@ -218,13 +222,14 @@ export class StaffService {
     filterList: any[] = []
   ) {
     let params = new HttpParams()
-      .set('SearchText', (searchText ?? '').toString())
-      .set('CurrentPage', currentPage.toString())
-      .set('PageSize', pageSize.toString())
-      .set('FilterList', JSON.stringify(filterList));
+      .set('searchTerm', searchText ?? '')
+      .set('currentPage', currentPage.toString())
+      .set('pageSize', pageSize.toString())
+      .set('filterList', JSON.stringify(filterList || []));
 
     return this.http.get<any>(`${this.baseUrl}JobDepartments`, { params });
   }
+
 
   getJobDepartmentById(id: number) {
     return this.http.get<any>(`${this.baseUrl}JobDepartments/${id}`);

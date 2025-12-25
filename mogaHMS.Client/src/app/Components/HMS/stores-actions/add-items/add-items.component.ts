@@ -79,7 +79,8 @@ export class AddItemsComponent implements OnInit {
     private fb: FormBuilder,
     private financialService: FinancialService,
     private cdr: ChangeDetectorRef,
-    private toastrService: MessageService
+    private toastrService: MessageService,
+
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -224,7 +225,7 @@ export class AddItemsComponent implements OnInit {
   }
 
   //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   getReceiptPermissions() {
     this.financialService
@@ -655,7 +656,9 @@ export class AddItemsComponent implements OnInit {
         this.savedOrderData = res.result;
         console.log(this.savedOrderData);
         setTimeout(() => {
-          const element = document.getElementById('printableReciptPermission');
+          const element = document.getElementById('reReceiptPrintArea');
+          console.log(element);
+
           if (!element) return;
           document.body.classList.add('print-mode');
           if (element) {
@@ -686,7 +689,7 @@ export class AddItemsComponent implements OnInit {
                 element.classList.add('d-none');
               });
           }
-        }, 500);
+        }, 300);
       },
       error: (err) => {
         console.error('فشل تحميل بيانات إذن الإستلام:', err);

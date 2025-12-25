@@ -1,4 +1,5 @@
 export class GeneralSelectorModel {
+  [x: string]: any;
   value: any;
   name: any;
   code?: any;

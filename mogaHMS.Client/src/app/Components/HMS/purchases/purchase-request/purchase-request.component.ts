@@ -91,10 +91,17 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
     this.getGroups();
     this.getUnits();
   }
-  onSearchInputChanged(value: any) {
-    this.pagingFilterModel.searchText = value;
+  onSearchInputChanged(filters: any[]) {
+    this.pagingFilterModel.currentPage = 1;
+    this.pagingFilterModel.filterList = filters;
+
+    const searchFilter = filters.find(f => f.categoryName === 'SearchText');
+    this.pagingFilterModel.searchText = searchFilter ? searchFilter.itemValue : '';
+
     this.getpurchaseRequests();
+
   }
+
 
   createItemGroup(): FormGroup {
     return this.fb.group({
@@ -398,7 +405,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
   generatePurchaseRequestPDFById(id: number) {
     this.financialService.getPurchaseRequestsById(id).subscribe({
       next: (res: any) => {
-        const request = res.results;
+        const request = res.result;
 
         if (!request) return;
 
@@ -574,12 +581,10 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
             detail: `${res.message}`,
           });
 
-          // تحديث الحالة محلياً لو الطلب الحالي هو نفس الـ id
           if (this.selectedPurchaseRequest?.id === id) {
             this.selectedPurchaseRequest.isApproved = true;
           }
 
-          // تحديث الجدول
           this.getpurchaseRequests();
         } else {
           this.toastrService.add({

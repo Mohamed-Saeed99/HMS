@@ -3,20 +3,33 @@
     <p-toast position="top-left"></p-toast>
     <div class="row">
       <div class="col-md-6">
-        <button
-          class="btn-blue"
-          data-bs-toggle="modal"
-          data-bs-target="#addOfferModal"
-        >
-          إضافة عرض سعر
-        </button>
-        <button
-          class="btn-red mx-2"
-          data-bs-toggle="modal"
-          data-bs-target="#selectRequestModal"
-        >
-          تفريغ العروض
-        </button>
+        <div class="d-flex align-items-center gap-2">
+          <button
+            class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+            data-bs-toggle="modal"
+            data-bs-target="#addOfferModal"
+          >
+            <i class="fas fa-plus-circle"></i>
+            إضافة عرض سعر
+          </button>
+          <button
+            class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+            data-bs-toggle="modal"
+            data-bs-target="#selectRequestModal"
+          >
+            تفريغ العروض
+          </button>
+          <button
+            class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+            (click)="isFilter = !isFilter"
+            [attr.aria-expanded]="!isFilter"
+          >
+            <i class="uil uil-filter"></i>
+            <span class="navbar-brand m-0"
+              >{{ isFilter ? "عرض" : "اخفاء" }} الفلاتر</span
+            >
+          </button>
+        </div>
       </div>
       <div class="col-md-6" *ngIf="total > 0 && offers.length > 16">
         <app-pagination
@@ -26,7 +39,23 @@
           [totalCount]="total"
         ></app-pagination>
       </div>
-
+      <div
+        class="col-md-12 mt-3"
+        #collapse="ngbCollapse"
+        [(ngbCollapse)]="isFilter"
+      >
+        <div class="d-flex align-items-center">
+          <ng-container>
+            <app-filters
+              [filterData]="allItems"
+              [filterPlaceholder]="'الحالة'"
+              [searchPlaceholder]="'ابحث بإستخدام رقم العرض ...'"
+              [categoryName]="'Type'"
+              (filterChanged)="onSearchInputChanged($event)"
+            ></app-filters>
+          </ng-container>
+        </div>
+      </div>
       <div class="col-12 mt-3">
         <div class="table-responsive">
           <table class="table table-hover">
@@ -63,6 +92,14 @@
                   </p>
                 </td>
                 <td>
+                  <button
+                    class="btn btn-primary mx-1"
+                    (click)="
+                      printOffersById(order.id); $event.stopPropagation()
+                    "
+                  >
+                    <i class="fa fa-print"></i>
+                  </button>
                   <button
                     *ngIf="order.isDeleted == false"
                     class="btn btn-warning mx-1"
@@ -432,15 +469,12 @@
         <button type="button" class="btn-blue" (click)="postPrice()">
           إتمام الترسية
         </button>
-        <button type="button" class="btn btn-secondary" (click)="printOffers()">
-          طباعة
-        </button>
       </div>
     </div>
   </div>
 </div>
 
-<div class="d-none">
+<div id="printWrapper" class="d-none">
   <div id="printableOffers" dir="rtl" class="p-4 border rounded">
     <div class="d-flex justify-content-around align-items-center mb-4">
       <img

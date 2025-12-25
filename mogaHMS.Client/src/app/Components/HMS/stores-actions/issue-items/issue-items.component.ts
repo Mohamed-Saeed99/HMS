@@ -191,7 +191,7 @@ export class IssueItemsComponent implements OnInit {
     this.applyFilters();
   }
   //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   getMaterialIssuePermissions() {
     this.financialService
@@ -406,7 +406,7 @@ export class IssueItemsComponent implements OnInit {
   rePrintPermission(id: number) {
     this.financialService.getMaterialIssuePermissionsById(id).subscribe({
       next: (res: any) => {
-        const data = res.results;
+        const data = res.result;
         console.log(data);
 
         this.dataForRePrint = {
@@ -514,5 +514,16 @@ export class IssueItemsComponent implements OnInit {
     this.addPermissionForm.reset();
     this.isEditMode = false;
     this.currentMaterialIssuePermissionId = null;
+  }
+
+  filterChecked(filters: FilterModel[]) {
+    this.pagingFilterModel.currentPage = 1; // إعادة الصفحة الأولى
+    this.pagingFilterModel.filterList = filters;
+
+    const searchFilter = filters.find((f) => f.categoryName === 'SearchText');
+    this.pagingFilterModel.searchText = searchFilter ? searchFilter.itemValue : '';
+
+
+    this.getMaterialIssuePermissions();
   }
 }

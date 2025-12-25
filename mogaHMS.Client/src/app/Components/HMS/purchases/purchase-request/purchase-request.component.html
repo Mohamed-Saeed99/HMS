@@ -96,12 +96,15 @@
                 </td>
                 <!-- <td>{{ order.items }}</td> -->
                 <td>
-                  <!-- <button
+                  <button
                     class="btn btn-primary mx-1"
-                    (click)="generatePurchaseRequestPDFById(order.id)"
+                    (click)="
+                      generatePurchaseRequestPDFById(order.id);
+                      $event.stopPropagation()
+                    "
                   >
                     <i class="fa fa-print"></i>
-                  </button> -->
+                  </button>
                   <button
                     *ngIf="order.isDeleted == false"
                     class="btn btn-warning mx-1"

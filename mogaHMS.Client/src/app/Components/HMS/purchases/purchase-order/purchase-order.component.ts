@@ -508,4 +508,16 @@ export class PurchaseOrderComponent {
     );
     modal.show();
   }
+
+  isFilter: boolean = true;
+  onSearchInputChanged(filters: any[]) {
+    this.pagingFilterModelSelect.currentPage = 1;
+    this.pagingFilterModelSelect.filterList = filters;
+
+    const searchFilter = filters.find(f => f.categoryName === 'SearchText');
+    this.pagingFilterModelSelect.searchText = searchFilter ? searchFilter.itemValue : '';
+
+    this.getpurchaseOrders();
+  }
+
 }

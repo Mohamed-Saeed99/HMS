@@ -3,13 +3,27 @@
     <p-toast position="top-left"></p-toast>
     <div class="row">
       <div class="col-md-6">
-        <button
-          class="btn-blue"
-          data-bs-toggle="modal"
-          data-bs-target="#addPurchaseorderModal"
-        >
-          إضافة أمر توريد
-        </button>
+        <div class="d-flex align-items-center gap-2">
+          >
+          <button
+            class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+            data-bs-toggle="modal"
+            data-bs-target="#addPurchaseorderModal"
+          >
+            <i class="fas fa-plus-circle"></i>
+            إضافة أمر توريد
+          </button>
+          <button
+            class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+            (click)="isFilter = !isFilter"
+            [attr.aria-expanded]="!isFilter"
+          >
+            <i class="uil uil-filter"></i>
+            <span class="navbar-brand m-0"
+              >{{ isFilter ? "عرض" : "اخفاء" }} الفلاتر</span
+            >
+          </button>
+        </div>
       </div>
       <div class="col-md-6" *ngIf="total > 0 && purchaseOrders.length > 16">
         <app-pagination
@@ -18,6 +32,23 @@
           [pageSize]="pagingFilterModel.pageSize"
           [totalCount]="total"
         ></app-pagination>
+      </div>
+      <div
+        class="col-md-12 mt-3"
+        #collapse="ngbCollapse"
+        [(ngbCollapse)]="isFilter"
+      >
+        <div class="d-flex align-items-center">
+          <ng-container>
+            <app-filters
+              [filterData]="allItems"
+              [filterPlaceholder]="'الحالة'"
+              [searchPlaceholder]="'ابحث بإستخدام رقم العرض ...'"
+              [categoryName]="'Type'"
+              (filterChanged)="onSearchInputChanged($event)"
+            ></app-filters>
+          </ng-container>
+        </div>
       </div>
 
       <div class="col-12 mt-3">
@@ -45,12 +76,15 @@
                 <!-- <td>{{ order.status || '-' }}</td> -->
                 <td>{{ order.purchaseRequestNumber || "-" }}</td>
                 <td>
-                  <!-- <button
+                  <button
                     class="btn btn-primary mx-1"
-                    (click)="generatePurchaseOrderPDFById(order.id)"
+                    (click)="
+                      generatePurchaseOrderPDFById(order.id);
+                      $event.stopPropagation()
+                    "
                   >
                     <i class="fa fa-print"></i>
-                  </button> -->
+                  </button>
                   <button
                     *ngIf="order.isDeleted == false"
                     class="btn btn-warning mx-1"

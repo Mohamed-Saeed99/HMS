@@ -160,6 +160,7 @@ export class HrVacationComponent implements OnInit {
         this.formGroup?.reset();
         this.offcanvasService?.dismiss();
         this.getVacationsByEmployeeId();
+        this.loadVacations();
       }
       else {
       }
@@ -263,6 +264,7 @@ export class HrVacationComponent implements OnInit {
       console.log('Delete Vacation Response:', data);
       if (data?.isSuccess) {
         this.modalService?.dismissAll();
+        this.loadVacations();
         // this.getVacationsByEmployeeId();
       }
       else {

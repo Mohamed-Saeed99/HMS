@@ -133,12 +133,12 @@
           <!-- <td>{{ add.audit?.createdBy || '-' }}</td>
                     <td>{{ add.audit?.updatedBy || '-' }}</td> -->
           <td>
-            <!-- <button
+            <button
               class="btn btn-primary mx-1"
               (click)="generateReceiptPermissionPDFById(add.id)"
             >
               <i class="fa fa-print"></i>
-            </button> -->
+            </button>
             <button
               *ngIf="add.isDeleted == false"
               type="button"

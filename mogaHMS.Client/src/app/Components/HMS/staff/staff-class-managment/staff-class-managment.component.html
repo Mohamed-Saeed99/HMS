@@ -90,7 +90,7 @@
                 *ngIf="jobType.isDeleted == false"
                 type="button"
                 class="btn btn-primary mx-2"
-                (click)="editJobType(jobType.id)"
+                (click)="editJobLevel(jobType.id)"
               >
                 <i class="fa fa-edit"></i>
               </button>
@@ -98,7 +98,7 @@
                 *ngIf="jobType.isDeleted == false"
                 type="button"
                 class="btn btn-danger mx-2"
-                (click)="deleteJobType(jobType.id)"
+                (click)="deleteJobLevel(jobType.id)"
               >
                 <i class="fa fa-trash"></i>
               </button>
@@ -106,7 +106,7 @@
                 *ngIf="jobType.isDeleted == true"
                 type="button"
                 class="btn btn-danger mx-2"
-                (click)="restoreJobType(jobType.id)"
+                (click)="restoreJobLevel(jobType.id)"
               >
                 <i class="fa fa-undo"></i>
               </button>
@@ -167,7 +167,7 @@
         </h5>
       </div>
       <div class="modal-body">
-        <form [formGroup]="jobTypeForm" (ngSubmit)="addJobType()">
+        <form [formGroup]="jobTypeForm" (ngSubmit)="addJoblevel()">
           <div class="row">
             <div class="col-lg-12 mb-2">
               <div class="form-group">

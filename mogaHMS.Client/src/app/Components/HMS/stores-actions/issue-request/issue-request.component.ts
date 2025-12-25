@@ -101,6 +101,8 @@ export class IssueRequestComponent implements OnInit {
       next: (res: any) => {
         this.issues = res.result.data;
         this.total = res.totalCount;
+        console.log(this.pagingFilterModel);
+
       },
     });
   }
@@ -128,7 +130,7 @@ export class IssueRequestComponent implements OnInit {
           console.log(this.jobDeps);
           this.total = data.totalCount;
         },
-        error: (err) => {},
+        error: (err) => { },
       });
   }
   targets: any[] = [];
@@ -160,7 +162,7 @@ export class IssueRequestComponent implements OnInit {
     });
   }
   //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   onPageChange(page: any) {
     console.log('Page changed to:', page);
     this.pagingFilterModel.currentPage = page.page;
@@ -169,13 +171,16 @@ export class IssueRequestComponent implements OnInit {
   filterChecked(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = filters;
-    if (filters.some((i) => i.categoryName == 'SearchText'))
-      this.pagingFilterModel.searchText = filters.find(
-        (i) => i.categoryName == 'SearchText'
-      )?.itemValue;
-    else this.pagingFilterModel.searchText = '';
-    this.getIssues();
+
+    const searchFilter = filters.find(f => f.categoryName === 'SearchText');
+    this.pagingFilterModel.searchText = searchFilter ? searchFilter.itemValue : '';
+
+    console.log('Search Text:', this.pagingFilterModel.searchText); // للتأكد
+
+    this.getIssues(); // استدعاء الداتا بعد تحديث البحث
   }
+
+
   //
   currentIssueId: number | null = null;
   savedIssueData: any;
@@ -333,8 +338,8 @@ export class IssueRequestComponent implements OnInit {
         if (!res.isSuccess) {
           return console.error('حدث خطأ أثناء جلب البيانات');
         }
+        const issue = res.result;
 
-        const issue = res.results;
 
         this.reSavedIssueData = {
           number: issue.number,

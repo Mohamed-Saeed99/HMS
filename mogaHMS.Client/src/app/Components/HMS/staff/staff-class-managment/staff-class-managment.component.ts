@@ -44,17 +44,17 @@ export class StaffClassManagmentComponent implements OnInit {
       .subscribe((value: any) => {
         this.pagingFilterModel.currentPage = 1;
         this.pagingFilterModel.searchText = value
-        this.getTypes();
+        this.getLevels();
       });
     this.jobTypeForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
       status: ['Active', Validators.required],
       description: [''],
     })
-    this.getTypes();
+    this.getLevels();
   }
-  getTypes() {
-    this.staffService.getJobTypes(this.pagingFilterModel.searchText, this.pagingFilterModel.currentPage, this.pagingFilterModel.pageSize, this.pagingFilterModel.filterList).subscribe({
+  getLevels() {
+    this.staffService.getJobLevels(this.pagingFilterModel.searchText, this.pagingFilterModel.currentPage, this.pagingFilterModel.pageSize, this.pagingFilterModel.filterList).subscribe({
       next: (res) => {
         this.jobTypes = res.result;
         this.total = res.totalCount;
@@ -64,10 +64,25 @@ export class StaffClassManagmentComponent implements OnInit {
     })
   }
   applyFilters(filters: FilterModel[]) {
-    this.pagingFilterModel.filterList = filters;
     this.pagingFilterModel.currentPage = 1;
-    this.getTypes();
+    this.pagingFilterModel.filterList = filters;
+
+    const searchFilter = filters.find(f => f.categoryName === 'SearchText');
+    const searchText = searchFilter ? searchFilter.itemValue : '';
+
+    this.staffService
+      .getJobLevels(searchText, this.pagingFilterModel.currentPage, this.pagingFilterModel.pageSize, filters)
+      .subscribe({
+        next: (res) => {
+          this.jobTypes = res.result;
+          this.total = res.result?.totalCount || 0;
+        },
+        error: (err) => {
+          console.error('فشل تحميل المستويات:', err);
+        },
+      });
   }
+
 
   // openjobTypeDetails(id: number) {
   //   this.staffService.getJobTypeById(id).subscribe({
@@ -81,7 +96,7 @@ export class StaffClassManagmentComponent implements OnInit {
   // }
   onPageChange(event: any) {
     this.pagingFilterModel.currentPage = event.page;
-    this.getTypes();
+    this.getLevels();
   }
   //
   // addJobType() {
@@ -110,7 +125,7 @@ export class StaffClassManagmentComponent implements OnInit {
   // }
   isEditMode: boolean = false;
   currentJobTypeId: number | null = null;
-  addJobType() {
+  addJoblevel() {
     if (this.jobTypeForm.invalid) {
       this.jobTypeForm.markAllAsTouched();
       return;
@@ -119,10 +134,10 @@ export class StaffClassManagmentComponent implements OnInit {
     const formData = this.jobTypeForm.value;
 
     if (this.isEditMode && this.currentJobTypeId !== null) {
-      this.staffService.updateJobType(this.currentJobTypeId, formData).subscribe({
+      this.staffService.updateJobLevel(this.currentJobTypeId, formData).subscribe({
         next: (data: any) => {
           console.log(data);
-          this.getTypes();
+          this.getLevels();
           // this.jobTypeForm.reset();
           this.jobTypeForm.get('name')?.setValue('');
           this.jobTypeForm.get('description')?.setValue('');
@@ -147,10 +162,10 @@ export class StaffClassManagmentComponent implements OnInit {
         }
       });
     } else {
-      this.staffService.addJobType(formData).subscribe({
+      this.staffService.addJobLevel(formData).subscribe({
         next: (res: any) => {
           console.log(res);
-          this.getTypes();
+          this.getLevels();
           // this.jobTypeForm.reset();
           this.jobTypeForm.get('name')?.setValue('');
           this.jobTypeForm.get('description')?.setValue('');
@@ -175,11 +190,11 @@ export class StaffClassManagmentComponent implements OnInit {
     }
   }
   jobType!: any;
-  editJobType(id: number) {
+  editJobLevel(id: number) {
     this.isEditMode = true;
     this.currentJobTypeId = id;
 
-    this.staffService.getJobTypeById(id).subscribe({
+    this.staffService.getJobLevelById(id).subscribe({
       next: (data) => {
         // this.jobTypeForm.reset();
         this.jobTypeForm.get('name')?.setValue('');
@@ -200,7 +215,7 @@ export class StaffClassManagmentComponent implements OnInit {
       }
     });
   }
-  deleteJobType(id: number) {
+  deleteJobLevel(id: number) {
     Swal.fire({
       title: 'هل أنت متأكد؟',
       text: 'هل تريد حذف هذا التصنيف؟',
@@ -212,9 +227,9 @@ export class StaffClassManagmentComponent implements OnInit {
       cancelButtonText: 'إلغاء'
     }).then((result) => {
       if (result.isConfirmed) {
-        this.staffService.deleteJobType(id).subscribe({
+        this.staffService.deleteJobLevel(id).subscribe({
           next: (res: any) => {
-            this.getTypes();
+            this.getLevels();
             if (res.isSuccess == true) {
               this.messageservice.add({
                 severity: 'success',
@@ -236,7 +251,7 @@ export class StaffClassManagmentComponent implements OnInit {
       }
     });
   }
-  restoreJobType(id: number) {
+  restoreJobLevel(id: number) {
     Swal.fire({
       title: 'هل أنت متأكد؟',
       text: 'هل تريد استعادة هذا التصنيف؟',
@@ -248,9 +263,9 @@ export class StaffClassManagmentComponent implements OnInit {
       cancelButtonText: 'إلغاء'
     }).then((result) => {
       if (result.isConfirmed) {
-        this.staffService.deleteJobType(id).subscribe({
+        this.staffService.deleteJobLevel(id).subscribe({
           next: (res: any) => {
-            this.getTypes();
+            this.getLevels();
             if (res.isSuccess == true) {
               this.messageservice.add({
                 severity: 'success',

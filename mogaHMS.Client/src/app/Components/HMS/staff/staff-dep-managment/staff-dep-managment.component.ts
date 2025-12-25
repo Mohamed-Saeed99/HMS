@@ -81,11 +81,20 @@ export class StaffDepManagmentComponent implements OnInit {
   //     },
   //   });
   // }
-  applyFilters(filter: FilterModel[]) {
+  applyFilters(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;
-    this.pagingFilterModel.filterList = filter;
-    this.getDeps();
+    this.pagingFilterModel.filterList = filters;
+
+    const searchFilter = filters.find(f => f.categoryName === 'SearchText');
+    const searchText = searchFilter ? searchFilter.itemValue : '';
+
+    this.staffService.getJobDepartment(searchText, this.pagingFilterModel.currentPage, this.pagingFilterModel.pageSize, filters)
+      .subscribe(res => {
+        this.jobDeps = res.result;
+        this.total = res.result?.totalCount || 0;
+      });
   }
+
 
   onPageChange(obj: any) {
     this.pagingFilterModel.currentPage = obj.page;

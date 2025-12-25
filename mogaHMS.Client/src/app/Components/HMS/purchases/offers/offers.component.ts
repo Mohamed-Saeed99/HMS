@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormGroup, FormBuilder, Validators, FormArray } from '@angular/forms';
 import Swal from 'sweetalert2';
 import { MessageService } from 'primeng/api';
@@ -35,7 +35,7 @@ export class OffersComponent {
   allPurchaseRequests: any[] = [];
   //
   quotationData: any[] = [];
-  supplierNames: string[] = [];
+  supplierNames: any[] = [];
   uniqueItems: string[] = [];
   structuredTable: any[] = [];
   selectedPurchaseRequestId: number | null = null;
@@ -44,7 +44,8 @@ export class OffersComponent {
   constructor(
     private financialService: FinancialService,
     private fb: FormBuilder,
-    private toastrService: MessageService
+    private toastrService: MessageService,
+    private cdr: ChangeDetectorRef
   ) {
     this.offerForm = this.fb.group({
       quotationDate: [new Date().toISOString()],
@@ -432,32 +433,64 @@ export class OffersComponent {
     return map[type] || '#000000';
   }
   //
-  printOffers() {
-    const element = document.getElementById('printableOffers');
-    if (!element) {
-      console.error('العنصر غير موجود');
-      return;
-    }
-    element.style.display = 'block';
-    const opt = {
-      margin: 0.5,
-      filename: 'تفريغ_العروض_طلب_شراء_رقم_ ' + this.purNumber + '.pdf',
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2 },
-      jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' },
-    };
-    html2pdf()
-      .set(opt)
-      .from(element)
-      .save()
-      .then(() => {
-        element.style.display = 'none';
-      })
-      .catch((err) => {
-        console.error('حدث خطأ أثناء توليد PDF:', err);
-        element.style.display = 'none';
-      });
+  printOffersById(id: number) {
+    this.financialService.getOffersById(id).subscribe({
+      next: (res: any) => {
+        const order = res.result;
+        if (!order) {
+          alert('لا توجد بيانات لهذا العرض');
+          return;
+        }
+
+        // تعيين البيانات المطلوبة للـ HTML
+        this.purNumber = order.quotationNumber || order.purchaseRequestNumber;
+        this.quotationDate = order.quotationDate;
+        this.supplierNames = [...new Set(order.items.map((i: any) => i.supplierName))];
+
+        // بناء الجدول
+        this.structuredTable = order.items.map((item: any) => ({
+          nameAr: item.itemName,
+          [item.supplierName]: {
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+          },
+        }));
+
+        // اجبار Angular على تحديث الـ DOM
+        this.cdr.detectChanges();
+
+        const wrapper = document.getElementById('printWrapper');
+        const element = document.getElementById('printableOffers');
+        if (!wrapper || !element) {
+          console.error('عنصر الطباعة غير موجود');
+          return;
+        }
+
+        wrapper.classList.remove('d-none');
+
+        setTimeout(() => {
+          html2pdf()
+            .set({
+              margin: 0.5,
+              filename: 'تفريغ_العروض_طلب_شراء_رقم_' + this.purNumber + '.pdf',
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: { scale: 2 },
+              jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' },
+            })
+            .from(element)
+            .save()
+            .finally(() => {
+              wrapper.classList.add('d-none');
+            });
+        }, 100);
+      },
+      error: (err) => {
+        console.error('فشل تحميل بيانات العرض:', err);
+        alert('حدث خطأ أثناء تحميل بيانات العرض');
+      },
+    });
   }
+
   resetForm() {
     this.offerForm.reset();
     this.items.clear();
@@ -517,5 +550,16 @@ export class OffersComponent {
         });
       },
     });
+  }
+  isFilter: boolean = true;
+  onSearchInputChanged(filters: any[]) {
+    this.pagingFilterModel.currentPage = 1;
+    this.pagingFilterModel.filterList = filters;
+
+    const searchFilter = filters.find(f => f.categoryName === 'SearchText');
+    this.pagingFilterModel.searchText = searchFilter ? searchFilter.itemValue : '';
+
+
+    this.getOffers();
   }
 }

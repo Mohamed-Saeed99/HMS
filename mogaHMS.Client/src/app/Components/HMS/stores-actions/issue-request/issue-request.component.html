@@ -42,7 +42,7 @@
           <ng-container>
             <app-filters
               [searchPlaceholder]="'ابحث بإستخدام طلب رقم طلب الصرف'"
-              [categoryName]="'Type'"
+              [categoryName]="'SearchText'"
               (filterChanged)="filterChecked($event)"
             ></app-filters>
           </ng-container>
@@ -312,7 +312,7 @@
     </div>
   </div>
 </div>
-<!-- 
+<!--
 <div
   id="printableIssue"
   dir="rtl"

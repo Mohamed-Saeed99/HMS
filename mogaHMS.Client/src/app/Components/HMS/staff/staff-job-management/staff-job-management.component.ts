@@ -66,10 +66,28 @@ export class StaffJobManagementComponent {
   }
   //
   applyFilters(filters: FilterModel[]) {
-    this.pagingFilterModel.filterList = filters;
     this.pagingFilterModel.currentPage = 1;
-    this.getJobTitles();
+    this.pagingFilterModel.filterList = filters;
+
+    const searchFilter = filters.find(f => f.categoryName === 'SearchText');
+    this.pagingFilterModel.searchText = searchFilter ? searchFilter.itemValue : '';
+
+    this.staffService.getJobTitles(
+      this.pagingFilterModel.searchText,
+      this.pagingFilterModel.currentPage,
+      this.pagingFilterModel.pageSize,
+      this.pagingFilterModel.filterList
+    ).subscribe({
+      next: (res) => {
+        this.jobTitles = res.result;
+        this.total = res.totalCount;
+      },
+      error: (err) => {
+        console.error('فشل تحميل المسميات الوظيفية:', err);
+      }
+    });
   }
+
 
   // openjobTitleDetails(id: number) {
   //   this.staffService.getJobTitleById(id).subscribe({

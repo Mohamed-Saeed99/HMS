@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ReceiptPermissionsController(IReceiptPermissionService receiptPermissionService) : ControllerBase
+    public class ReceiptPermissionsController(IReceiptPermissionService receiptPermissionService) : SecureApiController
     {
         private readonly IReceiptPermissionService _receiptPermissionService = receiptPermissionService;
 

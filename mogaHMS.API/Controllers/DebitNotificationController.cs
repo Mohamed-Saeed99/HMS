@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class DebitNotificationController(IDebitNoticeService debitNoticeService) : ControllerBase
+    public class DebitNotificationController(IDebitNoticeService debitNoticeService) : SecureApiController
     {
         private readonly IDebitNoticeService _debitNoticeService = debitNoticeService;
 

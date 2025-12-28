@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class SuppliersController(ISupplierService supplierService) : ControllerBase
+    public class SuppliersController(ISupplierService supplierService) : SecureApiController
     {
         private readonly ISupplierService _supplierService = supplierService;
 

@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class BanksController(IBankService bankService) : ControllerBase
+    public class BanksController(IBankService bankService) : SecureApiController
     {
         private readonly IBankService _bankService = bankService;
 

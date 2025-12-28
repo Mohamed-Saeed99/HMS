@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class MaterialIssuePermissionsController(IMaterialIssuePermissionService service) : ControllerBase
+    public class MaterialIssuePermissionsController(IMaterialIssuePermissionService service) : SecureApiController
     {
         private readonly IMaterialIssuePermissionService _service = service;
 

@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class DailyRestrictionsController(IDailyRestrictionService service) : ControllerBase
+    public class DailyRestrictionsController(IDailyRestrictionService service) : SecureApiController
     {
         private readonly IDailyRestrictionService _dailyRestrictionService = service;
 

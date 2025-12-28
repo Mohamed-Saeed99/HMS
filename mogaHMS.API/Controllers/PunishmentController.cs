@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class PunishmentController(IPunishmentService punishmentService) : ControllerBase
+    public class PunishmentController(IPunishmentService punishmentService) : SecureApiController
     {
         private readonly IPunishmentService _punishmentService = punishmentService;
 

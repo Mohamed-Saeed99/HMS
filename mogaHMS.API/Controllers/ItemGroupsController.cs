@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ItemGroupsController(IItemGroupService itemGroupService) : ControllerBase
+    public class ItemGroupsController(IItemGroupService itemGroupService) : SecureApiController
     {
         private readonly IItemGroupService _itemGroupService = itemGroupService;
 

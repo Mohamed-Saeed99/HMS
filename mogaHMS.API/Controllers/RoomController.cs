@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class RoomsController : ControllerBase
+public class RoomsController : SecureApiController
 {
     private readonly IRoomService _roomService;
 

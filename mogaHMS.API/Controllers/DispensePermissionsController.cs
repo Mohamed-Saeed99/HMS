@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class DispensePermissionsController(IDispensePermissionService dispensePermissionService) : ControllerBase
+    public class DispensePermissionsController(IDispensePermissionService dispensePermissionService) : SecureApiController
     {
         private readonly IDispensePermissionService _dispensePermissionService = dispensePermissionService;
 

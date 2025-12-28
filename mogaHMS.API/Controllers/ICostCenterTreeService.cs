@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class CostCenterTreeController(ICostCenterTreeService costCenterTreeService) : ControllerBase
+    public class CostCenterTreeController(ICostCenterTreeService costCenterTreeService) : SecureApiController
     {
         private readonly ICostCenterTreeService _costCenterTreeService = costCenterTreeService;
         /*

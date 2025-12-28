@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AdditionNotificationsController(IAdditionNotificationService additionNotificationService) : ControllerBase
+    public class AdditionNotificationsController(IAdditionNotificationService additionNotificationService) : SecureApiController
     {
         private readonly IAdditionNotificationService _additionNotificationService = additionNotificationService;
 

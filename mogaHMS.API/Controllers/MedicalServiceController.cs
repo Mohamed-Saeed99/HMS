@@ -7,7 +7,7 @@ namespace mogaHMS.API.Controllers.Settings
 {
     [ApiController]
     [Route("api/medical-services")]
-    public class MedicalServicesController : ControllerBase
+    public class MedicalServicesController : SecureApiController
     {
         private readonly IMedicalService _service;
 

@@ -7,7 +7,7 @@ namespace mogaHMS.API.Controllers;
 [ApiController]
 [Route("api/dashboard")]
 [Authorize]
-public class DashboardController : ControllerBase
+public class DashboardController : SecureApiController
 {
     private readonly IDashboardService _dashboardService;
 

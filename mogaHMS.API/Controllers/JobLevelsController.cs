@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class JobLevelsController(IJobLevelService jobLevelService) : ControllerBase
+    public class JobLevelsController(IJobLevelService jobLevelService) : SecureApiController
     {
         private readonly IJobLevelService _jobLevelService = jobLevelService;
 

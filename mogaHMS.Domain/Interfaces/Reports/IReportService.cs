@@ -15,4 +15,5 @@ public interface IReportService
     Task<ApiResponse<TrendsReportResponse>> GetTrendsReportAsync(GetTrendsReportRequest request, CancellationToken cancellationToken = default);
     Task<ApiResponse<PerformanceReportResponse>> GetPerformanceReportAsync(GetPerformanceReportRequest request, CancellationToken cancellationToken = default);
     Task<ApiResponse<ExecutiveReportResponse>> GetExecutiveReportAsync(GetExecutiveReportRequest request, CancellationToken cancellationToken = default);
+    Task<ApiResponse<HospitalInsightResponse>> GetHospitalInsightsAsync(CancellationToken cancellationToken = default);
 }

@@ -210,3 +210,101 @@ public class ExecutiveInsight
 
     public InsightType Level { get; set; }
 }
+
+public class HospitalInsightResponse
+{
+    public DateTime FromDate { get; set; }
+    public DateTime ToDate { get; set; }
+
+    public HospitalHealthScore HealthScore { get; set; }
+
+    public List<DetectedIssue> Issues { get; set; } = new();
+    public List<StrategicRecommendation> Recommendations { get; set; } = new();
+
+    public List<InsightNote> Insights { get; set; } = new();
+
+    public List<InsightTimelineItem> Timeline { get; set; } = new();
+
+    public List<PredictionInsight> Predictions { get; set; } = new();
+
+    public string ExecutiveSummary { get; set; }
+}
+
+public class DetectedIssue
+{
+    public string Area { get; set; }
+    public string Title { get; set; }
+    public string Description { get; set; }
+    public string RootCause { get; set; }
+
+    public InsightType Severity { get; set; }
+    public RiskLevel Risk { get; set; }
+
+    public int Priority { get; set; }
+}
+
+public class StrategicRecommendation
+{
+    public string Title { get; set; }
+    public string Action { get; set; }
+    public string ExpectedImpact { get; set; }
+}
+
+public class HospitalHealthScore
+{
+    public int Financial { get; set; }
+    public int Operational { get; set; }
+    public int PatientExperience { get; set; }
+
+    public int Overall =>
+        (Financial + Operational + PatientExperience) / 3;
+
+    public HealthLevel OverallLevel =>
+        Overall switch
+        {
+            < 40 => HealthLevel.Critical,
+            < 60 => HealthLevel.Weak,
+            < 80 => HealthLevel.Good,
+            _ => HealthLevel.Excellent
+        };
+}
+
+public enum HealthLevel
+{
+    Critical,   // 0 – 39
+    Weak,       // 40 – 59
+    Good,       // 60 – 79
+    Excellent   // 80 – 100
+}
+public enum RiskLevel
+{
+    Low,
+    Medium,
+    High,
+    Critical
+}
+public class InsightTimelineItem
+{
+    public DateTime Date { get; set; }
+    public string Title { get; set; }
+    public string Description { get; set; }
+    public string Interpretation { get; set; }
+    public InsightType Type { get; set; }
+}
+public class PredictionInsight
+{
+    public string Title { get; set; }
+    public string Scenario { get; set; }
+    public string ExpectedOutcome { get; set; }
+    public RiskLevel Risk { get; set; }
+}
+
+public class InsightNote
+{
+    public string Title { get; set; }
+    public string Description { get; set; }
+    public string Interpretation { get; set; }
+
+    public InsightType Type { get; set; }
+}
+

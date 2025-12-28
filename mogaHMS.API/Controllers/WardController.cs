@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class WardsController : ControllerBase
+public class WardsController : SecureApiController
 {
     private readonly IWardService _wardService;
 

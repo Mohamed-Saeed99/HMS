@@ -9,7 +9,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AttendanceController(IAttendanceService attendanceService) : ControllerBase
+    public class AttendanceController(IAttendanceService attendanceService) : SecureApiController
     {
         private readonly IAttendanceService _attendanceService = attendanceService;
 

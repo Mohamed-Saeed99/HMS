@@ -9,7 +9,7 @@ namespace mogaHMS.API.Controllers;
 
 [ApiController]
 [Route("api/radiology-orders")]
-public class RadiologyOrderController : ControllerBase
+public class RadiologyOrderController : SecureApiController
 {
     private readonly IRadiologyOrderService _service;
 

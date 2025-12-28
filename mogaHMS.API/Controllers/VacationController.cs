@@ -10,7 +10,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class VacationController : ControllerBase
+    public class VacationController : SecureApiController
     {
         private readonly IVacationService _vacationService;
         public VacationController(IVacationService vacationService)

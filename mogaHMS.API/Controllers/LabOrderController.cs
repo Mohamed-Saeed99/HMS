@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers;
 
 [ApiController]
 [Route("api/lab-orders")]
-public class LabOrderController : ControllerBase
+public class LabOrderController : SecureApiController
 {
     private readonly ILabOrderService _service;
 

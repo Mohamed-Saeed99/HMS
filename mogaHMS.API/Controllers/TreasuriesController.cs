@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class TreasuriesController(ITreasuryService treasuryService) : ControllerBase
+    public class TreasuriesController(ITreasuryService treasuryService) : SecureApiController
     {
         private readonly ITreasuryService _treasuryService = treasuryService;
 

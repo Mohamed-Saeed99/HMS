@@ -9,7 +9,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AccountingController : ControllerBase
+    public class AccountingController : SecureApiController
     {
         private readonly IAccountTreeService _accountTreeService;
         private readonly IAccountTypeService _accountTypeService;

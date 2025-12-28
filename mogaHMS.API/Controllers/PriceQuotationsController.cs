@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class PriceQuotationsController(IPriceQuotationService priceQuotationService) : ControllerBase
+    public class PriceQuotationsController(IPriceQuotationService priceQuotationService) : SecureApiController
     {
         private readonly IPriceQuotationService _priceQuotationService = priceQuotationService;
 

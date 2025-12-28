@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers;
 
 [ApiController]
 [Route("api/admissions")]
-public class AdmissionController : ControllerBase
+public class AdmissionController : SecureApiController
 {
     private readonly IAdmissionService _service;
 

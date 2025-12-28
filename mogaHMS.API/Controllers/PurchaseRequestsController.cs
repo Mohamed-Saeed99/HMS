@@ -10,7 +10,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class PurchaseRequestsController(IPurchaseRequestService purchaseRequestService) : ControllerBase
+    public class PurchaseRequestsController(IPurchaseRequestService purchaseRequestService) : SecureApiController
     {
         private readonly IPurchaseRequestService _purchaseRequestService = purchaseRequestService;
 

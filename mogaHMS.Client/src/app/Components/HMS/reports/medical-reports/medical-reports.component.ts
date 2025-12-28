@@ -53,12 +53,12 @@ export class MedicalReportsComponent {
       icon: 'fa-gauge-high',
       title: 'تقرير الأداء',
     },
-    {
-      key: 'executiveReport',
-      modal: '#executiveFilterModal',
-      icon: 'fa-brain',
-      title: 'التقرير التنفيذي',
-    },
+    // {
+    //   key: 'executiveReport',
+    //   modal: '#executiveFilterModal',
+    //   icon: 'fa-brain',
+    //   title: 'لوحة مؤشرات المستشفى',
+    // },
   ];
   // Forms
   medicalServiceFilterForm!: FormGroup;
@@ -75,12 +75,14 @@ export class MedicalReportsComponent {
   performanceReport!: any;
   executiveReport!: any;
   executiveOverviewCards!: any;
+  intelligenceData!: any;
   // Data for select
   departments!: any;
   doctors!: any;
   // Charts
   revenueTrendChart!: Chart;
   activityTrendChart!: Chart;
+  patientsChart!: Chart;
   constructor(
     private fb: FormBuilder,
     private reportService: ReportService,
@@ -208,12 +210,72 @@ export class MedicalReportsComponent {
       .getNewReturningPatientsReport(fromDate, toDate, encounterType, doctorId)
       .subscribe((res) => {
         this.newReturningPatientsReport = res.result;
+        this.preparePatientsChart();
       });
 
     const modal = new bootstrap.Modal(
       document.getElementById('newReturningPatientsReportModal')!
     );
     modal.show();
+  }
+
+  preparePatientsChart() {
+    const categories = ['مرضى جدد', 'مرضى مترددين'];
+
+    const data = [
+      this.newReturningPatientsReport.newPatients,
+      this.newReturningPatientsReport.returningPatients,
+    ];
+
+    this.buildPatientsChart(categories, data);
+  }
+
+  buildPatientsChart(categories: string[], data: number[]) {
+    this.patientsChart = new Chart({
+      chart: {
+        type: 'pie',
+        height: 350,
+      },
+      title: {
+        text: 'توزيع المرضى (جدد / مترددين)',
+      },
+      subtitle: {
+        text: `إجمالي المرضى: ${this.newReturningPatientsReport.totalPatients}`,
+      },
+
+      tooltip: {
+        pointFormat: '<b>{point.y}</b> مريض ({point.percentage:.1f}%)',
+      },
+      plotOptions: {
+        pie: {
+          allowPointSelect: true,
+          cursor: 'pointer',
+          dataLabels: {
+            enabled: true,
+            format: '{point.name}: {point.percentage:.1f}%',
+          },
+        },
+      },
+      series: [
+        {
+          name: 'المرضى',
+          type: 'pie',
+          data: [
+            {
+              name: categories[0],
+              y: data[0],
+              color: '#198754', // success
+            },
+            {
+              name: categories[1],
+              y: data[1],
+              color: '#fd7e14', // warning
+            },
+          ],
+        },
+      ],
+      credits: { enabled: false },
+    });
   }
 
   applyTrendsFilter() {
@@ -394,6 +456,16 @@ export class MedicalReportsComponent {
 
       const modal = new bootstrap.Modal(
         document.getElementById('executiveReportModal')!
+      );
+      modal.show();
+    });
+  }
+  openHospitalIntelligence() {
+    this.reportService.getHospitalIntelligence().subscribe((res) => {
+      this.intelligenceData = res.result;
+
+      const modal = new bootstrap.Modal(
+        document.getElementById('hospitalIntelligenceModal')!
       );
       modal.show();
     });

@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class StoreTypesController(IStoreTypeService storeTypeService) : ControllerBase
+    public class StoreTypesController(IStoreTypeService storeTypeService) : SecureApiController
     {
         private readonly IStoreTypeService _storeTypeService = storeTypeService;
 

@@ -327,4 +327,7 @@ export class ReportService {
       `${this.baseUrl}Reports/executive?FromDate=${fromDate}&ToDate=${toDate}`
     );
   }
+  getHospitalIntelligence() {
+    return this.http.get<any>(`${this.baseUrl}Reports/intelligence`);
+  }
 }

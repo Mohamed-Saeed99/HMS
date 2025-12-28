@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers;
 
 [ApiController]
 [Route("api/appointments")]
-public class AppointmentController : ControllerBase
+public class AppointmentController : SecureApiController
 {
     private readonly IAppointmentService _service;
 

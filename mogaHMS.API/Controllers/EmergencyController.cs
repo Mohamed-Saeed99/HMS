@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers;
 
 [ApiController]
 [Route("api/emergency")]
-public class EmergencyController : ControllerBase
+public class EmergencyController : SecureApiController
 {
     private readonly IEmergencyService _service;
 

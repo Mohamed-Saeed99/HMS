@@ -56,7 +56,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(
             "http://localhost:4200",
-            "https://localhost:4200"
+            "https://localhost:4200",
+            "https://hms.mogasoft.net"
         )
         .AllowAnyHeader()
         .AllowAnyMethod()
@@ -70,8 +71,11 @@ var app = builder.Build();
 
 app.UseCors("AllowFrontend");
 
-app.UseSwagger();
-app.UseSwaggerUI();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 app.UseStaticFiles();
 
@@ -90,6 +94,7 @@ app.UseStaticFiles();
 
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

@@ -9,7 +9,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ReportsController : ControllerBase
+    public class ReportsController : SecureApiController
     {
         private readonly IReportService _reportService;
         private readonly IStoreReportService _storeReportService;
@@ -135,6 +135,13 @@ namespace mogaHMS.API.Controllers
             return Ok(result);
         }
 
+        [HttpGet("intelligence")]
+        public async Task<ActionResult<ApiResponse<HospitalInsightResponse>>> GetHospitalIntelligence(CancellationToken cancellationToken)
+        {
+            var result = await _reportService.GetHospitalInsightsAsync(cancellationToken);
+
+            return Ok(result);
+        }
 
 
         [HttpGet("accounts/{accountId}/ledger")]

@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class BedsController : ControllerBase
+public class BedsController : SecureApiController
 {
     private readonly IBedService _bedService;
 

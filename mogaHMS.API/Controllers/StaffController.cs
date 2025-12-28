@@ -8,7 +8,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class StaffController(IStaffService staffService) : ControllerBase
+    public class StaffController(IStaffService staffService) : SecureApiController
     {
         private readonly IStaffService _staffService = staffService;
 

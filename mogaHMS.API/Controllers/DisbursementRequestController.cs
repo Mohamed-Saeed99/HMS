@@ -10,7 +10,7 @@ namespace mogaHMS.API.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class DisbursementRequestController(IDisbursementRequestService disbursementRequestService) : ControllerBase
+    public class DisbursementRequestController(IDisbursementRequestService disbursementRequestService) : SecureApiController
     {
         private readonly IDisbursementRequestService _disbursementRequestService = disbursementRequestService;
 

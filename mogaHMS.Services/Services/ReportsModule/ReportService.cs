@@ -39,8 +39,8 @@ public class ReportService : IReportService
             if (request.DepartmentId.HasValue)
                 query = query.Where(x => x.MedicalService.DepartmentId == request.DepartmentId.Value);
 
-            if (request.DoctorId.HasValue)
-                query = query.Where(x => x.Encounter != null && x.Encounter.DoctorId == request.DoctorId.Value);
+            //if (request.DoctorId.HasValue)
+            //    query = query.Where(x => x.Encounter != null && x.Encounter.DoctorId == request.DoctorId.Value);
 
             if (request.ServiceType.HasValue)
                 query = query.Where(x => x.MedicalService.Scope == request.ServiceType.Value);
@@ -202,9 +202,9 @@ public class ReportService : IReportService
 
             var encountersQuery = _unitOfWork.Repository<Encounter>()
                 .Query(e =>
+                    !e.IsDeleted &&
                     e.StartDate >= fromDate &&
-                    e.StartDate <= toDate &&
-                    !e.IsDeleted);
+                    e.StartDate <= toDate);
 
             if (request.EncounterType.HasValue)
                 encountersQuery = encountersQuery
@@ -229,28 +229,21 @@ public class ReportService : IReportService
                     new PatientsStatisticsReportResult());
             }
 
-            var patientIds = encountersInPeriod
-                .Select(e => e.PatientId)
-                .Distinct()
-                .ToList();
-
-            var firstEncounters = await _unitOfWork.Repository<Encounter>()
-                .Query(e => patientIds.Contains(e.PatientId))
+            var patientsGrouped = encountersInPeriod
                 .GroupBy(e => e.PatientId)
                 .Select(g => new
                 {
                     PatientId = g.Key,
-                    FirstVisitDate = g.Min(x => x.StartDate)
+                    VisitsCount = g.Count()
                 })
-                .ToListAsync(cancellationToken);
+                .ToList();
 
-            int newPatients = firstEncounters
-                .Count(x =>
-                    x.FirstVisitDate >= fromDate &&
-                    x.FirstVisitDate <= toDate);
+            int totalPatients = patientsGrouped.Count;
 
-            int totalPatients = patientIds.Count;
-            int returningPatients = totalPatients - newPatients;
+            int returningPatients = patientsGrouped
+                .Count(x => x.VisitsCount > 1);
+
+            int newPatients = totalPatients - returningPatients;
 
             decimal newPercentage = totalPatients == 0
                 ? 0
@@ -282,7 +275,6 @@ public class ReportService : IReportService
                 .Failure(AppErrors.TransactionFailed);
         }
     }
-
 
     public async Task<ApiResponse<TrendsReportResponse>>GetTrendsReportAsync( GetTrendsReportRequest request, CancellationToken cancellationToken = default)
     {
@@ -659,7 +651,6 @@ public class ReportService : IReportService
         }
     }
 
-
     public async Task<ApiResponse<ExecutiveReportResponse>>GetExecutiveReportAsync(GetExecutiveReportRequest request, CancellationToken cancellationToken = default)
     {
         try
@@ -779,6 +770,317 @@ public class ReportService : IReportService
         }
     }
 
+    public async Task<ApiResponse<HospitalInsightResponse>>
+GetHospitalInsightsAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var fromDate = DateTime.MinValue;
+            var toDate = DateTime.UtcNow;
+
+            // =============================
+            // Fetch base reports
+            // =============================
+            var executive =
+                await GetExecutiveReportAsync(
+                    new GetExecutiveReportRequest
+                    {
+                        FromDate = fromDate,
+                        ToDate = toDate
+                    },
+                    cancellationToken);
+
+            var performance =
+                await GetPerformanceReportAsync(
+                    new GetPerformanceReportRequest
+                    {
+                        FromDate = fromDate,
+                        ToDate = toDate,
+                        Target = PerformanceTarget.Department
+                    },
+                    cancellationToken);
+
+            var patients =
+                await GetPatientsNewAndReturningReportAsync(
+                    new GetPatientsReportRequest
+                    {
+                        FromDate = fromDate,
+                        ToDate = toDate
+                    },
+                    cancellationToken);
+
+            // =============================
+            // Null safety
+            // =============================
+            var overview = executive.Result?.Overview
+                ?? throw new Exception("Executive overview is null");
+
+            var performanceItems =
+                performance.Result?.Items ?? new List<PerformanceItem>();
+
+            var returningPercentage =
+                patients.Result?.ReturningPatientsPercentage ?? 0;
+
+            var totalPatients =
+                patients.Result?.TotalPatients ?? 0;
+
+            // =============================
+            // Prepare response
+            // =============================
+            var response = new HospitalInsightResponse
+            {
+                FromDate = fromDate,
+                ToDate = toDate
+            };
+
+            // =============================
+            // HEALTH SCORE
+            // =============================
+            response.HealthScore = new HospitalHealthScore
+            {
+                Financial = CalculateFinancialScore(overview),
+                Operational = CalculateOperationalScore(performanceItems),
+                PatientExperience =
+                    CalculatePatientExperienceScore(
+                        returningPercentage,
+                        totalPatients)
+            };
+
+            // INSIGHTS – GROWTH vs LOYALTY
+            if (totalPatients <= 50)
+            {
+                response.Insights.Add(new InsightNote
+                {
+                    Title = "مرحلة تأسيس المستشفى",
+                    Description =
+                        "المستشفى في مرحلة تأسيس، ويُعد انخفاض معدل عودة المرضى " +
+                        "أمرًا طبيعيًا في هذه المرحلة.",
+                    Interpretation =
+                        "التركيز الحالي يجب أن يكون على بناء قاعدة مرضى قوية " +
+                        "وتقديم خدمة مستقرة تمهيدًا لزيادة معدلات العودة مستقبلًا.",
+                    Type = InsightType.Positive
+                });
+            }
+
+            if (totalPatients > 1000 && returningPercentage < 40)
+            {
+                response.Timeline.Add(new InsightTimelineItem
+                {
+                    Title = "نمو متسارع في عدد المرضى",
+                    Description =
+                        "تشهد المستشفى زيادة واضحة في عدد المرضى الجدد، " +
+                        "مما يعكس توسعًا وانتشارًا متزايدًا.",
+                    Interpretation =
+                        "النمو إيجابي ويشير إلى مرحلة توسع، " +
+                        "لكن يلزم تعزيز برامج الاحتفاظ لتحويل المرضى الجدد إلى مترددين.",
+                    Type = InsightType.Positive
+                });
+            }
+
+            if (totalPatients >= 2000 && returningPercentage >= 55)
+            {
+                response.Timeline.Add(new InsightTimelineItem
+                {
+                    Title = "نمو مستدام وتجربة مرضى قوية",
+                    Description =
+                        "تحقق المستشفى توازنًا صحيًا بين زيادة عدد المرضى " +
+                        "وارتفاع معدل عودة المرضى.",
+                    Interpretation =
+                        "يدل ذلك على جودة الخدمة ونضج تشغيلي ملحوظ.",
+                    Type = InsightType.Positive
+                });
+            }
+
+            // =============================
+            // RULES ENGINE – ISSUES
+            // =============================
+
+            // 1️⃣ Financial issues
+            if (response.HealthScore.Financial < 40)
+            {
+                response.Issues.Add(new DetectedIssue
+                {
+                    Area = "مالي",
+                    Title = "ضعف الربحية",
+                    Description =
+                        $"مستوى الربحية منخفض ({response.HealthScore.Financial}%).",
+                    RootCause =
+                        "ارتفاع المصروفات أو ضعف تسعير الخدمات.",
+                    Severity = InsightType.Negative,
+                    Risk = RiskLevel.Critical,
+                    Priority = 1
+                });
+
+                response.Recommendations.AddRange(new[]
+                {
+                new StrategicRecommendation
+                {
+                    Title = "مراجعة تسعير الخدمات",
+                    Action =
+                        "تحليل الخدمات الأعلى طلبًا وإعادة تسعيرها تدريجيًا.",
+                    ExpectedImpact =
+                        "تحسين هامش الربح خلال 2–3 أشهر."
+                },
+                new StrategicRecommendation
+                {
+                    Title = "تقليل المصروفات غير المباشرة",
+                    Action =
+                        "مراجعة بنود الصرف التشغيلية وتقليل الهدر.",
+                    ExpectedImpact =
+                        "خفض التكاليف بنسبة 10–15%."
+                }
+            });
+            }
+
+            // 2️⃣ Operational issues
+            if (response.HealthScore.Operational < 50)
+            {
+                response.Issues.Add(new DetectedIssue
+                {
+                    Area = "تشغيلي",
+                    Title = "ضعف الكفاءة التشغيلية",
+                    Description =
+                        $"الكفاءة التشغيلية أقل من المطلوب ({response.HealthScore.Operational}%).",
+                    RootCause =
+                        "سوء توزيع الموارد أو انخفاض إنتاجية الأقسام.",
+                    Severity = InsightType.Warning,
+                    Risk = RiskLevel.High,
+                    Priority = 2
+                });
+
+                response.Recommendations.AddRange(new[]
+                {
+                new StrategicRecommendation
+                {
+                    Title = "تحسين توزيع الموارد",
+                    Action =
+                        "إعادة توزيع الأطباء والمواعيد حسب الطلب الفعلي.",
+                    ExpectedImpact =
+                        "رفع إنتاجية الأقسام بنسبة 20%."
+                },
+                new StrategicRecommendation
+                {
+                    Title = "مراقبة أداء الأقسام",
+                    Action =
+                        "مراجعة الأقسام ذات الإيراد المنخفض لكل خدمة.",
+                    ExpectedImpact =
+                        "تحسين الأداء التشغيلي العام."
+                }
+            });
+            }
+
+            // 3️⃣ Patient Experience issues
+            // تُعتبر مشكلة حقيقية فقط لو المستشفى صغيرة أو ثابتة
+            if (response.HealthScore.PatientExperience < 40 && totalPatients < 1000)
+            {
+                response.Issues.Add(new DetectedIssue
+                {
+                    Area = "تجربة المريض",
+                    Title = "ضعف تجربة المرضى",
+                    Description =
+                        $"معدل عودة المرضى منخفض ({response.HealthScore.PatientExperience}%).",
+                    RootCause =
+                        "غياب المتابعة بعد الزيارة وعدم وجود خطة علاج واضحة.",
+                    Severity = InsightType.Warning,
+                    Risk = RiskLevel.High,
+                    Priority = 1
+                });
+
+                response.Recommendations.AddRange(new[]
+                {
+                new StrategicRecommendation
+                {
+                    Title = "تفعيل المتابعة بعد الزيارة",
+                    Action =
+                        "إرسال رسائل أو مكالمات Follow-up خلال 3–5 أيام.",
+                    ExpectedImpact =
+                        "رفع معدل عودة المرضى بنسبة 10–15%."
+                },
+                new StrategicRecommendation
+                {
+                    Title = "تحسين رحلة المريض",
+                    Action =
+                        "تقليل وقت الانتظار وتحسين تجربة الاستقبال.",
+                    ExpectedImpact =
+                        "زيادة رضا المرضى والسمعة العامة."
+                },
+                new StrategicRecommendation
+                {
+                    Title = "خطط علاج واضحة",
+                    Action =
+                        "تحديد موعد متابعة تلقائي لكل مريض بعد الزيارة.",
+                    ExpectedImpact =
+                        "تحويل المرضى الجدد إلى مترددين."
+                }
+            });
+
+                response.Predictions.Add(new PredictionInsight
+                {
+                    Title = "خطر فقدان المرضى",
+                    Scenario =
+                        "في حال استمرار ضعف تجربة المرضى دون تدخل.",
+                    ExpectedOutcome =
+                        "انخفاض النمو المستقبلي وعدد الزيارات المتكررة.",
+                    Risk = RiskLevel.High
+                });
+            }
+
+            // =============================
+            // TIMELINE
+            // =============================
+            if (response.Issues.Any())
+            {
+                response.Timeline.Add(new InsightTimelineItem
+                {
+                    Date = DateTime.UtcNow.AddMonths(-2),
+                    Description = "بداية ظهور مؤشرات سلبية في الأداء.",
+                    Type = InsightType.Warning
+                });
+
+                response.Timeline.Add(new InsightTimelineItem
+                {
+                    Date = DateTime.UtcNow,
+                    Description = "الوضع الحالي يتطلب تدخل إداري.",
+                    Type = InsightType.Negative
+                });
+            }
+
+            // =============================
+            // EXECUTIVE SUMMARY
+            // =============================
+            response.ExecutiveSummary =
+                response.HealthScore.OverallLevel switch
+                {
+                    HealthLevel.Excellent =>
+                        "الأداء العام ممتاز والمستشفى تعمل بكفاءة عالية.",
+                    HealthLevel.Good =>
+                        "الأداء جيد، لكن توجد مجالات تحسين واضحة.",
+                    HealthLevel.Weak =>
+                        "الأداء العام ضعيف ويحتاج تدخل إداري قريب.",
+                    _ =>
+                        "الوضع حرج ويتطلب إجراءات تصحيحية فورية."
+                };
+
+            if (totalPatients > 1000 && returningPercentage < 40)
+            {
+                response.ExecutiveSummary +=
+                    " المستشفى تمر بمرحلة توسع ونمو في عدد المرضى، " +
+                    "ويُنصح بالتركيز على برامج الاحتفاظ وتحسين المتابعة.";
+            }
+
+            return ApiResponse<HospitalInsightResponse>
+                .Success(AppErrors.Success, response);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Hospital intelligence engine failed");
+            return ApiResponse<HospitalInsightResponse>
+                .Failure(AppErrors.TransactionFailed);
+        }
+    }
+
+
+
     // Helpers
     private static PerformanceLevel CalculatePerformanceLevel(int totalServices, decimal revenuePerService, int totalPatients)
     {
@@ -789,6 +1091,70 @@ public class ReportService : IReportService
             return PerformanceLevel.Medium;
 
         return PerformanceLevel.Low;
+    }
+    private int CalculatePatientExperienceScore(
+    decimal returningPercentage,
+    int totalPatients)
+    {
+        // Stage 1: New / Small hospital
+        if (totalPatients <= 50)
+        {
+            var baseScore = Math.Clamp((double)returningPercentage, 0, 100);
+            var growthBonus = Math.Min(totalPatients * 1.2, 20); 
+
+            return (int)Math.Clamp(baseScore + growthBonus, 0, 100);
+        }
+
+        // Stage 2: Medium hospital
+        if (totalPatients <= 500)
+        {
+            var returningScore = Math.Clamp((double)returningPercentage, 0, 100);
+            var growthScore = Math.Log10(totalPatients) * 25;
+
+            var finalScore =
+                (returningScore * 0.7) +
+                (growthScore * 0.3);
+
+            return (int)Math.Clamp(finalScore, 0, 100);
+        }
+
+        // Stage 3: Large hospital
+        {
+            var returningScore = Math.Clamp((double)returningPercentage, 0, 100);
+            var growthScore = Math.Log10(totalPatients) * 25;
+
+            var finalScore =
+                (returningScore * 0.6) +
+                (growthScore * 0.4);
+
+            return (int)Math.Clamp(finalScore, 0, 100);
+        }
+    }
+
+    private int CalculateOperationalScore(List<PerformanceItem> items)
+    {
+        if (items == null || !items.Any())
+            return 0;
+
+        var avgRevenuePerService = items.Average(x => x.RevenuePerService);
+
+        const decimal benchmark = 500m; // TODO: move to config
+
+        var score = (avgRevenuePerService / benchmark) * 100;
+
+        return (int)Math.Clamp(score, 0, 100);
+    }
+
+    private int CalculateFinancialScore(ExecutiveOverview overview)
+    {
+        if (overview.TotalRevenue <= 0)
+            return 0;
+
+        var profitMargin = overview.NetProfit / overview.TotalRevenue;
+
+        var score = profitMargin * 100;
+
+        return (int)Math.Clamp(score, 0, 100);
     }
 
 

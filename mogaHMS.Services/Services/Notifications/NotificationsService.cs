@@ -19,7 +19,7 @@ public class NotificationService
     public async Task<ApiResponse<PagedResponse<NotificationResponse>>> GetUserNotificationsAsync(
         string userId, int page = 1, int pageSize = 10, CancellationToken cancellationToken = default)
     {
-        var query = _unitOfWork.Repository<Notification>()
+        var query = _unitOfWork.Repository<Domain.Entities.Notification>()
             .Query(x => x.UserId == userId)
             .OrderByDescending(x => x.Time);
 

@@ -134,8 +134,7 @@ public class ApplicationDbContext
     public DbSet<Punishment> Punishments => Set<Punishment>();
     public DbSet<Vacation> Vacations => Set<Vacation>();
 
-
-
+    public DbSet<Notification> Notifications => Set<Notification>();
 
 
     public override Task<int> SaveChangesAsync(
@@ -242,6 +241,7 @@ public class ApplicationDbContext
         builder.ApplyConfiguration(new TreasuryOperationConfiguration());
         builder.ApplyConfiguration(new PurchaseRequestConfiguration());
         builder.ApplyConfiguration(new PurchaseOrderConfiguration());
+        builder.ApplyConfiguration(new NotificationConfiguration());
 
 
         builder.Entity<AdditionNotice>()

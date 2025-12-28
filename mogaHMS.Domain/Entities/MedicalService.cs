@@ -46,9 +46,14 @@ public class MedicalServiceDetail : BaseEntity
     public int? AdmissionId { get; set; }
     public Admission? Admission { get; set; }
 
-    public DateTime ServiceDate { get; set; } = DateTime.UtcNow;
+    public int? EmergencyVisitId { get; set; }
+    public EmergencyVisit? EmergencyVisit { get; set; }
+
     public int? LabOrderId { get; set; }
     public LabOrder? LabOrder { get; set; }
+
     public int? RadiologyOrderId { get; set; }
     public RadiologyOrder? RadiologyOrder { get; set; }
+
+    public DateTime ServiceDate { get; set; } = DateTime.UtcNow;
 }

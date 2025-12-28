@@ -125,19 +125,27 @@ export class AddComponent {
 
     this.admissionService.addAdmission(this.admissionForm.value).subscribe({
       next: (res) => {
-        this.messageService.add({
-          severity: 'success',
-          summary: 'تمت الإضافة',
-          detail: 'تم إضافة الدخول بنجاح',
-        });
-        this.admissionForm.reset();
+        if (res.isSuccess) {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'تمت الإضافة',
+            detail: 'تم إضافة الدخول بنجاح',
+          });
+          this.admissionForm.reset();
+        } else {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'فشل الإضافة',
+            detail: '' + res.message,
+          });
+        }
       },
       error: (err) => {
         console.error(' API ERROR:', err);
         this.messageService.add({
           severity: 'error',
           summary: 'فشل الإضافة',
-          detail: 'حدث خطأ أثناء إضافة البيانات',
+          detail: '' + err.message,
         });
       },
     });

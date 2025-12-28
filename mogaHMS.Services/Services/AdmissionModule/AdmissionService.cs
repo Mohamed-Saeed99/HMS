@@ -49,21 +49,34 @@ public class AdmissionService : IAdmissionService
         return ApiResponse<AdmissionResponse>.Success(AppErrors.Success, MapToResponse(admission));
     }
 
-    public async Task<ApiResponse<string>> CreateAsync(
-        CreateAdmissionRequest request,
-        CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<string>> CreateAsync( CreateAdmissionRequest request, CancellationToken cancellationToken = default)
     {
         await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
         try
         {
             var patientRepo = _unitOfWork.Repository<Patient>();
+
+            if (string.IsNullOrWhiteSpace(request.PatientNationalId) &&
+                string.IsNullOrWhiteSpace(request.PatientPhone))
+            {
+                return ApiResponse<string>
+                    .Failure(AppErrors.TransactionFailed);
+            }
+
             Patient? patient = null;
-            
+
             if (!string.IsNullOrWhiteSpace(request.PatientNationalId))
             {
                 patient = await patientRepo
                     .Query(p => p.NationalId == request.PatientNationalId)
+                    .FirstOrDefaultAsync(cancellationToken);
+            }
+
+            if (patient == null && !string.IsNullOrWhiteSpace(request.PatientPhone))
+            {
+                patient = await patientRepo
+                    .Query(p => p.Phone == request.PatientPhone)
                     .FirstOrDefaultAsync(cancellationToken);
             }
 
@@ -77,7 +90,8 @@ public class AdmissionService : IAdmissionService
                         cancellationToken);
 
                 if (hasOpenAdmission)
-                    return ApiResponse<string>.Failure(AppErrors.PatientAlreadyAdmitted);
+                    return ApiResponse<string>
+                        .Failure(AppErrors.PatientAlreadyAdmitted);
             }
 
             if (patient == null)
@@ -87,8 +101,8 @@ public class AdmissionService : IAdmissionService
                     FullName = request.PatientName,
                     NationalId = request.PatientNationalId,
                     Phone = request.PatientPhone,
-                    DateOfBirth = request.PatientBirthDate,
                     Gender = request.PatientGender,
+                    DateOfBirth = request.PatientBirthDate,
                     Address = request.PatientAddress,
 
                     EmergencyContact01 = request.EmergencyContact01,
@@ -109,21 +123,26 @@ public class AdmissionService : IAdmissionService
             else
             {
                 patient.FullName = request.PatientName;
-                patient.Phone = request.PatientPhone;
                 patient.Address = request.PatientAddress;
                 patient.Gender = request.PatientGender;
                 patient.LastVisitDate = DateTime.UtcNow;
+
+                if (string.IsNullOrWhiteSpace(patient.NationalId))
+                    patient.NationalId = request.PatientNationalId;
+
+                if (string.IsNullOrWhiteSpace(patient.Phone))
+                    patient.Phone = request.PatientPhone;
 
                 patientRepo.Update(patient);
             }
 
             await _unitOfWork.CompleteAsync(cancellationToken);
 
-            var bed = await _unitOfWork.Repository<Bed>()
-                .GetByIdAsync(request.BedId, cancellationToken);
+            var bedRepo = _unitOfWork.Repository<Bed>();
+            var bed = await bedRepo.GetByIdAsync(request.BedId, cancellationToken);
 
             if (bed == null || bed.Status != BedStatus.Available)
-                return ApiResponse<string>.Failure(AppErrors.NotFound);
+                return ApiResponse<string>.Failure(AppErrors.BedNotAvailable);
 
             var encounterCode =
                 await _encService.GenerateAsync(EncounterType.Inpatient, cancellationToken);
@@ -161,6 +180,7 @@ public class AdmissionService : IAdmissionService
                 CompanionPhone = request.CompanionPhone,
                 CompanionNationalId = request.CompanionNationalId,
 
+                Status = AdmissionStatus.Admitted,
                 EncounterId = encounter.Id
             };
 
@@ -168,12 +188,12 @@ public class AdmissionService : IAdmissionService
                 .AddAsync(admission, cancellationToken);
 
             bed.Status = BedStatus.NotAvailable;
-            _unitOfWork.Repository<Bed>().Update(bed);
+            bedRepo.Update(bed);
 
             await _unitOfWork.CompleteAsync(cancellationToken);
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
-            return ApiResponse<string>.Success(AppErrors.Success);
+            return ApiResponse<string>.Success(AppErrors.AddSuccess);
         }
         catch
         {
@@ -181,6 +201,7 @@ public class AdmissionService : IAdmissionService
             return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
         }
     }
+
 
     public async Task<ApiResponse<string>> AssignDoctorAsync(int admissionId,
     AssignDoctorToAdmissionRequest request,

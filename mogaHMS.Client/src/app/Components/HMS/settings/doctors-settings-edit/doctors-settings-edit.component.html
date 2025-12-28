@@ -293,7 +293,15 @@
         </div>
       </div>
 
-      <h4 class="mb-3">📅 جدول الحضور</h4>
+      <div class="d-flex justify-content-between align-items-center">
+        <h4 class="mb-3">📅 جدول الحضور</h4>
+        <div class="d-flex justify-content-end mb-2">
+          <button type="button" class="btn-outline-blue" (click)="addAllDays()">
+            ➕ إضافة كل الأيام
+          </button>
+        </div>
+      </div>
+
       <div class="mb-3" formArrayName="DoctorSchedules">
         <div
           *ngFor="let schedule of schedules.controls; let i = index"

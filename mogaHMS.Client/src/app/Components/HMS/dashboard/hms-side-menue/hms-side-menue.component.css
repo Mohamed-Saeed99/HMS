@@ -7,14 +7,14 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #5A6A85;
+  background: #5a6a85;
 }
 
 .sidebar {
   position: relative;
   background-color: white;
-  color: #5A6A85;
-  box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+  color: #5a6a85;
+  box-shadow: 0px 12px 24px -4px #919eab1f !important;
   position: fixed;
   width: 16% !important;
   height: 100% !important;
@@ -34,7 +34,7 @@
   top: 50px;
   left: -20px;
   border: none;
-  background-color: #5A6A85;
+  background-color: #5a6a85;
   color: white;
   font-size: 20px;
   width: 40px;
@@ -57,7 +57,7 @@
 .user-profile h4,
 .user-profile p {
   margin: 10px 0;
-  color: #5A6A85;
+  color: #5a6a85;
 }
 
 .menu {
@@ -71,7 +71,7 @@
 }
 
 .menu a {
-  color: #5A6A85;
+  color: #5a6a85;
   font-weight: 700;
   font-size: 14px;
   border-radius: 8px;
@@ -104,7 +104,7 @@
 
 .router-active,
 .activSub {
-  color: #D94A91 !important;
+  color: #d94a91 !important;
   border-radius: 6px !important;
   font-weight: 700;
   font-size: 14px;
@@ -123,7 +123,7 @@
   overflow-y: scroll;
   overflow-x: hidden;
   transition: 0.5s;
-  background-color: #FAFBFF;
+  background-color: #fafbff;
   border-width: 0px 1px 1px 1px;
   border-style: solid;
   border-color: #00000005;
@@ -141,7 +141,7 @@
 
 .submenu a {
   font-size: 14px;
-  color: #5A6A85;
+  color: #5a6a85;
 }
 
 .submenu li a i {
@@ -150,7 +150,12 @@
 }
 
 .menu a.activSide {
-  background: linear-gradient(180deg, #445CA4 -30.68%, #5F73AE 53.58%, #3E4F81 143.18%) !important;
+  background: linear-gradient(
+    180deg,
+    #445ca4 -30.68%,
+    #5f73ae 53.58%,
+    #3e4f81 143.18%
+  ) !important;
   color: white !important;
 }
 
@@ -209,17 +214,16 @@
 .sidebar.collapsed .logout a {
   display: none;
 }
-.sidebar.collapsed .menu{
+.sidebar.collapsed .menu {
   display: flex;
   flex-direction: column;
 }
-
 
 .sidebar.collapsed .submenu {
   display: none;
 }
 
-.fa-circle{
+.fa-circle {
   font-size: 8px !important;
 }
 .form-check-input {
@@ -227,25 +231,23 @@
   height: 1.5em;
 }
 
-
-
 @media (max-width: 992px) {
   .sidebar {
     width: 80% !important;
   }
   .user-profile {
-  padding-top: 5px;
+    padding-top: 5px;
 
-  img {
-    max-width: 70%;
+    img {
+      max-width: 70%;
+    }
   }
-}
 
-.sidebar.collapsed .menu {
-align-items: center;
-flex-wrap: wrap;
-}
- .sidebar.collapsed {
+  .sidebar.collapsed .menu {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .sidebar.collapsed {
     width: 14% !important;
   }
 }

@@ -665,6 +665,23 @@ namespace mogaHMS.Services.Services.AppointmentModule
                             d.MedicalService.Price
                         }));
 
+                    var emergency = await _unitOfWork.Repository<EmergencyVisit>()
+                        .Query(a =>
+                            a.ShiftId == shift.Id)
+                        .Include(a => a.MedicalServiceDetails)
+                            .ThenInclude(d => d.MedicalService)
+                        .AsNoTracking()
+                        .ToListAsync(cancellationToken);
+
+                    var emergencyServices = emergency
+                        .SelectMany(a => a.MedicalServiceDetails.Select(d => new
+                        {
+                            a.DoctorId,
+                            d.MedicalServiceId,
+                            d.MedicalService!.Name,
+                            d.MedicalService.Price
+                        }));
+
                     var labOrders = await _unitOfWork.Repository<LabOrder>()
                         .Query(l =>
                             l.ShiftId == shift.Id &&
@@ -703,7 +720,8 @@ namespace mogaHMS.Services.Services.AppointmentModule
 
                     var allServices = appointmentServices
                         .Concat(labServices)
-                        .Concat(radiologyServices);
+                        .Concat(radiologyServices)
+                        .Concat(emergencyServices);
 
                     var liveServices = allServices
                         .GroupBy(x => new

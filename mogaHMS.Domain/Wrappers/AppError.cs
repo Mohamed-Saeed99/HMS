@@ -90,6 +90,8 @@ namespace mogaHMS.Domain.Wrappers
         public static readonly ErrorModel BedNotFound =
             new("السرير غير موجود", AppStatusCode.NotFound);
 
+        public static readonly ErrorModel PatientAlreadyInEmergency =
+            new("المريض موجود بالفعل في الطوارئ", AppStatusCode.NotFound);
     }
 
 }

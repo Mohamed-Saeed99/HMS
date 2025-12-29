@@ -64,7 +64,7 @@ export class HeaderComponent {
     // });
 
     // this.subscriptions.push(sub1, sub2);
-
+    this.initializeNotifications();
 
   }
 

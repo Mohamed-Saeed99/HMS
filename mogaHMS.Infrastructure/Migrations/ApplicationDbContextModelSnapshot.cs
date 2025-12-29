@@ -3732,6 +3732,9 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("EmergencyVisitId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("EncounterId")
                         .HasColumnType("int");
 
@@ -3763,6 +3766,8 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.HasIndex("AppointmentId");
 
                     b.HasIndex("CreatedById");
+
+                    b.HasIndex("EmergencyVisitId");
 
                     b.HasIndex("EncounterId");
 
@@ -7615,6 +7620,10 @@ namespace mogaHMS.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("CreatedById");
 
+                    b.HasOne("mogaHMS.Domain.Entities.EmergencyVisit", "EmergencyVisit")
+                        .WithMany("MedicalServiceDetails")
+                        .HasForeignKey("EmergencyVisitId");
+
                     b.HasOne("mogaHMS.Domain.Entities.Encounter", "Encounter")
                         .WithMany()
                         .HasForeignKey("EncounterId");
@@ -7642,6 +7651,8 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("Appointment");
 
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("EmergencyVisit");
 
                     b.Navigation("Encounter");
 
@@ -8759,6 +8770,11 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("Ratings");
 
                     b.Navigation("Schedules");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.EmergencyVisit", b =>
+                {
+                    b.Navigation("MedicalServiceDetails");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.Encounter", b =>

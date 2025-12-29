@@ -91,7 +91,7 @@ public class DoctorService : IDoctorService
                 return ApiResponse<string>
                     .Failure(AppErrors.DuplicateDoctor, "الطبيب مسجل بالفعل");
             // TODO
-            const int DoctorsLiabilityAccountId = 45;
+            const int DoctorsLiabilityAccountId = 42;
 
             var parentAccount = await _unitOfWork.Repository<AccountTree>()
                 .GetByIdAsync(DoctorsLiabilityAccountId, cancellationToken);

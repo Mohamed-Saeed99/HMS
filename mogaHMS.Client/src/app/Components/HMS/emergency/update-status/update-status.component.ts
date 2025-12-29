@@ -36,6 +36,7 @@ export class UpdateStatusComponent {
         [Validators.required, Validators.pattern(/^01[0125][0-9]{8}$/)],
       ],
       gender: ['', Validators.required],
+      severity: ['', Validators.required],
       companionName: ['', Validators.required],
       companionNationalId: [
         '',
@@ -51,13 +52,21 @@ export class UpdateStatusComponent {
 
   submitForm() {
     this.emergencyService.addEmergency(this.emergencyForm.value).subscribe({
-      next: (data) => {
-        this.emergencyForm.reset();
-        this.messageService.add({
-          severity: 'success',
-          summary: 'تم الحجز',
-          detail: 'تم إنشاء الحجز بنجاح',
-        });
+      next: (res) => {
+        if (res.isSuccess) {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'تمت الإضافة',
+            detail: 'تم إضافة الدخول بنجاح',
+          });
+          this.emergencyForm.reset();
+        } else {
+          this.messageService.add({
+            severity: 'error',
+            summary: 'فشل الإضافة',
+            detail: '' + res.message,
+          });
+        }
       },
       error: (err) => {
         this.messageService.add({

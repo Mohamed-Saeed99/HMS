@@ -325,6 +325,25 @@ export class DoctorsSettingsEditComponent implements OnInit {
     }
   }
 
+  addAllDays() {
+    this.schedules.clear();
+
+    const defaultStart = '12:00';
+    const defaultEnd = '00:00';
+    const defaultCapacity = 100;
+
+    this.days.forEach((day) => {
+      this.schedules.push(
+        this.fb.group({
+          weekDay: [day.value, Validators.required],
+          startTime: [defaultStart, Validators.required],
+          endTime: [defaultEnd, Validators.required],
+          capacity: [defaultCapacity, Validators.required],
+        })
+      );
+    });
+  }
+
   getAvailableDays(currentIndex: number): { value: string; label: string }[] {
     const selectedDays = this.schedules.controls
       .map((ctrl, index) =>

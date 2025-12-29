@@ -45,4 +45,7 @@ public class EmergencyVisit : BaseEntity
     public bool IsFinancialClosed { get; set; } = false;
     public int? MedicalServiceId { get; set; }
     public MedicalService? MedicalService { get; set; } = default!;
+
+    public ICollection<MedicalServiceDetail> MedicalServiceDetails { get; set; }
+        = new HashSet<MedicalServiceDetail>();
 }

@@ -8,7 +8,7 @@
       <p-toast position="top-left"></p-toast>
       <h4>🏥بيانات الاستقبال</h4>
       <div class="row">
-        <div class="col-lg-4 mb-3">
+        <div class="col-lg-3 mb-3">
           <div class="mt-3">
             <label for="name" class="form-label"
               >إسم المريض<span class="text-danger">*</span></label
@@ -30,7 +30,7 @@
             </div>
           </div>
         </div>
-        <div class="col-lg-4 mb-3">
+        <div class="col-lg-3 mb-3">
           <div class="mt-3">
             <label for="gender" class="form-label"
               >النوع<span class="text-danger">*</span></label
@@ -40,7 +40,6 @@
               id="gender"
               formControlName="gender"
               class="form-select shadow-none"
-              class="form-control shadow-none"
             >
               <option value="" disabled selected>اختر النوع</option>
               <option value="Male">ذكر</option>
@@ -57,7 +56,7 @@
             </div>
           </div>
         </div>
-        <div class="col-lg-4 mb-3">
+        <div class="col-lg-3 mb-3">
           <div class="mt-3">
             <label for="phone" class="form-label"
               >رقم هاتف المريض<span class="text-danger">*</span></label
@@ -83,6 +82,35 @@
                 *ngIf="emergencyForm.get('phone')?.errors?.['pattern']"
                 >رقم الهاتف غير صحيح</ng-container
               >
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 mb-3">
+          <div class="mt-3">
+            <label for="severity" class="form-label"
+              >درجة الخطورة<span class="text-danger">*</span></label
+            >
+            <!-- <input id="name" formControlName="severity" placeholder="أدخل إسم المريض" class="form-control shadow-none" /> -->
+            <select
+              id="severity"
+              formControlName="severity"
+              class="form-select shadow-none"
+            >
+              <option value="" disabled selected>اختر درجة الخطورة</option>
+              <option value="Level1_Resuscitation">تدخل فوري</option>
+              <option value="Level2_Emergent">خطيرة</option>
+              <option value="Level3_Urgent">عاجلة</option>
+              <option value="Level4_LessUrgent">متوسطة</option>
+              <option value="Level5_NonUrgent">بسيطة</option>
+            </select>
+            <div
+              *ngIf="
+                emergencyForm.get('severity')?.invalid &&
+                emergencyForm.get('severity')?.touched
+              "
+              class="text-danger"
+            >
+              درجة الخطورة مطلوب
             </div>
           </div>
         </div>

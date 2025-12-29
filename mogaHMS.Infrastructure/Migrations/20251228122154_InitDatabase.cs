@@ -15,13 +15,37 @@ namespace mogaHMS.Infrastructure.Migrations
                 name: "Accounting");
 
             migrationBuilder.EnsureSchema(
+                name: "HR");
+
+            migrationBuilder.EnsureSchema(
                 name: "Inventory");
+
+            migrationBuilder.EnsureSchema(
+                name: "MasterData");
 
             migrationBuilder.EnsureSchema(
                 name: "Procurement");
 
             migrationBuilder.EnsureSchema(
                 name: "Sales");
+
+            migrationBuilder.CreateTable(
+                name: "AdvanceTypes",
+                schema: "HR",
+                columns: table => new
+                {
+                    AdvanceTypeId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    NameAR = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
+                    NameEN = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: false),
+                    Notes = table.Column<string>(type: "nvarchar(750)", maxLength: 750, nullable: false),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AdvanceTypes", x => x.AdvanceTypeId);
+                });
 
             migrationBuilder.CreateTable(
                 name: "AspNetRoles",
@@ -63,6 +87,25 @@ namespace mogaHMS.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AspNetUsers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Notifications",
+                schema: "MasterData",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Text = table.Column<string>(type: "nvarchar(1024)", maxLength: 1024, nullable: false),
+                    Type = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Time = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsRead = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    Url = table.Column<string>(type: "nvarchar(2048)", maxLength: 2048, nullable: true),
+                    UserId = table.Column<string>(type: "nvarchar(450)", maxLength: 450, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Notifications", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -370,6 +413,48 @@ namespace mogaHMS.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "EmployeeSalaries",
+                schema: "HR",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StaffId = table.Column<int>(type: "int", nullable: false),
+                    EmployeeCode = table.Column<int>(type: "int", nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    VisaCode = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    Name = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    BasicSalary = table.Column<double>(type: "float", nullable: false),
+                    DailyRate = table.Column<double>(type: "float", nullable: false),
+                    AttendanceDays = table.Column<int>(type: "int", nullable: false),
+                    Total = table.Column<double>(type: "float", nullable: false),
+                    Insurance = table.Column<double>(type: "float", nullable: false),
+                    NetSalary = table.Column<double>(type: "float", nullable: false),
+                    Taxes = table.Column<double>(type: "float", nullable: false),
+                    Advances = table.Column<double>(type: "float", nullable: false),
+                    AmountDue = table.Column<double>(type: "float", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_EmployeeSalaries", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_EmployeeSalaries_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_EmployeeSalaries_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "InsuranceCompanies",
                 columns: table => new
                 {
@@ -426,6 +511,36 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_ItemUnits_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "JobLevels",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_JobLevels", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_JobLevels_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_JobLevels_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
@@ -499,6 +614,7 @@ namespace mogaHMS.Infrastructure.Migrations
                     ClosedBy = table.Column<string>(type: "nvarchar(350)", maxLength: 350, nullable: false),
                     ClosedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     OpenedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsOpen = table.Column<bool>(type: "bit", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -578,73 +694,6 @@ namespace mogaHMS.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Staffs",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Code = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    BirthDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    HireDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    NationalId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Address = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    AvatarPath = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    UserLoginId = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    MaritalStatus = table.Column<int>(type: "int", nullable: true),
-                    Gender = table.Column<int>(type: "int", nullable: false),
-                    JobTitleId = table.Column<int>(type: "int", nullable: true),
-                    JobTypeId = table.Column<int>(type: "int", nullable: true),
-                    JobLevelId = table.Column<int>(type: "int", nullable: true),
-                    JobDepartmentId = table.Column<int>(type: "int", nullable: true),
-                    BranchId = table.Column<int>(type: "int", nullable: true),
-                    BasicSalary = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    Tax = table.Column<int>(type: "int", nullable: true),
-                    Insurance = table.Column<int>(type: "int", nullable: true),
-                    AnnualDays = table.Column<int>(type: "int", nullable: true),
-                    VisaCode = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Allowances = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    NetSalary = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    Deductions = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    Rate = table.Column<double>(type: "float", nullable: true),
-                    ResignationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    IsAuthorized = table.Column<bool>(type: "bit", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Staffs", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Staffs_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Staffs_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Staffs_AspNetUsers_UserLoginId",
-                        column: x => x.UserLoginId,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Staffs_Branchs_BranchId",
-                        column: x => x.BranchId,
-                        principalTable: "Branchs",
-                        principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
                 name: "AccountTree",
                 schema: "Accounting",
                 columns: table => new
@@ -702,52 +751,6 @@ namespace mogaHMS.Infrastructure.Migrations
                         column: x => x.CostCenterTreeId,
                         principalSchema: "Accounting",
                         principalTable: "CostCenterTree",
-                        principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Doctors",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    NationalId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    DateOfBirth = table.Column<DateOnly>(type: "date", nullable: false),
-                    Gender = table.Column<int>(type: "int", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    MaritalStatus = table.Column<int>(type: "int", nullable: false),
-                    Degree = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Address = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    DepartmentId = table.Column<int>(type: "int", nullable: true),
-                    StartDate = table.Column<DateOnly>(type: "date", nullable: false),
-                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PhotoUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Doctors", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Doctors_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Doctors_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Doctors_Departments_DepartmentId",
-                        column: x => x.DepartmentId,
-                        principalTable: "Departments",
                         principalColumn: "Id");
                 });
 
@@ -903,45 +906,6 @@ namespace mogaHMS.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "ShiftMedicalServices",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    ShiftId = table.Column<int>(type: "int", nullable: false),
-                    MedicalServiceId = table.Column<int>(type: "int", nullable: true),
-                    MedicalServiceName = table.Column<string>(type: "nvarchar(350)", maxLength: 350, nullable: true),
-                    Count = table.Column<int>(type: "int", nullable: false),
-                    Price = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    TotalPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ShiftMedicalServices", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_ShiftMedicalServices_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_ShiftMedicalServices_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_ShiftMedicalServices_Shifts_ShiftId",
-                        column: x => x.ShiftId,
-                        principalTable: "Shifts",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Rooms",
                 columns: table => new
                 {
@@ -1060,6 +1024,97 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_Customers_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Doctors",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AccountId = table.Column<int>(type: "int", nullable: true),
+                    NationalId = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DateOfBirth = table.Column<DateOnly>(type: "date", nullable: false),
+                    Gender = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    MaritalStatus = table.Column<int>(type: "int", nullable: false),
+                    Degree = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Address = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DepartmentId = table.Column<int>(type: "int", nullable: true),
+                    StartDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhotoUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AccountTreeId = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Doctors", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Doctors_AccountTree_AccountTreeId",
+                        column: x => x.AccountTreeId,
+                        principalSchema: "Accounting",
+                        principalTable: "AccountTree",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Doctors_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Doctors_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Doctors_Departments_DepartmentId",
+                        column: x => x.DepartmentId,
+                        principalTable: "Departments",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "JobDepartments",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    AccountId = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_JobDepartments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_JobDepartments_AccountTree_AccountId",
+                        column: x => x.AccountId,
+                        principalSchema: "Accounting",
+                        principalTable: "AccountTree",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_JobDepartments_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_JobDepartments_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
@@ -1244,123 +1299,6 @@ namespace mogaHMS.Infrastructure.Migrations
                         column: x => x.BranchId,
                         principalTable: "Branchs",
                         principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
-                name: "DoctorRating",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    DoctorId = table.Column<int>(type: "int", nullable: false),
-                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Rating = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Comments = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_DoctorRating", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_DoctorRating_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_DoctorRating_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_DoctorRating_Doctors_DoctorId",
-                        column: x => x.DoctorId,
-                        principalTable: "Doctors",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "DoctorSchedule",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    DoctorId = table.Column<int>(type: "int", nullable: false),
-                    WeekDay = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    StartTime = table.Column<TimeOnly>(type: "time", nullable: false),
-                    EndTime = table.Column<TimeOnly>(type: "time", nullable: false),
-                    Capacity = table.Column<int>(type: "int", nullable: false),
-                    CurrentAppointments = table.Column<int>(type: "int", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_DoctorSchedule", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_DoctorSchedule_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_DoctorSchedule_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_DoctorSchedule_Doctors_DoctorId",
-                        column: x => x.DoctorId,
-                        principalTable: "Doctors",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "DoctorMedicalService",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    DoctorId = table.Column<int>(type: "int", nullable: false),
-                    MedicalServiceId = table.Column<int>(type: "int", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
-                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
-                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_DoctorMedicalService", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_DoctorMedicalService_AspNetUsers_CreatedById",
-                        column: x => x.CreatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_DoctorMedicalService_AspNetUsers_UpdatedById",
-                        column: x => x.UpdatedById,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_DoctorMedicalService_Doctors_DoctorId",
-                        column: x => x.DoctorId,
-                        principalTable: "Doctors",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_DoctorMedicalService_MedicalServices_MedicalServiceId",
-                        column: x => x.MedicalServiceId,
-                        principalTable: "MedicalServices",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -1694,6 +1632,321 @@ namespace mogaHMS.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "DoctorFinancialSettings",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    DoctorId = table.Column<int>(type: "int", nullable: false),
+                    Percentage = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DoctorFinancialSettings", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DoctorFinancialSettings_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_DoctorFinancialSettings_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_DoctorFinancialSettings_Doctors_DoctorId",
+                        column: x => x.DoctorId,
+                        principalTable: "Doctors",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DoctorFinancialTransactions",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    DoctorId = table.Column<int>(type: "int", nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    Amount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    ReferenceId = table.Column<int>(type: "int", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DoctorFinancialTransactions", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DoctorFinancialTransactions_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_DoctorFinancialTransactions_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_DoctorFinancialTransactions_Doctors_DoctorId",
+                        column: x => x.DoctorId,
+                        principalTable: "Doctors",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DoctorMedicalService",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    DoctorId = table.Column<int>(type: "int", nullable: false),
+                    MedicalServiceId = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DoctorMedicalService", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DoctorMedicalService_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_DoctorMedicalService_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_DoctorMedicalService_Doctors_DoctorId",
+                        column: x => x.DoctorId,
+                        principalTable: "Doctors",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_DoctorMedicalService_MedicalServices_MedicalServiceId",
+                        column: x => x.MedicalServiceId,
+                        principalTable: "MedicalServices",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DoctorMonthlyStatements",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    DoctorId = table.Column<int>(type: "int", nullable: false),
+                    Year = table.Column<int>(type: "int", nullable: false),
+                    Month = table.Column<int>(type: "int", nullable: false),
+                    GrossAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Expenses = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    NetAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    DoctorShare = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    HospitalShare = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    IsPaid = table.Column<bool>(type: "bit", nullable: false),
+                    PaidAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DoctorMonthlyStatements", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DoctorMonthlyStatements_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_DoctorMonthlyStatements_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_DoctorMonthlyStatements_Doctors_DoctorId",
+                        column: x => x.DoctorId,
+                        principalTable: "Doctors",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DoctorRatings",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    DoctorId = table.Column<int>(type: "int", nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Rating = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    Comments = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DoctorRatings", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DoctorRatings_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_DoctorRatings_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_DoctorRatings_Doctors_DoctorId",
+                        column: x => x.DoctorId,
+                        principalTable: "Doctors",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DoctorSchedules",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    DoctorId = table.Column<int>(type: "int", nullable: false),
+                    WeekDay = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    StartTime = table.Column<TimeOnly>(type: "time", nullable: false),
+                    EndTime = table.Column<TimeOnly>(type: "time", nullable: false),
+                    Capacity = table.Column<int>(type: "int", nullable: false),
+                    CurrentAppointments = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DoctorSchedules", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_DoctorSchedules_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_DoctorSchedules_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_DoctorSchedules_Doctors_DoctorId",
+                        column: x => x.DoctorId,
+                        principalTable: "Doctors",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "ShiftMedicalServices",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ShiftId = table.Column<int>(type: "int", nullable: false),
+                    DoctorId = table.Column<int>(type: "int", nullable: true),
+                    MedicalServiceId = table.Column<int>(type: "int", nullable: true),
+                    MedicalServiceName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Count = table.Column<int>(type: "int", nullable: false),
+                    Price = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    TotalPrice = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ShiftMedicalServices", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_ShiftMedicalServices_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_ShiftMedicalServices_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_ShiftMedicalServices_Doctors_DoctorId",
+                        column: x => x.DoctorId,
+                        principalTable: "Doctors",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_ShiftMedicalServices_Shifts_ShiftId",
+                        column: x => x.ShiftId,
+                        principalTable: "Shifts",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "JobTitles",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    JobDepartmentId = table.Column<int>(type: "int", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_JobTitles", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_JobTitles_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_JobTitles_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_JobTitles_JobDepartments_JobDepartmentId",
+                        column: x => x.JobDepartmentId,
+                        principalTable: "JobDepartments",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "MaterialIssuePermissions",
                 schema: "Inventory",
                 columns: table => new
@@ -1810,34 +2063,6 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalSchema: "Accounting",
                         principalTable: "Treasuries",
                         principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
-                name: "StaffTreasuries",
-                schema: "Accounting",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    StaffId = table.Column<int>(type: "int", nullable: false),
-                    TreasuryId = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_StaffTreasuries", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_StaffTreasuries_Staffs_StaffId",
-                        column: x => x.StaffId,
-                        principalTable: "Staffs",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_StaffTreasuries_Treasuries_TreasuryId",
-                        column: x => x.TreasuryId,
-                        principalSchema: "Accounting",
-                        principalTable: "Treasuries",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -2115,6 +2340,88 @@ namespace mogaHMS.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Staffs",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    BirthDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    HireDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    NationalId = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Address = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AvatarPath = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    UserLoginId = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    MaritalStatus = table.Column<int>(type: "int", nullable: true),
+                    Gender = table.Column<int>(type: "int", nullable: false),
+                    JobTitleId = table.Column<int>(type: "int", nullable: true),
+                    JobType = table.Column<int>(type: "int", nullable: true),
+                    JobLevelId = table.Column<int>(type: "int", nullable: true),
+                    JobDepartmentId = table.Column<int>(type: "int", nullable: true),
+                    BranchId = table.Column<int>(type: "int", nullable: true),
+                    BasicSalary = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    Tax = table.Column<int>(type: "int", nullable: true),
+                    Insurance = table.Column<int>(type: "int", nullable: true),
+                    AnnualDays = table.Column<int>(type: "int", nullable: true),
+                    VisaCode = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Allowances = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
+                    NetSalary = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    Deductions = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    Rate = table.Column<double>(type: "float", nullable: true),
+                    ResignationDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsAuthorized = table.Column<bool>(type: "bit", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Staffs", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Staffs_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Staffs_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Staffs_AspNetUsers_UserLoginId",
+                        column: x => x.UserLoginId,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Staffs_Branchs_BranchId",
+                        column: x => x.BranchId,
+                        principalTable: "Branchs",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Staffs_JobDepartments_JobDepartmentId",
+                        column: x => x.JobDepartmentId,
+                        principalTable: "JobDepartments",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Staffs_JobLevels_JobLevelId",
+                        column: x => x.JobLevelId,
+                        principalTable: "JobLevels",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Staffs_JobTitles_JobTitleId",
+                        column: x => x.JobTitleId,
+                        principalTable: "JobTitles",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "MaterialIssueItems",
                 schema: "Inventory",
                 columns: table => new
@@ -2289,7 +2596,7 @@ namespace mogaHMS.Infrastructure.Migrations
                     AppointmentDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     DurationInMinutes = table.Column<int>(type: "int", nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
-                    Type = table.Column<int>(type: "int", nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: true),
                     PaymentMethod = table.Column<int>(type: "int", nullable: true),
                     BillingStatus = table.Column<int>(type: "int", nullable: false),
                     AppointmentNumber = table.Column<int>(type: "int", nullable: false),
@@ -2298,6 +2605,7 @@ namespace mogaHMS.Infrastructure.Migrations
                     StartTime = table.Column<DateTime>(type: "datetime2", nullable: true),
                     EndTime = table.Column<DateTime>(type: "datetime2", nullable: true),
                     RoomId = table.Column<int>(type: "int", nullable: true),
+                    ShiftId = table.Column<int>(type: "int", nullable: true),
                     IsClosed = table.Column<bool>(type: "bit", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
@@ -2334,6 +2642,11 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalTable: "Patients",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Appointments_Shifts_ShiftId",
+                        column: x => x.ShiftId,
+                        principalTable: "Shifts",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -2524,6 +2837,290 @@ namespace mogaHMS.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Attendances",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StaffId = table.Column<int>(type: "int", nullable: false),
+                    BranchId = table.Column<int>(type: "int", nullable: true),
+                    Month = table.Column<int>(type: "int", nullable: false),
+                    Year = table.Column<int>(type: "int", nullable: false),
+                    VisaCode = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ShiftHours = table.Column<double>(type: "float", nullable: true),
+                    DaysNumbers = table.Column<double>(type: "float", nullable: true),
+                    RequiredHours = table.Column<double>(type: "float", nullable: true),
+                    FinerprintHours = table.Column<double>(type: "float", nullable: true),
+                    ActualDays = table.Column<double>(type: "float", nullable: true),
+                    OfficalHolidays = table.Column<double>(type: "float", nullable: true),
+                    Fridays = table.Column<double>(type: "float", nullable: true),
+                    TotalDays = table.Column<double>(type: "float", nullable: true),
+                    AdditionalOrDiscount = table.Column<double>(type: "float", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    NetDays = table.Column<double>(type: "float", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Attendances", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Attendances_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Attendances_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Attendances_Branchs_BranchId",
+                        column: x => x.BranchId,
+                        principalTable: "Branchs",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Attendances_Staffs_StaffId",
+                        column: x => x.StaffId,
+                        principalTable: "Staffs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AttendanceSalaries",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    WorkHours = table.Column<int>(type: "int", nullable: true),
+                    WorkDays = table.Column<double>(type: "float", nullable: true),
+                    RequiredHours = table.Column<int>(type: "int", nullable: true),
+                    TotalFingerprintHours = table.Column<double>(type: "float", nullable: true),
+                    SickDays = table.Column<double>(type: "float", nullable: true),
+                    OtherDays = table.Column<double>(type: "float", nullable: true),
+                    Fridays = table.Column<int>(type: "int", nullable: true),
+                    TotalDays = table.Column<int>(type: "int", nullable: true),
+                    Overtime = table.Column<int>(type: "int", nullable: true),
+                    BranchId = table.Column<int>(type: "int", nullable: true),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    StaffId = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AttendanceSalaries", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_AttendanceSalaries_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_AttendanceSalaries_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_AttendanceSalaries_Staffs_StaffId",
+                        column: x => x.StaffId,
+                        principalTable: "Staffs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "EmployeeAdvances",
+                columns: table => new
+                {
+                    StaffAdvanceId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AdvanceNumber = table.Column<int>(type: "int", nullable: false),
+                    AdvanceTypeId = table.Column<int>(type: "int", nullable: false),
+                    AdvanceName = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    AdvanceAmount = table.Column<double>(type: "float", nullable: false),
+                    PaymentAmount = table.Column<double>(type: "float", nullable: false),
+                    Benefit = table.Column<double>(type: "float", nullable: true),
+                    PaymentFromDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    PaymentToDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    WorkflowStatusId = table.Column<int>(type: "int", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ModifiedDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    StaffId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_EmployeeAdvances", x => x.StaffAdvanceId);
+                    table.ForeignKey(
+                        name: "FK_EmployeeAdvances_Staffs_StaffId",
+                        column: x => x.StaffId,
+                        principalTable: "Staffs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Punishments",
+                schema: "HR",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StaffId = table.Column<int>(type: "int", nullable: false),
+                    PunishmentType = table.Column<int>(type: "int", nullable: false),
+                    DeductionReason = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    DeductionAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: true),
+                    PunishmentDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    WorkflowStatusId = table.Column<int>(type: "int", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Punishments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Punishments_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Punishments_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Punishments_Staffs_StaffId",
+                        column: x => x.StaffId,
+                        principalTable: "Staffs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StaffAttachments",
+                schema: "HR",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FileUrl = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
+                    StaffId = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StaffAttachments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_StaffAttachments_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_StaffAttachments_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_StaffAttachments_Staffs_StaffId",
+                        column: x => x.StaffId,
+                        principalTable: "Staffs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "StaffTreasuries",
+                schema: "Accounting",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    StaffId = table.Column<int>(type: "int", nullable: false),
+                    TreasuryId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StaffTreasuries", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_StaffTreasuries_Staffs_StaffId",
+                        column: x => x.StaffId,
+                        principalTable: "Staffs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_StaffTreasuries_Treasuries_TreasuryId",
+                        column: x => x.TreasuryId,
+                        principalSchema: "Accounting",
+                        principalTable: "Treasuries",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Vacations",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    VacationId = table.Column<int>(type: "int", nullable: false),
+                    StaffId = table.Column<int>(type: "int", nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: true),
+                    FromDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ToDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    LastDayWork = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Period = table.Column<int>(type: "int", nullable: true),
+                    VacationMonth = table.Column<int>(type: "int", nullable: true),
+                    WorkflowStatusId = table.Column<int>(type: "int", nullable: true),
+                    RequestDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    LastJoinDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Vacations", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Vacations_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Vacations_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Vacations_Staffs_StaffId",
+                        column: x => x.StaffId,
+                        principalTable: "Staffs",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "AdmissionCharges",
                 columns: table => new
                 {
@@ -2600,6 +3197,10 @@ namespace mogaHMS.Infrastructure.Migrations
                     DischargeTime = table.Column<DateTime>(type: "datetime2", nullable: true),
                     DischargeNotes = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     LastStatusUpdate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    ShiftId = table.Column<int>(type: "int", nullable: true),
+                    IsMedicalClosed = table.Column<bool>(type: "bit", nullable: false),
+                    IsFinancialClosed = table.Column<bool>(type: "bit", nullable: false),
+                    MedicalServiceId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -2635,11 +3236,21 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalTable: "Encounters",
                         principalColumn: "Id");
                     table.ForeignKey(
+                        name: "FK_EmergencyVisits_MedicalServices_MedicalServiceId",
+                        column: x => x.MedicalServiceId,
+                        principalTable: "MedicalServices",
+                        principalColumn: "Id");
+                    table.ForeignKey(
                         name: "FK_EmergencyVisits_Patients_PatientId",
                         column: x => x.PatientId,
                         principalTable: "Patients",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_EmergencyVisits_Shifts_ShiftId",
+                        column: x => x.ShiftId,
+                        principalTable: "Shifts",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -2871,6 +3482,9 @@ namespace mogaHMS.Infrastructure.Migrations
                     CheckInTime = table.Column<DateTime>(type: "datetime2", nullable: true),
                     EndTime = table.Column<DateTime>(type: "datetime2", nullable: true),
                     InvoiceId = table.Column<int>(type: "int", nullable: true),
+                    ShiftId = table.Column<int>(type: "int", nullable: true),
+                    IsMedicalClosed = table.Column<bool>(type: "bit", nullable: false),
+                    IsFinancialClosed = table.Column<bool>(type: "bit", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -2891,6 +3505,11 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
                     table.ForeignKey(
+                        name: "FK_LabOrders_Doctors_AssignedTechnicianId",
+                        column: x => x.AssignedTechnicianId,
+                        principalTable: "Doctors",
+                        principalColumn: "Id");
+                    table.ForeignKey(
                         name: "FK_LabOrders_Encounters_EncounterId",
                         column: x => x.EncounterId,
                         principalTable: "Encounters",
@@ -2907,9 +3526,9 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_LabOrders_Staffs_AssignedTechnicianId",
-                        column: x => x.AssignedTechnicianId,
-                        principalTable: "Staffs",
+                        name: "FK_LabOrders_Shifts_ShiftId",
+                        column: x => x.ShiftId,
+                        principalTable: "Shifts",
                         principalColumn: "Id");
                 });
 
@@ -2931,6 +3550,9 @@ namespace mogaHMS.Infrastructure.Migrations
                     CheckInTime = table.Column<DateTime>(type: "datetime2", nullable: true),
                     EndTime = table.Column<DateTime>(type: "datetime2", nullable: true),
                     InvoiceId = table.Column<int>(type: "int", nullable: true),
+                    ShiftId = table.Column<int>(type: "int", nullable: true),
+                    IsMedicalClosed = table.Column<bool>(type: "bit", nullable: false),
+                    IsFinancialClosed = table.Column<bool>(type: "bit", nullable: false),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -2951,6 +3573,11 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
                     table.ForeignKey(
+                        name: "FK_RadiologyOrders_Doctors_AssignedTechnicianId",
+                        column: x => x.AssignedTechnicianId,
+                        principalTable: "Doctors",
+                        principalColumn: "Id");
+                    table.ForeignKey(
                         name: "FK_RadiologyOrders_Encounters_EncounterId",
                         column: x => x.EncounterId,
                         principalTable: "Encounters",
@@ -2967,9 +3594,9 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_RadiologyOrders_Staffs_AssignedTechnicianId",
-                        column: x => x.AssignedTechnicianId,
-                        principalTable: "Staffs",
+                        name: "FK_RadiologyOrders_Shifts_ShiftId",
+                        column: x => x.ShiftId,
+                        principalTable: "Shifts",
                         principalColumn: "Id");
                 });
 
@@ -3144,6 +3771,7 @@ namespace mogaHMS.Infrastructure.Migrations
                     ServiceDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     LabOrderId = table.Column<int>(type: "int", nullable: true),
                     RadiologyOrderId = table.Column<int>(type: "int", nullable: true),
+                    EmergencyVisitId = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -3172,6 +3800,11 @@ namespace mogaHMS.Infrastructure.Migrations
                         name: "FK_MedicalServiceDetail_AspNetUsers_UpdatedById",
                         column: x => x.UpdatedById,
                         principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_MedicalServiceDetail_EmergencyVisits_EmergencyVisitId",
+                        column: x => x.EmergencyVisitId,
+                        principalTable: "EmergencyVisits",
                         principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_MedicalServiceDetail_Encounters_EncounterId",
@@ -3284,11 +3917,10 @@ namespace mogaHMS.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     LabOrderId = table.Column<int>(type: "int", nullable: false),
                     MedicalServiceDetailId = table.Column<int>(type: "int", nullable: false),
-                    ResultValue = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Unit = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ReferenceRange = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Diagnosis = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     IsAbnormal = table.Column<bool>(type: "bit", nullable: true),
-                    ResultDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Recommendations = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ResultDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     PerformedById = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
@@ -3310,6 +3942,11 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
                     table.ForeignKey(
+                        name: "FK_LabResults_Doctors_PerformedById",
+                        column: x => x.PerformedById,
+                        principalTable: "Doctors",
+                        principalColumn: "Id");
+                    table.ForeignKey(
                         name: "FK_LabResults_LabOrders_LabOrderId",
                         column: x => x.LabOrderId,
                         principalTable: "LabOrders",
@@ -3321,11 +3958,6 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalTable: "MedicalServiceDetail",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_LabResults_Staffs_PerformedById",
-                        column: x => x.PerformedById,
-                        principalTable: "Staffs",
-                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -3336,9 +3968,10 @@ namespace mogaHMS.Infrastructure.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     RadiologyOrderId = table.Column<int>(type: "int", nullable: false),
                     MedicalServiceDetailId = table.Column<int>(type: "int", nullable: false),
-                    Report = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    ImageUrl = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    PerformedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Diagnosis = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    IsAbnormal = table.Column<bool>(type: "bit", nullable: true),
+                    Recommendations = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ResultDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     PerformedById = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
@@ -3360,6 +3993,11 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
                     table.ForeignKey(
+                        name: "FK_RadiologyResults_Doctors_PerformedById",
+                        column: x => x.PerformedById,
+                        principalTable: "Doctors",
+                        principalColumn: "Id");
+                    table.ForeignKey(
                         name: "FK_RadiologyResults_MedicalServiceDetail_MedicalServiceDetailId",
                         column: x => x.MedicalServiceDetailId,
                         principalTable: "MedicalServiceDetail",
@@ -3371,11 +4009,80 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalTable: "RadiologyOrders",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "LabResultAttachments",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    LabResultId = table.Column<int>(type: "int", nullable: false),
+                    FilePath = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    FileName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ContentType = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_LabResultAttachments", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_RadiologyResults_Staffs_PerformedById",
-                        column: x => x.PerformedById,
-                        principalTable: "Staffs",
+                        name: "FK_LabResultAttachments_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
                         principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_LabResultAttachments_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_LabResultAttachments_LabResults_LabResultId",
+                        column: x => x.LabResultId,
+                        principalTable: "LabResults",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "RadiologyResultAttachments",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    RadiologyResultId = table.Column<int>(type: "int", nullable: false),
+                    FilePath = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    FileName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ContentType = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false),
+                    CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
+                    CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedOn = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    UpdatedById = table.Column<string>(type: "nvarchar(450)", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_RadiologyResultAttachments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_RadiologyResultAttachments_AspNetUsers_CreatedById",
+                        column: x => x.CreatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_RadiologyResultAttachments_AspNetUsers_UpdatedById",
+                        column: x => x.UpdatedById,
+                        principalTable: "AspNetUsers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_RadiologyResultAttachments_RadiologyResults_RadiologyResultId",
+                        column: x => x.RadiologyResultId,
+                        principalTable: "RadiologyResults",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -3543,19 +4250,19 @@ namespace mogaHMS.Infrastructure.Migrations
 
             migrationBuilder.CreateTable(
                 name: "PurchaseRequests",
+                schema: "Procurement",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    RequestNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RequestNumber = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     RequestDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     DueDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    Purpose = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Purpose = table.Column<string>(type: "nvarchar(350)", maxLength: 350, nullable: false),
                     Status = table.Column<int>(type: "int", nullable: false),
-                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Notes = table.Column<string>(type: "nvarchar(750)", maxLength: 750, nullable: false),
                     StoreId = table.Column<int>(type: "int", nullable: false),
                     AwardedQuotationId = table.Column<int>(type: "int", nullable: true),
-                    AwardedQuotationId1 = table.Column<int>(type: "int", nullable: true),
                     IsDeleted = table.Column<bool>(type: "bit", nullable: false),
                     CreatedById = table.Column<string>(type: "nvarchar(450)", nullable: true),
                     CreatedOn = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -3576,11 +4283,12 @@ namespace mogaHMS.Infrastructure.Migrations
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
                     table.ForeignKey(
-                        name: "FK_PurchaseRequests_PriceQuotations_AwardedQuotationId1",
-                        column: x => x.AwardedQuotationId1,
+                        name: "FK_PurchaseRequests_PriceQuotations_AwardedQuotationId",
+                        column: x => x.AwardedQuotationId,
                         principalSchema: "Procurement",
                         principalTable: "PriceQuotations",
-                        principalColumn: "Id");
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_PurchaseRequests_Stores_StoreId",
                         column: x => x.StoreId,
@@ -3591,15 +4299,16 @@ namespace mogaHMS.Infrastructure.Migrations
 
             migrationBuilder.CreateTable(
                 name: "PurchaseOrders",
+                schema: "Procurement",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    OrderNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ReferenceNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    OrderNumber = table.Column<string>(type: "nvarchar(60)", maxLength: 60, nullable: false),
+                    ReferenceNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: true),
                     OrderDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                     SupplierId = table.Column<int>(type: "int", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     Status = table.Column<int>(type: "int", nullable: false),
                     PurchaseRequestId = table.Column<int>(type: "int", nullable: true),
                     HasReceiptPermission = table.Column<bool>(type: "bit", nullable: false),
@@ -3625,6 +4334,7 @@ namespace mogaHMS.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_PurchaseOrders_PurchaseRequests_PurchaseRequestId",
                         column: x => x.PurchaseRequestId,
+                        principalSchema: "Procurement",
                         principalTable: "PurchaseRequests",
                         principalColumn: "Id");
                     table.ForeignKey(
@@ -3660,6 +4370,7 @@ namespace mogaHMS.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_PurchaseRequestItems_PurchaseRequests_PurchaseRequestId",
                         column: x => x.PurchaseRequestId,
+                        principalSchema: "Procurement",
                         principalTable: "PurchaseRequests",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -3691,6 +4402,7 @@ namespace mogaHMS.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_PurchaseOrderItems_PurchaseOrders_PurchaseOrderId",
                         column: x => x.PurchaseOrderId,
+                        principalSchema: "Procurement",
                         principalTable: "PurchaseOrders",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -3746,6 +4458,7 @@ namespace mogaHMS.Infrastructure.Migrations
                     table.ForeignKey(
                         name: "FK_ReceiptPermissions_PurchaseOrders_PurchaseOrderId",
                         column: x => x.PurchaseOrderId,
+                        principalSchema: "Procurement",
                         principalTable: "PurchaseOrders",
                         principalColumn: "Id");
                     table.ForeignKey(
@@ -4014,6 +4727,11 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "PatientId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Appointments_ShiftId",
+                table: "Appointments",
+                column: "ShiftId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Appointments_UpdatedById",
                 table: "Appointments",
                 column: "UpdatedById");
@@ -4056,6 +4774,41 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "NormalizedUserName",
                 unique: true,
                 filter: "[NormalizedUserName] IS NOT NULL");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Attendances_BranchId",
+                table: "Attendances",
+                column: "BranchId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Attendances_CreatedById",
+                table: "Attendances",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Attendances_StaffId",
+                table: "Attendances",
+                column: "StaffId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Attendances_UpdatedById",
+                table: "Attendances",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AttendanceSalaries_CreatedById",
+                table: "AttendanceSalaries",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AttendanceSalaries_StaffId",
+                table: "AttendanceSalaries",
+                column: "StaffId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AttendanceSalaries_UpdatedById",
+                table: "AttendanceSalaries",
+                column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Banks_AccountId",
@@ -4302,6 +5055,37 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
+                name: "IX_DoctorFinancialSettings_CreatedById",
+                table: "DoctorFinancialSettings",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DoctorFinancialSettings_DoctorId",
+                table: "DoctorFinancialSettings",
+                column: "DoctorId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DoctorFinancialSettings_UpdatedById",
+                table: "DoctorFinancialSettings",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DoctorFinancialTransactions_CreatedById",
+                table: "DoctorFinancialTransactions",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DoctorFinancialTransactions_DoctorId",
+                table: "DoctorFinancialTransactions",
+                column: "DoctorId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DoctorFinancialTransactions_UpdatedById",
+                table: "DoctorFinancialTransactions",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_DoctorMedicalService_CreatedById",
                 table: "DoctorMedicalService",
                 column: "CreatedById");
@@ -4322,19 +5106,39 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DoctorRating_CreatedById",
-                table: "DoctorRating",
+                name: "IX_DoctorMonthlyStatements_CreatedById",
+                table: "DoctorMonthlyStatements",
                 column: "CreatedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DoctorRating_DoctorId",
-                table: "DoctorRating",
+                name: "IX_DoctorMonthlyStatements_DoctorId",
+                table: "DoctorMonthlyStatements",
                 column: "DoctorId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DoctorRating_UpdatedById",
-                table: "DoctorRating",
+                name: "IX_DoctorMonthlyStatements_UpdatedById",
+                table: "DoctorMonthlyStatements",
                 column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DoctorRatings_CreatedById",
+                table: "DoctorRatings",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DoctorRatings_DoctorId",
+                table: "DoctorRatings",
+                column: "DoctorId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DoctorRatings_UpdatedById",
+                table: "DoctorRatings",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Doctors_AccountTreeId",
+                table: "Doctors",
+                column: "AccountTreeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Doctors_CreatedById",
@@ -4352,18 +5156,18 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DoctorSchedule_CreatedById",
-                table: "DoctorSchedule",
+                name: "IX_DoctorSchedules_CreatedById",
+                table: "DoctorSchedules",
                 column: "CreatedById");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DoctorSchedule_DoctorId",
-                table: "DoctorSchedule",
+                name: "IX_DoctorSchedules_DoctorId",
+                table: "DoctorSchedules",
                 column: "DoctorId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DoctorSchedule_UpdatedById",
-                table: "DoctorSchedule",
+                name: "IX_DoctorSchedules_UpdatedById",
+                table: "DoctorSchedules",
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
@@ -4389,13 +5193,40 @@ namespace mogaHMS.Infrastructure.Migrations
                 filter: "[EncounterId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_EmergencyVisits_MedicalServiceId",
+                table: "EmergencyVisits",
+                column: "MedicalServiceId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_EmergencyVisits_PatientId",
                 table: "EmergencyVisits",
                 column: "PatientId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_EmergencyVisits_ShiftId",
+                table: "EmergencyVisits",
+                column: "ShiftId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_EmergencyVisits_UpdatedById",
                 table: "EmergencyVisits",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_EmployeeAdvances_StaffId",
+                table: "EmployeeAdvances",
+                column: "StaffId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_EmployeeSalaries_CreatedById",
+                schema: "HR",
+                table: "EmployeeSalaries",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_EmployeeSalaries_UpdatedById",
+                schema: "HR",
+                table: "EmployeeSalaries",
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
@@ -4612,6 +5443,46 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
+                name: "IX_JobDepartments_AccountId",
+                table: "JobDepartments",
+                column: "AccountId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_JobDepartments_CreatedById",
+                table: "JobDepartments",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_JobDepartments_UpdatedById",
+                table: "JobDepartments",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_JobLevels_CreatedById",
+                table: "JobLevels",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_JobLevels_UpdatedById",
+                table: "JobLevels",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_JobTitles_CreatedById",
+                table: "JobTitles",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_JobTitles_JobDepartmentId",
+                table: "JobTitles",
+                column: "JobDepartmentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_JobTitles_UpdatedById",
+                table: "JobTitles",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_LabOrders_AssignedTechnicianId",
                 table: "LabOrders",
                 column: "AssignedTechnicianId");
@@ -4637,8 +5508,28 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "PatientId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_LabOrders_ShiftId",
+                table: "LabOrders",
+                column: "ShiftId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_LabOrders_UpdatedById",
                 table: "LabOrders",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LabResultAttachments_CreatedById",
+                table: "LabResultAttachments",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LabResultAttachments_LabResultId",
+                table: "LabResultAttachments",
+                column: "LabResultId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LabResultAttachments_UpdatedById",
+                table: "LabResultAttachments",
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
@@ -4849,6 +5740,11 @@ namespace mogaHMS.Infrastructure.Migrations
                 name: "IX_MedicalServiceDetail_CreatedById",
                 table: "MedicalServiceDetail",
                 column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MedicalServiceDetail_EmergencyVisitId",
+                table: "MedicalServiceDetail",
+                column: "EmergencyVisitId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MedicalServiceDetail_EncounterId",
@@ -5062,6 +5958,24 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Punishments_CreatedById",
+                schema: "HR",
+                table: "Punishments",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Punishments_StaffId",
+                schema: "HR",
+                table: "Punishments",
+                column: "StaffId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Punishments_UpdatedById",
+                schema: "HR",
+                table: "Punishments",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_PurchaseOrderItems_ItemId",
                 schema: "Procurement",
                 table: "PurchaseOrderItems",
@@ -5075,21 +5989,25 @@ namespace mogaHMS.Infrastructure.Migrations
 
             migrationBuilder.CreateIndex(
                 name: "IX_PurchaseOrders_CreatedById",
+                schema: "Procurement",
                 table: "PurchaseOrders",
                 column: "CreatedById");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PurchaseOrders_PurchaseRequestId",
+                schema: "Procurement",
                 table: "PurchaseOrders",
                 column: "PurchaseRequestId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PurchaseOrders_SupplierId",
+                schema: "Procurement",
                 table: "PurchaseOrders",
                 column: "SupplierId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PurchaseOrders_UpdatedById",
+                schema: "Procurement",
                 table: "PurchaseOrders",
                 column: "UpdatedById");
 
@@ -5106,22 +6024,26 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "PurchaseRequestId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_PurchaseRequests_AwardedQuotationId1",
+                name: "IX_PurchaseRequests_AwardedQuotationId",
+                schema: "Procurement",
                 table: "PurchaseRequests",
-                column: "AwardedQuotationId1");
+                column: "AwardedQuotationId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PurchaseRequests_CreatedById",
+                schema: "Procurement",
                 table: "PurchaseRequests",
                 column: "CreatedById");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PurchaseRequests_StoreId",
+                schema: "Procurement",
                 table: "PurchaseRequests",
                 column: "StoreId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_PurchaseRequests_UpdatedById",
+                schema: "Procurement",
                 table: "PurchaseRequests",
                 column: "UpdatedById");
 
@@ -5171,8 +6093,28 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "PatientId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_RadiologyOrders_ShiftId",
+                table: "RadiologyOrders",
+                column: "ShiftId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_RadiologyOrders_UpdatedById",
                 table: "RadiologyOrders",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RadiologyResultAttachments_CreatedById",
+                table: "RadiologyResultAttachments",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RadiologyResultAttachments_RadiologyResultId",
+                table: "RadiologyResultAttachments",
+                column: "RadiologyResultId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RadiologyResultAttachments_UpdatedById",
+                table: "RadiologyResultAttachments",
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
@@ -5337,6 +6279,11 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "CreatedById");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ShiftMedicalServices_DoctorId",
+                table: "ShiftMedicalServices",
+                column: "DoctorId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ShiftMedicalServices_ShiftId",
                 table: "ShiftMedicalServices",
                 column: "ShiftId");
@@ -5357,6 +6304,24 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "UpdatedById");
 
             migrationBuilder.CreateIndex(
+                name: "IX_StaffAttachments_CreatedById",
+                schema: "HR",
+                table: "StaffAttachments",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StaffAttachments_StaffId",
+                schema: "HR",
+                table: "StaffAttachments",
+                column: "StaffId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StaffAttachments_UpdatedById",
+                schema: "HR",
+                table: "StaffAttachments",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Staffs_BranchId",
                 table: "Staffs",
                 column: "BranchId");
@@ -5365,6 +6330,21 @@ namespace mogaHMS.Infrastructure.Migrations
                 name: "IX_Staffs_CreatedById",
                 table: "Staffs",
                 column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Staffs_JobDepartmentId",
+                table: "Staffs",
+                column: "JobDepartmentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Staffs_JobLevelId",
+                table: "Staffs",
+                column: "JobLevelId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Staffs_JobTitleId",
+                table: "Staffs",
+                column: "JobTitleId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Staffs_UpdatedById",
@@ -5540,6 +6520,21 @@ namespace mogaHMS.Infrastructure.Migrations
                 column: "TreasuryMovementId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Vacations_CreatedById",
+                table: "Vacations",
+                column: "CreatedById");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Vacations_StaffId",
+                table: "Vacations",
+                column: "StaffId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Vacations_UpdatedById",
+                table: "Vacations",
+                column: "UpdatedById");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Ward_CreatedById",
                 table: "Ward",
                 column: "CreatedById");
@@ -5573,6 +6568,7 @@ namespace mogaHMS.Infrastructure.Migrations
                 schema: "Procurement",
                 table: "PriceQuotations",
                 column: "PurchaseRequestId",
+                principalSchema: "Procurement",
                 principalTable: "PurchaseRequests",
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Restrict);
@@ -5623,10 +6619,12 @@ namespace mogaHMS.Infrastructure.Migrations
 
             migrationBuilder.DropForeignKey(
                 name: "FK_PurchaseRequests_AspNetUsers_CreatedById",
+                schema: "Procurement",
                 table: "PurchaseRequests");
 
             migrationBuilder.DropForeignKey(
                 name: "FK_PurchaseRequests_AspNetUsers_UpdatedById",
+                schema: "Procurement",
                 table: "PurchaseRequests");
 
             migrationBuilder.DropForeignKey(
@@ -5675,10 +6673,12 @@ namespace mogaHMS.Infrastructure.Migrations
 
             migrationBuilder.DropForeignKey(
                 name: "FK_PurchaseRequests_Stores_StoreId",
+                schema: "Procurement",
                 table: "PurchaseRequests");
 
             migrationBuilder.DropForeignKey(
-                name: "FK_PurchaseRequests_PriceQuotations_AwardedQuotationId1",
+                name: "FK_PurchaseRequests_PriceQuotations_AwardedQuotationId",
+                schema: "Procurement",
                 table: "PurchaseRequests");
 
             migrationBuilder.DropTable(
@@ -5690,6 +6690,10 @@ namespace mogaHMS.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "AdmissionCharges");
+
+            migrationBuilder.DropTable(
+                name: "AdvanceTypes",
+                schema: "HR");
 
             migrationBuilder.DropTable(
                 name: "AspNetRoleClaims");
@@ -5705,6 +6709,12 @@ namespace mogaHMS.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "AspNetUserTokens");
+
+            migrationBuilder.DropTable(
+                name: "Attendances");
+
+            migrationBuilder.DropTable(
+                name: "AttendanceSalaries");
 
             migrationBuilder.DropTable(
                 name: "BillOfMaterials");
@@ -5725,16 +6735,29 @@ namespace mogaHMS.Infrastructure.Migrations
                 schema: "Accounting");
 
             migrationBuilder.DropTable(
+                name: "DoctorFinancialSettings");
+
+            migrationBuilder.DropTable(
+                name: "DoctorFinancialTransactions");
+
+            migrationBuilder.DropTable(
                 name: "DoctorMedicalService");
 
             migrationBuilder.DropTable(
-                name: "DoctorRating");
+                name: "DoctorMonthlyStatements");
 
             migrationBuilder.DropTable(
-                name: "DoctorSchedule");
+                name: "DoctorRatings");
 
             migrationBuilder.DropTable(
-                name: "EmergencyVisits");
+                name: "DoctorSchedules");
+
+            migrationBuilder.DropTable(
+                name: "EmployeeAdvances");
+
+            migrationBuilder.DropTable(
+                name: "EmployeeSalaries",
+                schema: "HR");
 
             migrationBuilder.DropTable(
                 name: "InvoiceItems");
@@ -5744,7 +6767,7 @@ namespace mogaHMS.Infrastructure.Migrations
                 schema: "Inventory");
 
             migrationBuilder.DropTable(
-                name: "LabResults");
+                name: "LabResultAttachments");
 
             migrationBuilder.DropTable(
                 name: "ManufacturingOrderItems");
@@ -5758,6 +6781,10 @@ namespace mogaHMS.Infrastructure.Migrations
 
             migrationBuilder.DropTable(
                 name: "MedicalServiceSchedule");
+
+            migrationBuilder.DropTable(
+                name: "Notifications",
+                schema: "MasterData");
 
             migrationBuilder.DropTable(
                 name: "PatientAttachment");
@@ -5776,6 +6803,10 @@ namespace mogaHMS.Infrastructure.Migrations
                 schema: "Procurement");
 
             migrationBuilder.DropTable(
+                name: "Punishments",
+                schema: "HR");
+
+            migrationBuilder.DropTable(
                 name: "PurchaseOrderItems",
                 schema: "Procurement");
 
@@ -5787,7 +6818,7 @@ namespace mogaHMS.Infrastructure.Migrations
                 name: "QuotationItems");
 
             migrationBuilder.DropTable(
-                name: "RadiologyResults");
+                name: "RadiologyResultAttachments");
 
             migrationBuilder.DropTable(
                 name: "ReceiptPayment");
@@ -5804,6 +6835,10 @@ namespace mogaHMS.Infrastructure.Migrations
                 name: "ShiftMedicalServices");
 
             migrationBuilder.DropTable(
+                name: "StaffAttachments",
+                schema: "HR");
+
+            migrationBuilder.DropTable(
                 name: "StaffTreasuries",
                 schema: "Accounting");
 
@@ -5815,11 +6850,17 @@ namespace mogaHMS.Infrastructure.Migrations
                 schema: "Accounting");
 
             migrationBuilder.DropTable(
+                name: "Vacations");
+
+            migrationBuilder.DropTable(
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
                 name: "Banks",
                 schema: "Accounting");
+
+            migrationBuilder.DropTable(
+                name: "LabResults");
 
             migrationBuilder.DropTable(
                 name: "ManufacturingOrders");
@@ -5839,14 +6880,14 @@ namespace mogaHMS.Infrastructure.Migrations
                 name: "SalesQuotations");
 
             migrationBuilder.DropTable(
-                name: "MedicalServiceDetail");
-
-            migrationBuilder.DropTable(
-                name: "Shifts");
+                name: "RadiologyResults");
 
             migrationBuilder.DropTable(
                 name: "TreasuryMovements",
                 schema: "Accounting");
+
+            migrationBuilder.DropTable(
+                name: "Staffs");
 
             migrationBuilder.DropTable(
                 name: "Products");
@@ -5866,24 +6907,25 @@ namespace mogaHMS.Infrastructure.Migrations
                 name: "Taxes");
 
             migrationBuilder.DropTable(
-                name: "Admissions");
-
-            migrationBuilder.DropTable(
-                name: "LabOrders");
-
-            migrationBuilder.DropTable(
-                name: "RadiologyOrders");
+                name: "MedicalServiceDetail");
 
             migrationBuilder.DropTable(
                 name: "Treasuries",
                 schema: "Accounting");
 
             migrationBuilder.DropTable(
+                name: "JobLevels");
+
+            migrationBuilder.DropTable(
+                name: "JobTitles");
+
+            migrationBuilder.DropTable(
                 name: "Items",
                 schema: "Inventory");
 
             migrationBuilder.DropTable(
-                name: "PurchaseOrders");
+                name: "PurchaseOrders",
+                schema: "Procurement");
 
             migrationBuilder.DropTable(
                 name: "DailyRestrictions",
@@ -5894,16 +6936,19 @@ namespace mogaHMS.Infrastructure.Migrations
                 schema: "Inventory");
 
             migrationBuilder.DropTable(
-                name: "Beds");
+                name: "EmergencyVisits");
 
             migrationBuilder.DropTable(
-                name: "MedicalServices");
+                name: "LabOrders");
 
             migrationBuilder.DropTable(
-                name: "Invoice");
+                name: "RadiologyOrders");
 
             migrationBuilder.DropTable(
-                name: "Staffs");
+                name: "Branchs");
+
+            migrationBuilder.DropTable(
+                name: "JobDepartments");
 
             migrationBuilder.DropTable(
                 name: "ItemGroups",
@@ -5917,26 +6962,38 @@ namespace mogaHMS.Infrastructure.Migrations
                 name: "RestrictionTypes");
 
             migrationBuilder.DropTable(
-                name: "Rooms");
+                name: "Admissions");
 
             migrationBuilder.DropTable(
-                name: "Appointments");
-
-            migrationBuilder.DropTable(
-                name: "Branchs");
+                name: "Invoice");
 
             migrationBuilder.DropTable(
                 name: "MainGroups",
                 schema: "Inventory");
 
             migrationBuilder.DropTable(
-                name: "Ward");
+                name: "Beds");
+
+            migrationBuilder.DropTable(
+                name: "MedicalServices");
+
+            migrationBuilder.DropTable(
+                name: "Appointments");
+
+            migrationBuilder.DropTable(
+                name: "Rooms");
 
             migrationBuilder.DropTable(
                 name: "Doctors");
 
             migrationBuilder.DropTable(
                 name: "Encounters");
+
+            migrationBuilder.DropTable(
+                name: "Shifts");
+
+            migrationBuilder.DropTable(
+                name: "Ward");
 
             migrationBuilder.DropTable(
                 name: "Departments");
@@ -5977,7 +7034,8 @@ namespace mogaHMS.Infrastructure.Migrations
                 schema: "Procurement");
 
             migrationBuilder.DropTable(
-                name: "PurchaseRequests");
+                name: "PurchaseRequests",
+                schema: "Procurement");
 
             migrationBuilder.DropTable(
                 name: "Suppliers");

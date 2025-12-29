@@ -42,7 +42,7 @@ namespace mogaHMS.Services.Services.ProcurementModule
                         .Failure(AppErrors.TransactionFailed, "نوع الدفع غير صالح");
                 }
 
-                const int SuppliersLiabilityAccountId = 44;
+                const int SuppliersLiabilityAccountId = 41; // TODO
 
                 var parentAccount = await _unitOfWork.Repository<AccountTree>()
                     .GetByIdAsync(SuppliersLiabilityAccountId, cancellationToken);

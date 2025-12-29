@@ -307,9 +307,9 @@ export class HeaderComponent {
     }
   }
   ngOnDestroy(): void {
-    this.subscriptions.forEach((s) => s.unsubscribe());
+    this.destroy$.next();
+    this.destroy$.complete();
     this.notificationsService.stopConnection();
-    // this.notificationHubService.stopConnection();
   }
 
   // notification

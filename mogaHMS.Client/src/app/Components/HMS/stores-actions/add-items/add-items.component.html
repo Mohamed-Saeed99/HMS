@@ -90,90 +90,92 @@
         </div>
       </div>
     </div>
-    <table class="table table-hover mt-4">
-      <thead>
-        <tr>
-          <th>إذن الإستلام</th>
-          <th>التاريخ</th>
-          <!-- <th>نوع الإستلام</th> -->
-          <th>اسم المورد</th>
-          <th>رقم أمر التوريد</th>
-          <th>رقم المستند</th>
-          <!-- <th>مستخدم الإنشاء</th>
+    <div class="table-responsive">
+      <table class="table table-hover mt-4">
+        <thead>
+          <tr>
+            <th>إذن الإستلام</th>
+            <th>التاريخ</th>
+            <!-- <th>نوع الإستلام</th> -->
+            <th>اسم المورد</th>
+            <th>رقم أمر التوريد</th>
+            <th>رقم المستند</th>
+            <!-- <th>مستخدم الإنشاء</th>
                     <th>مستخدم التعديل</th> -->
-          <th>الإجراءات</th>
-        </tr>
-      </thead>
-      <tbody *ngIf="adds?.length > 0">
-        <tr
-          *ngFor="
-            let add of adds
-              | paginate
-                : {
-                    id: 'paginate',
-                    itemsPerPage: pagingFilterModel.pageSize,
-                    currentPage: pagingFilterModel.currentPage,
-                    totalItems: total
-                  }
-          "
-          [ngClass]="{ isDeleted: add.isDeleted }"
-          (click)="openMainGroup(add.id)"
-          style="cursor: pointer"
-        >
-          <td>
-            <span class="fw-bold">{{ add.permissionNumber }}</span>
-          </td>
-          <td class="text-secondary">
-            {{ add.permissionDate | date : "yyyy-MM-dd" }}
-          </td>
-          <!-- <td>{{ add.typeName }}</td> -->
-          <td>{{ add.targetName }}</td>
-          <td>{{ add.purchaseOrderNumber }}</td>
-          <td>{{ add.documentNumber }}</td>
-          <!-- <td>{{ add.audit?.createdBy || '-' }}</td>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="adds?.length > 0">
+          <tr
+            *ngFor="
+              let add of adds
+                | paginate
+                  : {
+                      id: 'paginate',
+                      itemsPerPage: pagingFilterModel.pageSize,
+                      currentPage: pagingFilterModel.currentPage,
+                      totalItems: total
+                    }
+            "
+            [ngClass]="{ isDeleted: add.isDeleted }"
+            (click)="openMainGroup(add.id)"
+            style="cursor: pointer"
+          >
+            <td>
+              <span class="fw-bold">{{ add.permissionNumber }}</span>
+            </td>
+            <td class="text-secondary">
+              {{ add.permissionDate | date : "yyyy-MM-dd" }}
+            </td>
+            <!-- <td>{{ add.typeName }}</td> -->
+            <td>{{ add.targetName }}</td>
+            <td>{{ add.purchaseOrderNumber }}</td>
+            <td>{{ add.documentNumber }}</td>
+            <!-- <td>{{ add.audit?.createdBy || '-' }}</td>
                     <td>{{ add.audit?.updatedBy || '-' }}</td> -->
-          <td>
-            <button
-              class="btn btn-primary mx-1"
-              (click)="generateReceiptPermissionPDFById(add.id)"
-            >
-              <i class="fa fa-print"></i>
-            </button>
-            <button
-              *ngIf="add.isDeleted == false"
-              type="button"
-              class="btn btn-warning mx-1"
-              (click)="editPermission(add.id)"
-            >
-              <i class="fa fa-edit"></i>
-            </button>
-            <button
-              *ngIf="add.isDeleted == false"
-              type="button"
-              class="btn btn-danger mx-1"
-              (click)="deletePermission(add.id)"
-            >
-              <i class="fa fa-trash"></i>
-            </button>
-            <button
-              *ngIf="add.isDeleted == true"
-              type="button"
-              class="btn btn-danger mx-1"
-              (click)="restorePermission(add.id)"
-            >
-              <i class="fa fa-undo"></i>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-      <tbody *ngIf="adds?.length === 0">
-        <tr>
-          <td colspan="8" class="text-center text-muted">
-            لا يوجد أذون إستلام حتى الآن
-          </td>
-        </tr>
-      </tbody>
-    </table>
+            <td>
+              <button
+                class="btn btn-primary mx-1"
+                (click)="generateReceiptPermissionPDFById(add.id)"
+              >
+                <i class="fa fa-print"></i>
+              </button>
+              <button
+                *ngIf="add.isDeleted == false"
+                type="button"
+                class="btn btn-warning mx-1"
+                (click)="editPermission(add.id)"
+              >
+                <i class="fa fa-edit"></i>
+              </button>
+              <button
+                *ngIf="add.isDeleted == false"
+                type="button"
+                class="btn btn-danger mx-1"
+                (click)="deletePermission(add.id)"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+              <button
+                *ngIf="add.isDeleted == true"
+                type="button"
+                class="btn btn-danger mx-1"
+                (click)="restorePermission(add.id)"
+              >
+                <i class="fa fa-undo"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="adds?.length === 0">
+          <tr>
+            <td colspan="8" class="text-center text-muted">
+              لا يوجد أذون إستلام حتى الآن
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="col-lg-12">
       <div

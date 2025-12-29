@@ -86,3 +86,27 @@
   max-height: 500px;
   opacity: 1;
 }
+
+@media (max-width: 992px) {
+  .tab-button {
+    font-size: 12px !important;
+  }
+  .nav {
+    border: none !important;
+  }
+}
+
+.tabs-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabs-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.tabs-scroll::-webkit-scrollbar-thumb {
+  background-color: #cfd5ff;
+  border-radius: 4px;
+}

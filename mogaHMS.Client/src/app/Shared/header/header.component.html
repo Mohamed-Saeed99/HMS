@@ -1,29 +1,47 @@
 <header class="dashboard-header mb-3">
   <div class="header-left">
-    <span class="route">{{routeNow}}</span>
+    <span class="route">{{ routeNow }}</span>
   </div>
   <div class="header-right">
     <div class="header-icons">
       <!-- <i class="fa-regular fa-gear"></i> -->
-      <div class="position-relative d-inline-block p-2 rounded-circle" [ngClass]="{ 'bg-light': showNotifications }">
-      <i
-        class="fa-regular fa-bell"
-        (click)="toggleNotifications()"
-        [ngClass]="{ 'text-primary': showNotifications }"
-        style="cursor: pointer; font-size: 20px;"
-      ></i>
+      <div class="notification-wrapper" #notificationWrapper>
+        <button class="notification-btn" (click)="toggleNotifications()">
+          <i class="pi pi-bell"></i>
+          <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+        </button>
 
-      <div class="notification-box shadow p-3" *ngIf="showNotifications" (click)="$event.stopPropagation()">
-        <div class="fw-bold mb-2">الإشعارات</div>
-        <div *ngFor="let notification of notifications" 
-            class="notification-item border-bottom py-2">
-          {{ notification.title }} - {{ notification.message }}
-        </div>
-        <div *ngIf="!notifications.length" class="text-muted">
-          لا توجد إشعارات جديدة
+        <div
+          class="notification-dropdown"
+          *ngIf="showNotifications"
+          [@dropdownAnimation]
+        >
+          <div class="dropdown-header">
+            <h6>الإشعارات</h6>
+            <button class="clear-btn" (click)="markAllNotificationsAsRead()">
+              مسح الكل
+            </button>
+          </div>
+          <ul class="notification-list">
+            <li
+              class="notification-item"
+              *ngFor="let n of notifications | slice : 0 : 10"
+              [ngClass]="{ unread: !n.isRead }"
+              (click)="openNotification(n)"
+            >
+              <div class="icon"><i class="pi pi-bell"></i></div>
+              <div class="details">
+                <p>{{ n.text }}</p>
+                <small>{{ n.time | date : "short" }}</small>
+              </div>
+            </li>
+          </ul>
+
+          <button class="see-all" (click)="openAllNotifications()">
+            عرض الكل
+          </button>
         </div>
       </div>
-    </div>
       <div class="user-profile">
         <img [src]="userProfileImage" alt="User Profile" />
       </div>
@@ -31,5 +49,5 @@
   </div>
 </header>
 <div class="container-fluid mb-3">
-  <span class="date">{{currentDate}}</span>
+  <span class="date">{{ currentDate }}</span>
 </div>

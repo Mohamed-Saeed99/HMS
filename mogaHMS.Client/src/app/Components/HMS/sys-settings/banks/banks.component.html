@@ -69,74 +69,76 @@
         </div>
       </div>
     </div>
-    <table class="table table-hover mt-4">
-      <thead>
-        <tr>
-          <th>الرقم</th>
-          <th>اسم البنك</th>
-          <th>رقم الحساب</th>
-          <th>رصيد أول المدة</th>
-          <th>إجراءات</th>
-        </tr>
-      </thead>
-      <tbody *ngIf="banks?.length > 0">
-        <tr
-          *ngFor="
-            let item of banks
-              | paginate
-                : {
-                    id: 'paginate',
-                    itemsPerPage: pagingFilterModel.pageSize,
-                    currentPage: pagingFilterModel.currentPage,
-                    totalItems: total
-                  }
-          "
-          [ngClass]="{ isDeleted: item.isDeleted }"
-          (click)="openItem(item.id)"
-          style="cursor: pointer"
-        >
-          <td>{{ item.id }}</td>
-          <td>
-            <span class="fw-bold">{{ item.name }}</span>
-          </td>
-          <td>{{ item.accountNumber }}</td>
-          <td>{{ item.initialBalance }}</td>
-          <td>
-            <button
-              *ngIf="item.isDeleted == false"
-              type="button"
-              class="btn btn-primary mx-2"
-              (click)="editBank(item.id)"
-            >
-              <i class="fa fa-edit"></i>
-            </button>
-            <button
-              *ngIf="item.isDeleted == false"
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="deleteBank(item.id)"
-            >
-              <i class="fa fa-trash"></i>
-            </button>
-            <button
-              *ngIf="item.isDeleted == true"
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="restoreBank(item.id)"
-            >
-              <i class="fa fa-undo"></i>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-      <tbody *ngIf="banks?.length === 0">
-        <tr>
-          <td colspan="5" class="text-center text-muted">
-            لا يوجد بنوك حتى الآن
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table table-hover mt-4">
+        <thead>
+          <tr>
+            <th>الرقم</th>
+            <th>اسم البنك</th>
+            <th>رقم الحساب</th>
+            <th>رصيد أول المدة</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="banks?.length > 0">
+          <tr
+            *ngFor="
+              let item of banks
+                | paginate
+                  : {
+                      id: 'paginate',
+                      itemsPerPage: pagingFilterModel.pageSize,
+                      currentPage: pagingFilterModel.currentPage,
+                      totalItems: total
+                    }
+            "
+            [ngClass]="{ isDeleted: item.isDeleted }"
+            (click)="openItem(item.id)"
+            style="cursor: pointer"
+          >
+            <td>{{ item.id }}</td>
+            <td>
+              <span class="fw-bold">{{ item.name }}</span>
+            </td>
+            <td>{{ item.accountNumber }}</td>
+            <td>{{ item.initialBalance }}</td>
+            <td>
+              <button
+                *ngIf="item.isDeleted == false"
+                type="button"
+                class="btn btn-primary mx-2"
+                (click)="editBank(item.id)"
+              >
+                <i class="fa fa-edit"></i>
+              </button>
+              <button
+                *ngIf="item.isDeleted == false"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="deleteBank(item.id)"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+              <button
+                *ngIf="item.isDeleted == true"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="restoreBank(item.id)"
+              >
+                <i class="fa fa-undo"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="banks?.length === 0">
+          <tr>
+            <td colspan="5" class="text-center text-muted">
+              لا يوجد بنوك حتى الآن
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="col-lg-12">
       <div

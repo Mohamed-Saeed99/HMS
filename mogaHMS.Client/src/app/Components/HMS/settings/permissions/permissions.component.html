@@ -31,60 +31,64 @@
                     </div>
                 </div> -->
       </div>
-      <table class="table table-hover mt-4">
-        <thead>
-          <tr>
-            <th>الإسم</th>
-            <th>الفرع</th>
-            <th>البريد الالكتروني</th>
-            <th>الصلاحية</th>
-            <th>الإجراءات</th>
-          </tr>
-        </thead>
-        <tbody *ngIf="UsersData.length > 0">
-          <tr
-            *ngFor="
-              let user of UsersData
-                | paginate
-                  : {
-                      id: 'paginate',
-                      itemsPerPage: pagingFilterModel.pageSize,
-                      currentPage: pagingFilterModel.currentPage,
-                      totalItems: Total
-                    }
-            "
-          >
-            <td>
-              <div
-                class="d-flex align-items-center gap-2 justify-content-start"
-              >
-                <div class="avatar-circle">{{ user?.fullName?.charAt(0) }}</div>
-                <span class="fw-bold">{{ user.fullName }}</span>
-              </div>
-            </td>
-            <td>{{ user.branchName }}</td>
-            <td>{{ user.email }}</td>
-            <td>{{ user.roleNameAr }}</td>
-            <td>
-              <button
-                class="btn btn-outline-warning"
-                data-bs-toggle="modal"
-                data-bs-target="#UserModal"
-                (click)="openAddEditUserModal(user)"
-              >
-                <i class="fa-light fa-pen-to-square"></i>
-              </button>
-            </td>
-          </tr>
-        </tbody>
-        <tbody *ngIf="UsersData?.length === 0">
-          <tr>
-            <td colspan="5" class="text-center text-muted">
-              لا يوجد مستخدميين حتى الآن
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table-responsive">
+        <table class="table table-hover mt-4">
+          <thead>
+            <tr>
+              <th>الإسم</th>
+              <th>الفرع</th>
+              <th>البريد الالكتروني</th>
+              <th>الصلاحية</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="UsersData.length > 0">
+            <tr
+              *ngFor="
+                let user of UsersData
+                  | paginate
+                    : {
+                        id: 'paginate',
+                        itemsPerPage: pagingFilterModel.pageSize,
+                        currentPage: pagingFilterModel.currentPage,
+                        totalItems: Total
+                      }
+              "
+            >
+              <td>
+                <div
+                  class="d-flex align-items-center gap-2 justify-content-start"
+                >
+                  <div class="avatar-circle">
+                    {{ user?.fullName?.charAt(0) }}
+                  </div>
+                  <span class="fw-bold">{{ user.fullName }}</span>
+                </div>
+              </td>
+              <td>{{ user.branchName }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.roleNameAr }}</td>
+              <td>
+                <button
+                  class="btn btn-outline-warning"
+                  data-bs-toggle="modal"
+                  data-bs-target="#UserModal"
+                  (click)="openAddEditUserModal(user)"
+                >
+                  <i class="fa-light fa-pen-to-square"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+          <tbody *ngIf="UsersData?.length === 0">
+            <tr>
+              <td colspan="5" class="text-center text-muted">
+                لا يوجد مستخدميين حتى الآن
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="col-lg-12">
         <div
           *ngIf="Total > 16"

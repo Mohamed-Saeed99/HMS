@@ -79,70 +79,72 @@
         </div>
       </div>
     </div>
-    <table class="table table-hover mt-4">
-      <thead>
-        <tr>
-          <th>الرقم</th>
-          <th>الإسم</th>
-          <th>المجموعات الرئيسية</th>
-          <th>إجراءات</th>
-        </tr>
-      </thead>
-      <tbody *ngIf="itemGroups?.length > 0">
-        <tr
-          *ngFor="
-            let mainGroup of itemGroups
-              | paginate
-                : {
-                    id: 'paginate',
-                    itemsPerPage: pagingFilterModel.pageSize,
-                    currentPage: pagingFilterModel.currentPage,
-                    totalItems: total
-                  }
-          "
-          (click)="openMainGroup(mainGroup.id)"
-          style="cursor: pointer"
-          [ngClass]="{ isDeleted: mainGroup.isDeleted }"
-        >
-          <td>{{ mainGroup.id }}</td>
-          <td>{{ mainGroup.name }}</td>
-          <td>{{ mainGroup.mainGroupName }}</td>
-          <td>
-            <button
-              *ngIf="mainGroup.isDeleted == false"
-              type="button"
-              class="btn btn-primary mx-2"
-              (click)="editItemGroup(mainGroup.id)"
-            >
-              <i class="fa fa-edit"></i>
-            </button>
-            <button
-              *ngIf="mainGroup.isDeleted == false"
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="deleteItemGroup(mainGroup.id)"
-            >
-              <i class="fa fa-trash"></i>
-            </button>
-            <button
-              *ngIf="mainGroup.isDeleted == true"
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="restoreItemGroup(mainGroup.id)"
-            >
-              <i class="fa fa-undo"></i>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-      <tbody *ngIf="itemGroups?.length === 0">
-        <tr>
-          <td colspan="4" class="text-center text-muted">
-            لا يوجد مجموعات أصناف حتى الآن
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table table-hover mt-4">
+        <thead>
+          <tr>
+            <th>الرقم</th>
+            <th>الإسم</th>
+            <th>المجموعات الرئيسية</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="itemGroups?.length > 0">
+          <tr
+            *ngFor="
+              let mainGroup of itemGroups
+                | paginate
+                  : {
+                      id: 'paginate',
+                      itemsPerPage: pagingFilterModel.pageSize,
+                      currentPage: pagingFilterModel.currentPage,
+                      totalItems: total
+                    }
+            "
+            (click)="openMainGroup(mainGroup.id)"
+            style="cursor: pointer"
+            [ngClass]="{ isDeleted: mainGroup.isDeleted }"
+          >
+            <td>{{ mainGroup.id }}</td>
+            <td>{{ mainGroup.name }}</td>
+            <td>{{ mainGroup.mainGroupName }}</td>
+            <td>
+              <button
+                *ngIf="mainGroup.isDeleted == false"
+                type="button"
+                class="btn btn-primary mx-2"
+                (click)="editItemGroup(mainGroup.id)"
+              >
+                <i class="fa fa-edit"></i>
+              </button>
+              <button
+                *ngIf="mainGroup.isDeleted == false"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="deleteItemGroup(mainGroup.id)"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+              <button
+                *ngIf="mainGroup.isDeleted == true"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="restoreItemGroup(mainGroup.id)"
+              >
+                <i class="fa fa-undo"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="itemGroups?.length === 0">
+          <tr>
+            <td colspan="4" class="text-center text-muted">
+              لا يوجد مجموعات أصناف حتى الآن
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="col-lg-12">
       <div

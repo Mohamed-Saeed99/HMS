@@ -86,69 +86,71 @@
         </div>
       </div>
     </div>
-    <table class="table table-hover mt-4">
-      <thead>
-        <tr>
-          <th>رقم القيد</th>
-          <th>التاريخ</th>
-          <th>المبلغ</th>
-          <th>نوع القيد</th>
-          <th>التوجيه المحاسبي</th>
-          <th>الإجراءات</th>
-        </tr>
-      </thead>
+    <div class="table-responsive">
+      <table class="table table-hover mt-4">
+        <thead>
+          <tr>
+            <th>رقم القيد</th>
+            <th>التاريخ</th>
+            <th>المبلغ</th>
+            <th>نوع القيد</th>
+            <th>التوجيه المحاسبي</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
 
-      <tbody *ngIf="restrictions">
-        <tr
-          *ngFor="
-            let entry of filterentries.length ? filterentries : restrictions
-          "
-          [ngClass]="{
-            'deleted-row': entry.isDeleted,
-            'from-transaction-row': entry.isFromTransaction
-          }"
-          [attr.title]="
-            entry.isFromTransaction ? 'هذا القيد ناتج عن قيد حركة' : null
-          "
-          (click)="openEntryDetails(entry.id)"
-          style="cursor: pointer"
-        >
-          <td class="id">{{ entry.restrictionNumber }}</td>
-          <td>
-            {{ entry.restrictionDate | date : "dd/MM/yyyy, hh:mm a" }}
-          </td>
-          <td>{{ getTotalDebitForShow(entry) | number : "1.2-2" }} جنيه</td>
-          <td>{{ getArabicName(entry.restrictionType) }}</td>
-          <td>{{ getArabicName(entry.accountingGuidance) }}</td>
-          <td>
-            <button
-              *ngIf="entry?.isDeleted == false"
-              type="button"
-              class="btn btn-warning mx-2"
-              (click)="editRestriction(entry.id)"
-            >
-              <i class="fa fa-edit"></i>
-            </button>
-            <button
-              *ngIf="entry?.isDeleted == false"
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="deleteRestriction(entry.id)"
-            >
-              <i class="fa fa-trash"></i>
-            </button>
-            <button
-              *ngIf="entry?.isDeleted == true"
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="restoreRestriction(entry.id)"
-            >
-              <i class="fa fa-undo"></i>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+        <tbody *ngIf="restrictions">
+          <tr
+            *ngFor="
+              let entry of filterentries.length ? filterentries : restrictions
+            "
+            [ngClass]="{
+              'deleted-row': entry.isDeleted,
+              'from-transaction-row': entry.isFromTransaction
+            }"
+            [attr.title]="
+              entry.isFromTransaction ? 'هذا القيد ناتج عن قيد حركة' : null
+            "
+            (click)="openEntryDetails(entry.id)"
+            style="cursor: pointer"
+          >
+            <td class="id">{{ entry.restrictionNumber }}</td>
+            <td>
+              {{ entry.restrictionDate | date : "dd/MM/yyyy, hh:mm a" }}
+            </td>
+            <td>{{ getTotalDebitForShow(entry) | number : "1.2-2" }} جنيه</td>
+            <td>{{ getArabicName(entry.restrictionType) }}</td>
+            <td>{{ getArabicName(entry.accountingGuidance) }}</td>
+            <td>
+              <button
+                *ngIf="entry?.isDeleted == false"
+                type="button"
+                class="btn btn-warning mx-2"
+                (click)="editRestriction(entry.id)"
+              >
+                <i class="fa fa-edit"></i>
+              </button>
+              <button
+                *ngIf="entry?.isDeleted == false"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="deleteRestriction(entry.id)"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+              <button
+                *ngIf="entry?.isDeleted == true"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="restoreRestriction(entry.id)"
+              >
+                <i class="fa fa-undo"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="col-lg-12">
       <div

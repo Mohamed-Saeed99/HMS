@@ -89,68 +89,70 @@
         </div>
       </div>
     </div>
-    <table class="table table-hover mt-4">
-      <thead>
-        <tr>
-          <th>إذن الصرف</th>
-          <th>التاريخ</th>
-          <th>نوع الصرف</th>
-          <th>يصرف إلى</th>
-          <th>الإجراءات</th>
-        </tr>
-      </thead>
-      <tbody *ngIf="adds?.length > 0">
-        <tr
-          *ngFor="
-            let add of adds
-              | paginate
-                : {
-                    id: 'paginate',
-                    itemsPerPage: pagingFilterModel.pageSize,
-                    currentPage: pagingFilterModel.currentPage,
-                    totalItems: total
-                  }
-          "
-          (click)="openMainGroup(add.id)"
-          style="cursor: pointer"
-        >
-          <td class="fw-bold">{{ add.permissionNumber }}</td>
-          <td>{{ add.permissionDate | date : "yyyy-MM-dd" }}</td>
-          <td>{{ getDisbursementTypeArabic(add.type) }}</td>
-          <td>{{ add.targetName }}</td>
-          <td>
-            <button
-              type="button"
-              class="btn btn-primary mx-2"
-              (click)="rePrintPermission(add.id)"
-            >
-              <i class="fa fa-print"></i>
-            </button>
-            <button
-              type="button"
-              class="btn btn-warning mx-2"
-              (click)="editPermission(add.id)"
-            >
-              <i class="fa fa-edit"></i>
-            </button>
-            <button
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="deletePermission(add.id)"
-            >
-              <i class="fa fa-trash"></i>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-      <tbody *ngIf="adds?.length === 0">
-        <tr>
-          <td colspan="8" class="text-center text-muted">
-            لا يوجد أذون صرف حتى الآن
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table table-hover mt-4">
+        <thead>
+          <tr>
+            <th>إذن الصرف</th>
+            <th>التاريخ</th>
+            <th>نوع الصرف</th>
+            <th>يصرف إلى</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="adds?.length > 0">
+          <tr
+            *ngFor="
+              let add of adds
+                | paginate
+                  : {
+                      id: 'paginate',
+                      itemsPerPage: pagingFilterModel.pageSize,
+                      currentPage: pagingFilterModel.currentPage,
+                      totalItems: total
+                    }
+            "
+            (click)="openMainGroup(add.id)"
+            style="cursor: pointer"
+          >
+            <td class="fw-bold">{{ add.permissionNumber }}</td>
+            <td>{{ add.permissionDate | date : "yyyy-MM-dd" }}</td>
+            <td>{{ getDisbursementTypeArabic(add.type) }}</td>
+            <td>{{ add.targetName }}</td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-primary mx-2"
+                (click)="rePrintPermission(add.id)"
+              >
+                <i class="fa fa-print"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning mx-2"
+                (click)="editPermission(add.id)"
+              >
+                <i class="fa fa-edit"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="deletePermission(add.id)"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="adds?.length === 0">
+          <tr>
+            <td colspan="8" class="text-center text-muted">
+              لا يوجد أذون صرف حتى الآن
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="col-lg-12">
       <div

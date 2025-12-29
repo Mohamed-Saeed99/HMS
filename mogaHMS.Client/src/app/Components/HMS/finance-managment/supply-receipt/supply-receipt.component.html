@@ -75,83 +75,84 @@
         </div>
       </div>
     </div>
-    <table class="table table-hover mt-4">
-      <thead>
-        <tr>
-          <th>رقم المستند</th>
-          <th>التاريخ</th>
-          <th>الخزينة</th>
-          <th>المبلغ</th>
-          <th>مركز التكلفة</th>
-          <th>الإجراءات</th>
-        </tr>
-      </thead>
-      <tbody *ngIf="adds?.length > 0">
-        <tr
-          *ngFor="
-            let add of adds
-              | paginate
-                : {
-                    id: 'paginate',
-                    itemsPerPage: pagingFilterModel.pageSize,
-                    currentPage: pagingFilterModel.currentPage,
-                    totalItems: total
-                  }
-          "
-          [ngClass]="{ isDeleted: add.isDeleted }"
-          (click)="openMainGroup(add.id)"
-          style="cursor: pointer"
-        >
-          <td class="fw-bold">{{ add.id }}</td>
-          <td>{{ add.date | date : "yyyy-MM-dd" }}</td>
-          <td>{{ add.treasuryName }}</td>
-          <td>{{ add.amount + " جنيه" }}</td>
-          <td>{{ add.costCenterName }}</td>
+    <div class="table-responsive">
+      <table class="table table-hover mt-4">
+        <thead>
+          <tr>
+            <th>رقم المستند</th>
+            <th>التاريخ</th>
+            <th>الخزينة</th>
+            <th>المبلغ</th>
+            <th>مركز التكلفة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="adds?.length > 0">
+          <tr
+            *ngFor="
+              let add of adds
+                | paginate
+                  : {
+                      id: 'paginate',
+                      itemsPerPage: pagingFilterModel.pageSize,
+                      currentPage: pagingFilterModel.currentPage,
+                      totalItems: total
+                    }
+            "
+            [ngClass]="{ isDeleted: add.isDeleted }"
+            (click)="openMainGroup(add.id)"
+            style="cursor: pointer"
+          >
+            <td class="fw-bold">{{ add.id }}</td>
+            <td>{{ add.date | date : "yyyy-MM-dd" }}</td>
+            <td>{{ add.treasuryName }}</td>
+            <td>{{ add.amount + " جنيه" }}</td>
+            <td>{{ add.costCenterName }}</td>
 
-          <td>
-            <!-- <button
+            <td>
+              <!-- <button
               type="button"
               class="btn btn-primary mx-2"
               (click)="printSupplyReceipt(add.id)"
             >
               <i class="fa fa-print"></i>
             </button> -->
-            <button
-              *ngIf="add.isDeleted == false"
-              type="button"
-              class="btn btn-warning mx-2"
-              (click)="editSupplyReceipt(add.id)"
-            >
-              <i class="fa fa-edit"></i>
-            </button>
-            <button
-              *ngIf="add.isDeleted == false"
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="deleteSupplyReceipt(add.id)"
-            >
-              <i class="fa fa-trash"></i>
-            </button>
-            <button
-              *ngIf="add.isDeleted == true"
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="restoreSupplyReceipt(add.id)"
-            >
-              <i class="fa fa-undo"></i>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-      <tbody *ngIf="adds?.length === 0">
-        <tr>
-          <td colspan="5" class="text-center text-muted">
-            لا يوجد إيصالات توريد حتى الآن
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
+              <button
+                *ngIf="add.isDeleted == false"
+                type="button"
+                class="btn btn-warning mx-2"
+                (click)="editSupplyReceipt(add.id)"
+              >
+                <i class="fa fa-edit"></i>
+              </button>
+              <button
+                *ngIf="add.isDeleted == false"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="deleteSupplyReceipt(add.id)"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+              <button
+                *ngIf="add.isDeleted == true"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="restoreSupplyReceipt(add.id)"
+              >
+                <i class="fa fa-undo"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="adds?.length === 0">
+          <tr>
+            <td colspan="5" class="text-center text-muted">
+              لا يوجد إيصالات توريد حتى الآن
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <div class="col-lg-12">
       <div
         *ngIf="total > 16"

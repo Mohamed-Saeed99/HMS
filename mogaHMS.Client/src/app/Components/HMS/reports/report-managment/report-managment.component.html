@@ -2,81 +2,84 @@
   <div class="container-fluid">
     <div class="row">
       <!-- ====== Tabs ====== -->
-      <ul class="nav nav-tabs row p-0" id="reportsTabs" role="tablist">
-        <div class="col-2">
-          <button
-            class="nav-link w-100"
-            id="general-tab"
-            data-bs-toggle="tab"
-            data-bs-target="#general"
-            type="button"
-            role="tab"
-          >
-            <i class="fa-solid fa-chart-line mx-2"></i> الإدارة العامة
-          </button>
-        </div>
-        <div class="col-2">
-          <button
-            class="nav-link active w-100"
-            id="medical-tab"
-            data-bs-toggle="tab"
-            data-bs-target="#medical"
-            type="button"
-            role="tab"
-          >
-            <i class="fa-solid fa-file-medical"></i>
-            التقارير الطبية
-          </button>
-        </div>
-        <div class="col-2">
-          <button
-            class="nav-link w-100"
-            id="finance-tab"
-            data-bs-toggle="tab"
-            data-bs-target="#finance"
-            type="button"
-            role="tab"
-          >
-            <i class="fa-solid fa-coins mx-2"></i> المحاسبة والمالية
-          </button>
-        </div>
-        <div class="col-2">
-          <button
-            class="nav-link w-100"
-            id="hr-tab"
-            data-bs-toggle="tab"
-            data-bs-target="#hr"
-            type="button"
-            role="tab"
-          >
-            <i class="fa-solid fa-users mx-2"></i> الموارد البشرية
-          </button>
-        </div>
-        <div class="col-2">
-          <button
-            class="nav-link w-100"
-            id="purchases-tab"
-            data-bs-toggle="tab"
-            data-bs-target="#purchases"
-            type="button"
-            role="tab"
-          >
-            <i class="fa-solid fa-truck mx-2"></i> المشتريات والموردين
-          </button>
-        </div>
-        <div class="col-2">
-          <button
-            class="nav-link w-100"
-            id="inventory-tab"
-            data-bs-toggle="tab"
-            data-bs-target="#inventory"
-            type="button"
-            role="tab"
-          >
-            <i class="fa-solid fa-boxes-stacked mx-2"></i> المخزون والمستودعات
-          </button>
-        </div>
-      </ul>
+
+      <div class="tabs-scroll">
+        <ul class="nav nav-tabs row p-0" id="reportsTabs" role="tablist">
+          <div class="col-2">
+            <button
+              class="nav-link w-100 tab-button"
+              id="general-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#general"
+              type="button"
+              role="tab"
+            >
+              <i class="fa-solid fa-chart-line mx-2"></i> الإدارة العامة
+            </button>
+          </div>
+          <div class="col-2">
+            <button
+              class="nav-link active w-100 tab-button"
+              id="medical-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#medical"
+              type="button"
+              role="tab"
+            >
+              <i class="fa-solid fa-file-medical"></i>
+              التقارير الطبية
+            </button>
+          </div>
+          <div class="col-2">
+            <button
+              class="nav-link w-100 tab-button"
+              id="finance-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#finance"
+              type="button"
+              role="tab"
+            >
+              <i class="fa-solid fa-coins mx-2"></i> المحاسبة والمالية
+            </button>
+          </div>
+          <div class="col-2">
+            <button
+              class="nav-link w-100 tab-button"
+              id="hr-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#hr"
+              type="button"
+              role="tab"
+            >
+              <i class="fa-solid fa-users mx-2"></i> الموارد البشرية
+            </button>
+          </div>
+          <div class="col-2">
+            <button
+              class="nav-link w-100 tab-button"
+              id="purchases-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#purchases"
+              type="button"
+              role="tab"
+            >
+              <i class="fa-solid fa-truck mx-2"></i> المشتريات والموردين
+            </button>
+          </div>
+          <div class="col-2">
+            <button
+              class="nav-link w-100 tab-button"
+              id="inventory-tab"
+              data-bs-toggle="tab"
+              data-bs-target="#inventory"
+              type="button"
+              role="tab"
+            >
+              <i class="fa-solid fa-boxes-stacked mx-2"></i> المخزون والمستودعات
+            </button>
+          </div>
+        </ul>
+      </div>
 
       <div class="tab-content mt-4">
         <!-- ================= الإدارة العامة ================= -->

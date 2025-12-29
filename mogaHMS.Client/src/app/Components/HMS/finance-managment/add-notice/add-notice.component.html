@@ -77,80 +77,81 @@
         </div>
       </div>
     </div>
-    <table class="table table-hover mt-4">
-      <thead>
-        <tr>
-          <th>رقم المستند</th>
-          <th>التاريخ</th>
-          <th>البنك</th>
-          <th>المبلغ</th>
-          <th>الإجراءات</th>
-        </tr>
-      </thead>
-      <tbody *ngIf="additionNotifications?.length > 0">
-        <tr
-          *ngFor="
-            let add of additionNotifications
-              | paginate
-                : {
-                    id: 'paginate',
-                    itemsPerPage: pagingFilterModel.pageSize,
-                    currentPage: pagingFilterModel.currentPage,
-                    totalItems: total
-                  }
-          "
-          [ngClass]="{ isDeleted: add.isDeleted }"
-          (click)="openMainGroup(add.id)"
-          style="cursor: pointer"
-        >
-          <td>{{ add.id }}</td>
-          <td>{{ add.date | date : "yyyy-MM-dd" }}</td>
-          <td>{{ add.bankName }}</td>
-          <td>{{ add.amount + " ج.م" }}</td>
-          <td>
-            <!-- <button
+    <div class="table-responsive">
+      <table class="table table-hover mt-4">
+        <thead>
+          <tr>
+            <th>رقم المستند</th>
+            <th>التاريخ</th>
+            <th>البنك</th>
+            <th>المبلغ</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="additionNotifications?.length > 0">
+          <tr
+            *ngFor="
+              let add of additionNotifications
+                | paginate
+                  : {
+                      id: 'paginate',
+                      itemsPerPage: pagingFilterModel.pageSize,
+                      currentPage: pagingFilterModel.currentPage,
+                      totalItems: total
+                    }
+            "
+            [ngClass]="{ isDeleted: add.isDeleted }"
+            (click)="openMainGroup(add.id)"
+            style="cursor: pointer"
+          >
+            <td>{{ add.id }}</td>
+            <td>{{ add.date | date : "yyyy-MM-dd" }}</td>
+            <td>{{ add.bankName }}</td>
+            <td>{{ add.amount + " ج.م" }}</td>
+            <td>
+              <!-- <button
               type="button"
               class="btn btn-primary mx-2"
               (click)="printAdditionNotification(add.id)"
             >
               <i class="fa fa-print"></i>
             </button> -->
-            <button
-              *ngIf="add.isDeleted == false"
-              type="button"
-              class="btn btn-warning mx-2"
-              (click)="editAdditionNotification(add.id)"
-            >
-              <i class="fa fa-edit"></i>
-            </button>
-            <button
-              *ngIf="add.isDeleted == false"
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="deleteAdditionNotification(add.id)"
-            >
-              <i class="fa fa-trash"></i>
-            </button>
-            <button
-              *ngIf="add.isDeleted == true"
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="restoreAdditionNotification(add.id)"
-            >
-              <i class="fa fa-undo"></i>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-      <tbody *ngIf="additionNotifications?.length === 0">
-        <tr>
-          <td colspan="6" class="text-center text-muted">
-            لا يوجد إشعارات إضافة حتى الآن
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
+              <button
+                *ngIf="add.isDeleted == false"
+                type="button"
+                class="btn btn-warning mx-2"
+                (click)="editAdditionNotification(add.id)"
+              >
+                <i class="fa fa-edit"></i>
+              </button>
+              <button
+                *ngIf="add.isDeleted == false"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="deleteAdditionNotification(add.id)"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+              <button
+                *ngIf="add.isDeleted == true"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="restoreAdditionNotification(add.id)"
+              >
+                <i class="fa fa-undo"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="additionNotifications?.length === 0">
+          <tr>
+            <td colspan="6" class="text-center text-muted">
+              لا يوجد إشعارات إضافة حتى الآن
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <!-- <div class="col-lg-12">
             <div *ngIf="total > 16" class="pagination-container my-0 px-3 d-flex justify-content-center align-items-center">
                 <div class="my-pagination">

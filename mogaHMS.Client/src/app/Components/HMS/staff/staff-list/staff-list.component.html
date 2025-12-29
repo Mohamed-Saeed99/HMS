@@ -45,70 +45,72 @@
           </div>
         </div>
       </div>
-      <table class="table table-hover mt-4">
-        <thead>
-          <tr>
-            <th>الإسم</th>
-            <th>الوظيفة</th>
-            <th>القسم</th>
-            <th>الحالة</th>
-          </tr>
-        </thead>
-        <tbody *ngIf="employees && employees.length > 0; else noData">
-          <tr
-            *ngFor="
-              let employee of employees
-                | paginate
-                  : {
-                      id: 'paginate',
-                      itemsPerPage: pageSize,
-                      currentPage: currentPage,
-                      totalItems: total
-                    }
-            "
-            (click)="openStaffModal(employee.id)"
-            data-bs-toggle="modal"
-            data-bs-target="#employeeDetailsModal"
-            style="cursor: pointer"
-          >
-            <td>
-              <div
-                class="d-flex align-items-center gap-2 justify-content-start"
-              >
-                <div class="avatar-circle">
-                  {{ employee.fullName.charAt(0) }}
-                </div>
-                <span class="fw-bold">{{ employee.fullName }}</span>
-              </div>
-            </td>
-            <td>
-              {{ employee.jobTitleName || "غير محدد" }}
-            </td>
-            <td class="text-secondary fw-semibold">
-              {{ employee.jobDepartmentName || "غير محدد" }}
-            </td>
-            <td>
-              <span
-                [ngClass]="{
-                  'text-success': employee.status === 'Active',
-                  'text-secondary': employee.status !== 'Active'
-                }"
-              >
-                {{ getStatusName(employee.status) }}
-              </span>
-            </td>
-          </tr>
-        </tbody>
-        <ng-template #noData>
-          <tbody>
+      <div class="table-responsive">
+        <table class="table table-hover mt-4">
+          <thead>
             <tr>
-              <td colspan="4" class="text-center text-muted">
-                لا يوجد موظفين حتى الآن
+              <th>الإسم</th>
+              <th>الوظيفة</th>
+              <th>القسم</th>
+              <th>الحالة</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="employees && employees.length > 0; else noData">
+            <tr
+              *ngFor="
+                let employee of employees
+                  | paginate
+                    : {
+                        id: 'paginate',
+                        itemsPerPage: pageSize,
+                        currentPage: currentPage,
+                        totalItems: total
+                      }
+              "
+              (click)="openStaffModal(employee.id)"
+              data-bs-toggle="modal"
+              data-bs-target="#employeeDetailsModal"
+              style="cursor: pointer"
+            >
+              <td>
+                <div
+                  class="d-flex align-items-center gap-2 justify-content-start"
+                >
+                  <div class="avatar-circle">
+                    {{ employee.fullName.charAt(0) }}
+                  </div>
+                  <span class="fw-bold">{{ employee.fullName }}</span>
+                </div>
+              </td>
+              <td>
+                {{ employee.jobTitleName || "غير محدد" }}
+              </td>
+              <td class="text-secondary fw-semibold">
+                {{ employee.jobDepartmentName || "غير محدد" }}
+              </td>
+              <td>
+                <span
+                  [ngClass]="{
+                    'text-success': employee.status === 'Active',
+                    'text-secondary': employee.status !== 'Active'
+                  }"
+                >
+                  {{ getStatusName(employee.status) }}
+                </span>
               </td>
             </tr>
           </tbody>
-        </ng-template>
-      </table>
+          <ng-template #noData>
+            <tbody>
+              <tr>
+                <td colspan="4" class="text-center text-muted">
+                  لا يوجد موظفين حتى الآن
+                </td>
+              </tr>
+            </tbody>
+          </ng-template>
+        </table>
+      </div>
 
       <div class="col-lg-12" *ngIf="total > pageSize">
         <div

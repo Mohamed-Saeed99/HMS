@@ -1,15 +1,18 @@
 import {
   Component,
+  ElementRef,
   EventEmitter,
   HostListener,
   Input,
   Output,
+  ViewChild,
 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 import { Notifications } from '../../Models/HMS/notifications';
 import { NotificationsService } from '../../Services/HMS/notifications.service';
 import { NotificationHubService } from '../../Services/HMS/notification-hub.service';
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-header',
@@ -23,17 +26,22 @@ export class HeaderComponent {
   routeNow: string = '';
   @Input() isCollapsed: boolean = false;
   @Output() sidebarToggled = new EventEmitter<boolean>();
+  @ViewChild('notificationWrapper') notificationWrapper!: ElementRef;
   activeMenu: string | null = null;
   activeSubmenuRoute: string = '';
   //
-  notifications: Notifications[] = [];
+  notifications: any[] = [];
   private subscriptions: Subscription[] = [];
-
-  //
   showNotifications = false;
+  unreadCount: number = 0;
+  allNotifications: any[] = [];
+  showAllModal = false;
+  private destroy$ = new Subject<void>();
 
   constructor(
-    private router: Router // private notificationsService: NotificationsService, // private notificationHubService: NotificationHubService
+    private router: Router,
+    private notificationsService: NotificationsService,
+    private notificationHubService: NotificationHubService
   ) { }
 
   ngOnInit(): void {
@@ -56,6 +64,8 @@ export class HeaderComponent {
     // });
 
     // this.subscriptions.push(sub1, sub2);
+
+
   }
 
   setCurrentDate(): void {
@@ -268,9 +278,6 @@ export class HeaderComponent {
     this.activeSubmenuRoute = this.router.url;
   }
   //
-  toggleNotifications() {
-    this.showNotifications = !this.showNotifications;
-  }
 
   @HostListener('document:click', ['$event'])
   handleClickOutside(event: Event) {
@@ -283,6 +290,79 @@ export class HeaderComponent {
   }
   ngOnDestroy(): void {
     this.subscriptions.forEach((s) => s.unsubscribe());
+    this.notificationsService.stopConnection();
     // this.notificationHubService.stopConnection();
+  }
+
+  // notification
+
+  private initializeNotifications(): void {
+    setTimeout(() => {
+      const userId = sessionStorage.getItem('userId');
+      if (!userId) {
+        console.error('❌ User ID not found in sessionStorage');
+        return;
+      }
+
+      console.log('🔵 Initializing notifications for user:', userId);
+
+      this.notificationsService.startConnection();
+
+      this.notificationsService.unreadCount$
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((count) => {
+          console.log('🔵 Unread count updated in UI:', count);
+          this.unreadCount = count;
+        });
+
+      this.notificationsService.notifications$
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((list) => {
+          console.log(
+            '🔵 Notifications list updated in UI:',
+            list.length,
+            'items'
+          );
+          this.notifications = list;
+          this.allNotifications = list;
+          console.log('🔵 All notifications:', this.allNotifications);
+        });
+    }, 100);
+  }
+
+  openNotification(n: any) {
+    if (!n.isRead) {
+      this.notificationsService.markAsRead(n.id);
+    }
+
+    if (n.url) {
+      this.router.navigate([n.url]);
+      this.showNotifications = false;
+    }
+  }
+  markAllNotificationsAsRead() {
+    this.notificationsService.markAllAsRead();
+  }
+  toggleNotifications() {
+    this.showNotifications = !this.showNotifications;
+  }
+
+  openAllNotifications() {
+    const modal = new bootstrap.Modal(
+      document.getElementById('notificationModal')!
+    );
+    modal.show();
+  }
+
+  @HostListener('document:click', ['$event'])
+
+  onClickOutside(event: Event) {
+    if (
+      this.showNotifications &&
+      this.notificationWrapper &&
+      !this.notificationWrapper.nativeElement.contains(event.target)
+    ) {
+      this.showNotifications = false;
+    }
   }
 }

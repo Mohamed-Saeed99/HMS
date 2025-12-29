@@ -44,68 +44,70 @@
           </div>
         </div>
       </div>
-      <table class="table table-hover mt-4">
-        <thead>
-          <tr>
-            <th>رقم الطابق</th>
-            <th>إسم الطابق</th>
-            <th>الإجراءات</th>
-          </tr>
-        </thead>
-        <tbody *ngIf="floors?.length > 0">
-          <tr
-            *ngFor="
-              let floor of floors
-                | paginate
-                  : {
-                      id: 'paginate',
-                      itemsPerPage: pagingFilterModel.pageSize,
-                      currentPage: pagingFilterModel.currentPage,
-                      totalItems: total
-                    }
-            "
-            style="cursor: pointer"
-          >
-            <td class="text-secondary">{{ floor.id }}</td>
-            <td>
-              <div
-                class="d-flex align-items-center gap-2 justify-content-start"
-              >
-                <div class="avatar-circle">
-                  {{
-                    floor.name?.split(" ")[1]?.charAt(0) ||
-                      floor.name?.charAt(0)
-                  }}
+      <div class="table-responsive">
+        <table class="table table-hover mt-4">
+          <thead>
+            <tr>
+              <th>رقم الطابق</th>
+              <th>إسم الطابق</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody *ngIf="floors?.length > 0">
+            <tr
+              *ngFor="
+                let floor of floors
+                  | paginate
+                    : {
+                        id: 'paginate',
+                        itemsPerPage: pagingFilterModel.pageSize,
+                        currentPage: pagingFilterModel.currentPage,
+                        totalItems: total
+                      }
+              "
+              style="cursor: pointer"
+            >
+              <td class="text-secondary">{{ floor.id }}</td>
+              <td>
+                <div
+                  class="d-flex align-items-center gap-2 justify-content-start"
+                >
+                  <div class="avatar-circle">
+                    {{
+                      floor.name?.split(" ")[1]?.charAt(0) ||
+                        floor.name?.charAt(0)
+                    }}
+                  </div>
+                  <span class="fw-bold">{{ floor.name }}</span>
                 </div>
-                <span class="fw-bold">{{ floor.name }}</span>
-              </div>
-            </td>
-            <td>
-              <button
-                type="button"
-                class="btn btn-primary mx-2"
-                (click)="editWard(floor.id)"
-              >
-                <i class="fa fa-edit"></i>
-              </button>
-              <button
-                type="button"
-                class="btn btn-danger mx-2"
-                (click)="deleteFloor(floor.id)"
-              >
-                <i class="fa fa-trash"></i>
-              </button>
-            </td>
-          </tr>
-        </tbody>
-        <tbody *ngIf="floors?.length === 0">
-          <tr>
-            <td colspan="5" class="text-center text-muted">
-              لا يوجد طوابق حتى الآن
-            </td>
-          </tr>
-        </tbody>
-      </table>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="btn btn-primary mx-2"
+                  (click)="editWard(floor.id)"
+                >
+                  <i class="fa fa-edit"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger mx-2"
+                  (click)="deleteFloor(floor.id)"
+                >
+                  <i class="fa fa-trash"></i>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+          <tbody *ngIf="floors?.length === 0">
+            <tr>
+              <td colspan="5" class="text-center text-muted">
+                لا يوجد طوابق حتى الآن
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <div class="col-lg-12">
         <div

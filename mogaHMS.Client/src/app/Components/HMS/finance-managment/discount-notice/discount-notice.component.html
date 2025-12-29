@@ -78,79 +78,81 @@
         </div>
       </div>
     </div>
-    <table class="table table-hover mt-4">
-      <thead>
-        <tr>
-          <th>رقم المستند</th>
-          <th>التاريخ</th>
-          <th>البنك</th>
-          <th>المبلغ</th>
-          <th>الإجراءات</th>
-        </tr>
-      </thead>
-      <tbody *ngIf="discounts?.length > 0">
-        <tr
-          *ngFor="
-            let add of discounts
-              | paginate
-                : {
-                    id: 'paginate',
-                    itemsPerPage: pagingFilterModel.pageSize,
-                    currentPage: pagingFilterModel.currentPage,
-                    totalItems: total
-                  }
-          "
-          [ngClass]="{ isDeleted: add.isDeleted }"
-          (click)="openMainGroup(add.id)"
-          style="cursor: pointer"
-        >
-          <td>{{ add.id }}</td>
-          <td>{{ add.date | date : "yyyy-MM-dd" }}</td>
-          <td>{{ add.bankName }}</td>
-          <td>{{ add.amount + " ج.م" }}</td>
-          <td>
-            <!-- <button
+    <div class="table-responsive">
+      <table class="table table-hover mt-4">
+        <thead>
+          <tr>
+            <th>رقم المستند</th>
+            <th>التاريخ</th>
+            <th>البنك</th>
+            <th>المبلغ</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="discounts?.length > 0">
+          <tr
+            *ngFor="
+              let add of discounts
+                | paginate
+                  : {
+                      id: 'paginate',
+                      itemsPerPage: pagingFilterModel.pageSize,
+                      currentPage: pagingFilterModel.currentPage,
+                      totalItems: total
+                    }
+            "
+            [ngClass]="{ isDeleted: add.isDeleted }"
+            (click)="openMainGroup(add.id)"
+            style="cursor: pointer"
+          >
+            <td>{{ add.id }}</td>
+            <td>{{ add.date | date : "yyyy-MM-dd" }}</td>
+            <td>{{ add.bankName }}</td>
+            <td>{{ add.amount + " ج.م" }}</td>
+            <td>
+              <!-- <button
               type="button"
               class="btn btn-primary mx-2"
               (click)="printDiscountNotification(add.id)"
             >
               <i class="fa fa-print"></i>
             </button> -->
-            <button
-              type="button"
-              *ngIf="add.isDeleted == false"
-              class="btn btn-warning mx-2"
-              (click)="editDiscountNotification(add.id)"
-            >
-              <i class="fa fa-edit"></i>
-            </button>
-            <button
-              *ngIf="add.isDeleted == false"
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="deleteDiscountNotification(add.id)"
-            >
-              <i class="fa fa-trash"></i>
-            </button>
-            <button
-              *ngIf="add.isDeleted == true"
-              type="button"
-              class="btn btn-danger mx-2"
-              (click)="restoreDiscountNotification(add.id)"
-            >
-              <i class="fa fa-undo"></i>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-      <tbody *ngIf="discounts?.length === 0">
-        <tr>
-          <td colspan="6" class="text-center text-muted">
-            لا يوجد إشعارات خصم حتى الآن
-          </td>
-        </tr>
-      </tbody>
-    </table>
+              <button
+                type="button"
+                *ngIf="add.isDeleted == false"
+                class="btn btn-warning mx-2"
+                (click)="editDiscountNotification(add.id)"
+              >
+                <i class="fa fa-edit"></i>
+              </button>
+              <button
+                *ngIf="add.isDeleted == false"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="deleteDiscountNotification(add.id)"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+              <button
+                *ngIf="add.isDeleted == true"
+                type="button"
+                class="btn btn-danger mx-2"
+                (click)="restoreDiscountNotification(add.id)"
+              >
+                <i class="fa fa-undo"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="discounts?.length === 0">
+          <tr>
+            <td colspan="6" class="text-center text-muted">
+              لا يوجد إشعارات خصم حتى الآن
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="col-lg-12">
       <div

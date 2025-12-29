@@ -66,74 +66,78 @@
         </div>
       </div>
     </div>
-    <table class="table table-hover mt-4">
-      <thead>
-        <tr>
-          <th>الرقم</th>
-          <th>إسم المورد</th>
-          <th>إسم المسئول</th>
-          <th>رقم الهاتف</th>
-          <th>الإجراءات</th>
-        </tr>
-      </thead>
-      <tbody *ngIf="providers?.length > 0">
-        <tr
-          *ngFor="
-            let provider of providers
-              | paginate
-                : {
-                    id: 'paginate',
-                    itemsPerPage: pagingFilterModel.pageSize,
-                    currentPage: pagingFilterModel.currentPage,
-                    totalItems: total
-                  }
-          "
-          [ngClass]="{ isDeleted: provider.isDeleted }"
-          (click)="openMainGroup(provider.id)"
-          style="cursor: pointer"
-        >
-          <td class="text-secondary">{{ provider.id }}</td>
-          <td>
-            <div class="d-flex align-items-center gap-2 justify-content-start">
-              <div class="avatar-circle">{{ provider.name.charAt(0) }}</div>
-              <span class="fw-bold">{{ provider.name }}</span>
-            </div>
-          </td>
-          <td>{{ provider.responsibleName1 }}</td>
-          <td>{{ provider.phone1 }}</td>
-          <td>
-            <button
-              *ngIf="provider.isDeleted == false"
-              class="btn btn-primary mx-1"
-              (click)="editProvider(provider.id)"
-            >
-              <i class="fa fa-edit"></i>
-            </button>
-            <button
-              *ngIf="provider.isDeleted == false"
-              class="btn btn-danger mx-1"
-              (click)="deleteProvider(provider.id)"
-            >
-              <i class="fa fa-trash"></i>
-            </button>
-            <button
-              *ngIf="provider.isDeleted == true"
-              class="btn btn-danger mx-1"
-              (click)="restoreProvider(provider.id)"
-            >
-              <i class="fa fa-undo"></i>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-      <tbody *ngIf="providers?.length === 0">
-        <tr>
-          <td colspan="6" class="text-center text-muted">
-            لا يوجد موردين حتى الآن
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table table-hover mt-4">
+        <thead>
+          <tr>
+            <th>الرقم</th>
+            <th>إسم المورد</th>
+            <th>إسم المسئول</th>
+            <th>رقم الهاتف</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="providers?.length > 0">
+          <tr
+            *ngFor="
+              let provider of providers
+                | paginate
+                  : {
+                      id: 'paginate',
+                      itemsPerPage: pagingFilterModel.pageSize,
+                      currentPage: pagingFilterModel.currentPage,
+                      totalItems: total
+                    }
+            "
+            [ngClass]="{ isDeleted: provider.isDeleted }"
+            (click)="openMainGroup(provider.id)"
+            style="cursor: pointer"
+          >
+            <td class="text-secondary">{{ provider.id }}</td>
+            <td>
+              <div
+                class="d-flex align-items-center gap-2 justify-content-start"
+              >
+                <div class="avatar-circle">{{ provider.name.charAt(0) }}</div>
+                <span class="fw-bold">{{ provider.name }}</span>
+              </div>
+            </td>
+            <td>{{ provider.responsibleName1 }}</td>
+            <td>{{ provider.phone1 }}</td>
+            <td>
+              <button
+                *ngIf="provider.isDeleted == false"
+                class="btn btn-primary mx-1"
+                (click)="editProvider(provider.id)"
+              >
+                <i class="fa fa-edit"></i>
+              </button>
+              <button
+                *ngIf="provider.isDeleted == false"
+                class="btn btn-danger mx-1"
+                (click)="deleteProvider(provider.id)"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+              <button
+                *ngIf="provider.isDeleted == true"
+                class="btn btn-danger mx-1"
+                (click)="restoreProvider(provider.id)"
+              >
+                <i class="fa fa-undo"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="providers?.length === 0">
+          <tr>
+            <td colspan="6" class="text-center text-muted">
+              لا يوجد موردين حتى الآن
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <div class="col-lg-12">
       <div

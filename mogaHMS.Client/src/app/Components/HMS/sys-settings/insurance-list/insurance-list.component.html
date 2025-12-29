@@ -50,82 +50,82 @@
           </div>
         </div>
       </div>
+      <div class="table-responsive">
+        <table class="table table-hover mt-4">
+          <thead>
+            <tr>
+              <th>الإسم</th>
+              <th>الكود</th>
+              <th>رقم الهاتف</th>
+              <th>البريد الالكتروني</th>
+              <th>الحالة</th>
 
-      <table class="table table-hover mt-4">
-        <thead>
-          <tr>
-            <th>الإسم</th>
-            <th>الكود</th>
-            <th>رقم الهاتف</th>
-            <th>البريد الالكتروني</th>
-            <th>الحالة</th>
+              <!-- <th>الإجراءات</th> -->
+            </tr>
+          </thead>
+          <tbody *ngIf="insurnaces?.length > 0">
+            <tr
+              *ngFor="
+                let insurnace of insurnaces
+                  | paginate
+                    : {
+                        id: 'paginate',
+                        itemsPerPage: pageSize,
+                        currentPage: currentPage,
+                        totalItems: total
+                      }
+              "
+              (click)="openInsuranceModal(insurnace.id)"
+              data-bs-toggle="modal"
+              data-bs-target="#insuranceModal"
+              style="cursor: pointer"
+            >
+              <td>
+                <div
+                  class="d-flex align-items-center gap-2 justify-content-start"
+                >
+                  <!-- <div class="avatar-circle">{{ insurnace.fullName.charAt(0) }}</div> -->
+                  <span class="fw-bold">{{ insurnace.name }}</span>
+                </div>
+              </td>
+              <td>
+                {{ insurnace.code }}
+              </td>
+              <td>
+                {{ insurnace.phone }}
+              </td>
+              <td>
+                {{ insurnace.email }}
+              </td>
+              <td>
+                <span
+                  class="status-pill"
+                  [ngClass]="{
+                    'bg-success': insurnace.isActive === true,
+                    'bg-secondary': insurnace.isActive === false
+                  }"
+                >
+                  {{ insurnace.isActive ? "متاح" : "غير متاح" }}
+                </span>
+              </td>
 
-            <!-- <th>الإجراءات</th> -->
-          </tr>
-        </thead>
-        <tbody *ngIf="insurnaces?.length > 0">
-          <tr
-            *ngFor="
-              let insurnace of insurnaces
-                | paginate
-                  : {
-                      id: 'paginate',
-                      itemsPerPage: pageSize,
-                      currentPage: currentPage,
-                      totalItems: total
-                    }
-            "
-            (click)="openInsuranceModal(insurnace.id)"
-            data-bs-toggle="modal"
-            data-bs-target="#insuranceModal"
-            style="cursor: pointer"
-          >
-            <td>
-              <div
-                class="d-flex align-items-center gap-2 justify-content-start"
-              >
-                <!-- <div class="avatar-circle">{{ insurnace.fullName.charAt(0) }}</div> -->
-                <span class="fw-bold">{{ insurnace.name }}</span>
-              </div>
-            </td>
-            <td>
-              {{ insurnace.code }}
-            </td>
-            <td>
-              {{ insurnace.phone }}
-            </td>
-            <td>
-              {{ insurnace.email }}
-            </td>
-            <td>
-              <span
-                class="status-pill"
-                [ngClass]="{
-                  'bg-success': insurnace.isActive === true,
-                  'bg-secondary': insurnace.isActive === false
-                }"
-              >
-                {{ insurnace.isActive ? "متاح" : "غير متاح" }}
-              </span>
-            </td>
-
-            <!-- <td>
+              <!-- <td>
                       <button class="btn btn-outline-warning">
                         <i class="fa-light fa-pen-to-square"></i>
                       </button>
                     </td> -->
-          </tr>
-        </tbody>
+            </tr>
+          </tbody>
 
-        <tbody *ngIf="insurnaces?.length === 0">
-          <tr>
-            <td colspan="6" class="text-center text-muted">
-              لا توجد شركات تأمين حتى الآن
-            </td>
-          </tr>
-        </tbody>
-      </table>
-
+          <tbody *ngIf="insurnaces?.length === 0">
+            <tr>
+              <td colspan="6" class="text-center text-muted">
+                لا توجد شركات تأمين حتى الآن
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <div class="col-lg-12">
         <div
           *ngIf="total > 16"

@@ -176,98 +176,102 @@
         </div>
       </div>
 
-      <table
-        class="table table-bordered table-hover align-middle"
-        *ngIf="excelPreviewList?.length == 0 || excelPreviewList == null"
-      >
-        <thead class="table-light text-center">
-          <tr>
-            <th>الإسم</th>
-            <th>ساعات الشفت</th>
-            <th>عدد الايام</th>
-            <th>ساعات مطلوبة</th>
-            <th>ساعات البصمة</th>
-            <th>عدد الايام الفعلية</th>
-            <th>العطلات الرسمية</th>
-            <th>ايام الجمع</th>
-            <th>عدد الايام الاجمالية</th>
-            <th>الاضافي / الخصم</th>
-            <th>صافي الايام</th>
-            <th>الشهر</th>
-            <th>السنة</th>
-          </tr>
-        </thead>
-        <tbody *ngIf="attendanceList && attendanceList.length > 0; else noData">
-          <tr
-            *ngFor="
-              let attendance of filterAttendances.length
-                ? filterAttendances
-                : attendanceList;
-              trackBy: trackByAttendanceId
-            "
-            [ngClass]="{ 'deleted-row': attendance.isDeleted }"
-            data-bs-toggle="modal"
-            data-bs-target="#attendanceDetailsModal"
-          >
-            <td>{{ attendance?.staffName }}</td>
-            <td>{{ attendance?.shiftHours }}</td>
-            <td>{{ attendance?.daysNumber }}</td>
-            <td>{{ attendance?.requiredHours }}</td>
-            <td>{{ attendance?.fingerprintHours }}</td>
-            <td>{{ attendance?.actualDays }}</td>
-            <td>{{ attendance?.officalHolidays }}</td>
-            <td>{{ attendance?.fridays }}</td>
-            <td>{{ attendance?.totalDays }}</td>
-            <td>{{ attendance?.additionalOrDiscount }}</td>
-            <td>{{ attendance?.netDays }}</td>
-            <td>{{ attendance?.month }}</td>
-            <td>{{ attendance?.year }}</td>
-            <td class="text-center">
-              <div class="dropdown">
-                <button
-                  class="btn p-0 border-0 bg-transparent"
-                  type="button"
-                  data-bs-toggle="dropdown"
-                  aria-expanded="false"
-                >
-                  <i
-                    class="bi bi-three-dots fs-5"
-                    style="color: var(--text-blue)"
-                  ></i>
-                </button>
-                <ul
-                  class="dropdown-menu dropdown-menu-end custom-dropdown"
-                  dir="rtl"
-                >
-                  <li *ngIf="!attendance.isDeleted">
-                    <button
-                      class="dropdown-item custom-danger"
-                      (click)="deleteAttendance(attendance.id)"
-                    >
-                      حذف
-                    </button>
-                  </li>
-                  <li *ngIf="attendance.isDeleted">
-                    <button
-                      class="dropdown-item custom-warning"
-                      (click)="restoreAttendance(attendance.id)"
-                    >
-                      إلغاء الحذف
-                    </button>
-                  </li>
-                </ul>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-        <ng-template #noData>
-          <tbody>
+      <div class="table-responsive">
+        <table
+          class="table table-bordered table-hover align-middle"
+          *ngIf="excelPreviewList?.length == 0 || excelPreviewList == null"
+        >
+          <thead class="table-light text-center">
             <tr>
-              <td colspan="13" class="text-center">لا يوجد بيانات حضور</td>
+              <th>الإسم</th>
+              <th>ساعات الشفت</th>
+              <th>عدد الايام</th>
+              <th>ساعات مطلوبة</th>
+              <th>ساعات البصمة</th>
+              <th>عدد الايام الفعلية</th>
+              <th>العطلات الرسمية</th>
+              <th>ايام الجمع</th>
+              <th>عدد الايام الاجمالية</th>
+              <th>الاضافي / الخصم</th>
+              <th>صافي الايام</th>
+              <th>الشهر</th>
+              <th>السنة</th>
+            </tr>
+          </thead>
+          <tbody
+            *ngIf="attendanceList && attendanceList.length > 0; else noData"
+          >
+            <tr
+              *ngFor="
+                let attendance of filterAttendances.length
+                  ? filterAttendances
+                  : attendanceList;
+                trackBy: trackByAttendanceId
+              "
+              [ngClass]="{ 'deleted-row': attendance.isDeleted }"
+              data-bs-toggle="modal"
+              data-bs-target="#attendanceDetailsModal"
+            >
+              <td>{{ attendance?.staffName }}</td>
+              <td>{{ attendance?.shiftHours }}</td>
+              <td>{{ attendance?.daysNumber }}</td>
+              <td>{{ attendance?.requiredHours }}</td>
+              <td>{{ attendance?.fingerprintHours }}</td>
+              <td>{{ attendance?.actualDays }}</td>
+              <td>{{ attendance?.officalHolidays }}</td>
+              <td>{{ attendance?.fridays }}</td>
+              <td>{{ attendance?.totalDays }}</td>
+              <td>{{ attendance?.additionalOrDiscount }}</td>
+              <td>{{ attendance?.netDays }}</td>
+              <td>{{ attendance?.month }}</td>
+              <td>{{ attendance?.year }}</td>
+              <td class="text-center">
+                <div class="dropdown">
+                  <button
+                    class="btn p-0 border-0 bg-transparent"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                  >
+                    <i
+                      class="bi bi-three-dots fs-5"
+                      style="color: var(--text-blue)"
+                    ></i>
+                  </button>
+                  <ul
+                    class="dropdown-menu dropdown-menu-end custom-dropdown"
+                    dir="rtl"
+                  >
+                    <li *ngIf="!attendance.isDeleted">
+                      <button
+                        class="dropdown-item custom-danger"
+                        (click)="deleteAttendance(attendance.id)"
+                      >
+                        حذف
+                      </button>
+                    </li>
+                    <li *ngIf="attendance.isDeleted">
+                      <button
+                        class="dropdown-item custom-warning"
+                        (click)="restoreAttendance(attendance.id)"
+                      >
+                        إلغاء الحذف
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              </td>
             </tr>
           </tbody>
-        </ng-template>
-      </table>
+          <ng-template #noData>
+            <tbody>
+              <tr>
+                <td colspan="13" class="text-center">لا يوجد بيانات حضور</td>
+              </tr>
+            </tbody>
+          </ng-template>
+        </table>
+      </div>
       <!-- ======= Pagination ======= -->
       <div
         class="d-flex justify-content-between align-items-center mt-3 flex-wrap"

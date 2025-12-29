@@ -12,12 +12,30 @@ import { Subject, Subscription, takeUntil } from 'rxjs';
 import { Notifications } from '../../Models/HMS/notifications';
 import { NotificationsService } from '../../Services/HMS/notifications.service';
 import { NotificationHubService } from '../../Services/HMS/notification-hub.service';
+import { animate, style, transition, trigger } from '@angular/animations';
 declare var bootstrap: any;
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.css'],
+  animations: [
+    trigger('dropdownAnimation', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateY(-10px)' }),
+        animate(
+          '150ms ease-out',
+          style({ opacity: 1, transform: 'translateY(0)' })
+        ),
+      ]),
+      transition(':leave', [
+        animate(
+          '120ms ease-in',
+          style({ opacity: 0, transform: 'translateY(-10px)' })
+        ),
+      ]),
+    ]),
+  ],
 })
 export class HeaderComponent {
   currentDate: string = '';
@@ -27,6 +45,7 @@ export class HeaderComponent {
   @Input() isCollapsed: boolean = false;
   @Output() sidebarToggled = new EventEmitter<boolean>();
   @ViewChild('notificationWrapper') notificationWrapper!: ElementRef;
+  @HostListener('document:click', ['$event'])
   activeMenu: string | null = null;
   activeSubmenuRoute: string = '';
   //
@@ -279,7 +298,6 @@ export class HeaderComponent {
   }
   //
 
-  @HostListener('document:click', ['$event'])
   handleClickOutside(event: Event) {
     const target = event.target as HTMLElement;
     const bellClicked = target.closest('.fa-bell');
@@ -336,10 +354,15 @@ export class HeaderComponent {
     }
 
     if (n.url) {
-      this.router.navigate([n.url]);
+      const path = n.url.startsWith('/') ? `/hms${n.url}` : `/hms/${n.url}`;
+
+      console.log('Navigating to notification URL:', path);
+      this.router.navigate([path]).catch(err => console.error('Navigation error:', err));
+
       this.showNotifications = false;
     }
   }
+
   markAllNotificationsAsRead() {
     this.notificationsService.markAllAsRead();
   }

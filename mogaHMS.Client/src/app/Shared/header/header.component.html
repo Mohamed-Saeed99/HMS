@@ -51,3 +51,35 @@
 <div class="container-fluid mb-3">
   <span class="date">{{ currentDate }}</span>
 </div>
+
+<div
+  class="modal fade"
+  id="notificationModal"
+  tabindex="-1"
+  aria-labelledby="notificationModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable justify-content-center align-items-center"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5>كل الإشعارات</h5>
+        <button class="close-btn" data-bs-dismiss="modal">
+          <i class="pi pi-times text-blue"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="notification-item" *ngFor="let n of allNotifications">
+          <div class="icon"><i class="pi pi-bell"></i></div>
+          <div class="details">
+            <p class="twxt-blue">{{ n.text }}</p>
+            <small class="twxt-blue">{{ n.time }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

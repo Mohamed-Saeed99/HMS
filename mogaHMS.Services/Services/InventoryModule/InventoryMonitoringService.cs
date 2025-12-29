@@ -89,7 +89,7 @@ namespace mogaHMS.Services.Services.InventoryModule
                         notificationType = "Inventory.ItemBatchNearExpiry";
                     }
 
-                    var url = $"/items/{batch.ItemId}";
+                    var url = $"/system-settings/items/{batch.ItemId}";
 
                     var tasks = allUsers.Select(user =>
                         _notificationService.CreateNotificationAsync(
@@ -142,7 +142,7 @@ namespace mogaHMS.Services.Services.InventoryModule
                         notificationType = "Inventory.ApproachingReorderLevel";
                     }
 
-                    var url = $"/items/{item.Id}";
+                    var url = $"/system-settings/items/{item.Id}";
 
                     // ⬇️ التعديل: جلب كل المستخدمين
                     IList<ApplicationUser>? allUsers = null;

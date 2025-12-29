@@ -31,10 +31,16 @@ const routes: Routes = [
     canActivate: [authGuard],
     data: { pageName: 'Offers' },
   },
+  {
+    path: 'purchase-request',
+    component: PurchaseRequestComponent,
+    canActivate: [authGuard],
+    data: { pageName: 'PurchaseRequest' },
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class PurchasesRoutingModule {}
+export class PurchasesRoutingModule { }

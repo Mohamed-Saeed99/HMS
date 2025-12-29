@@ -650,7 +650,7 @@ namespace mogaHMS.Services.Services.AccountingModule
                 return;
             }
 
-            var url = $"/fin-tree/bank-actions/debit-notifications";
+            var url = $"/finance-managment/deduct-notices";
 
             _logger.LogInformation("Sending debit notification to {RecipientCount} users", recipients.Count);
 

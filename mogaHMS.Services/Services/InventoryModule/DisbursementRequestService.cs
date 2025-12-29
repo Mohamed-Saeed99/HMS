@@ -809,7 +809,7 @@ namespace mogaHMS.Services.Services.InventoryModule
                     return;
                 }
 
-                var url = $"/inventory/exchange-request";
+                var url = $"/stores-actions/issue-requests";
 
                 _logger.LogInformation("Sending disbursement request notification to {UserCount} users", allUsers.Count);
 

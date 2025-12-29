@@ -525,7 +525,7 @@ namespace mogaHMS.Services.Services.AccountingModule
                 return;
             }
 
-            var url = $"/fin-tree/bank-actions/addition-notifications";
+            var url = $"/finance-managment/add-notice";
 
             _logger.LogInformation("Sending notification to {RecipientCount} users", recipients.Count);
 

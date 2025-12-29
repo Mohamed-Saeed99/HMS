@@ -233,12 +233,14 @@ export class StaffFormComponent implements OnInit {
 
           }
         },
-        error: () => {
+        error: (err) => {
           this.messageService.add({
             severity: 'error',
             summary: 'فشل',
             detail: 'فشل في إضافة الموظف',
           });
+          console.log('HTTP error status:', err.status); // هتكون 400
+          console.log('HTTP error body:', err.error);
         }
       });
     }

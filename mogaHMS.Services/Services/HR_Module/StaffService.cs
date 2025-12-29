@@ -184,8 +184,15 @@ namespace mogaHMS.Services.Services.HR_Module
             {
                 _logger.LogError(ex, "Error creating staff");
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                return ApiResponse<string>.Failure(new ErrorModel("Failed to create staff.", AppStatusCode.Failed));
+                var errorMessage = ex.Message;
+                if (ex.InnerException != null)
+                    errorMessage += " | " + ex.InnerException.Message;
+
+                return ApiResponse<string>.Failure(new ErrorModel(errorMessage, AppStatusCode.Failed));
             }
+
+
+
         }
 
         public async Task<ApiResponse<string>> DeleteAsync(int id, CancellationToken cancellationToken)

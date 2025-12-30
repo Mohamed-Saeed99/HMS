@@ -4,6 +4,8 @@ import {
   EventEmitter,
   HostListener,
   Input,
+  OnDestroy,
+  OnInit,
   Output,
   ViewChild,
 } from '@angular/core';
@@ -11,7 +13,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { Notifications } from '../../Models/HMS/notifications';
 import { NotificationsService } from '../../Services/HMS/notifications.service';
-import { NotificationHubService } from '../../Services/HMS/notification-hub.service';
+
 import { animate, style, transition, trigger } from '@angular/animations';
 declare var bootstrap: any;
 
@@ -37,11 +39,15 @@ declare var bootstrap: any;
     ]),
   ],
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit, OnDestroy {
+  userId!: string;
+  userName!: string;
+  userData!: any;
+  //
+  routeNow: string = '';
   currentDate: string = '';
   userProfileImage: string = 'assets/vendors/imgs/avatar.png';
   searchQuery: string = '';
-  routeNow: string = '';
   @Input() isCollapsed: boolean = false;
   @Output() sidebarToggled = new EventEmitter<boolean>();
   @ViewChild('notificationWrapper') notificationWrapper!: ElementRef;
@@ -56,12 +62,14 @@ export class HeaderComponent {
   allNotifications: any[] = [];
   showAllModal = false;
   private destroy$ = new Subject<void>();
-
+  RoleName: string | null = null;
   constructor(
     private router: Router,
     private notificationsService: NotificationsService,
-    private notificationHubService: NotificationHubService
-  ) { }
+  ) {
+    this.userId = sessionStorage.getItem('userId')!;
+    this.userName = sessionStorage.getItem('fullName')!;
+  }
 
   ngOnInit(): void {
     this.setCurrentDate();
@@ -74,7 +82,8 @@ export class HeaderComponent {
     // const sub1 = this.notificationsService.getNotifications().subscribe(data => {
     //   this.notifications = data;
     // });
-    const userId = Number(sessionStorage.getItem('userId'));
+    this.userId = sessionStorage.getItem('userId')!;
+    this.userName = sessionStorage.getItem('fullName')!;
     // if (userId) {
     //   this.notificationHubService.startConnection(userId);
     // }
@@ -306,12 +315,6 @@ export class HeaderComponent {
       this.showNotifications = false;
     }
   }
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-    this.notificationsService.stopConnection();
-  }
-
   // notification
 
   private initializeNotifications(): void {
@@ -354,18 +357,15 @@ export class HeaderComponent {
     }
 
     if (n.url) {
-      const path = n.url.startsWith('/') ? `/hms${n.url}` : `/hms/${n.url}`;
-
-      console.log('Navigating to notification URL:', path);
-      this.router.navigate([path]).catch(err => console.error('Navigation error:', err));
-
+      this.router.navigate([n.url]);
       this.showNotifications = false;
     }
   }
-
   markAllNotificationsAsRead() {
     this.notificationsService.markAllAsRead();
   }
+
+
   toggleNotifications() {
     this.showNotifications = !this.showNotifications;
   }
@@ -377,8 +377,12 @@ export class HeaderComponent {
     modal.show();
   }
 
-  @HostListener('document:click', ['$event'])
+  closeAllModal() {
+    this.showAllModal = false;
+  }
 
+
+  @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {
     if (
       this.showNotifications &&
@@ -388,4 +392,10 @@ export class HeaderComponent {
       this.showNotifications = false;
     }
   }
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.notificationsService.stopConnection();
+  }
+
 }

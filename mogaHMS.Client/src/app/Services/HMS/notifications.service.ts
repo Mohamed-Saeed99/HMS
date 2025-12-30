@@ -6,6 +6,7 @@ import { BehaviorSubject } from 'rxjs';
   providedIn: 'root'
 })
 export class NotificationsService {
+
   private apiUrl = 'https://hms-api.mogasoft.net/api/Notifications';
   private hubUrl = 'https://hms-api.mogasoft.net/hubs/notifications';
 

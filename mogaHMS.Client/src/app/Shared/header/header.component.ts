@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
@@ -66,34 +67,34 @@ export class HeaderComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private notificationsService: NotificationsService,
+    private cdr: ChangeDetectorRef
   ) {
     this.userId = sessionStorage.getItem('userId')!;
     this.userName = sessionStorage.getItem('fullName')!;
   }
 
   ngOnInit(): void {
+    console.log('🟢 ngOnInit started');
+
     this.setCurrentDate();
+    console.log('📅 Current date set:', this.currentDate);
+
     this.routeNow = this.getArabicRouteName(this.router.url);
+    console.log('🌐 Initial route name:', this.routeNow);
+
     this.router.events.subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.routeNow = this.getArabicRouteName(event.url);
+        console.log('🔄 Route changed to:', this.routeNow);
       }
     });
-    // const sub1 = this.notificationsService.getNotifications().subscribe(data => {
-    //   this.notifications = data;
-    // });
+
     this.userId = sessionStorage.getItem('userId')!;
     this.userName = sessionStorage.getItem('fullName')!;
-    // if (userId) {
-    //   this.notificationHubService.startConnection(userId);
-    // }
-    // const sub2 = this.notificationHubService.notifications$.subscribe(latestList => {
-    //   this.notifications = latestList;
-    // });
+    console.log('👤 UserId:', this.userId, 'UserName:', this.userName);
 
-    // this.subscriptions.push(sub1, sub2);
     this.initializeNotifications();
-
+    console.log('🟢 initializeNotifications() called');
   }
 
   setCurrentDate(): void {
@@ -317,7 +318,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
   // notification
 
+
   private initializeNotifications(): void {
+    console.log('⏳ initializeNotifications started');
     setTimeout(() => {
       const userId = sessionStorage.getItem('userId');
       if (!userId) {
@@ -327,75 +330,80 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
       console.log('🔵 Initializing notifications for user:', userId);
 
-      this.notificationsService.startConnection();
+      this.notificationsService.startConnection().then(() => {
+        console.log('✅ notificationsService.startConnection completed');
+      }).catch(err => console.error('❌ startConnection error:', err));
 
       this.notificationsService.unreadCount$
         .pipe(takeUntil(this.destroy$))
         .subscribe((count) => {
-          console.log('🔵 Unread count updated in UI:', count);
+          console.log('🔵 [unreadCount$] updated:', count);
           this.unreadCount = count;
         });
 
       this.notificationsService.notifications$
         .pipe(takeUntil(this.destroy$))
         .subscribe((list) => {
-          console.log(
-            '🔵 Notifications list updated in UI:',
-            list.length,
-            'items'
-          );
+          console.log('🔵 [notifications$] updated, length:', list.length);
           this.notifications = list;
           this.allNotifications = list;
-          console.log('🔵 All notifications:', this.allNotifications);
+          this.cdr.detectChanges();
+          console.log('🔵 All notifications set:', this.allNotifications);
         });
     }, 100);
   }
 
   openNotification(n: any) {
+    console.log('🔔 openNotification clicked:', n);
+
     if (!n.isRead) {
+      console.log('📌 Marking as read:', n.id);
       this.notificationsService.markAsRead(n.id);
     }
 
     if (n.url) {
+      console.log('🚀 Navigating to:', n.url);
       this.router.navigate([n.url]);
       this.showNotifications = false;
     }
   }
+
   markAllNotificationsAsRead() {
+    console.log('📌 Marking all notifications as read');
     this.notificationsService.markAllAsRead();
   }
 
 
   toggleNotifications() {
     this.showNotifications = !this.showNotifications;
+    console.log('🔽 Toggled notifications, now showNotifications =', this.showNotifications);
   }
 
   openAllNotifications() {
-    const modal = new bootstrap.Modal(
-      document.getElementById('notificationModal')!
-    );
+    console.log('📋 Opening all notifications modal');
+    const modal = new bootstrap.Modal(document.getElementById('notificationModal')!);
     modal.show();
   }
 
   closeAllModal() {
+    console.log('❌ Closing all notifications modal');
     this.showAllModal = false;
   }
 
 
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {
-    if (
-      this.showNotifications &&
-      this.notificationWrapper &&
-      !this.notificationWrapper.nativeElement.contains(event.target)
-    ) {
+    console.log('🖱 Document click detected');
+    if (this.showNotifications && this.notificationWrapper && !this.notificationWrapper.nativeElement.contains(event.target)) {
       this.showNotifications = false;
+      console.log('🔒 Click outside notifications, hiding dropdown');
     }
   }
   ngOnDestroy() {
+    console.log('🟠 ngOnDestroy called');
     this.destroy$.next();
     this.destroy$.complete();
     this.notificationsService.stopConnection();
+    console.log('🟠 SignalR connection stopped');
   }
-
 }

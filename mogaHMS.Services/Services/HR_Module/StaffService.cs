@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using mogaHMS.Domain.Common;
 using mogaHMS.Domain.Contracts.HR.Staff;
+using mogaHMS.Domain.Enums.Permissions;
 using mogaHMS.Domain.Interfaces.HR_Module;
 using mogaHMS.Services.Specifications;
 using System;
@@ -25,39 +26,45 @@ namespace mogaHMS.Services.Services.HR_Module
 
         public async Task<ApiResponse<string>> CreateAsync(StaffRequest request, CancellationToken cancellationToken = default)
         {
+            await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
             try
             {
-
-                await _unitOfWork.BeginTransactionAsync(cancellationToken);
-
-
-                if (!Enum.TryParse<StaffStatus>(request.Status, true, out var status))
+                if (!Enum.TryParse(request.Status, true, out StaffStatus status))
                     return ApiResponse<string>.Failure(new ErrorModel("الحالة غير صحيحة", AppStatusCode.Failed));
-                if (!Enum.TryParse<Gender>(request.Gender, true, out var gender))
+
+                if (!Enum.TryParse(request.Gender, true, out Gender gender))
                     return ApiResponse<string>.Failure(new ErrorModel("النوع غير صحيح", AppStatusCode.Failed));
 
-                if (!Enum.TryParse<JobType>(request.JobType, true, out var jobType))
+                if (!Enum.TryParse(request.JobType, true, out JobType jobType))
                     return ApiResponse<string>.Failure(new ErrorModel("المستوى الوظيفي غير صحيح", AppStatusCode.Failed));
 
-                if (!Enum.TryParse<MaritalStatus>(request.MaritalStatus, true, out var maritalStatus))
+                if (!Enum.TryParse(request.MaritalStatus, true, out MaritalStatus maritalStatus))
                     return ApiResponse<string>.Failure(new ErrorModel("الحالة الاجتماعية غير صحيحة", AppStatusCode.Failed));
 
+                if (!Enum.TryParse(request.Role, true, out UserRole userRole))
+                    return ApiResponse<string>.Failure(new ErrorModel("الدور الوظيفي غير صحيح", AppStatusCode.Failed));
+
+                var jobDepartment = await _unitOfWork
+                    .Repository<JobDepartment>()
+                    .GetByIdAsync(request.JobDepartmentId, cancellationToken);
+
+                if (jobDepartment == null)
+                    return ApiResponse<string>.Failure(new ErrorModel("القسم غير موجود", AppStatusCode.NotFound));
+
+                var systemDepartment = jobDepartment.SystemDepartment;
+
                 var exists = await _unitOfWork.Repository<Staff>()
-                            .AnyAsync(s => s.Email == request.Email, cancellationToken);
-                //|| s.Code == request.Code
+                    .AnyAsync(s => s.Email == request.Email, cancellationToken);
+
                 if (exists)
-                    return ApiResponse<string>.Failure(new ErrorModel("يوجد موظف بنفس البريد الإلكتروني أو الكود.", AppStatusCode.Conflict));
+                    return ApiResponse<string>.Failure(
+                        new ErrorModel("يوجد موظف بنفس البريد الإلكتروني", AppStatusCode.Conflict));
 
-                var basicSalary = request.BasicSalary;
-                var taxRate = (request.Tax) / 100m;
-                var insuranceRate = (request.Insurance) / 100m;
-                var allowances = request.Allowances;
-
-                var taxDeduction = basicSalary * taxRate;
-                var insuranceDeduction = basicSalary * insuranceRate;
+                var taxDeduction = request.BasicSalary * (request.Tax / 100m);
+                var insuranceDeduction = request.BasicSalary * (request.Insurance / 100m);
                 var totalDeductions = taxDeduction + insuranceDeduction;
-
-                var netSalary = basicSalary - totalDeductions + allowances;
+                var netSalary = request.BasicSalary - totalDeductions + request.Allowances;
 
                 var staff = new Staff
                 {
@@ -73,106 +80,109 @@ namespace mogaHMS.Services.Services.HR_Module
                     Gender = gender,
                     Notes = request.Notes?.Trim(),
                     IsAuthorized = request.IsAuthorized,
+
                     JobTitleId = request.JobTitleId,
                     JobType = jobType,
-                    JobLevelId = request.JobLevelId,
                     JobDepartmentId = request.JobDepartmentId,
                     BranchId = request.BranchId,
+
                     BasicSalary = request.BasicSalary,
                     Tax = request.Tax,
                     Insurance = request.Insurance,
+                    Allowances = request.Allowances,
                     AnnualDays = request.AnnualDays,
                     VisaCode = request.VisaCode?.Trim(),
-                    Allowances = request.Allowances,
                     BirthDate = request.BirthDate,
+
                     NetSalary = netSalary,
-                    Deductions = totalDeductions,
+                    Deductions = totalDeductions
                 };
 
-                // Handle avatar upload if provided
                 if (request.Avatar != null)
                 {
-                    var avatarUrl = await _fileService.UploadFileAsync(request.Avatar, "staff/avatars");
-                    staff.AvatarPath = avatarUrl;
+                    staff.AvatarPath =
+                        await _fileService.UploadFileAsync(request.Avatar, "staff/avatars");
                 }
-
 
                 await _unitOfWork.Repository<Staff>().AddAsync(staff, cancellationToken);
                 await _unitOfWork.CompleteAsync(cancellationToken);
 
-                // Handle file attachments if any
-                if (request.Files != null && request.Files.Count > 0)
+                if (request.Files?.Any() == true)
                 {
                     foreach (var file in request.Files)
                     {
-                        var fileUrl = await _fileService.UploadFileAsync(file, "staff");
-
-                        var attachment = new StaffAttachments
-                        {
-                            StaffId = staff.Id,
-                            FileUrl = fileUrl
-                        };
-                        await _unitOfWork.Repository<StaffAttachments>().AddAsync(attachment, cancellationToken);
+                        var url = await _fileService.UploadFileAsync(file, "staff");
+                        await _unitOfWork.Repository<StaffAttachments>().AddAsync(
+                            new StaffAttachments
+                            {
+                                StaffId = staff.Id,
+                                FileUrl = url
+                            }, cancellationToken);
                     }
+
                     await _unitOfWork.CompleteAsync(cancellationToken);
                 }
 
-                // Handle user account 
                 if (request.IsAuthorized && !string.IsNullOrWhiteSpace(request.UserName))
                 {
-                    var user = await _userManager.FindByNameAsync(request.UserName);
+                    ApplicationUser user =
+                        await _userManager.FindByNameAsync(request.UserName);
 
-                    if (user != null)
+                    if (user == null)
                     {
-                        user.Email = request.Email;
-                        user.Name = request.FullName;
-                        //user.BranchId = request.BranchId;
-                        user.IsActive = true;
-
-                        var updateResult = await _userManager.UpdateAsync(user);
-
-                        if (!updateResult.Succeeded)
-                        {
-                            await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                            return ApiResponse<string>.Failure(AppErrors.TransactionFailed, string.Join("; ", updateResult.Errors.Select(e => e.Description)));
-                        }
-
-                        if (!string.IsNullOrWhiteSpace(request.Password))
-                        {
-                            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-                            var passResult = await _userManager.ResetPasswordAsync(user, token, request.Password);
-
-                            if (!passResult.Succeeded)
-                            {
-                                await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                                return ApiResponse<string>.Failure(AppErrors.TransactionFailed, string.Join("; ", passResult.Errors.Select(e => e.Description)));
-                            }
-                        }
-                    }
-                    else if (!string.IsNullOrWhiteSpace(request.Password))
-                    {
-                        var newUser = new ApplicationUser
+                        user = new ApplicationUser
                         {
                             UserName = request.UserName,
                             Email = request.Email,
                             Name = request.FullName,
-                            //BranchId = request.BranchId,
-                            IsActive = true,
+                            IsActive = true
                         };
-                        var createResult = await _userManager.CreateAsync(newUser, request.Password);
-                        if (!createResult.Succeeded)
+
+                        var createUser = await _userManager.CreateAsync(user, request.Password);
+                        if (!createUser.Succeeded)
+                            throw new Exception(string.Join("; ",
+                                createUser.Errors.Select(e => e.Description)));
+
+                        await _userManager.AddToRoleAsync(user, DefaultRoles.Employee.Name);
+                    }
+                    else
+                    {
+                        user.Email = request.Email;
+                        user.Name = request.FullName;
+                        user.IsActive = true;
+
+                        if (!string.IsNullOrWhiteSpace(request.Password))
                         {
-                            await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                            return ApiResponse<string>.Failure(AppErrors.TransactionFailed, string.Join("; ", createResult.Errors.Select(e => e.Description)));
+                            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+                            await _userManager.ResetPasswordAsync(user, token, request.Password);
                         }
-
-                        await _userManager.AddToRoleAsync(newUser, DefaultRoles.Employee.Name);
-
-                        user = newUser;
                     }
 
-                    staff.UserLoginId = user?.Id;
+                    user.Role = userRole;
+
+                    var userPageRepo = _unitOfWork.Repository<UserPage>();
+
+                    var oldPages = await userPageRepo
+                        .Query(p => p.UserId == user.Id)
+                        .ToListAsync(cancellationToken);
+
+                    if (oldPages.Any())
+                        userPageRepo.RemoveRange(oldPages);
+
+                    AppPage[] pages = DepartmentPages.Map[systemDepartment];
+
+                    foreach (var page in pages)
+                    {
+                        await userPageRepo.AddAsync(
+                            new UserPage { UserId = user.Id, Page = page },
+                            cancellationToken);
+                    }
+
+                    await _userManager.UpdateAsync(user);
+
+                    staff.UserLoginId = user.Id;
                     _unitOfWork.Repository<Staff>().Update(staff);
+
                     await _unitOfWork.CompleteAsync(cancellationToken);
                 }
 
@@ -182,18 +192,14 @@ namespace mogaHMS.Services.Services.HR_Module
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error creating staff");
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                var errorMessage = ex.Message;
-                if (ex.InnerException != null)
-                    errorMessage += " | " + ex.InnerException.Message;
+                _logger.LogError(ex, "Error creating staff");
 
-                return ApiResponse<string>.Failure(new ErrorModel(errorMessage, AppStatusCode.Failed));
+                return ApiResponse<string>.Failure(
+                    new ErrorModel(ex.Message, AppStatusCode.Failed));
             }
-
-
-
         }
+
 
         public async Task<ApiResponse<string>> DeleteAsync(int id, CancellationToken cancellationToken)
         {
@@ -558,7 +564,6 @@ namespace mogaHMS.Services.Services.HR_Module
                 staff.IsAuthorized = request.IsAuthorized;
                 staff.JobTitleId = request.JobTitleId;
                 staff.JobType = jobType;
-                staff.JobLevelId = request.JobLevelId;
                 staff.JobDepartmentId = request.JobDepartmentId;
                 staff.BranchId = request.BranchId;
                 staff.BasicSalary = request.BasicSalary;
@@ -624,4 +629,39 @@ namespace mogaHMS.Services.Services.HR_Module
             }
         }
     }
+    public static class DepartmentPages
+    {
+        public static readonly Dictionary<SystemDepartment, AppPage[]> Map =
+            new()
+            {
+                [SystemDepartment.Reception] = new[]
+                {
+                AppPage.PatientList,
+                AppPage.AppointmentList,
+                AppPage.Emergency,
+                AppPage.Laboratory,
+                AppPage.Radiology
+                },
+
+                [SystemDepartment.Finance] = new[]
+                {
+                AppPage.FinanceManagment,
+                AppPage.Reports
+                },
+
+                [SystemDepartment.Stores] = new[]
+                {
+                AppPage.Purchases,
+                AppPage.Stores
+                },
+
+                [SystemDepartment.HR] = new[]
+                {
+                AppPage.HRManagment
+                },
+
+                [SystemDepartment.Admin] = Enum.GetValues<AppPage>()
+            };
+    }
+
 }

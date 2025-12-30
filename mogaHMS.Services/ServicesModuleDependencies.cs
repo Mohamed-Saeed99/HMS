@@ -99,6 +99,7 @@ public static class ServicesModuleDependencies
         services.AddScoped<IPurchaseRequestService, PurchaseRequestService>();
         services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
         services.AddScoped<IAdditionNotificationService, AdditionNotificationService>();
+        services.AddScoped<IInventoryCountService, InventoryCountService>();
 
 
         /////

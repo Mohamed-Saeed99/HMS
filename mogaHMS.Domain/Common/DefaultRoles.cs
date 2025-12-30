@@ -79,16 +79,16 @@ namespace mogaHMS.Domain.Common
         public static IEnumerable<AppRole> All =>
         [
             SystemAdmin,
-        TopManagement,
-        FinanceManager,
-        TechnicalManager,
-        HRManager,
-        Accountant,
-        StoreKeeper,
-        ProcurementOfficer,
-        SalesEmployee,
-        Auditor,
-        Employee
+            TopManagement,
+            FinanceManager,
+            TechnicalManager,
+            HRManager,
+            Accountant,
+            StoreKeeper,
+            ProcurementOfficer,
+            SalesEmployee,
+            Auditor,
+            Employee
         ];
     }
 }

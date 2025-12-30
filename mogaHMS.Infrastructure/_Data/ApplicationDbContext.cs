@@ -105,6 +105,9 @@ public class ApplicationDbContext
     public DbSet<MaterialIssuePermission> MaterialIssuePermissions => Set<MaterialIssuePermission>();
     public DbSet<MaterialIssueItem> MaterialIssueItems => Set<MaterialIssueItem>();
     public DbSet<MaterialIssueBatch> MaterialIssueBatchs => Set<MaterialIssueBatch>();
+    public DbSet<InventoryCount> InventoryCounts => Set<InventoryCount>();
+    public DbSet<InventoryCountItem> InventoryCountItems => Set<InventoryCountItem>();
+
 
     public DbSet<DispensePermission> DispensePermissions => Set<DispensePermission>();
     public DbSet<RestrictionType> RestrictionTypes => Set<RestrictionType>();

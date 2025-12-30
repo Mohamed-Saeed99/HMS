@@ -30,8 +30,8 @@ export class HMSSideMenueComponent {
     private permissionService: AppsService,
     private menuService: MenueService
   ) {
-    // this.menusList = this.menuService.getFilteredMenus();
-    this.menusList = this.menuService.menus;
+    this.menusList = this.menuService.getFilteredMenus();
+    // this.menusList = this.menuService.menus;
   }
 
   ngOnInit() {

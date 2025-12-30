@@ -30,6 +30,7 @@ namespace mogaHMS.Services.Services.HR_Module
                 var department = new JobDepartment
                 {
                     Name = request.Name,
+                    SystemDepartment = request.SystemDepartment,
                     Description = request.Description,
                     Status = status,
                 };
@@ -107,6 +108,7 @@ namespace mogaHMS.Services.Services.HR_Module
                     Id = x.Id,
                     Name = x.Name,
                     Description = x.Description,
+                    SystemDepartment = x.SystemDepartment,
                     Status = x.Status.ToString(),
                     IsDeleted = x.IsDeleted
                 })
@@ -128,6 +130,7 @@ namespace mogaHMS.Services.Services.HR_Module
                     Name = x.Name,
                     Description = x.Description,
                     Status = x.Status.ToString(),
+                    SystemDepartment = x.SystemDepartment,
                     CreatedBy = x.CreatedBy,
                     CreatedOn = x.CreatedOn,
                     UpdatedBy = x.UpdatedBy,
@@ -163,6 +166,7 @@ namespace mogaHMS.Services.Services.HR_Module
                 department.Name = request.Name;
                 department.Description = request.Description;
                 department.Status = status;
+                department.SystemDepartment = request.SystemDepartment;
 
                 _unitOfWork.Repository<JobDepartment>().Update(department);
 

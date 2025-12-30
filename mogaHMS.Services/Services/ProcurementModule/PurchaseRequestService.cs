@@ -225,7 +225,7 @@ namespace mogaHMS.Services.Services.ProcurementModule
                     </div>
 
                     <div class='footer'>
-                        <p>تم الإرسال عبر نظام Infinity ERP</p>
+                        <p>تم الإرسال عبر نظام Infinity HMS</p>
                         <p>© 2025 جميع الحقوق محفوظة</p>
                     </div>
                 </div>

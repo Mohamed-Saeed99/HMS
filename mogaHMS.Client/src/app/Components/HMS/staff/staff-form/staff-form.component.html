@@ -202,24 +202,25 @@
         </div>
         <div class="col-lg-4 mb-3">
           <label class="form-label">المستوى الوظيفي</label>
-          <select class="form-select shadow-none" formControlName="JobLevelId">
+          <select class="form-select shadow-none" formControlName="Role">
             <option selected disabled value="">اختر المستوى</option>
-            <option *ngFor="let level of jobLevels" [value]="level.id">
+            <!-- <option *ngFor="let level of jobLevels" [value]="level.id">
               {{ level.name }}
             </option>
             <option disabled *ngIf="jobLevels?.length === 0">
               لا يوجد مستويات متاحة
-            </option>
+            </option> -->
+            <option value="Manager">مدير</option>
+            <option value="Employee">موظف</option>
           </select>
           <div
             *ngIf="
-              employeeForm.get('JobLevelId')?.invalid &&
-              employeeForm.get('JobLevelId')?.touched
+              employeeForm.get('Role')?.invalid &&
+              employeeForm.get('Role')?.touched
             "
             class="text-danger"
           >
-            <ng-container
-              *ngIf="employeeForm.get('JobLevelId')?.errors?.['required']"
+            <ng-container *ngIf="employeeForm.get('Role')?.errors?.['required']"
               >المستوى الوظيفي مطلوب</ng-container
             >
           </div>

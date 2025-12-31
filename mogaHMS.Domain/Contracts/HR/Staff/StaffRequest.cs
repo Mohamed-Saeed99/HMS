@@ -28,8 +28,7 @@ namespace mogaHMS.Domain.Contracts.HR.Staff
 
         public int? JobTitleId { get; set; }
         public string? JobType { get; set; }
-        public int? JobLevelId { get; set; }
-        public int? JobDepartmentId { get; set; }
+        public int JobDepartmentId { get; set; }
 
         public int? BranchId { get; set; }
         public decimal BasicSalary { get; set; }
@@ -45,6 +44,7 @@ namespace mogaHMS.Domain.Contracts.HR.Staff
         public string? VisaCode { get; set; }
         public decimal Allowances { get; set; } // البدلات
                                                 //public decimal Rewards { get; set; } // المكافأت
+        public string Role { get; set; } // Manager | Employee
 
     }
 }

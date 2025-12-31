@@ -650,6 +650,9 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<string>("ProfilePictureUrl")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -2461,6 +2464,105 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.ToTable("InsuranceCompanies");
                 });
 
+            modelBuilder.Entity("mogaHMS.Domain.Entities.InventoryCount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CountDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DailyRestrictionId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StoreId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UpdatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("DailyRestrictionId");
+
+                    b.HasIndex("StoreId");
+
+                    b.HasIndex("UpdatedById");
+
+                    b.ToTable("InventoryCounts");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.InventoryCountItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("ActualQuantity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("CreatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("InventoryCountId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("SystemQuantity")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("UpdatedById")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedById");
+
+                    b.HasIndex("InventoryCountId");
+
+                    b.HasIndex("ItemId");
+
+                    b.HasIndex("UpdatedById");
+
+                    b.ToTable("InventoryCountItems");
+                });
+
             modelBuilder.Entity("mogaHMS.Domain.Entities.Invoice", b =>
                 {
                     b.Property<int>("Id")
@@ -2940,6 +3042,9 @@ namespace mogaHMS.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SystemDepartment")
                         .HasColumnType("int");
 
                     b.Property<string>("UpdatedById")
@@ -5915,6 +6020,28 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.ToTable("TreasuryOperations", "Accounting");
                 });
 
+            modelBuilder.Entity("mogaHMS.Domain.Entities.UserPage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Page")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserPage");
+                });
+
             modelBuilder.Entity("mogaHMS.Domain.Entities.Vacation", b =>
                 {
                     b.Property<int>("Id")
@@ -6994,6 +7121,66 @@ namespace mogaHMS.Infrastructure.Migrations
                         .HasForeignKey("UpdatedById");
 
                     b.Navigation("CreatedBy");
+
+                    b.Navigation("UpdatedBy");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.InventoryCount", b =>
+                {
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("mogaHMS.Domain.Entities.DailyRestriction", "DailyRestriction")
+                        .WithMany()
+                        .HasForeignKey("DailyRestrictionId");
+
+                    b.HasOne("mogaHMS.Domain.Entities.Store", "Store")
+                        .WithMany()
+                        .HasForeignKey("StoreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("DailyRestriction");
+
+                    b.Navigation("Store");
+
+                    b.Navigation("UpdatedBy");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.InventoryCountItem", b =>
+                {
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById");
+
+                    b.HasOne("mogaHMS.Domain.Entities.InventoryCount", "InventoryCount")
+                        .WithMany("Items")
+                        .HasForeignKey("InventoryCountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("mogaHMS.Domain.Entities.Item", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "UpdatedBy")
+                        .WithMany()
+                        .HasForeignKey("UpdatedById");
+
+                    b.Navigation("CreatedBy");
+
+                    b.Navigation("InventoryCount");
+
+                    b.Navigation("Item");
 
                     b.Navigation("UpdatedBy");
                 });
@@ -8666,6 +8853,17 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("TreasuryMovement");
                 });
 
+            modelBuilder.Entity("mogaHMS.Domain.Entities.UserPage", b =>
+                {
+                    b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "User")
+                        .WithMany("Pages")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("mogaHMS.Domain.Entities.Vacation", b =>
                 {
                     b.HasOne("mogaHMS.Domain.Entities.ApplicationUser", "CreatedBy")
@@ -8717,6 +8915,11 @@ namespace mogaHMS.Infrastructure.Migrations
             modelBuilder.Entity("mogaHMS.Domain.Entities.Admission", b =>
                 {
                     b.Navigation("Charges");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.ApplicationUser", b =>
+                {
+                    b.Navigation("Pages");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.Appointment", b =>
@@ -8795,6 +8998,11 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Navigation("Categories");
 
                     b.Navigation("Patients");
+                });
+
+            modelBuilder.Entity("mogaHMS.Domain.Entities.InventoryCount", b =>
+                {
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("mogaHMS.Domain.Entities.Item", b =>

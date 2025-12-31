@@ -198,6 +198,40 @@
                 </div>
               </div>
             </div>
+            <div class="col-lg-12 mb-2">
+              <div class="form-group">
+                <label class="form-label" for="systemDepartment"
+                  >نوع القسم</label
+                >
+                <select
+                  class="form-select shadow-none"
+                  formControlName="systemDepartment"
+                  id="systemDepartment"
+                >
+                  <option value="" disabled>اختر نوع القسم</option>
+                  <option [ngValue]="'Reception'">الاستقبال</option>
+                  <option [ngValue]="'Finance'">المالية</option>
+                  <option [ngValue]="'HR'">الموارد البشرية</option>
+                  <option [ngValue]="'Stores'">المخازن</option>
+                  <option [ngValue]="'Medical'">طبي</option>
+                  <option [ngValue]="'Admin'">ادارة عامة</option>
+                </select>
+                <div
+                  *ngIf="
+                    jobDepsForm.get('systemDepartment')?.invalid &&
+                    jobDepsForm.get('systemDepartment')?.touched
+                  "
+                  class="text-danger"
+                >
+                  <ng-container
+                    *ngIf="
+                      jobDepsForm.get('systemDepartment')?.errors?.['required']
+                    "
+                    >نوع القسم مطلوب</ng-container
+                  >
+                </div>
+              </div>
+            </div>
             <div class="col-lg-12 mb-2" *ngIf="isEditMode">
               <div class="form-group">
                 <label class="form-label" for="status">الحالة</label>

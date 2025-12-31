@@ -16,10 +16,10 @@ import { PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel
     trigger('fadeIn', [
       transition('void => *', [
         style({ opacity: 0 }),
-        animate('300ms ease-in', style({ opacity: 1 }))
-      ])
-    ])
-  ]
+        animate('300ms ease-in', style({ opacity: 1 })),
+      ]),
+    ]),
+  ],
 })
 export class StaffFormComponent implements OnInit {
   employeeForm: FormGroup;
@@ -28,14 +28,14 @@ export class StaffFormComponent implements OnInit {
   jobDepartments: any;
   jobTitles: any;
   jobTypes: any;
-  jobLevels: any;
+  // jobLevels: any;
 
   filteredJobTitles: any;
   pagingFilterModel: PagingFilterModel = {
     pageSize: 100,
     currentPage: 1,
-    filterList: []
-  }
+    filterList: [],
+  };
   netSalary: number;
   //
   employeeId: number;
@@ -45,9 +45,9 @@ export class StaffFormComponent implements OnInit {
     private financialService: FinancialService,
     private messageService: MessageService,
     private router: Router,
-    private route: ActivatedRoute,
+    private route: ActivatedRoute
   ) {
-    this.route.paramMap.subscribe(params => {
+    this.route.paramMap.subscribe((params) => {
       const id = params.get('id');
       if (id) {
         this.employeeId = +id;
@@ -56,9 +56,15 @@ export class StaffFormComponent implements OnInit {
     });
     this.employeeForm = this.fb.group({
       fullName: ['', Validators.required],
-      nationalId: ['', [Validators.required, Validators.pattern(/^[0-9]{14}$/)]],
+      nationalId: [
+        '',
+        [Validators.required, Validators.pattern(/^[0-9]{14}$/)],
+      ],
       gender: ['', Validators.required],
-      phoneNumber: ['', [Validators.required, Validators.pattern(/^01[0125][0-9]{8}$/)]],
+      phoneNumber: [
+        '',
+        [Validators.required, Validators.pattern(/^01[0125][0-9]{8}$/)],
+      ],
       email: ['', [Validators.required, Validators.email]],
       address: ['', Validators.required],
       type: [''],
@@ -66,26 +72,43 @@ export class StaffFormComponent implements OnInit {
       //
       basicSalary: [null, Validators.required],
       allowances: [null, [Validators.required, Validators.min(0)]],
-      tax: [null, [Validators.required, Validators.min(0), Validators.max(100)]],
-      insurance: [null, [Validators.required, Validators.min(0), Validators.max(100)]],
-      vacationDays: [null, [Validators.required, Validators.min(0), Validators.max(30)]],
+      tax: [
+        null,
+        [Validators.required, Validators.min(0), Validators.max(100)],
+      ],
+      insurance: [
+        null,
+        [Validators.required, Validators.min(0), Validators.max(100)],
+      ],
+      vacationDays: [
+        null,
+        [Validators.required, Validators.min(0), Validators.max(30)],
+      ],
       //
       status: ['Active', Validators.required],
       maritalStatus: ['', Validators.required],
       notes: [''],
       Files: [null],
       JobDepartmentId: ['', Validators.required],
-      JobLevelId: ['', Validators.required],
+      Role: ['', Validators.required],
       JobTitleId: [{ value: '', disabled: true }, Validators.required],
       JobType: ['', Validators.required],
       userName: [''],
       password: ['', Validators.minLength(8)],
-      isAuthorized: [null, Validators.required]
+      isAuthorized: [null, Validators.required],
     });
-    this.employeeForm.get('basicSalary')!.valueChanges.subscribe(() => this.calculateNetSalary());
-    this.employeeForm.get('tax')!.valueChanges.subscribe(() => this.calculateNetSalary());
-    this.employeeForm.get('insurance')!.valueChanges.subscribe(() => this.calculateNetSalary());
-    this.employeeForm.get('allowances')!.valueChanges.subscribe(() => this.calculateNetSalary());
+    this.employeeForm
+      .get('basicSalary')!
+      .valueChanges.subscribe(() => this.calculateNetSalary());
+    this.employeeForm
+      .get('tax')!
+      .valueChanges.subscribe(() => this.calculateNetSalary());
+    this.employeeForm
+      .get('insurance')!
+      .valueChanges.subscribe(() => this.calculateNetSalary());
+    this.employeeForm
+      .get('allowances')!
+      .valueChanges.subscribe(() => this.calculateNetSalary());
   }
   calculateNetSalary() {
     const salary = Number(this.employeeForm.get('basicSalary')?.value);
@@ -102,14 +125,14 @@ export class StaffFormComponent implements OnInit {
     const shouldDisable = this.netSalary <= 0;
     const isDisabled = this.employeeForm.disabled;
     if (shouldDisable) {
-      this.employeeForm.get('basicSalary')?.setErrors({ 'invalid': true });
+      this.employeeForm.get('basicSalary')?.setErrors({ invalid: true });
     } else {
       this.employeeForm.get('basicSalary')?.setErrors(null);
     }
   }
 
   ngOnInit() {
-    this.employeeForm.get('isAuthorized')?.valueChanges.subscribe(value => {
+    this.employeeForm.get('isAuthorized')?.valueChanges.subscribe((value) => {
       const userNameControl = this.employeeForm.get('userName');
       const passwordControl = this.employeeForm.get('password');
       if (value === true) {
@@ -124,17 +147,21 @@ export class StaffFormComponent implements OnInit {
       userNameControl?.updateValueAndValidity();
       passwordControl?.updateValueAndValidity();
     });
-    this.employeeForm.get('JobDepartmentId')?.valueChanges.subscribe(value => {
-      const jobTitleControl = this.employeeForm.get('JobTitleId');
-      jobTitleControl?.setValue('');
-      if (value) {
-        this.filteredJobTitles = this.jobTitles.filter((title: any) => title.jobDepartmentId === parseInt(value));
-        jobTitleControl?.enable();
-      } else {
-        this.filteredJobTitles = [];
-        jobTitleControl?.disable();
-      }
-    });
+    this.employeeForm
+      .get('JobDepartmentId')
+      ?.valueChanges.subscribe((value) => {
+        const jobTitleControl = this.employeeForm.get('JobTitleId');
+        jobTitleControl?.setValue('');
+        if (value) {
+          this.filteredJobTitles = this.jobTitles.filter(
+            (title: any) => title.jobDepartmentId === parseInt(value)
+          );
+          jobTitleControl?.enable();
+        } else {
+          this.filteredJobTitles = [];
+          jobTitleControl?.disable();
+        }
+      });
     this.loadStaffData();
   }
 
@@ -175,7 +202,7 @@ export class StaffFormComponent implements OnInit {
     this.selectedFiles?.forEach((file, index) => {
       formData.append(`Files[${index}]`, file, file.name);
     });
-    Object.keys(this.employeeForm.controls).forEach(key => {
+    Object.keys(this.employeeForm.controls).forEach((key) => {
       formData.append(key, this.employeeForm.get(key)?.value ?? '');
     });
     if (this.employeeId) {
@@ -207,9 +234,7 @@ export class StaffFormComponent implements OnInit {
           });
         },
       });
-    }
-
-    else {
+    } else {
       this.staffService.addStaff(formData).subscribe({
         next: (res: any) => {
           if (res.isSuccess === true) {
@@ -230,7 +255,6 @@ export class StaffFormComponent implements OnInit {
             console.log('add', res);
             console.log(res.message);
             console.log(res.errors);
-
           }
         },
         error: (err) => {
@@ -241,7 +265,7 @@ export class StaffFormComponent implements OnInit {
           });
           console.log('HTTP error status:', err.status); // هتكون 400
           console.log('HTTP error body:', err.error);
-        }
+        },
       });
     }
   }
@@ -253,23 +277,22 @@ export class StaffFormComponent implements OnInit {
       jobLevels: this.staffService.getJobLevels('', 1, 100),
     }).subscribe({
       next: (data) => {
-        console.log("loadStaffData", data);
+        console.log('loadStaffData', data);
         this.jobDepartments = data.jobDepartments.result;
         this.jobTitles = data.jobTitles.result;
-        this.jobLevels = data.jobLevels.result;
+        // this.jobLevels = data.jobLevels.result;
         if (this.employeeData?.jobDepartmentId) {
           this.onDepartmentChange(this.employeeData.jobDepartmentId);
           this.employeeForm.patchValue({
-            JobTitleId: this.employeeData.jobTitleId
+            JobTitleId: this.employeeData.jobTitleId,
           });
         }
       },
       error: (error) => {
         console.error(error);
-      }
-    })
+      },
+    });
   }
-
 
   //
   employeeData = null;
@@ -300,7 +323,7 @@ export class StaffFormComponent implements OnInit {
           maritalStatus: this.employeeData.maritalStatus,
           notes: this.employeeData.notes,
           JobDepartmentId: this.employeeData.jobDepartmentId,
-          JobLevelId: this.employeeData.jobLevelId,
+          Role: this.employeeData.role,
           JobType: this.employeeData.jobType,
           isAuthorized: this.employeeData.isAuthorized ?? null,
           userName: this.employeeData.userName ?? '',
@@ -309,8 +332,12 @@ export class StaffFormComponent implements OnInit {
       },
       error: (err) => {
         console.error(err);
-        this.messageService.add({ severity: 'error', summary: 'خطأ', detail: 'فشل في تحميل بيانات الموظف' });
-      }
+        this.messageService.add({
+          severity: 'error',
+          summary: 'خطأ',
+          detail: 'فشل في تحميل بيانات الموظف',
+        });
+      },
     });
   }
   onDepartmentChange(deptId: number) {
@@ -319,7 +346,9 @@ export class StaffFormComponent implements OnInit {
       this.employeeForm.get('JobTitleId')?.disable();
       return;
     }
-    this.filteredJobTitles = this.jobTitles.filter((x: any) => x.jobDepartmentId === deptId);
+    this.filteredJobTitles = this.jobTitles.filter(
+      (x: any) => x.jobDepartmentId === deptId
+    );
 
     if (this.filteredJobTitles.length > 0) {
       this.employeeForm.get('JobTitleId')?.enable();

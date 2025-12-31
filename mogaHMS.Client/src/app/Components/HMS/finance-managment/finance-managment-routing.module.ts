@@ -15,6 +15,7 @@ const routes: Routes = [
     component: FinanceMainComponent,
     canActivate: [authGuard],
     data: { pageName: 'FinanceManagment' },
+    
   },
   {
     path: 'treasury-index',
@@ -54,4 +55,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class FinanceManagmentRoutingModule { }
+export class FinanceManagmentRoutingModule {}

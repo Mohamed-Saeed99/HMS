@@ -42,6 +42,7 @@ export class StaffDepManagmentComponent implements OnInit {
     this.jobDepsForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
       status: ['Active', Validators.required],
+      systemDepartment: ['', Validators.required],
       description: [''],
     });
     this.filterForm
@@ -70,7 +71,7 @@ export class StaffDepManagmentComponent implements OnInit {
           this.jobDeps = res.result;
           this.total = res.totalCount;
         },
-        error: (err) => { },
+        error: (err) => {},
       });
   }
   // opendepDetails(id: number) {
@@ -85,16 +86,21 @@ export class StaffDepManagmentComponent implements OnInit {
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = filters;
 
-    const searchFilter = filters.find(f => f.categoryName === 'SearchText');
+    const searchFilter = filters.find((f) => f.categoryName === 'SearchText');
     const searchText = searchFilter ? searchFilter.itemValue : '';
 
-    this.staffService.getJobDepartment(searchText, this.pagingFilterModel.currentPage, this.pagingFilterModel.pageSize, filters)
-      .subscribe(res => {
+    this.staffService
+      .getJobDepartment(
+        searchText,
+        this.pagingFilterModel.currentPage,
+        this.pagingFilterModel.pageSize,
+        filters
+      )
+      .subscribe((res) => {
         this.jobDeps = res.result;
         this.total = res.result?.totalCount || 0;
       });
   }
-
 
   onPageChange(obj: any) {
     this.pagingFilterModel.currentPage = obj.page;
@@ -121,6 +127,7 @@ export class StaffDepManagmentComponent implements OnInit {
             // this.jobDepsForm.reset();
             this.jobDepsForm.get('name')?.setValue('');
             this.jobDepsForm.get('description')?.setValue('');
+            this.jobDepsForm.get('systemDepartment')?.setValue('');
             this.isEditMode = false;
             this.currentDepId = null;
             this.messageService.add({

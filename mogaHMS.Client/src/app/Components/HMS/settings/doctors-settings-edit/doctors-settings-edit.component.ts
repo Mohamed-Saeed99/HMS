@@ -328,9 +328,9 @@ export class DoctorsSettingsEditComponent implements OnInit {
   addAllDays() {
     this.schedules.clear();
 
-    const defaultStart = '12:00';
-    const defaultEnd = '00:00';
-    const defaultCapacity = 100;
+    const defaultStart = '18:00';
+    const defaultEnd = '21:00';
+    const defaultCapacity = 50;
 
     this.days.forEach((day) => {
       this.schedules.push(

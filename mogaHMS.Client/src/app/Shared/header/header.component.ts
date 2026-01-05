@@ -307,32 +307,26 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.showNotifications = false;
     }
   }
+
   // notification
-
-
   private initializeNotifications(): void {
-    setTimeout(() => {
-      const userId = sessionStorage.getItem('userId');
-      if (!userId) {
-        return;
-      }
-      this.notificationsService.startConnection().then(() => {
-      }).catch(err => console.error(' startConnection error:', err));
+    const userId = sessionStorage.getItem('userId');
+    if (!userId) return;
 
-      this.notificationsService.unreadCount$
-        .pipe(takeUntil(this.destroy$))
-        .subscribe((count) => {
-          this.unreadCount = count;
-        });
+    this.notificationsService.startConnection();
 
-      this.notificationsService.notifications$
-        .pipe(takeUntil(this.destroy$))
-        .subscribe((list) => {
-          this.notifications = list;
-          this.allNotifications = list;
-          this.cdr.detectChanges();
-        });
-    }, 100);
+    this.notificationsService.unreadCount$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(count => {
+        this.unreadCount = count;
+      });
+
+    this.notificationsService.notifications$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(list => {
+        this.notifications = list;
+        this.allNotifications = list;
+      });
   }
 
   openNotification(n: any) {

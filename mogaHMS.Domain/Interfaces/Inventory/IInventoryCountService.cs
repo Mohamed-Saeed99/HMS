@@ -10,8 +10,9 @@ namespace mogaHMS.Domain.Interfaces.Inventory
 {
     public interface IInventoryCountService
     {
-        Task<ApiResponse<string>> ExecuteStockCountAsync(int inventoryCountId, CancellationToken cancellationToken = default);
+        Task<ApiResponse<string>> ExecuteStockCountAsync(InventoryStockCountRequest request, CancellationToken cancellationToken = default);
         Task<ApiResponse<List<StockSheetItemResponse>>> GetStockSheetAsync(int storeId, CancellationToken cancellationToken = default);
+        Task<ApiResponse<InventoryCountDetailsResponse>> GetStockCountByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<ApiResponse<List<InventoryCountResponse>>> GetAllStockCountsAsync(CancellationToken cancellationToken = default);
     }
 }

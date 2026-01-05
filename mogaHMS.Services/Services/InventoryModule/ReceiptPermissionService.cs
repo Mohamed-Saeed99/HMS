@@ -20,8 +20,7 @@ namespace mogaHMS.Services.Services.InventoryModule
         private readonly ILogger<ReceiptPermissionService> _logger = logger;
 
 
-        public async Task<ApiResponse<PartialDailyRestrictionResponse>> CreateAsync(ReceiptPermissionRequest request,
-         CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<PartialDailyRestrictionResponse>> CreateAsync(ReceiptPermissionRequest request,CancellationToken cancellationToken = default)
         {
             try
             {

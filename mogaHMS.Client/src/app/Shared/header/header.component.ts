@@ -251,7 +251,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         return 'أذون الصرف';
       case '/hms/fin-tree/issue-request':
         return 'طلبات الصرف';
-      case '/hms/fin-tree/fetch-inventory':
+      case '/hms/stores-actions/stock-count':
         return 'جرد المخازن';
       case '/hms/fin-tree/treasury':
         return 'حركة الخزينة';
@@ -307,26 +307,33 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.showNotifications = false;
     }
   }
-
   // notification
+
   private initializeNotifications(): void {
-    const userId = sessionStorage.getItem('userId');
-    if (!userId) return;
+    setTimeout(() => {
+      const userId = sessionStorage.getItem('userId');
+      if (!userId) {
+        return;
+      }
+      this.notificationsService
+        .startConnection()
+        .then(() => {})
+        .catch((err) => console.error(' startConnection error:', err));
 
-    this.notificationsService.startConnection();
+      this.notificationsService.unreadCount$
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((count) => {
+          this.unreadCount = count;
+        });
 
-    this.notificationsService.unreadCount$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(count => {
-        this.unreadCount = count;
-      });
-
-    this.notificationsService.notifications$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(list => {
-        this.notifications = list;
-        this.allNotifications = list;
-      });
+      this.notificationsService.notifications$
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((list) => {
+          this.notifications = list;
+          this.allNotifications = list;
+          this.cdr.detectChanges();
+        });
+    }, 100);
   }
 
   openNotification(n: any) {
@@ -344,13 +351,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.notificationsService.markAllAsRead();
   }
 
-
   toggleNotifications() {
     this.showNotifications = !this.showNotifications;
   }
 
   openAllNotifications() {
-    const modal = new bootstrap.Modal(document.getElementById('notificationModal')!);
+    const modal = new bootstrap.Modal(
+      document.getElementById('notificationModal')!
+    );
     modal.show();
   }
 
@@ -358,10 +366,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.showAllModal = false;
   }
 
-
   @HostListener('document:click', ['$event'])
   onClickOutside(event: Event) {
-    if (this.showNotifications && this.notificationWrapper && !this.notificationWrapper.nativeElement.contains(event.target)) {
+    if (
+      this.showNotifications &&
+      this.notificationWrapper &&
+      !this.notificationWrapper.nativeElement.contains(event.target)
+    ) {
       this.showNotifications = false;
     }
   }

@@ -16,7 +16,6 @@ namespace mogaHMS.Domain.Entities
         public int? TargetId { get; set; }
         public ReceiptType Type { get; set; }
         public int? PurchaseOrderId { get; set; }
-        public int? ManufacturingOrderId { get; set; }
 
         public string? Notes { get; set; }
 

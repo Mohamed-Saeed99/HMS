@@ -15,8 +15,6 @@ namespace mogaHMS.Domain.Interfaces.Inventory
         Task<ApiResponse<PagedResponse<ReceiptPermissionResponse>>> GetAllAsync(SearchRequest request, CancellationToken cancellationToken = default);
         Task<ApiResponse<string>> DeleteAsync(int id, CancellationToken cancellationToken = default);
         Task<ApiResponse<PartialDailyRestrictionResponse>> CreateAsync(ReceiptPermissionRequest request, CancellationToken cancellationToken = default);
-        Task<ApiResponse<PartialDailyRestrictionResponse>> CreateWithoutRestrictionAsync(ReceiptPermissionRequest request,
-        int? dailyRestrictionId = null, CancellationToken cancellationToken = default);
 
     }
 }

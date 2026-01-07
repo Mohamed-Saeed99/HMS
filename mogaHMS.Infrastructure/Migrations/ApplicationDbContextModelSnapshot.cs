@@ -4974,9 +4974,6 @@ namespace mogaHMS.Infrastructure.Migrations
                     b.Property<bool>("IsPaid")
                         .HasColumnType("bit");
 
-                    b.Property<int?>("ManufacturingOrderId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Notes")
                         .HasMaxLength(750)
                         .HasColumnType("nvarchar(750)");

@@ -1,6 +1,9 @@
-﻿using mogaHMS.Domain.Contracts.Inventory.MaterialIssues;
+﻿using Microsoft.Extensions.Logging;
+using mogaHMS.Domain.Contracts.AccountingModule.DailyRestriction;
+using mogaHMS.Domain.Contracts.Inventory.MaterialIssues;
 using mogaHMS.Domain.Contracts.Inventory.ReceiptPermissions;
 using mogaHMS.Domain.Contracts.Inventory.Stores;
+using mogaHMS.Domain.Entities;
 using mogaHMS.Domain.Enums;
 using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Domain.Interfaces.Inventory;
@@ -18,7 +21,6 @@ namespace mogaHMS.Services.Services.InventoryModule
         private readonly IDailyRestrictionService _dailyRestrictionService;
         private readonly IReceiptPermissionService _receiptPermissionService;
         private readonly IMaterialIssuePermissionService _issueVoucherService;
-
         public InventoryCountService(IUnitOfWork unitOfWork , IDailyRestrictionService dailyRestrictionService , IReceiptPermissionService receiptPermissionService, IMaterialIssuePermissionService issueVoucherService)
         {
             _unitOfWork = unitOfWork;
@@ -162,107 +164,323 @@ namespace mogaHMS.Services.Services.InventoryModule
         }
 
 
-        public async Task<ApiResponse<string>> ExecuteStockCountAsync( InventoryStockCountRequest request, CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<PartialDailyRestrictionResponse>> ExecuteStockCountAsync(
+            InventoryStockCountRequest request,
+            CancellationToken cancellationToken = default)
         {
             await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
             try
             {
-                var store = await _unitOfWork.Repository<Store>().GetByIdAsync(request.StoreId, cancellationToken);
+                var storeRepo = _unitOfWork.Repository<Store>();
+                var itemRepo = _unitOfWork.Repository<Item>();
+                var batchRepo = _unitOfWork.Repository<ItemBatch>();
+                var countRepo = _unitOfWork.Repository<InventoryCount>();
+                var countItemRepo = _unitOfWork.Repository<InventoryCountItem>();
 
+                // ===== 1) Validate Store =====
+                var store = await storeRepo.GetByIdAsync(request.StoreId, cancellationToken);
                 if (store == null)
-                    return ApiResponse<string>.Failure(AppErrors.NotFound, "المخزن غير موجود");
+                {
+                    return ApiResponse<PartialDailyRestrictionResponse>.Failure(
+                        new ErrorModel("المخزن غير موجود", AppStatusCode.NotFound));
+                }
 
-                var systemBalances = await _unitOfWork.Repository<ItemBatch>()
+                // ===== 2) Get System Quantities =====
+                var systemQtyMap = await batchRepo
                     .Query(b => b.StoreId == store.Id)
-                    .GroupBy(b => new { b.ItemId, b.Item.Name })
+                    .GroupBy(b => b.ItemId)
                     .Select(g => new
                     {
-                        ItemId = g.Key.ItemId,
-                        ItemName = g.Key.Name,
-                        Quantity = g.Sum(x => x.RemainingQuantity)
+                        ItemId = g.Key,
+                        Qty = g.Sum(x => x.RemainingQuantity)
                     })
-                    .ToListAsync(cancellationToken);
+                    .ToDictionaryAsync(x => x.ItemId, x => x.Qty, cancellationToken);
 
+                // ===== 3) Create Inventory Header =====
+                var countHeader = new InventoryCount
+                {
+                    StoreId = store.Id,
+                    Notes = request.Notes,
+                    Status = InventoryCountStatus.Draft,
+                    CountDate = DateTime.UtcNow
+                };
+
+                await countRepo.AddAsync(countHeader, cancellationToken);
+                await _unitOfWork.CompleteAsync(cancellationToken);
+
+                // ===== 4) Save Lines =====
                 foreach (var line in request.Items)
                 {
-                    var item = await _unitOfWork.Repository<Item>()
-                        .GetByIdAsync(line.ItemId, cancellationToken);
+                    var item = await itemRepo
+                        .Query(i => i.Id == line.ItemId)
+                        .Include(i => i.Unit)
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(cancellationToken);
 
                     if (item == null)
-                        throw new Exception($"الصنف {line.ItemId} غير موجود");
+                        throw new Exception($"الصنف رقم {line.ItemId} غير موجود");
 
-                    var systemQty = systemBalances
-                        .Where(x => x.ItemId == item.Id)
-                        .Select(x => x.Quantity)
-                        .FirstOrDefault();
+                    if (item.Unit == null)
+                        throw new Exception($"وحدة الصنف غير معرفة للصنف {item.Name}");
 
-                    var actualQty = line.ActualQuantity;
-                    var difference = actualQty - systemQty;
-
-                    if (difference == 0)
-                        continue;
-
-                    if (difference > 0)
+                    var countLine = new InventoryCountItem
                     {
-                        var receiptPermissionRequest = new ReceiptPermissionRequest
+                        InventoryCountId = countHeader.Id,
+                        ItemId = line.ItemId,
+                        SystemQuantity = systemQtyMap.GetValueOrDefault(line.ItemId),
+                        ActualQuantity = line.ActualQuantity
+                    };
+
+                    await countItemRepo.AddAsync(countLine, cancellationToken);
+
+                    // تحميل الـ navigation
+                    countHeader.Items.Add(countLine);
+                }
+
+                await _unitOfWork.CompleteAsync(cancellationToken);
+
+                // ===== 5) Apply Settlements =====
+
+                var savedLines = await countItemRepo
+                    .Query(l => l.InventoryCountId == countHeader.Id)
+                    .Include(l => l.Item)
+                        .ThenInclude(i => i.Unit)
+                    .ToListAsync(cancellationToken);
+
+                foreach (var invLine in savedLines)
+                {
+                    var diff = invLine.Difference;
+                    if (diff == 0) continue;
+
+                    var itemId = invLine.ItemId;
+
+                    // ❗ تحميل الصنف بدون tracking conflict
+                    var itemEntity = await itemRepo
+                        .Query(i => i.Id == itemId)
+                        .Include(i => i.Unit)
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(cancellationToken);
+
+                    if (itemEntity == null)
+                        throw new Exception($"الصنف {itemId} غير موجود");
+
+                    // ----------- 🔺 زيادة جرد -----------
+                    if (diff > 0)
+                    {
+                        var receiptDto = new ReceiptPermissionRequest
                         {
-                            StoreId = store.Id,
-                            Notes = $"إذن استلام ناتج عن زيادة جرد للصنف {item.Name}",
+                            DocumentNumber = await GenerateStockCountDocumentNumberAsync(cancellationToken),
                             PermissionDate = DateTime.UtcNow,
+                            StoreId = store.Id,
+                            Notes = $"تسوية زيادة جرد للصنف {itemEntity.Name}",
                             ReceiptType = ReceiptType.SurplusFromStockCount,
+
                             Items = new List<ReceiptPermissionItemRequest>
-                    {
-                        new()
-                        {
-                            ItemId = item.Id,
-                            Quantity = difference,
-                            UnitPrice = item.AverageCost,
-                            TotalPrice = difference * item.AverageCost
-                        }
-                    }
+                            {
+                                new()
+                                {
+                                    ItemId = itemEntity.Id,
+                                    Unit = itemEntity.Unit!.Name,
+                                    Quantity = diff,
+                                    UnitPrice = itemEntity.AverageCost,
+                                    TotalPrice = diff * itemEntity.AverageCost
+                                }
+                            }
                         };
 
-                        await _receiptPermissionService.CreateAsync(receiptPermissionRequest, cancellationToken);
+                        // 1) إنشاء إذن الاستلام
+                        var receiptResponse = await _receiptPermissionService
+                                                    .CreateAsync(receiptDto, cancellationToken);
+
+                        if (!receiptResponse.IsSuccess)
+                            throw new Exception(receiptResponse.Message);
+
+                        // 2) إنشاء القيد الصحيح
+                        var increaseAmount = diff * itemEntity.AverageCost;
+
+                        var increaseRestriction = new DailyRestriction
+                        {
+                            RestrictionNumber =
+                                await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken),
+
+                            RestrictionDate = DateTime.UtcNow,
+                            AccountingGuidance = AccountingGuidances.Stores,
+                            RestrictionType = RestrictionTypes.DoubleEntry,
+
+                            Description = $"قيد تسوية زيادة جرد – إذن {receiptResponse.Result.Number}",
+
+                            Details = new List<DailyRestrictionDetail>
+                            {
+                                new()
+                                {
+                                    AccountId = store.AccountId,
+                                    Debit = increaseAmount,
+                                    Credit = 0,
+                                    Note = $"استلام زيادة جرد للصنف {itemEntity.Name}"
+                                },
+                                new()
+                                {
+                                    AccountId = 73,
+                                    Debit = 0,
+                                    Credit = increaseAmount,
+                                    Note = $"أرباح فروق الجرد للصنف {itemEntity.Name}"
+                                }
+                            }
+                        };
+
+                        // 3) حفظ القيد
+                        await _unitOfWork.Repository<DailyRestriction>()
+                                         .AddAsync(increaseRestriction, cancellationToken);
+
+                        await _unitOfWork.CompleteAsync(cancellationToken);
+
+                        // 4) ربط الإذن نفسه بالقيد على الـENTITY الحقيقي
+                        var receiptEntity = await _unitOfWork.Repository<ReceiptPermission>().GetByIdAsync(receiptResponse.Result.Id!.Value, cancellationToken);
+
+                        if (receiptEntity != null)
+                        {
+                            receiptEntity.DailyRestrictionId = increaseRestriction.Id;
+
+                            _unitOfWork.Repository<ReceiptPermission>()
+                                       .Update(receiptEntity);
+
+                            await _unitOfWork.CompleteAsync(cancellationToken);
+                        }
+
+                        // 5) ربط سطر الجرد بالقيد
+                        var invHeaderEntity = await _unitOfWork.Repository<InventoryCount>()
+                                                    .GetByIdAsync(countHeader.Id,
+                                                                  cancellationToken);
+
+                        if (invHeaderEntity != null)
+                        {
+                            invHeaderEntity.DailyRestrictionId = increaseRestriction.Id;
+                            _unitOfWork.Repository<InventoryCount>()
+                                       .Update(invHeaderEntity);
+
+                            await _unitOfWork.CompleteAsync(cancellationToken);
+                        }
                     }
 
+
+                    // ----------- 🔻 عجز جرد -----------
                     else
                     {
-                        var shortageQty = Math.Abs(difference);
+                        var shortageQty = Math.Abs(diff);
 
-                        var issuePermissionRequest = new MaterialIssuePermissionRequest
+                        // FEFO deduction
+                        var batches = await batchRepo
+                            .Query(b => b.ItemId == itemEntity.Id &&
+                                        b.StoreId == store.Id &&
+                                        b.RemainingQuantity > 0)
+                            .OrderBy(b => b.ExpiryDate ?? DateTime.MaxValue)
+                            .ThenBy(b => b.Id)
+                            .ToListAsync(cancellationToken);
+
+                        decimal toDeduct = shortageQty;
+
+                        foreach (var batch in batches)
                         {
-                            StoreId = store.Id,
-                            Type = MaterialIssueType.ShortageFromStockCount.ToString(),
-                            Notes = $"إذن صرف ناتج عن عجز جرد للصنف {item.Name}",
-                            PermissionDate = DateTime.UtcNow,
-                            Items = new List<MaterialIssueItemRequest>
+                            if (toDeduct <= 0) break;
+
+                            var take = Math.Min(batch.RemainingQuantity, toDeduct);
+
+                            batch.RemainingQuantity -= take;
+                            toDeduct -= take;
+
+                            batchRepo.Update(batch);
+                        }
+
+                        if (toDeduct > 0)
+                            throw new Exception($"كمية العجز أكبر من المتاح للصنف {itemEntity.Name}");
+
+                        await _unitOfWork.CompleteAsync(cancellationToken);
+
+                        var shortageAmount = shortageQty * itemEntity.AverageCost;
+
+                        var shortageRestriction = new DailyRestriction
+                        {
+                            RestrictionNumber =
+                                await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken),
+
+                            RestrictionDate = DateTime.UtcNow,
+                            AccountingGuidance = AccountingGuidances.Stores,
+                            RestrictionType = RestrictionTypes.DoubleEntry,
+
+                            Description = $"قيد تسوية عجز جرد – الصنف {itemEntity.Name}",
+
+                            Details = new List<DailyRestrictionDetail>
                     {
                         new()
                         {
-                            ItemId = item.Id,
-                            Quantity = shortageQty,
-                            Unit = item.Unit.Name
+                            AccountId = 74,
+                            Debit = shortageAmount,
+                            Credit = 0,
+                            Note = $"عجز جرد للصنف {itemEntity.Name}"
+                        },
+                        new()
+                        {
+                            AccountId = store.AccountId,
+                            Debit = 0,
+                            Credit = shortageAmount,
+                            Note = $"تحميل العجز على المخزن"
                         }
                     }
                         };
 
-                        await _issueVoucherService.CreateAsync(issuePermissionRequest, null, cancellationToken);
+                        await _unitOfWork.Repository<DailyRestriction>()
+                            .AddAsync(shortageRestriction, cancellationToken);
+
+                        await _unitOfWork.CompleteAsync(cancellationToken);
+
+                        itemEntity.CurrentBalance -= (long)shortageQty;
+                        itemRepo.Update(itemEntity);
                     }
                 }
 
+                // ===== حذف جزء قيد الهيدر بالكامل — لا يوجد guidance إجمالي =====
+
+                // ===== 6) اعتماد الجرد =====
+                countHeader.Status = InventoryCountStatus.Approved;
+                countRepo.Update(countHeader);
+
+                await _unitOfWork.CompleteAsync(cancellationToken);
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
-                return ApiResponse<string>
-                    .Success(AppErrors.Success, "تم تنفيذ الجرد وتوليد الأذون مع قيود مستقلة");
+                return ApiResponse<PartialDailyRestrictionResponse>.Success(
+                    AppErrors.Success,
+                    new PartialDailyRestrictionResponse
+                    {
+                        Id = countHeader.Id,
+                        Amount = 0,
+                        From = "تسوية جرد",
+                        To = store.Name,
+                        RestrictionNumber = "—",
+                        AccountingGuidanceName = "أذون الجرد"
+                    });
             }
             catch (Exception ex)
             {
                 await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                return ApiResponse<string>.Failure(AppErrors.TransactionFailed, ex.Message);
+
+                return ApiResponse<PartialDailyRestrictionResponse>
+                    .Failure(AppErrors.TransactionFailed);
             }
         }
 
 
+
+        private async Task<string> GenerateStockCountDocumentNumberAsync( CancellationToken ct)
+        {
+            var repo = _unitOfWork.Repository<ReceiptPermission>();
+            var year = DateTime.Now.Year;
+            var existingCount = await repo.Query(x =>
+                    x.PermissionDate!.Value.Date == DateTime.UtcNow.Date &&
+                    x.Type == ReceiptType.SurplusFromStockCount).CountAsync(ct);
+
+            return $"SC-{year}-{(existingCount + 1):D5}";
+
+        }
     }
 }

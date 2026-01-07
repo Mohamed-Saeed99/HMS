@@ -62,7 +62,10 @@ namespace mogaHMS.Services.Services.ProcurementModule
 
                 await _unitOfWork.CompleteAsync(cancellationToken);
 
-                await SendPurchaseRequestEmail(purchaseRequest, "created", cancellationToken);
+                var fullRequest = await LoadWithDetailsAsync(purchaseRequest.Id, cancellationToken);
+
+                await SendPurchaseRequestEmail(fullRequest, "created", cancellationToken);
+
                 await SendPurchaseRequestNotification(purchaseRequest, "created", cancellationToken);
 
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
@@ -102,12 +105,12 @@ namespace mogaHMS.Services.Services.ProcurementModule
             var culture = new CultureInfo("ar-EG");
             var formattedDate = request.RequestDate.Value.ToString("dd MMMM yyyy", culture);
 
-            var approveUrl = $"https://hms-api.mogasoft.net/api/DisbursementRequest/{request.Id}/approve";
-            var rejectUrl = $"https://hms-api.mogasoft.net/api/DisbursementRequest/{request.Id}/reject";
+            var approveUrl = $"https://hms-api.mogasoft.net/api/PurchaseRequests/{request.Id}/approve";
+            var rejectUrl = $"https://hms-api.mogasoft.net/api/PurchaseRequests/{request.Id}/reject";
 
             var email = new MimeMessage();
             email.From.Add(MailboxAddress.Parse("mogasoftpage@gmail.com"));
-            email.To.Add(MailboxAddress.Parse("magd@mogasoft.net"));
+            email.To.Add(MailboxAddress.Parse("omagd206@gmail.com"));
             email.Subject = $"طلب شراء رقم {request.RequestNumber}";
 
             email.Body = new TextPart(MimeKit.Text.TextFormat.Html)
@@ -191,7 +194,7 @@ namespace mogaHMS.Services.Services.ProcurementModule
 
                     <div class='info'>
                         <p><b>📅 تاريخ الطلب:</b> {formattedDate}</p>
-                        <p><b>🏪 المخزن:</b> {request.Store?.Name ?? $"#{request.StoreId}"}</p>
+                        <p><b>🏪 المخزن:</b> {request.Store?.Name}</p>
                         <p><b>🎯 الغرض:</b> {request.Purpose}</p>
                         <p><b>📝 ملاحظات:</b> {request.Notes ?? "—"}</p>
                     </div>
@@ -211,7 +214,7 @@ namespace mogaHMS.Services.Services.ProcurementModule
                             {string.Join("", request.Items.Select((i, index) => $@"
                             <tr>
                                 <td>{index + 1}</td>
-                                <td>{i.Item?.Name ?? $"#{i.ItemId}"}</td>
+                                <td>{i.Item?.Name}</td>
                                 <td>{i.Quantity}</td>
                                 <td>{i.Notes ?? "—"}</td>
                             </tr>
@@ -226,7 +229,7 @@ namespace mogaHMS.Services.Services.ProcurementModule
 
                     <div class='footer'>
                         <p>تم الإرسال عبر نظام Infinity HMS</p>
-                        <p>© 2025 جميع الحقوق محفوظة</p>
+                        <p>© 2026 جميع الحقوق محفوظة</p>
                     </div>
                 </div>
                 </body>
@@ -621,5 +624,17 @@ namespace mogaHMS.Services.Services.ProcurementModule
                 _logger.LogError(ex, "حدث خطأ أثناء إرسال إشعار طلب الشراء رقم {RequestNumber}", request.RequestNumber);
             }
         }
+
+        private async Task<PurchaseRequest> LoadWithDetailsAsync(int id, CancellationToken token)
+        {
+            return await _unitOfWork.Repository<PurchaseRequest>()
+                .Query(r => r.Id == id)
+                .Include(r => r.Store)
+                .Include(r => r.Items)
+                    .ThenInclude(i => i.Item)
+                .AsNoTracking()
+                .FirstAsync(token);
+        }
+
     }
 }

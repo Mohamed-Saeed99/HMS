@@ -642,7 +642,22 @@ namespace mogaHMS.Services.Services.InventoryModule
                             doctor.AccountId.Value
                         );
                     }
-                    // TODO
+                case MaterialIssueType.ShortageFromStockCount:
+                    {
+                        var store = await _unitOfWork.Repository<Store>()
+                            .GetByIdAsync(storeId, cancellationToken);
+
+                        if (store == null)
+                            throw new Exception("المخزن غير موجود");
+
+                        return (
+                            store.Id,
+                            "عجز جرد مخزن",
+                            74   // حساب العجز
+                            // TODO
+                        );
+                    }
+                // TODO
 
                 //case MaterialIssueType.Department:
                 //    {
@@ -666,7 +681,5 @@ namespace mogaHMS.Services.Services.InventoryModule
                     throw new Exception("نوع إذن الصرف غير مدعوم");
             }
         }
-
-
     }
 }

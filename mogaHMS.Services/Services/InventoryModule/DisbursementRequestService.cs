@@ -108,7 +108,7 @@ namespace mogaHMS.Services.Services.InventoryModule
 
             var email = new MimeMessage();
             email.From.Add(MailboxAddress.Parse("mogasoftpage@gmail.com"));
-            email.To.Add(MailboxAddress.Parse("magd@mogasoft.net"));
+            email.To.Add(MailboxAddress.Parse("omagd206@gmail.com"));
             email.Subject = $"طلب صرف ل {targetName}";
 
             email.Body = new TextPart(MimeKit.Text.TextFormat.Html)

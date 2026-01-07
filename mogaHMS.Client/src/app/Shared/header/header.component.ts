@@ -310,23 +310,37 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   // notification
   private initializeNotifications(): void {
-    const userId = sessionStorage.getItem('userId');
-    if (!userId) return;
+    setTimeout(() => {
+      const userId = sessionStorage.getItem('userId');
+      if (!userId) {
+        console.error('❌ User ID not found in sessionStorage');
+        return;
+      }
 
-    this.notificationsService.startConnection();
+      console.log('🔵 Initializing notifications for user:', userId);
 
-    this.notificationsService.unreadCount$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(count => {
-        this.unreadCount = count;
-      });
+      this.notificationsService.startConnection();
 
-    this.notificationsService.notifications$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(list => {
-        this.notifications = list;
-        this.allNotifications = list;
-      });
+      this.notificationsService.unreadCount$
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((count) => {
+          console.log('🔵 Unread count updated in UI:', count);
+          this.unreadCount = count;
+        });
+
+      this.notificationsService.notifications$
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((list) => {
+          console.log(
+            '🔵 Notifications list updated in UI:',
+            list.length,
+            'items'
+          );
+          this.notifications = list;
+          this.allNotifications = list;
+          console.log('🔵 All notifications:', this.allNotifications);
+        });
+    }, 100);
   }
 
   openNotification(n: any) {
@@ -339,10 +353,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.showNotifications = false;
     }
   }
-
   markAllNotificationsAsRead() {
     this.notificationsService.markAllAsRead();
   }
+
 
 
   toggleNotifications() {
@@ -350,7 +364,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   openAllNotifications() {
-    const modal = new bootstrap.Modal(document.getElementById('notificationModal')!);
+    const modal = new bootstrap.Modal(
+      document.getElementById('notificationModal')!
+    );
     modal.show();
   }
 

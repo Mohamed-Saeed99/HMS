@@ -553,7 +553,7 @@
           </div>
           <div class="col-lg-4">
             <strong class="strong">الحالة:</strong>
-            {{ selectedOrder.status || "—" }}
+            {{ mapStatusToArabic(selectedOrder.status) || "—" }}
           </div>
         </div>
 
@@ -565,10 +565,6 @@
           <div class="col-lg-4">
             <strong class="strong">رقم طلب الشراء:</strong>
             {{ selectedOrder.purchaseRequestNumber || "---" }}
-          </div>
-          <div class="col-lg-4">
-            <strong class="strong">تاريخ الإنشاء:</strong>
-            {{ selectedOrder.createdOn | date : "yyyy-MM-dd" }}
           </div>
         </div>
 
@@ -590,7 +586,7 @@
                 <td>{{ item.itemName }}</td>
                 <td>{{ item.requestedQuantity }}</td>
                 <td>{{ item.unitPrice }}</td>
-                <td>{{ item.totalPrice }}</td>
+                <td>{{ getTotalPrice(item) | number : "1.2-2" }}</td>
               </tr>
               <tr *ngIf="!selectedOrder.items?.length">
                 <td colspan="4" class="text-muted">لا توجد أصناف</td>

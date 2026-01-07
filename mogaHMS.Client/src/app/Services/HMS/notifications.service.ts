@@ -37,10 +37,11 @@ export class NotificationsService {
       return;
     }
 
-    console.log('Starting connection for user:', userId);
+    console.log('🟡 Starting connection for user:', userId);
 
     this.hubConnection = new signalR.HubConnectionBuilder()
       .withUrl(`${this.hubUrl}?userId=${userId}`, {
+        skipNegotiation: false,
         transport: signalR.HttpTransportType.WebSockets,
       })
       .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
@@ -53,18 +54,21 @@ export class NotificationsService {
       await this.hubConnection.start();
       this.connectionStarted = true;
 
-      console.log(
-        'SignalR Connected - ConnectionId:',
-        this.hubConnection.connectionId
-      );
-
-
+      this.ngZone.run(() => {
+        console.log(
+          'SignalR Connected - ConnectionId:',
+          this.hubConnection.connectionId
+        );
+        this.joinUserGroup(userId);
+        this.loadInitialData();
+      });
     } catch (err) {
-      console.error('Connection failed:', err);
-      this.connectionStarted = false;
+      this.ngZone.run(() => {
+        console.error('Connection failed:', err);
+        this.connectionStarted = false;
+      });
     }
   }
-
 
   private async joinUserGroup(userId: string): Promise<void> {
     try {
@@ -85,22 +89,24 @@ export class NotificationsService {
 
     this.hubConnection.on('UnreadCountUpdated', (count: number) => {
       this.ngZone.run(() => {
-        console.log('🔔 REAL-TIME: Unread count updated:', count);
+        console.log(' REAL-TIME: Unread count updated:', count);
         this.unreadCount$.next(count);
       });
     });
 
-    this.hubConnection.onclose(() => {
+    this.hubConnection.onclose((error) => {
       this.ngZone.run(() => {
-        console.log('SignalR connection closed');
+        console.log('Connection closed');
         this.connectionStarted = false;
       });
     });
 
     this.hubConnection.onreconnected((connectionId) => {
       this.ngZone.run(() => {
-        console.log('SignalR reconnected:', connectionId);
+        console.log(' Reconnected:', connectionId);
         this.connectionStarted = true;
+        const userId = sessionStorage.getItem('userId');
+        if (userId) this.joinUserGroup(userId);
       });
     });
   }
@@ -221,4 +227,3 @@ export class NotificationsService {
     }
   }
 }
-

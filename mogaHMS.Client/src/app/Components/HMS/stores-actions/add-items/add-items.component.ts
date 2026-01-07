@@ -109,6 +109,9 @@ export class AddItemsComponent implements OnInit {
     this.getPurchaseRequests();
     this.getPurchaseOrders();
     this.setupQuotationSelectionListener();
+    this.addPermissionForm.valueChanges.subscribe((formValues) => {
+      console.log('Current form values:', formValues);
+    });
   }
   createItemGroup(): FormGroup {
     return this.fb.group({

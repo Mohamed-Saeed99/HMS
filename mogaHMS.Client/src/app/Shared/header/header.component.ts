@@ -346,7 +346,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.showNotifications = false;
     }
   }
-
   markAllNotificationsAsRead() {
     this.notificationsService.markAllAsRead();
   }

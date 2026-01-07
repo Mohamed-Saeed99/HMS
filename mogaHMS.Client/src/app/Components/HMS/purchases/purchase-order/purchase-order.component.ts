@@ -466,6 +466,23 @@ export class PurchaseOrderComponent {
     modal.show();
   }
 
+  mapStatusToArabic(status: string): string {
+    switch (status) {
+      case 'Pending':
+        return 'قيد الانتظار';
+      case 'Approved':
+        return 'تم الموافقة';
+      case 'Rejected':
+        return 'مرفوض';
+      case 'Cancelled':
+        return 'ملغى';
+      default:
+        return 'غير معروف';
+    }
+  }
 
+  getTotalPrice(item: any): number {
+    return item.requestedQuantity * item.unitPrice;
+  }
 
 }

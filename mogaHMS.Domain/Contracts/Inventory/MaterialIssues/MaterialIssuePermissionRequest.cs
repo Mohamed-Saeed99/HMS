@@ -15,7 +15,7 @@ namespace mogaHMS.Domain.Contracts.Inventory.MaterialIssues
         public int? DisbursementRequestId { get; set; }
         public List<MaterialIssueItemRequest> Items { get; set; } = [];
 
-        public string Type { get; set; } = string.Empty;
+        public string Type { get; set; }
         public int? TargetId { get; set; }
         public bool IsAutoIssue { get; set; } = false;
     }

@@ -20,8 +20,7 @@ namespace mogaHMS.Services.Services.InventoryModule
         private readonly ILogger<ReceiptPermissionService> _logger = logger;
 
 
-        public async Task<ApiResponse<PartialDailyRestrictionResponse>> CreateAsync(ReceiptPermissionRequest request,
-         CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<PartialDailyRestrictionResponse>> CreateAsync(ReceiptPermissionRequest request,CancellationToken cancellationToken = default)
         {
             try
             {
@@ -668,24 +667,10 @@ namespace mogaHMS.Services.Services.InventoryModule
                 await _unitOfWork.Repository<ReceiptPermission>().AddAsync(permission, cancellationToken);
                 await _unitOfWork.CompleteAsync(cancellationToken);
 
-                // ✅ الجزء الجديد - استعلام محسن للفاتورة الأصلية
-                if (request.ReceiptType == ReceiptType.SalesReturn && request.TargetId.HasValue)
-                {
-                    await ProcessSalesReturnItems(request, permission, cancellationToken);
-                }
-                else
-                {
-                    // النظام العادي لاستلام الشراء والتحويل
-                    await ProcessNormalReceiptItems(request, permission, cancellationToken);
-                }
-
-                await _unitOfWork.CompleteAsync(cancellationToken);
-
                 DailyRestriction dailyRestriction = null;
                 if (dailyRestrictionId.HasValue)
                 {
-                    dailyRestriction = await _unitOfWork.Repository<DailyRestriction>()
-                        .GetByIdAsync(dailyRestrictionId.Value, cancellationToken);
+                    dailyRestriction = await _unitOfWork.Repository<DailyRestriction>().GetByIdAsync(dailyRestrictionId.Value, cancellationToken);
                 }
 
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
@@ -734,19 +719,12 @@ namespace mogaHMS.Services.Services.InventoryModule
                     var sourceStore = await _unitOfWork.Repository<Store>().GetByIdAsync(targetId ?? 0, cancellationToken);
                     return sourceStore is not null ? (sourceStore.Id, sourceStore.Name, sourceStore.AccountId) : (null, string.Empty, null);
 
-                case ReceiptType.Manufacturing:
-                    var store = await _unitOfWork.Repository<Store>().GetByIdAsync(storeId, cancellationToken);
-                    if (store != null)
-                        return (store.Id, store.Name, store.AccountId);
                     return (null, string.Empty, null);
 
-                case ReceiptType.InventoryIncrease:
+                case ReceiptType.SurplusFromStockCount:
                     var storeIncrease = await _unitOfWork.Repository<Store>().GetByIdAsync(storeId, cancellationToken);
                     return storeIncrease is not null ? (storeIncrease.Id, storeIncrease.Name, storeIncrease.AccountId) : (null, string.Empty, null);
 
-                case ReceiptType.SalesReturn:
-                    var customer = await _unitOfWork.Repository<Customer>().GetByIdAsync(targetId ?? 0, cancellationToken);
-                    return customer is not null ? (customer.Id, customer.Name, customer.AccountId) : (null, string.Empty, null);
                 default:
                     return (null, "N/A", null);
             }
@@ -756,10 +734,9 @@ namespace mogaHMS.Services.Services.InventoryModule
         {
             return type switch
             {
-                ReceiptType.SalesReturn => (await _unitOfWork.Repository<Customer>().GetByIdAsync(targetId, cancellationToken))?.Name ?? "عميل غير معروف",
                 ReceiptType.StoreTransfer => (await _unitOfWork.Repository<Store>().GetByIdAsync(targetId, cancellationToken))?.Name ?? "مخزن غير معروف",
                 ReceiptType.Supplier => (await _unitOfWork.Repository<Supplier>().GetByIdAsync(targetId, cancellationToken))?.Name ?? "مورد غير معروف",
-                ReceiptType.InventoryIncrease => (await _unitOfWork.Repository<Store>().GetByIdAsync(targetId, cancellationToken))?.Name ?? "مخزن غير معروف",
+                ReceiptType.SurplusFromStockCount => (await _unitOfWork.Repository<Store>().GetByIdAsync(targetId, cancellationToken))?.Name ?? "مخزن غير معروف",
                 _ => "جهة غير معروفة"
             };
         }

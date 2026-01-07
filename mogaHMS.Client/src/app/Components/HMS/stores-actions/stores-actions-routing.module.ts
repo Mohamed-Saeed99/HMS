@@ -5,6 +5,7 @@ import { AddItemsComponent } from './add-items/add-items.component';
 import { IssueItemsComponent } from './issue-items/issue-items.component';
 import { IssueRequestComponent } from './issue-request/issue-request.component';
 import { StoresMainComponent } from './stores-main/stores-main.component';
+import { StockCountComponent } from './stock-count/stock-count.component';
 
 const routes: Routes = [
   {
@@ -29,6 +30,12 @@ const routes: Routes = [
     component: IssueItemsComponent,
     canActivate: [authGuard],
     data: { pageName: 'IssueVouchers' },
+  },
+  {
+    path: 'stock-count',
+    component: StockCountComponent,
+    canActivate: [authGuard],
+    data: { pageName: 'StockCounts' },
   },
 ];
 

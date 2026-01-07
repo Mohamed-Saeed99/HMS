@@ -21,5 +21,7 @@ namespace mogaHMS.Domain.Enums
         [EnumMember(Value = "صرف اقسام")]
         DepartmentTransfer,
 
+        [EnumMember(Value = "عجز جرد")]
+        ShortageFromStockCount,
     }
 }

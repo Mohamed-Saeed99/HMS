@@ -37,8 +37,6 @@ namespace mogaHMS.Domain.Contracts.Inventory.Stores
 
         public string? Description { get; set; }
 
-        public bool IsApproved { get; set; }
-
         public decimal TotalDebit { get; set; }
 
         public decimal TotalCredit { get; set; }
@@ -47,9 +45,37 @@ namespace mogaHMS.Domain.Contracts.Inventory.Stores
 
         public decimal SurplusValue { get; set; }
 
-        public string? CreatedBy { get; set; }
+        public string StoreName { get; set; }
+
+        public bool HasIssues { get; set; }
+        public string StatusLabel { get; set; }
+    }
+    public class InventoryCountDetailsResponse
+    {
+        public int Id { get; set; }
+        public DateTime Date { get; set; }
+        public string? Notes { get; set; }
 
         public string StoreName { get; set; }
+        public string Status { get; set; }
+
+        public decimal TotalShortage { get; set; }
+        public decimal TotalSurplus { get; set; }
+
+        public List<InventoryCountItemResponse> Items { get; set; } = new();
     }
+    public class InventoryCountItemResponse
+    {
+        public int ItemId { get; set; }
+        public string ItemName { get; set; }
+
+        public decimal SystemQuantity { get; set; }
+        public decimal ActualQuantity { get; set; }
+        public decimal Difference { get; set; }
+
+        public bool HasIssue { get; set; }
+        public string StatusLabel { get; set; }
+    }
+
 
 }

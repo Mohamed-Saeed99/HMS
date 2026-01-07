@@ -11,9 +11,10 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { ToastModule } from 'primeng/toast';
 import { SharedModule } from '../../../Shared/shared.module';
+import { StockCountComponent } from './stock-count/stock-count.component';
 
 @NgModule({
-  declarations: [AddItemsComponent, IssueItemsComponent, IssueRequestComponent],
+  declarations: [AddItemsComponent, IssueItemsComponent, IssueRequestComponent, StockCountComponent],
   imports: [
     CommonModule,
     StoresActionsRoutingModule,

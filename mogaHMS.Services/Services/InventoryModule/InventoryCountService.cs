@@ -1,4 +1,7 @@
-﻿using mogaHMS.Domain.Contracts.Inventory.Stores;
+﻿using mogaHMS.Domain.Contracts.Inventory.MaterialIssues;
+using mogaHMS.Domain.Contracts.Inventory.ReceiptPermissions;
+using mogaHMS.Domain.Contracts.Inventory.Stores;
+using mogaHMS.Domain.Enums;
 using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Domain.Interfaces.Inventory;
 using System;
@@ -13,57 +16,49 @@ namespace mogaHMS.Services.Services.InventoryModule
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IDailyRestrictionService _dailyRestrictionService;
+        private readonly IReceiptPermissionService _receiptPermissionService;
+        private readonly IMaterialIssuePermissionService _issueVoucherService;
 
-        public InventoryCountService(IUnitOfWork unitOfWork , IDailyRestrictionService dailyRestrictionService)
+        public InventoryCountService(IUnitOfWork unitOfWork , IDailyRestrictionService dailyRestrictionService , IReceiptPermissionService receiptPermissionService, IMaterialIssuePermissionService issueVoucherService)
         {
             _unitOfWork = unitOfWork;
             _dailyRestrictionService = dailyRestrictionService;
+            _receiptPermissionService = receiptPermissionService;
+            _issueVoucherService = issueVoucherService;
         }
 
-        public async Task<ApiResponse<List<StockSheetItemResponse>>> GetStockSheetAsync(int storeId, CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<List<StockSheetItemResponse>>> GetStockSheetAsync( int storeId, CancellationToken cancellationToken = default)
         {
-            var items = await (
-                from item in _unitOfWork.Repository<Item>().Query()
-                join batch in _unitOfWork.Repository<ItemBatch>().Query(b => b.StoreId == storeId)
-                    on item.Id equals batch.ItemId into batches
-                from batch in batches.DefaultIfEmpty()
-                group batch by new { item.Id, item.Name } into g
-                select new StockSheetItemResponse
+            var items = await _unitOfWork.Repository<ItemBatch>()
+                .Query(b => b.StoreId == storeId)
+                .GroupBy(b => new { b.ItemId, b.Item.Name })
+                .Select(g => new StockSheetItemResponse
                 {
-                    ItemId = g.Key.Id,
+                    ItemId = g.Key.ItemId,
                     ItemName = g.Key.Name,
-                    SystemQuantity = g.Sum(x => x != null ? x.RemainingQuantity : 0)
-                }
-            )
-            .OrderBy(x => x.ItemName)
-            .ToListAsync(cancellationToken);
+                    SystemQuantity = g.Sum(x => x.RemainingQuantity)
+                })
+                .OrderBy(x => x.ItemName)
+                .ToListAsync(cancellationToken);
 
             return ApiResponse<List<StockSheetItemResponse>>
                 .Success(AppErrors.Success, items);
         }
 
-
-        public async Task<ApiResponse<List<InventoryCountResponse>>> GetAllStockCountsAsync(CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<List<InventoryCountResponse>>> GetAllStockCountsAsync( CancellationToken cancellationToken = default)
         {
             var counts = await _unitOfWork.Repository<InventoryCount>()
                 .Query()
                 .Include(c => c.Store)
-                .Include(c => c.Items)
+                .Include(c => c.DailyRestriction)
+                .ThenInclude(r => r.Details)
                 .OrderByDescending(c => c.CountDate)
-                .Select(c => new InventoryCountResponse
+                .Select(c => new
                 {
-                    Id = c.Id,
-                    Date = c.CountDate,
-                    Description = c.Notes,
+                    c.Id,
+                    c.CountDate,
+                    c.Notes,
                     StoreName = c.Store.Name,
-
-                    TotalDebit = c.DailyRestrictionId != null
-                        ? c.DailyRestriction.Details.Sum(d => d.Debit ?? 0)
-                        : 0,
-
-                    TotalCredit = c.DailyRestrictionId != null
-                        ? c.DailyRestriction.Details.Sum(d => d.Credit ?? 0)
-                        : 0,
 
                     ShortageValue = c.DailyRestrictionId != null
                         ? c.DailyRestriction.Details
@@ -75,7 +70,37 @@ namespace mogaHMS.Services.Services.InventoryModule
                         ? c.DailyRestriction.Details
                             .Where(d => d.AccountId == 73)
                             .Sum(d => d.Credit ?? 0)
+                        : 0,
+
+                    TotalDebit = c.DailyRestrictionId != null
+                        ? c.DailyRestriction.Details.Sum(d => d.Debit ?? 0)
+                        : 0,
+
+                    TotalCredit = c.DailyRestrictionId != null
+                        ? c.DailyRestriction.Details.Sum(d => d.Credit ?? 0)
                         : 0
+                })
+                .Select(x => new InventoryCountResponse
+                {
+                    Id = x.Id,
+                    Date = x.CountDate,
+                    Description = x.Notes,
+                    StoreName = x.StoreName,
+
+                    TotalDebit = x.TotalDebit,
+                    TotalCredit = x.TotalCredit,
+
+                    ShortageValue = x.ShortageValue,
+                    SurplusValue = x.SurplusValue,
+
+                    HasIssues = x.ShortageValue > 0 || x.SurplusValue > 0,
+                    StatusLabel = x.ShortageValue > 0 && x.SurplusValue > 0
+                        ? "زيادة وعجز"
+                        : x.ShortageValue > 0
+                            ? "عجز"
+                            : x.SurplusValue > 0
+                                ? "زيادة"
+                                : "سليم"
                 })
                 .ToListAsync(cancellationToken);
 
@@ -83,165 +108,153 @@ namespace mogaHMS.Services.Services.InventoryModule
                 .Success(AppErrors.Success, counts);
         }
 
+        public async Task<ApiResponse<InventoryCountDetailsResponse>> GetStockCountByIdAsync( int id, CancellationToken cancellationToken = default)
+        {
+            var count = await _unitOfWork.Repository<InventoryCount>()
+                .Query(c => c.Id == id)
+                .Include(c => c.Store)
+                .Include(c => c.Items)
+                    .ThenInclude(i => i.Item)
+                .FirstOrDefaultAsync(cancellationToken);
 
-        public async Task<ApiResponse<string>> ExecuteStockCountAsync(int inventoryCountId, CancellationToken cancellationToken = default)
+            if (count == null)
+                return ApiResponse<InventoryCountDetailsResponse>.Failure(AppErrors.NotFound);
+
+            var response = new InventoryCountDetailsResponse
+            {
+                Id = count.Id,
+                Date = count.CountDate,
+                Notes = count.Notes,
+                StoreName = count.Store.Name,
+                Status = count.Status.ToString()
+            };
+
+            foreach (var item in count.Items)
+            {
+                var diff = item.Difference;
+
+                response.Items.Add(new InventoryCountItemResponse
+                {
+                    ItemId = item.ItemId,
+                    ItemName = item.Item.Name,
+
+                    SystemQuantity = item.SystemQuantity,
+                    ActualQuantity = item.ActualQuantity,
+                    Difference = diff,
+
+                    HasIssue = diff != 0,
+                    StatusLabel = diff == 0
+                        ? "سليم"
+                        : diff > 0
+                            ? "زيادة"
+                            : "عجز"
+                });
+
+                if (diff > 0)
+                    response.TotalSurplus += diff;
+
+                if (diff < 0)
+                    response.TotalShortage += Math.Abs(diff);
+            }
+
+            return ApiResponse<InventoryCountDetailsResponse>
+                .Success(AppErrors.Success, response);
+        }
+
+
+        public async Task<ApiResponse<string>> ExecuteStockCountAsync( InventoryStockCountRequest request, CancellationToken cancellationToken = default)
         {
             await _unitOfWork.BeginTransactionAsync(cancellationToken);
+
             try
             {
-                var countRepo = _unitOfWork.Repository<InventoryCount>();
-                var batchRepo = _unitOfWork.Repository<ItemBatch>();
-                var itemRepo = _unitOfWork.Repository<Item>();
-                var restrictionRepo = _unitOfWork.Repository<DailyRestriction>();
-                var storeRepo = _unitOfWork.Repository<Store>();
+                var store = await _unitOfWork.Repository<Store>().GetByIdAsync(request.StoreId, cancellationToken);
 
-                var count = await countRepo
-                    .Query(c => c.Id == inventoryCountId)
-                    .Include(c => c.Items)
-                    .Include(c => c.Store)
-                    .FirstOrDefaultAsync(cancellationToken);
+                if (store == null)
+                    return ApiResponse<string>.Failure(AppErrors.NotFound, "المخزن غير موجود");
 
-                if (count == null)
-                    throw new Exception("الجرد غير موجود");
+                var systemBalances = await _unitOfWork.Repository<ItemBatch>()
+                    .Query(b => b.StoreId == store.Id)
+                    .GroupBy(b => new { b.ItemId, b.Item.Name })
+                    .Select(g => new
+                    {
+                        ItemId = g.Key.ItemId,
+                        ItemName = g.Key.Name,
+                        Quantity = g.Sum(x => x.RemainingQuantity)
+                    })
+                    .ToListAsync(cancellationToken);
 
-                if (count.Status == InventoryCountStatus.Approved)
-                    throw new Exception("تم اعتماد الجرد مسبقًا");
-
-                var store = count.Store;
-
-                decimal totalShortageValue = 0m;
-                decimal totalSurplusValue = 0m;
-
-                foreach (var line in count.Items)
+                foreach (var line in request.Items)
                 {
-                    var item = await itemRepo.GetByIdAsync(line.ItemId, cancellationToken);
-                    if (item == null)
-                        throw new Exception($"الصنف غير موجود (ID: {line.ItemId})");
+                    var item = await _unitOfWork.Repository<Item>()
+                        .GetByIdAsync(line.ItemId, cancellationToken);
 
-                    var difference = line.Difference;
+                    if (item == null)
+                        throw new Exception($"الصنف {line.ItemId} غير موجود");
+
+                    var systemQty = systemBalances
+                        .Where(x => x.ItemId == item.Id)
+                        .Select(x => x.Quantity)
+                        .FirstOrDefault();
+
+                    var actualQty = line.ActualQuantity;
+                    var difference = actualQty - systemQty;
+
                     if (difference == 0)
                         continue;
 
-                    if (difference < 0)
+                    if (difference > 0)
+                    {
+                        var receiptPermissionRequest = new ReceiptPermissionRequest
+                        {
+                            StoreId = store.Id,
+                            Notes = $"إذن استلام ناتج عن زيادة جرد للصنف {item.Name}",
+                            PermissionDate = DateTime.UtcNow,
+                            ReceiptType = ReceiptType.SurplusFromStockCount,
+                            Items = new List<ReceiptPermissionItemRequest>
+                    {
+                        new()
+                        {
+                            ItemId = item.Id,
+                            Quantity = difference,
+                            UnitPrice = item.AverageCost,
+                            TotalPrice = difference * item.AverageCost
+                        }
+                    }
+                        };
+
+                        await _receiptPermissionService.CreateAsync(receiptPermissionRequest, cancellationToken);
+                    }
+
+                    else
                     {
                         var shortageQty = Math.Abs(difference);
 
-                        var batches = await batchRepo
-                            .Query(b =>
-                                b.ItemId == line.ItemId &&
-                                b.StoreId == store.Id &&
-                                b.RemainingQuantity > 0)
-                            .OrderBy(b => b.ProductionDate)
-                            .ToListAsync(cancellationToken);
-
-                        var remaining = shortageQty;
-
-                        foreach (var batch in batches)
+                        var issuePermissionRequest = new MaterialIssuePermissionRequest
                         {
-                            if (remaining == 0) break;
-
-                            var deduct = Math.Min(batch.RemainingQuantity, remaining);
-                            batch.RemainingQuantity -= deduct;
-                            remaining -= deduct;
-
-                            batchRepo.Update(batch);
-                        }
-
-                        if (remaining > 0)
-                            throw new Exception("كمية العجز أكبر من المخزون المتاح");
-
-                        totalShortageValue += shortageQty * item.AverageCost;
-                    }
-                    else
+                            StoreId = store.Id,
+                            Type = MaterialIssueType.ShortageFromStockCount.ToString(),
+                            Notes = $"إذن صرف ناتج عن عجز جرد للصنف {item.Name}",
+                            PermissionDate = DateTime.UtcNow,
+                            Items = new List<MaterialIssueItemRequest>
                     {
-                        var surplusQty = difference;
-
-                        await batchRepo.AddAsync(new ItemBatch
+                        new()
                         {
                             ItemId = item.Id,
-                            StoreId = store.Id,
-                            BatchNumber = $"INV-{DateTime.Now:yyyyMMdd}-{item.Id}",
-                            Quantity = surplusQty,
-                            RemainingQuantity = surplusQty,
-                            UnitCost = item.AverageCost,
-                            IsOpeningBalance = false
-                        }, cancellationToken);
-
-                        totalSurplusValue += surplusQty * item.AverageCost;
+                            Quantity = shortageQty,
+                            Unit = item.Unit.Name
+                        }
                     }
+                        };
 
-                    item.CurrentBalance = (long)await batchRepo
-                        .Query(b => b.ItemId == item.Id && b.StoreId == store.Id)
-                        .SumAsync(b => b.RemainingQuantity, cancellationToken);
-
-                    itemRepo.Update(item);
+                        await _issueVoucherService.CreateAsync(issuePermissionRequest, null, cancellationToken);
+                    }
                 }
 
-                if (totalShortageValue == 0 && totalSurplusValue == 0)
-                {
-                    count.Status = InventoryCountStatus.Approved;
-                    countRepo.Update(count);
-
-                    await _unitOfWork.CompleteAsync(cancellationToken);
-                    await _unitOfWork.CommitTransactionAsync(cancellationToken);
-
-                    return ApiResponse<string>.Success(AppErrors.Success);
-                }
-
-                var restriction = new DailyRestriction
-                {
-                    RestrictionNumber =
-                        await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken),
-                    RestrictionDate = DateTime.Now,
-                    RestrictionType = RestrictionTypes.DoubleEntry,
-                    AccountingGuidance = AccountingGuidances.Stores,
-                    Description = $"قيد تسوية جرد مخزن {store.Name}",
-                    IsFromTransaction = true,
-                    Details = new List<DailyRestrictionDetail>()
-                };
-
-                if (totalShortageValue > 0)
-                {
-                    restriction.Details.Add(new DailyRestrictionDetail
-                    {
-                        AccountId = 74,
-                        Debit = totalShortageValue
-                    });
-
-                    restriction.Details.Add(new DailyRestrictionDetail
-                    {
-                        AccountId = store.AccountId,
-                        Credit = totalShortageValue
-                    });
-                }
-
-                if (totalSurplusValue > 0)
-                {
-                    restriction.Details.Add(new DailyRestrictionDetail
-                    {
-                        AccountId = store.AccountId,
-                        Debit = totalSurplusValue
-                    });
-
-                    restriction.Details.Add(new DailyRestrictionDetail
-                    {
-                        AccountId = 73,
-                        Credit = totalSurplusValue
-                    });
-                }
-
-                await restrictionRepo.AddAsync(restriction, cancellationToken);
-                await _unitOfWork.CompleteAsync(cancellationToken);
-
-                count.DailyRestrictionId = restriction.Id;
-                count.Status = InventoryCountStatus.Approved;
-
-                countRepo.Update(count);
-
-                await _unitOfWork.CompleteAsync(cancellationToken);
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
-                return ApiResponse<string>.Success(AppErrors.Success);
+                return ApiResponse<string>
+                    .Success(AppErrors.Success, "تم تنفيذ الجرد وتوليد الأذون مع قيود مستقلة");
             }
             catch (Exception ex)
             {
@@ -249,6 +262,7 @@ namespace mogaHMS.Services.Services.InventoryModule
                 return ApiResponse<string>.Failure(AppErrors.TransactionFailed, ex.Message);
             }
         }
+
 
     }
 }

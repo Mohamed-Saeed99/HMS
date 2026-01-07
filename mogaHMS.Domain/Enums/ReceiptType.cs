@@ -16,12 +16,6 @@ namespace mogaHMS.Domain.Enums
         StoreTransfer,
 
         [EnumMember(Value = "زيادة جرد")]
-        InventoryIncrease,
-
-        [EnumMember(Value = "مرتجع مبيعات")]
-        SalesReturn,
-
-        [EnumMember(Value = "تصنيع")]
-        Manufacturing
+        SurplusFromStockCount,
     }
 }

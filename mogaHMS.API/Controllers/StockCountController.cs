@@ -33,10 +33,22 @@ namespace mogaHMS.API.Controllers
             return Ok(result);
         }
 
-        [HttpPost("{inventoryCountId}/approve")]
-        public async Task<IActionResult> ApproveStockCount( int inventoryCountId, CancellationToken cancellationToken)
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById( int id, CancellationToken cancellationToken)
         {
-            var result = await _service.ExecuteStockCountAsync(inventoryCountId, cancellationToken);
+            var result = await _service.GetStockCountByIdAsync(id, cancellationToken);
+
+            if (!result.IsSuccess)
+                return NotFound(result);
+
+            return Ok(result);
+        }
+
+
+        [HttpPost("execute")]
+        public async Task<IActionResult> ExecuteStockCountAsync(InventoryStockCountRequest request, CancellationToken cancellationToken)
+        {
+            var result = await _service.ExecuteStockCountAsync(request, cancellationToken);
 
             return Ok(result);
         }

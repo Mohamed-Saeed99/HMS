@@ -112,19 +112,10 @@ export class StockCountComponent {
       difference: actualQty - systemQty,
     });
   }
-  getStockCountStatusName(count: any): string {
-    if (!count.hasIssues) return 'سليم';
-    if (count.shortageValue > 0 && count.surplusValue > 0) return 'زيادة وعجز';
-    if (count.shortageValue > 0) return 'عجز';
-    if (count.surplusValue > 0) return 'زيادة';
-    return 'غير محدد';
-  }
 
   getStockCountStatusColor(count: any): string {
-    if (!count.hasIssues) return '#198754';
-    if (count.shortageValue > 0 && count.surplusValue > 0) return '#fd7e14';
-    if (count.shortageValue > 0) return '#dc3545';
-    if (count.surplusValue > 0) return '#ffc107';
+    if (count.statusLabel == 'سليم') return '#198754';
+    if (count.statusLabel == 'غير سليم') return '#dc3545';
     return '#6c757d';
   }
 

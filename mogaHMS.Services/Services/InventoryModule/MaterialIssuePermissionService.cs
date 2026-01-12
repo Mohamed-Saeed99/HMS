@@ -582,6 +582,115 @@ namespace mogaHMS.Services.Services.InventoryModule
             }
         }
 
+        public async Task<ApiResponse<MaterialIssuePermission>> CreateMaterialIssuePermissionWithoutRestrictionAsync(MaterialIssuePermissionRequest request,CancellationToken cancellationToken)
+        {
+            if (!Enum.TryParse<MaterialIssueType>(request.Type, true, out var issueType))
+                throw new Exception("نوع إذن الصرف غير صحيح");
+
+            var store = await _unitOfWork.Repository<Store>()
+                .GetByIdAsync(request.StoreId, cancellationToken);
+            if (store == null)
+                throw new Exception("المخزن غير موجود");
+
+            var (targetId, targetName, targetAccountId) =
+                await ResolveTargetAsync(issueType, request.StoreId, request.TargetId, cancellationToken);
+
+            if (issueType != MaterialIssueType.Waste && !targetAccountId.HasValue)
+                throw new Exception("الحساب المحاسبي للجهة المستهدفة غير موجود");
+
+            foreach (var reqItem in request.Items)
+            {
+                var item = await _unitOfWork.Repository<Item>()
+                    .GetByIdAsync(reqItem.ItemId, cancellationToken);
+                if (item == null)
+                    throw new Exception($"الصنف رقم {reqItem.ItemId} غير موجود");
+
+                if (reqItem.Quantity > item.CurrentBalance)
+                    throw new Exception($"الكمية المطلوبة ({reqItem.Quantity}) للصنف '{item.Name}' أكبر من الرصيد الحالي ({item.CurrentBalance})");
+            }
+
+            var permission = new MaterialIssuePermission
+            {
+                PermissionNumber = await GeneratePermissionNumber(cancellationToken),
+                PermissionDate = request.PermissionDate ?? DateTime.UtcNow,
+                Notes = request.Notes,
+                StoreId = request.StoreId,
+                Type = issueType,
+                TargetId = targetId,
+                DisbursementRequestId = request.DisbursementRequestId,
+                IsAutoIssue = true,
+                DailyRestrictionId = null
+            };
+
+            await _unitOfWork.Repository<MaterialIssuePermission>().AddAsync(permission, cancellationToken);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            foreach (var reqItem in request.Items)
+            {
+                var item = await _unitOfWork.Repository<Item>()
+                    .GetByIdAsync(reqItem.ItemId, cancellationToken);
+
+                decimal qtyToIssue = reqItem.Quantity;
+                decimal totalIssueCost = 0m;
+
+                var issueItem = new MaterialIssueItem
+                {
+                    MaterialIssuePermissionId = permission.Id,
+                    ItemId = reqItem.ItemId,
+                    Quantity = reqItem.Quantity,
+                    Unit = reqItem.Unit
+                };
+
+                await _unitOfWork.Repository<MaterialIssueItem>()
+                    .AddAsync(issueItem, cancellationToken);
+                await _unitOfWork.CompleteAsync(cancellationToken);
+
+                var batches = await _unitOfWork.Repository<ItemBatch>()
+                    .Query(b =>
+                        b.ItemId == item!.Id &&
+                        b.StoreId == request.StoreId &&
+                        b.RemainingQuantity > 0)
+                    .OrderBy(b => b.ExpiryDate ?? DateTime.MaxValue)
+                    .ThenBy(b => b.Id)
+                    .ToListAsync(cancellationToken);
+
+                foreach (var batch in batches)
+                {
+                    if (qtyToIssue <= 0) break;
+
+                    var takeQty = Math.Min(qtyToIssue, batch.RemainingQuantity);
+                    batch.RemainingQuantity -= takeQty;
+                    qtyToIssue -= takeQty;
+                    totalIssueCost += takeQty * batch.UnitCost;
+
+                    await _unitOfWork.Repository<MaterialIssueBatch>()
+                        .AddAsync(new MaterialIssueBatch
+                        {
+                            MaterialIssueItemId = issueItem.Id,
+                            ItemBatchId = batch.Id,
+                            BatchNumber = batch.BatchNumber,
+                            Quantity = takeQty,
+                            UnitCost = batch.UnitCost
+                        }, cancellationToken);
+
+                    _unitOfWork.Repository<ItemBatch>().Update(batch);
+                }
+
+                if (qtyToIssue > 0)
+                    throw new Exception($"لا توجد كمية كافية للصنف '{item!.Name}'");
+
+                issueItem.UnitPrice = totalIssueCost / issueItem.Quantity;
+                issueItem.TotalPrice = totalIssueCost;
+
+                item!.CurrentBalance -= (long)issueItem.Quantity;
+                _unitOfWork.Repository<Item>().Update(item);
+            }
+
+            await _unitOfWork.CompleteAsync(cancellationToken);
+            return ApiResponse<MaterialIssuePermission>.Success(AppErrors.AddSuccess, permission);
+
+        }
+
 
         private async Task<string> GeneratePermissionNumber(CancellationToken cancellationToken)
         {

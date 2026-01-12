@@ -191,7 +191,7 @@ export class IssueItemsComponent implements OnInit {
     this.applyFilters();
   }
   //
-  openMainGroup(id: number) { }
+  openMainGroup(id: number) {}
   //
   getMaterialIssuePermissions() {
     this.financialService
@@ -504,6 +504,8 @@ export class IssueItemsComponent implements OnInit {
         return 'صرف أقسام';
       case 'Waste':
         return 'هالك / إعدام';
+      case 'ShortageFromStockCount':
+        return 'عجز جرد';
       default:
         return type;
     }
@@ -521,8 +523,9 @@ export class IssueItemsComponent implements OnInit {
     this.pagingFilterModel.filterList = filters;
 
     const searchFilter = filters.find((f) => f.categoryName === 'SearchText');
-    this.pagingFilterModel.searchText = searchFilter ? searchFilter.itemValue : '';
-
+    this.pagingFilterModel.searchText = searchFilter
+      ? searchFilter.itemValue
+      : '';
 
     this.getMaterialIssuePermissions();
   }

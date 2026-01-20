@@ -42,6 +42,7 @@
             <th>حالة الجرد</th>
             <th class="text-center">عجز</th>
             <th class="text-center">زيادة</th>
+            <th>منفذ الجرد</th>
           </tr>
         </thead>
 
@@ -75,7 +76,7 @@
                   backgroundColor: getStockCountStatusColor(count)
                 }"
               >
-                {{ getStockCountStatusName(count) }}
+                {{ count.statusLabel }}
               </p>
             </td>
 
@@ -86,6 +87,7 @@
             <td class="text-center text-warning fw-bold">
               {{ count.surplusValue | number : "1.2-2" }} جنيه
             </td>
+            <td>{{ count.performedBy }}</td>
           </tr>
         </tbody>
 

@@ -1,5 +1,6 @@
 ﻿using mogaHMS.Domain.Contracts.AccountingModule.DailyRestriction;
 using mogaHMS.Domain.Contracts.Inventory.ReceiptPermissions;
+using mogaHMS.Domain.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,7 @@ namespace mogaHMS.Domain.Interfaces.Inventory
         Task<ApiResponse<PagedResponse<ReceiptPermissionResponse>>> GetAllAsync(SearchRequest request, CancellationToken cancellationToken = default);
         Task<ApiResponse<string>> DeleteAsync(int id, CancellationToken cancellationToken = default);
         Task<ApiResponse<PartialDailyRestrictionResponse>> CreateAsync(ReceiptPermissionRequest request, CancellationToken cancellationToken = default);
+        Task<ApiResponse<ReceiptPermission>> CreateReceiptPermissionWithoutRestrictionAsync(ReceiptPermissionRequest request, CancellationToken cancellationToken);
 
     }
 }

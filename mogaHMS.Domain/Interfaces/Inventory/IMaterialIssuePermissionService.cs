@@ -15,5 +15,6 @@ namespace mogaHMS.Domain.Interfaces.Inventory
         Task<ApiResponse<string>> DeleteAsync(int id, CancellationToken cancellationToken = default);
         Task<ApiResponse<MaterialIssuePermissionResponse>> GetByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<ApiResponse<PagedResponse<MaterialIssuePermissionResponse>>> GetAllAsync(SearchRequest request, CancellationToken cancellationToken = default);
+        Task<ApiResponse<MaterialIssuePermission>> CreateMaterialIssuePermissionWithoutRestrictionAsync(MaterialIssuePermissionRequest request, CancellationToken cancellationToken);
     }
 }

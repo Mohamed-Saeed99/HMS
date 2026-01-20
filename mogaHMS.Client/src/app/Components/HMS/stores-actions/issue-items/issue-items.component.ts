@@ -190,7 +190,7 @@ export class IssueItemsComponent implements OnInit {
   //
 
   //
-  openMainGroup(id: number) { }
+  openMainGroup(id: number) {}
   //
   getMaterialIssuePermissions() {
     this.financialService
@@ -526,6 +526,8 @@ export class IssueItemsComponent implements OnInit {
         return 'صرف أقسام';
       case 'Waste':
         return 'هالك / إعدام';
+      case 'ShortageFromStockCount':
+        return 'عجز جرد';
       default:
         return type;
     }
@@ -536,5 +538,17 @@ export class IssueItemsComponent implements OnInit {
     this.addPermissionForm.reset();
     this.isEditMode = false;
     this.currentMaterialIssuePermissionId = null;
+  }
+
+  filterChecked(filters: FilterModel[]) {
+    this.pagingFilterModel.currentPage = 1; // إعادة الصفحة الأولى
+    this.pagingFilterModel.filterList = filters;
+
+    const searchFilter = filters.find((f) => f.categoryName === 'SearchText');
+    this.pagingFilterModel.searchText = searchFilter
+      ? searchFilter.itemValue
+      : '';
+
+    this.getMaterialIssuePermissions();
   }
 }

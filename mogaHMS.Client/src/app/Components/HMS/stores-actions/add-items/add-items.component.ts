@@ -58,7 +58,7 @@ export class AddItemsComponent implements OnInit {
   pagingFilterModel: PagingFilterModel = {
     searchText: '',
     currentPage: 1,
-    pageSize: 16,
+    pageSize: 50,
     filterList: [],
   };
   pagingFilterModelSelect: PagingFilterModel = {
@@ -79,8 +79,7 @@ export class AddItemsComponent implements OnInit {
     private fb: FormBuilder,
     private financialService: FinancialService,
     private cdr: ChangeDetectorRef,
-    private toastrService: MessageService,
-
+    private toastrService: MessageService
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -228,7 +227,7 @@ export class AddItemsComponent implements OnInit {
   }
 
   //
-  openMainGroup(id: number) { }
+  openMainGroup(id: number) {}
   //
   getReceiptPermissions() {
     this.financialService

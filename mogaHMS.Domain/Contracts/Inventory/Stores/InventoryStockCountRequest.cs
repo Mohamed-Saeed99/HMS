@@ -30,26 +30,23 @@ namespace mogaHMS.Domain.Contracts.Inventory.Stores
     public class InventoryCountResponse
     {
         public int Id { get; set; }
-
-        public string? RestrictionNumber { get; set; }
-
         public DateTime Date { get; set; }
-
         public string? Description { get; set; }
+        public string? StoreName { get; set; }
+        public string? Status { get; set; }
+        public string? PerformedBy { get; set; }
 
-        public decimal TotalDebit { get; set; }
-
-        public decimal TotalCredit { get; set; }
+        public decimal ShortageQuantity { get; set; }
+        public decimal SurplusQuantity { get; set; }
 
         public decimal ShortageValue { get; set; }
-
         public decimal SurplusValue { get; set; }
 
-        public string StoreName { get; set; }
-
         public bool HasIssues { get; set; }
-        public string StatusLabel { get; set; }
+        public string StatusLabel { get; set; } = "سليم";
     }
+
+
     public class InventoryCountDetailsResponse
     {
         public int Id { get; set; }

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { GeneralSelectorModel } from '../../../../Models/Generics/GeneralSelectorModel';
 import { PagedResponseModel } from '../../../../Models/Generics/PagedResponseModel';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -30,6 +30,12 @@ export class HrVacationComponent implements OnInit {
     filterList: [],
     searchText: ''
   };
+  employeeFilter: PagingFilterModel = {
+    filterList: [],
+    pageSize: 100,
+    currentPage: 1,
+    searchText: '',
+  };
   employeeVacationModel: EmployeeVacationModel = {} as EmployeeVacationModel;
   employeeVacationResponse: PagedResponseModel<EmployeeVacationModel[]> = {
     results: [],
@@ -44,13 +50,14 @@ export class HrVacationComponent implements OnInit {
   employeeVacations: any
   pageSize = 16;
   currentPage = 1;
-  totalCount = 0;
+  total = 0;
 
   constructor(private modalService: NgbModal,
     private staffService: StaffService,
     private form: FormBuilder,
     private datePipe: DatePipe,
-    private offcanvasService: NgbOffcanvas) { }
+    private offcanvasService: NgbOffcanvas,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.getActiveEmployeesSelector();
@@ -72,18 +79,34 @@ export class HrVacationComponent implements OnInit {
       { name: 'تطوع عملي', value: 'Volunteering' },
     ];
   }
-  loadVacations() {
-    this.staffService.getAllEmployeeVacations(this.PagingFilterModel)
-      .subscribe((res: any) => {
-        console.log('Vacation Response:', res);
-        this.employeeVacations = res.result.data;
-        this.totalCount = res.totalCount;
-        console.log('Vacations:', res);
-      }, err => {
-        console.error('Error fetching vacations', err);
-      });
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    this.PagingFilterModel.currentPage = page;
+    this.loadVacations();
   }
 
+  loadVacations() {
+    const model: any = {
+      pageNumber: this.PagingFilterModel.currentPage,
+      pageSize: this.PagingFilterModel.pageSize,
+      searchTerm: this.PagingFilterModel.searchText || '',
+      sortBy: 'Id',
+      sortDescending: true
+    };
+    this.staffService.getAllEmployeeVacations(model).subscribe({
+      next: (res: any) => {
+        this.employeeVacations = res.result.data || [];
+        this.total = res.result.totalCount || 0;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('فشل جلب إجازات الموظفين:', err);
+        this.employeeVacations = [];
+        this.total = 0;
+        this.cdr.detectChanges();
+      }
+    });
+  }
 
   getVacationsByEmployeeId() {
     if (!this.checkEmployee())
@@ -110,6 +133,7 @@ export class HrVacationComponent implements OnInit {
       this.showLoader = false;
     });
   }
+
 
   checkEmployee() {
     if (this.selectedEmployeeId == null) { // null أو undefined
@@ -250,7 +274,7 @@ export class HrVacationComponent implements OnInit {
   }
 
   getActiveEmployeesSelector() {
-    this.staffService.getAllStaff(this.currentPage, this.pageSize)
+    this.staffService.getAllStaff(this.employeeFilter)
       .subscribe((res) => {
         this.employeeSelectorData = res.result.data
           .filter((e: any) => e.status === 'Active')
@@ -258,12 +282,10 @@ export class HrVacationComponent implements OnInit {
             value: e.id,
             name: e.fullName
           }));
-
+        // this.total = res.result.totalCount;
         console.log('employeeSelectorData:', this.employeeSelectorData);
       });
   }
-
-
 
 
   filterChecked(filterItems: FilterModel[]) {

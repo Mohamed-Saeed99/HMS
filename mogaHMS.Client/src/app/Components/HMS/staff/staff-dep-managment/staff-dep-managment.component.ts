@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { StaffService } from '../../../../Services/HMS/staff.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
@@ -34,7 +34,8 @@ export class StaffDepManagmentComponent implements OnInit {
   constructor(
     private staffService: StaffService,
     private fb: FormBuilder,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.fb.group({
       SearchText: [''],
@@ -67,13 +68,26 @@ export class StaffDepManagmentComponent implements OnInit {
       )
       .subscribe({
         next: (res: any) => {
-          console.log('getDeps', res);
-          this.jobDeps = res.result;
-          this.total = res.totalCount;
+          console.log('Full API Response (Departments):', res);
+
+          this.jobDeps = res.result || [];
+          this.total = res.result.length || 0;
+
+          console.log('Job Departments:', this.jobDeps);
+          console.log('Total Departments:', this.total);
+
+          this.cdr.detectChanges();
         },
-        error: (err) => {},
+        error: (err) => {
+          console.error('فشل جلب الأقسام:', err);
+          this.jobDeps = [];
+          this.total = 0;
+          this.cdr.detectChanges();
+        },
       });
   }
+
+
   // opendepDetails(id: number) {
   //   this.staffService.getJobDepartmentById(id).subscribe({
   //     next: (data: any) => {

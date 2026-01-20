@@ -23,25 +23,30 @@ export class StaffService {
     return this.http.get<any>(`${this.baseUrl}Staff`);
   }
   getAllStaff(
-    page: number,
-    size: number,
-    search?: string,
+    pagingFilter: PagingFilterModel,
     status?: string,
     fromDate?: string,
-    toDate?: string,
-    filterList: any[] = []
+    toDate?: string
   ) {
-    let params = new HttpParams()
-      .set('CurrentPage', page.toString())
-      .set('PageSize', size.toString());
+    const url = `${this.baseUrl}Staff`;
 
-    if (search) params = params.set('SearchText', search);
-    if (status) params = params.set('Status', status);
-    if (fromDate) params = params.set('FromDate', fromDate);
-    if (toDate) params = params.set('ToDate', toDate);
-    params = params.set('FilterList', JSON.stringify(filterList));
-    return this.http.get<any>(`${this.baseUrl}Staff`, { params });
+    let params: any = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchText: pagingFilter.searchText || '',
+      FilterList: JSON.stringify(pagingFilter.filterList || [])
+    };
+
+    if (status) params.Status = status;
+    if (fromDate) params.FromDate = fromDate;
+    if (toDate) params.ToDate = toDate;
+
+    console.log('Calling API URL:', url, params);
+
+    return this.http.get<any>(url, { params });
   }
+
+
   getCounts() {
     let params = new HttpParams()
       .set('CurrentPage', '1')
@@ -251,19 +256,24 @@ export class StaffService {
 
   getAllPenalties(
     searchText: string = '',
-    currentPage: number = 1,
+    pageNumber: number = 1,
     pageSize: number = 10,
     filterList: any[] = []
   ) {
+    const url = `${this.baseUrl}Punishment`;
+
     let params = new HttpParams()
-      .set('SearchText', (searchText ?? '').toString())
-      .set('CurrentPage', currentPage.toString())
+      .set('SearchText', searchText || '')
+      .set('PageNumber', pageNumber.toString())
       .set('PageSize', pageSize.toString())
       .set('FilterList', JSON.stringify(filterList));
 
-    return this.http.get<any>(`${this.baseUrl}Punishment`, { params });
+    console.log('Calling API URL:', url, params.toString());
 
+    return this.http.get<any>(url, { params });
   }
+
+
 
   GetPenaltiesByEmployeeId(employeeId, model: PagingFilterModel) {
     return this.http.post<PagedResponseModel<EmployeePenaltyModel[]>>(
@@ -320,12 +330,14 @@ export class StaffService {
 
 
   // ================================= Vacation ==========================================
-  getAllEmployeeVacations(model: PagingFilterModel): Observable<PagedResponseModel<EmployeeVacationModel[]>> {
+  getAllEmployeeVacations(model: any): Observable<PagedResponseModel<EmployeeVacationModel[]>> {
     return this.http.post<PagedResponseModel<EmployeeVacationModel[]>>(
       `${this.baseUrl}Vacation/GetAllEmployeeVacationsData`,
       model
     );
   }
+
+
   GetVacationsByEmployeeId(employeeId, model: PagingFilterModel) {
     return this.http.post<any>(
       this.baseUrl +

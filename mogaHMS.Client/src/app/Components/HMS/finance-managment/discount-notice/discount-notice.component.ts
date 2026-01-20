@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import Swal from 'sweetalert2';
 import html2pdf from 'html2pdf.js';
@@ -54,7 +54,8 @@ export class DiscountNoticeComponent implements OnInit {
     private banksService: BanksService,
     private financialService: FinancialService,
     private settingsService: SettingService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -83,22 +84,25 @@ export class DiscountNoticeComponent implements OnInit {
     this.applyFilters();
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
-  //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   getDiscountNotifications() {
     this.financialService
       .getDebitNotification(this.pagingFilterModel)
       .subscribe((res: any) => {
+        console.log(res)
         this.discounts = res.result.data;
-        this.total = res.count;
-        this.applyFilters();
+        this.total = res.result.totalCount;
+        this.cdr.detectChanges();
       });
   }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getDiscountNotifications();
+  }
+
   //
   isEditMode: boolean = false;
   currentAdditionNotificationId: number | null = null;

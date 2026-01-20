@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, FormArray, Validators } from '@angular/forms';
 import Swal from 'sweetalert2';
 export declare var bootstrap: any;
@@ -21,8 +21,10 @@ export class IssueItemsComponent implements OnInit {
   adds: any[] = [];
   total: number = 0;
   pagingFilterModel: any = {
-    pageSize: 16,
+    searchText: '',
     currentPage: 1,
+    pageSize: 16,
+    filterList: [],
   };
   pagingFilterModelSelect: any = {
     pageSize: 1000,
@@ -65,7 +67,8 @@ export class IssueItemsComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
-    private staffService: StaffService
+    private staffService: StaffService,
+    private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -185,11 +188,7 @@ export class IssueItemsComponent implements OnInit {
     this.applyFilters();
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
+
   //
   openMainGroup(id: number) { }
   //
@@ -197,11 +196,34 @@ export class IssueItemsComponent implements OnInit {
     this.financialService
       .getMaterialIssuePermissions(this.pagingFilterModel)
       .subscribe((res: any) => {
+        console.log("res", res)
+        console.log("this.pagingFilterModel", this.pagingFilterModel)
         this.adds = res.result.data;
-        this.total = res.totalCount;
+        this.total = res.result.totalCount;
         console.log('Issues:', this.adds);
-        this.applyFilters();
+        console.log('total:', this.total);
+
+        this.cdr.detectChanges();
       });
+  }
+
+
+  onPageChange(event: any) {
+    this.pagingFilterModel.currentPage = event.page;
+    this.pagingFilterModel.pageSize = event.itemsPerPage || this.pagingFilterModel.pageSize;
+
+    this.getMaterialIssuePermissions();
+  }
+
+  filterChecked(filters: FilterModel[]) {
+    this.pagingFilterModel.currentPage = 1;
+    this.pagingFilterModel.filterList = filters;
+    if (filters.some((i) => i.categoryName == 'SearchText'))
+      this.pagingFilterModel.searchText = filters.find(
+        (i) => i.categoryName == 'SearchText'
+      )?.itemValue;
+    else this.pagingFilterModel.searchText = '';
+    this.getMaterialIssuePermissions();
   }
   getItems() {
     this.financialService
@@ -514,16 +536,5 @@ export class IssueItemsComponent implements OnInit {
     this.addPermissionForm.reset();
     this.isEditMode = false;
     this.currentMaterialIssuePermissionId = null;
-  }
-
-  filterChecked(filters: FilterModel[]) {
-    this.pagingFilterModel.currentPage = 1; // إعادة الصفحة الأولى
-    this.pagingFilterModel.filterList = filters;
-
-    const searchFilter = filters.find((f) => f.categoryName === 'SearchText');
-    this.pagingFilterModel.searchText = searchFilter ? searchFilter.itemValue : '';
-
-
-    this.getMaterialIssuePermissions();
   }
 }

@@ -52,14 +52,14 @@
           </button>
         </div>
       </div>
-      <div class="col-md-4 mb-2" *ngIf="total > 0">
+      <!-- <div class="col-md-4 mb-2" *ngIf="total > 0">
         <app-pagination
           (pageChanged)="onPageChange($event)"
           [currentPage]="pagingFilterModel.currentPage"
           [pageSize]="pagingFilterModel.pageSize"
           [totalCount]="total"
         ></app-pagination>
-      </div>
+      </div> -->
       <div
         class="col-md-12 mt-3"
         #collapse="ngbCollapse"
@@ -98,7 +98,7 @@
                       id: 'paginate',
                       itemsPerPage: pagingFilterModel.pageSize,
                       currentPage: pagingFilterModel.currentPage,
-                      totalItems: total
+                      totalItems: total,
                     }
             "
             [ngClass]="{ isDeleted: add.isDeleted }"
@@ -106,7 +106,7 @@
             style="cursor: pointer"
           >
             <td>{{ add.id }}</td>
-            <td>{{ add.date | date : "yyyy-MM-dd" }}</td>
+            <td>{{ add.date | date: "yyyy-MM-dd" }}</td>
             <td>{{ add.bankName }}</td>
             <td>{{ add.amount + " ج.م" }}</td>
             <td>
@@ -154,6 +154,19 @@
       </table>
     </div>
 
+    <div
+      class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+    >
+      <div class="col-md-8 mb-2"></div>
+      <div class="col-md-4 mb-2" *ngIf="total > 0">
+        <app-pagination
+          (pageChanged)="onPageChange($event)"
+          [currentPage]="pagingFilterModel.currentPage"
+          [pageSize]="pagingFilterModel.pageSize"
+          [totalCount]="total"
+        ></app-pagination>
+      </div>
+    </div>
     <div class="col-lg-12">
       <div
         *ngIf="total > 16"
@@ -199,7 +212,7 @@
       <div
         class="modal-body"
         style="
-          background-image: url('assets/vendors/imgs/pattern.png');
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
           background-size: cover;
         "
       >
@@ -218,7 +231,10 @@
                 />
                 <div
                   class="text-danger"
-                  *ngIf="discountNoticeGroup.get('date')?.errors?.['notToday'] && discountNoticeGroup.get('date')?.touched"
+                  *ngIf="
+                    discountNoticeGroup.get('date')?.errors?.['notToday'] &&
+                    discountNoticeGroup.get('date')?.touched
+                  "
                 >
                   لا يمكن اختيار تاريخ سابق
                 </div>
@@ -238,7 +254,10 @@
                 </ng-select>
                 <div
                   class="text-danger"
-                  *ngIf="discountNoticeGroup.get('bankId')?.errors?.['required'] && discountNoticeGroup.get('bankId')?.touched"
+                  *ngIf="
+                    discountNoticeGroup.get('bankId')?.errors?.['required'] &&
+                    discountNoticeGroup.get('bankId')?.touched
+                  "
                 >
                   يرجى اختيار البنك
                 </div>
@@ -258,7 +277,11 @@
                 </ng-select>
                 <div
                   class="text-danger"
-                  *ngIf="discountNoticeGroup.get('accountId')?.errors?.['required'] && discountNoticeGroup.get('accountId')?.touched"
+                  *ngIf="
+                    discountNoticeGroup.get('accountId')?.errors?.[
+                      'required'
+                    ] && discountNoticeGroup.get('accountId')?.touched
+                  "
                 >
                   يرجى اختيار الحساب
                 </div>
@@ -273,7 +296,10 @@
                 />
                 <div
                   class="text-danger"
-                  *ngIf="discountNoticeGroup.get('amount')?.errors?.['required'] && discountNoticeGroup.get('amount')?.touched"
+                  *ngIf="
+                    discountNoticeGroup.get('amount')?.errors?.['required'] &&
+                    discountNoticeGroup.get('amount')?.touched
+                  "
                 >
                   يرجى إدخال المبلغ
                 </div>
@@ -288,7 +314,11 @@
                 />
                 <div
                   class="text-danger"
-                  *ngIf="discountNoticeGroup.get('checkNumber')?.errors?.['required'] && discountNoticeGroup.get('checkNumber')?.touched"
+                  *ngIf="
+                    discountNoticeGroup.get('checkNumber')?.errors?.[
+                      'required'
+                    ] && discountNoticeGroup.get('checkNumber')?.touched
+                  "
                 >
                   يرجى إدخال رقم الشيك
                 </div>

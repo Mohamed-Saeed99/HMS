@@ -60,22 +60,23 @@ export class ItemsGroupComponent {
     this.applyFilters();
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
-  //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   getItemGroups() {
     this.financialService.getItemsGroups(this.pagingFilterModel).subscribe({
       next: (res: any) => {
         this.itemGroups = res.result;
-        this.total = res.totalCount;
+        this.total = res.result.length;
         console.log('Item Groups:', this.itemGroups);
       },
     });
+  }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getItemGroups();
   }
   getMainGroups() {
     const requestModel = {
@@ -89,7 +90,7 @@ export class ItemsGroupComponent {
     this.financialService.getMainGroups(requestModel).subscribe({
       next: (res) => {
         this.mainGroups = res.result;
-        this.total = res.totalCount;
+        // this.total = res.totalCount;
         console.log('Main Groups:', this.mainGroups);
       },
     });

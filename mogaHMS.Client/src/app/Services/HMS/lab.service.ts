@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
+import { PagingFilterModel } from '../../Models/Generics/PagingFilterModel';
+import { PagedResponseModel } from '../../Models/Generics/PagedResponseModel';
 
 @Injectable({
   providedIn: 'root',
@@ -8,11 +10,19 @@ import { environment } from '../../../environments/environment';
 export class LabService {
   baseUrl = environment.baseUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
-  getLabOrders() {
-    return this.http.get<any>(`${this.baseUrl}lab-orders`);
+  getLabOrders(pagingFilter: PagingFilterModel) {
+    const url = `${this.baseUrl}lab-orders`;
+    const params = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchTerm: pagingFilter.searchText || ''
+    };
+    console.log('Calling API URL:', url, params);
+    return this.http.get<PagedResponseModel<any>>(url, { params });
   }
+
   getLabOrderById(id: number) {
     return this.http.get<any>(`${this.baseUrl}lab-orders/${id}`);
   }

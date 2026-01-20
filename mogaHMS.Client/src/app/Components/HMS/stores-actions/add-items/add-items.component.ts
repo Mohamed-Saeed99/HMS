@@ -235,11 +235,12 @@ export class AddItemsComponent implements OnInit {
       .getReceiptPermissions(this.pagingFilterModel)
       .subscribe({
         next: (res: any) => {
-          this.total = res.totalCount;
+          console.log('res', res)
+          this.total = res.result.totalCount;
           this.adds = res.result.data;
-
           this.cdr.detectChanges();
           console.log('Results:', this.adds);
+          console.log('total:', this.total);
         },
         error: (err) => {
           console.error('فشل جلب إذن الإستلام:', err);
@@ -247,11 +248,15 @@ export class AddItemsComponent implements OnInit {
       });
   }
   //
-  onPageChange(page: any) {
-    console.log('Page changed to:', page);
-    this.pagingFilterModel.currentPage = page.page;
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
     this.getReceiptPermissions();
   }
+
+
   getItems() {
     this.financialService
       .getItems(this.pagingFilterModelSelect)

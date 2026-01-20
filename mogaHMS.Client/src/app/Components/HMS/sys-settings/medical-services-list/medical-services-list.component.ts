@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { AppointmentService } from '../../../../Services/HMS/appointment.service';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
@@ -62,7 +62,8 @@ export class MedicalServicesListComponent implements OnInit {
     private appointmentService: AppointmentService,
     private fb: FormBuilder,
     private messageService: MessageService,
-    private admissionService: AdmissionService
+    private admissionService: AdmissionService,
+    private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.fb.group({
       SearchText: [''],
@@ -129,9 +130,12 @@ export class MedicalServicesListComponent implements OnInit {
         this.pagingFilterModel.filterList
       )
       .subscribe({
-        next: (res) => {
-          console.log('rees', res);
-          this.services = res.result.data.map((service: any) => {
+        next: (res: any) => {
+          console.log('Full API Response (Services):', res);
+
+          const data = Array.isArray(res?.result?.data) ? res.result.data : [];
+
+          this.services = data.map((service: any) => {
             switch (service.scope) {
               case 'Outpatient':
                 service.scope = 'عيادة خارجية';
@@ -151,23 +155,46 @@ export class MedicalServicesListComponent implements OnInit {
               case 'Surgery':
                 service.scope = 'عمليات';
                 break;
+              default:
+                service.scope = service.scope || 'غير محدد';
             }
             return service;
           });
-          this.services.sort((a, b) => b.id - a.id);
-          this.total = res.result.totalCount;
-          this.services.forEach((item) => {
-            item.days = item.medicalServiceSchedules
-              .map((schedule) => schedule.weekDay)
-              .join(';;;');
+
+          // ترتيب تنازلي حسب id
+          this.services.sort((a: any, b: any) => b.id - a.id);
+
+          this.total = res?.result?.totalCount || 0;
+
+          // تجميع الأيام في سترنج واحد
+          this.services.forEach((item: any) => {
+            item.days = Array.isArray(item.medicalServiceSchedules)
+              ? item.medicalServiceSchedules
+                .map((schedule: any) => schedule.weekDay)
+                .join(';;;')
+              : '';
           });
 
-          console.log(this.services);
+          console.log('Services:', this.services);
+          console.log('Total Services:', this.total);
+
+          this.cdr.detectChanges();
         },
         error: (err) => {
+          console.error('فشل جلب الخدمات:', err);
           this.services = [];
+          this.total = 0;
+          this.cdr.detectChanges();
         },
       });
+  }
+
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getServices();
   }
   deps!: any;
   getDeps() {
@@ -221,10 +248,6 @@ export class MedicalServicesListComponent implements OnInit {
     });
   }
 
-  onPageChange(page: number) {
-    this.pagingFilterModel.currentPage = page;
-    this.getServices();
-  }
   addService() {
     if (this.serviceForm.invalid) {
       this.serviceForm.markAllAsTouched();

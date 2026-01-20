@@ -50,9 +50,13 @@ export class AttendanceFormComponent {
   attendanceForm!: FormGroup;
   @ViewChild('employeeDetailsPDF') employeeDetailsPDF!: ElementRef;
   Math = Math;
-  pageSize: number = 16;
-  totalCount: number = 100;
-  currentPage: number = 1;
+  total: number = 0;
+  pagingFilterModel: PagingFilterModel = {
+    currentPage: 1,
+    pageSize: 16,
+    filterList: [],
+    searchText: '',
+  };
   searchTerm: string = '';
 
   excelPreviewList!: any;
@@ -92,7 +96,7 @@ export class AttendanceFormComponent {
 
   // ================== Employee Methods ==================
   loadEmployees() {
-    this.staffService.getAllStaff(this.currentPage, this.pageSize, this.searchTerm).subscribe({
+    this.staffService.getAllStaff(this.pagingFilterModel).subscribe({
       next: (res: any) => {
         this.employees = res.result.data;
       },
@@ -109,7 +113,7 @@ export class AttendanceFormComponent {
 
   goToPage(page: number) {
     if (page < 1 || page > this.totalPages()) return;
-    this.currentPage = page;
+    this.pagingFilterModel.currentPage = page;
     this.loadAttendance();
   }
 
@@ -121,11 +125,11 @@ export class AttendanceFormComponent {
 
 
   totalPages(): number {
-    return Math.ceil(this.totalCount / this.pageSize);
+    return Math.ceil(this.total / this.pagingFilterModel.pageSize);
   }
 
   search() {
-    this.currentPage = 1;
+    this.pagingFilterModel.currentPage = 1;
     this.loadAttendance();
   }
   exportToPDF() {
@@ -146,8 +150,8 @@ export class AttendanceFormComponent {
     const filters = this.filterForm?.value || {};
 
     const query = {
-      pageNumber: this.currentPage,
-      pageSize: this.pageSize,
+      pageNumber: this.pagingFilterModel.currentPage,
+      pageSize: this.pagingFilterModel.pageSize,
       ...filters,
       ...params
     };
@@ -157,7 +161,7 @@ export class AttendanceFormComponent {
       console.log('Attendance response:', res);
 
       this.attendanceList = res.result.data || [];
-      this.totalCount = res.result.totalCount;
+      this.total = res.result.totalCount;
 
       if (!this.filtersInitialized) {
         const months = Array.from(
@@ -202,6 +206,15 @@ export class AttendanceFormComponent {
       }
     });
   };
+
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.loadAttendance();
+  }
+
 
 
 
@@ -254,8 +267,8 @@ export class AttendanceFormComponent {
             this.attendanceList = this.attendanceList.filter(a => a.id !== id);
             this.filterAttendances = this.filterAttendances.filter(a => a.id !== id);
 
-            if (this.attendanceList.length === 0 && this.currentPage > 1) {
-              this.currentPage--;
+            if (this.attendanceList.length === 0 && this.pagingFilterModel.currentPage > 1) {
+              this.pagingFilterModel.currentPage--;
             }
             this.loadAttendance();
 

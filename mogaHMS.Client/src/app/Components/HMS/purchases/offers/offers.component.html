@@ -31,14 +31,14 @@
           </button>
         </div>
       </div>
-      <div class="col-md-6" *ngIf="total > 0 && offers.length > 16">
+      <!-- <div class="col-md-6" *ngIf="total > 0 && offers.length > 16">
         <app-pagination
           (pageChanged)="onPageChange($event)"
           [currentPage]="pagingFilterModel.currentPage"
           [pageSize]="pagingFilterModel.pageSize"
           [totalCount]="total"
         ></app-pagination>
-      </div>
+      </div> -->
       <div
         class="col-md-12 mt-3"
         #collapse="ngbCollapse"
@@ -78,14 +78,14 @@
               >
                 <td>{{ order.quotationNumber }}</td>
                 <td>{{ order.purchaseRequestNumber || "-" }}</td>
-                <td>{{ order.quotationDate | date : "yyyy-MM-dd – HH:mm" }}</td>
+                <td>{{ order.quotationDate | date: "yyyy-MM-dd – HH:mm" }}</td>
                 <td>{{ order.supplierName }}</td>
                 <td>
                   <p
                     class="text-white status-pill fw-bold"
                     *ngIf="order.status"
                     [ngStyle]="{
-                      backgroundColor: getStatusColor(order.status)
+                      backgroundColor: getStatusColor(order.status),
                     }"
                   >
                     {{ getStatusName(order.status) }}
@@ -142,6 +142,19 @@
             </tbody>
           </table>
         </div>
+        <div
+          class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+        >
+          <div class="col-md-8 mb-2"></div>
+          <div class="col-md-4 mb-2" *ngIf="total > 0">
+            <app-pagination
+              (pageChanged)="onPageChange($event)"
+              [currentPage]="pagingFilterModel.currentPage"
+              [pageSize]="pagingFilterModel.pageSize"
+              [totalCount]="total"
+            ></app-pagination>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -166,7 +179,7 @@
       <div
         class="modal-body"
         style="
-          background-image: url('assets/vendors/imgs/pattern.png');
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
           background-size: cover;
         "
       >
@@ -348,7 +361,7 @@
     <div
       class="modal-content"
       style="
-        background-image: url('assets/vendors/imgs/pattern.png');
+        background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
         background-size: cover;
       "
     >
@@ -404,7 +417,7 @@
     <div
       class="modal-content"
       style="
-        background-image: url('assets/vendors/imgs/pattern.png');
+        background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
         background-size: cover;
       "
     >
@@ -488,7 +501,7 @@
           <span class="text-primary"> {{ purNumber }}</span> عن توريدات
         </h5>
         <div>
-          <strong>التاريخ:</strong> {{ quotationDate | date : "yyyy-MM-dd" }}
+          <strong>التاريخ:</strong> {{ quotationDate | date: "yyyy-MM-dd" }}
         </div>
       </div>
     </div>
@@ -514,7 +527,7 @@
               {{
                 row[supplier]?.unitPrice
                   ? row[supplier].unitPrice + " ج.م"
-                  : ("-" | number : "1.2-2")
+                  : ("-" | number: "1.2-2")
               }}
             </td>
           </tr>
@@ -523,7 +536,7 @@
           <tr>
             <td colspan="3">الإجمالي</td>
             <td *ngFor="let supplier of supplierNames">
-              {{ getTotalForSupplier(supplier) | number : "1.2-2" }} ج.م
+              {{ getTotalForSupplier(supplier) | number: "1.2-2" }} ج.م
             </td>
           </tr>
         </tfoot>
@@ -569,7 +582,7 @@
           </div>
           <div class="col-lg-4">
             <strong>تاريخ العرض:</strong>
-            {{ selectedOffer.quotationDate | date : "yyyy-MM-dd – HH:mm" }}
+            {{ selectedOffer.quotationDate | date: "yyyy-MM-dd – HH:mm" }}
           </div>
           <div class="col-lg-4">
             <strong>اسم المورد:</strong> {{ selectedOffer.supplierName }}

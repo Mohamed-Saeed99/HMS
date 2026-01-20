@@ -99,7 +99,7 @@ export class OffersComponent {
       .getItems(this.pagingFilterModelForSelect)
       .subscribe((res: any) => {
         this.allItems = res.result.data;
-        this.total = res.totalCount;
+        // this.total = res.totalCount;
         console.log(this.allItems);
       });
   }
@@ -113,36 +113,47 @@ export class OffersComponent {
       )
       .subscribe((res: any) => {
         this.allSuppliers = res.result.data;
-        this.total = res.totalCount;
+        // this.total = res.totalCount;
         console.log(this.allSuppliers);
       });
   }
 
   getOffers() {
-    this.financialService
-      .getOffers(this.pagingFilterModel)
-      .subscribe((res: any) => {
+    this.financialService.getOffers(this.pagingFilterModel).subscribe({
+      next: (res: any) => {
         this.offers = res.result.data;
-        this.total = res.totalCount;
-        console.log(this.offers);
-      });
+        this.total = res.result.totalCount;
+
+        console.log('Offers:', this.offers);
+        console.log('Total Offers:', this.total);
+
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('فشل جلب العروض:', err);
+      }
+    });
   }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getOffers();
+  }
+
+
   getPurchaseRequests() {
     this.financialService
       .getapprovedPurchaseRequests(this.pagingFilterModelForSelect)
       .subscribe((res: any) => {
         console.log('getPurchaseRequests', res);
         this.allPurchaseRequests = res.result;
-        this.total = res.totalCount;
+        // this.total = res.totalCount;
         console.log('Purchase Requests', this.allPurchaseRequests);
       });
   }
 
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
 
   applyFilters() {
     this.getOffers();

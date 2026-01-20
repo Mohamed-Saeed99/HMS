@@ -46,13 +46,7 @@ export class StoresTypesComponent {
     this.applyFilters();
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
-  //
-  openItem(id: number) {}
+  openItem(id: number) { }
   //
   isEditMode: boolean = false;
   currentStoreTypeId: number | null = null;
@@ -233,10 +227,17 @@ export class StoresTypesComponent {
       .subscribe((res: any) => {
         console.log('res', res);
         this.items = res.result;
-        this.total = res.totalCount;
+        this.total = res.result.length;
         console.log(this.items);
         this.applyFilters();
       });
+  }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getStoresTypes();
   }
 
   resetFormOnClose() {

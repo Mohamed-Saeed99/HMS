@@ -59,17 +59,19 @@ export class UnitsComponent {
     this.finService.getUnits(this.pagingFilterModel).subscribe({
       next: (res) => {
         this.units = res.result;
-        this.total = res.totalCount;
+        this.total = res.result.length;
         console.log('Units:', this.units);
       },
     });
   }
-
   onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getUnits();
   }
+
   filterChecked(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = filters;

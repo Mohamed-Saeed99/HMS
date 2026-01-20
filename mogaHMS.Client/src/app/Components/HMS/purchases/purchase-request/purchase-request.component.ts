@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormArray, Validators } from '@angular/forms';
 import Swal from 'sweetalert2';
 export declare var bootstrap: any;
@@ -59,7 +59,8 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
   constructor(
     private financialService: FinancialService,
     private fb: FormBuilder,
-    private toastrService: MessageService
+    private toastrService: MessageService,
+    private cdr: ChangeDetectorRef
   ) {
     this.purchaseRequestForm = this.fb.group({
       // requestDate: [new Date().toISOString().substring(0, 10), [todayDateValidator]],
@@ -145,7 +146,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
       .subscribe((res: any) => {
         console.log('items', res);
         this.allItems = res.result.data;
-        this.total = res.totalCount;
+        // this.total = res.result.totalCount;
         console.log(this.allItems);
       });
   }
@@ -155,7 +156,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
       (res: any) => {
         console.log('stores', res);
         this.stores = res.result;
-        this.total = res.totalCount;
+        // this.total = res.totalCount;
         console.log(this.stores);
       },
       (error) => {
@@ -165,24 +166,32 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
   }
 
   getpurchaseRequests() {
-    this.financialService.getPurchaseRequests(this.pagingFilterModel).subscribe(
-      (res: any) => {
+    this.financialService.getPurchaseRequests(this.pagingFilterModel).subscribe({
+      next: (res: any) => {
         console.log('Full API Response:', res);
+
         this.purchaseRequests = res.result.data;
-        this.total = res.totalCount;
+        this.total = res.result.totalCount;
+
         console.log('Purchase Requests:', this.purchaseRequests);
-        if (!res.results?.length) {
-          console.log(
-            'No results returned for SearchText:',
-            this.pagingFilterModel.searchText
-          );
-        }
+        console.log('total:', this.total);
+
+
+        this.cdr.detectChanges();
       },
-      (error) => {
-        console.log(error);
+      error: (err) => {
+        console.error('فشل جلب طلبات الشراء:', err);
       }
-    );
+    });
   }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getpurchaseRequests();
+  }
+
 
   getGroups() {
     this.financialService
@@ -199,12 +208,6 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
         this.units = res.result.data;
         console.log(this.units);
       });
-  }
-
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
   }
 
   applyFilters() {

@@ -25,14 +25,14 @@
           </button>
         </div>
       </div>
-      <div class="col-md-6" *ngIf="total > 0 && purchaseOrders.length > 16">
+      <!-- <div class="col-md-6" *ngIf="total > 0 && purchaseOrders.length > 16">
         <app-pagination
           (pageChanged)="onPageChange($event)"
           [currentPage]="pagingFilterModel.currentPage"
           [pageSize]="pagingFilterModel.pageSize"
           [totalCount]="total"
         ></app-pagination>
-      </div>
+      </div> -->
       <div
         class="col-md-12 mt-3"
         #collapse="ngbCollapse"
@@ -92,7 +92,7 @@
               (click)="openDetailsModal(order)"
             >
               <td>{{ order.orderNumber }}</td>
-              <td>{{ order.orderDate | date : "yyyy-MM-dd" }}</td>
+              <td>{{ order.orderDate | date: "yyyy-MM-dd" }}</td>
               <td>{{ order.supplierName }}</td>
               <!-- <td>{{ order.status || '-' }}</td> -->
               <td>{{ order.purchaseRequestNumber || "-" }}</td>
@@ -145,6 +145,19 @@
           </tbody>
         </table>
       </div>
+      <div
+        class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+      >
+        <div class="col-md-8 mb-2"></div>
+        <div class="col-md-4 mb-2" *ngIf="total > 0">
+          <app-pagination
+            (pageChanged)="onPageChange($event)"
+            [currentPage]="pagingFilterModel.currentPage"
+            [pageSize]="pagingFilterModel.pageSize"
+            [totalCount]="total"
+          ></app-pagination>
+        </div>
+      </div>
     </div>
   </div>
 </main>
@@ -168,7 +181,7 @@
       <div
         class="modal-body"
         style="
-          background-image: url('assets/vendors/imgs/pattern.png');
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
           background-size: cover;
         "
       >
@@ -362,7 +375,7 @@
     <div class="row mb-2">
       <div class="mt-1 col-md-6">
         <strong>التاريخ:</strong>
-        {{ purchaseOrderData.orderDate | date : "yyyy-MM-dd" }}
+        {{ purchaseOrderData.orderDate | date: "yyyy-MM-dd" }}
       </div>
 
       <div class="mt-1 col-md-6">
@@ -402,15 +415,15 @@
           <td>{{ i + 1 }}</td>
           <td>{{ item.itemName || "----" }}</td>
           <td>{{ item.quantity }}</td>
-          <td>{{ item.unitPrice | number : "1.2-2" }} ج.م</td>
-          <td>{{ item.totalPrice | number : "1.2-2" }} ج.م</td>
+          <td>{{ item.unitPrice | number: "1.2-2" }} ج.م</td>
+          <td>{{ item.totalPrice | number: "1.2-2" }} ج.م</td>
         </tr>
       </tbody>
 
       <tfoot>
         <tr class="fw-bold table-light">
           <td colspan="4" class="text-center">الإجمالي الكلي</td>
-          <td>{{ getTotalOrderPrice() | number : "1.2-2" }} ج.م</td>
+          <td>{{ getTotalOrderPrice() | number: "1.2-2" }} ج.م</td>
         </tr>
       </tfoot>
     </table>
@@ -435,7 +448,7 @@
     <div class="col-md-6"><strong>اسم المستخدم:</strong> {{ userName }}</div>
     <div class="col-md-6 text-end">
       <strong>تاريخ الطباعة:</strong>
-      {{ purchaseOrderData.createdOn | date : "yyyy-MM-dd HH:mm" }}
+      {{ purchaseOrderData.createdOn | date: "yyyy-MM-dd HH:mm" }}
     </div>
   </div>
 </div>
@@ -454,7 +467,7 @@
     <div class="row mb-2">
       <div class="mt-1 col-md-6">
         <strong>التاريخ: </strong>
-        {{ purchaseOrderForm.value.orderDate | date : "yyyy-MM-dd" }}
+        {{ purchaseOrderForm.value.orderDate | date: "yyyy-MM-dd" }}
       </div>
       <div class="mt-1 col-md-6">
         <strong>اسم المورد:</strong> {{ supplierNameForPrint }}
@@ -549,7 +562,7 @@
           </div>
           <div class="col-lg-4">
             <strong class="strong">تاريخ الأمر:</strong>
-            {{ selectedOrder.orderDate | date : "yyyy-MM-dd" }}
+            {{ selectedOrder.orderDate | date: "yyyy-MM-dd" }}
           </div>
           <div class="col-lg-4">
             <strong class="strong">الحالة:</strong>
@@ -586,7 +599,7 @@
                 <td>{{ item.itemName }}</td>
                 <td>{{ item.requestedQuantity }}</td>
                 <td>{{ item.unitPrice }}</td>
-                <td>{{ getTotalPrice(item) | number : "1.2-2" }}</td>
+                <td>{{ getTotalPrice(item) | number: "1.2-2" }}</td>
               </tr>
               <tr *ngIf="!selectedOrder.items?.length">
                 <td colspan="4" class="text-muted">لا توجد أصناف</td>

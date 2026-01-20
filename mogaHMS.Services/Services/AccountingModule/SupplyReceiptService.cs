@@ -307,8 +307,8 @@ namespace mogaHMS.Services.Services.AccountingModule
 
 
             }).ToList();
-
-            var pagedResponse = new PagedResponse<SupplyReceiptResponse>(supplyReceiptResponses, searchRequest.PageNumber, searchRequest.PageSize, totalItems);
+            var pagedResponse = new PagedResponse<SupplyReceiptResponse>(supplyReceiptResponses, totalItems, searchRequest.PageNumber, searchRequest.PageSize    
+);
 
             return ApiResponse<PagedResponse<SupplyReceiptResponse>>.Success(AppErrors.Success, pagedResponse);
         }

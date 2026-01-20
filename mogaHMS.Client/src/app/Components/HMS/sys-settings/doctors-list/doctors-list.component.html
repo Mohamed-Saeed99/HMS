@@ -46,14 +46,14 @@
               </button>
             </div>
           </div>
-          <div class="col-md-4 mb-2" *ngIf="total > 0">
+          <!-- <div class="col-md-4 mb-2" *ngIf="total > 0">
             <app-pagination
               (pageChanged)="onPageChange($event)"
               [currentPage]="pagingFilterModel.currentPage"
               [pageSize]="pagingFilterModel.pageSize"
               [totalCount]="total"
             ></app-pagination>
-          </div>
+          </div> -->
           <div
             class="col-md-12 mt-3"
             #collapse="ngbCollapse"
@@ -110,7 +110,7 @@
                     <td
                       [ngClass]="{
                         'text-success': doctor.status === 'متاح',
-                        'text-secondary': doctor.status == 'غير متاح'
+                        'text-secondary': doctor.status == 'غير متاح',
                       }"
                     >
                       {{ doctor.status }}
@@ -201,7 +201,7 @@
           <div class="col-lg-4">
             <strong class="strong">تاريخ الميلاد:</strong>
             <span class="span">
-              {{ selectedDoctor?.dateOfBirth | date : "dd-MM-yyyy" }}</span
+              {{ selectedDoctor?.dateOfBirth | date: "dd-MM-yyyy" }}</span
             >
           </div>
           <div class="col-lg-4">
@@ -224,7 +224,7 @@
           <div class="col-lg-4">
             <strong class="strong">تاريخ التعيين:</strong>
             <span class="span">
-              {{ selectedDoctor?.startDate | date : "dd-MM-yyyy" }}</span
+              {{ selectedDoctor?.startDate | date: "dd-MM-yyyy" }}</span
             >
           </div>
           <div class="col-lg-4">

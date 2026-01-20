@@ -32,8 +32,9 @@ public interface IEmergencyService
         int id,
         CancellationToken cancellationToken);
 
-    Task<ApiResponse<IReadOnlyList<EmergencyVisitResponseDto>>> GetActiveAsync(
-        CancellationToken cancellationToken);
+    Task<ApiResponse<PagedResponse<EmergencyVisitResponseDto>>> GetActiveAsync(
+    SearchRequest request,
+    CancellationToken cancellationToken);
 
     Task<ApiResponse<EmergencySummaryResponse>> GetEmergencySummaryAsync(
         CancellationToken cancellationToken = default);

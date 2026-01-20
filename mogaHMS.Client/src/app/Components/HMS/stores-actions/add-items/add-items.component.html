@@ -62,14 +62,14 @@
           </button>
         </div>
       </div>
-      <div class="col-md-4 mb-2" *ngIf="total > 0 && adds?.length > 0">
+      <!-- <div class="col-md-4 mb-2" *ngIf="total > 0 && adds?.length > 0">
         <app-pagination
           (pageChanged)="onPageChange($event)"
           [currentPage]="pagingFilterModel.currentPage"
           [pageSize]="pagingFilterModel.pageSize"
           [totalCount]="total"
         ></app-pagination>
-      </div>
+      </div> -->
       <div
         class="col-md-12 mt-3"
         #collapse="ngbCollapse"
@@ -107,16 +107,7 @@
         </thead>
         <tbody *ngIf="adds?.length > 0">
           <tr
-            *ngFor="
-              let add of adds
-                | paginate
-                  : {
-                      id: 'paginate',
-                      itemsPerPage: pagingFilterModel.pageSize,
-                      currentPage: pagingFilterModel.currentPage,
-                      totalItems: total
-                    }
-            "
+            *ngFor="let add of adds"
             [ngClass]="{ isDeleted: add.isDeleted }"
             (click)="openMainGroup(add.id)"
             style="cursor: pointer"
@@ -125,7 +116,7 @@
               <span class="fw-bold">{{ add.permissionNumber }}</span>
             </td>
             <td class="text-secondary">
-              {{ add.permissionDate | date : "yyyy-MM-dd" }}
+              {{ add.permissionDate | date: "yyyy-MM-dd" }}
             </td>
             <!-- <td>{{ add.typeName }}</td> -->
             <td>{{ add.targetName }}</td>
@@ -175,6 +166,19 @@
           </tr>
         </tbody>
       </table>
+      <div
+        class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+      >
+        <div class="col-md-8 mb-2"></div>
+        <div class="col-md-4 mb-2" *ngIf="total > 0">
+          <app-pagination
+            (pageChanged)="onPageChange($event)"
+            [currentPage]="pagingFilterModel.currentPage"
+            [pageSize]="pagingFilterModel.pageSize"
+            [totalCount]="total"
+          ></app-pagination>
+        </div>
+      </div>
     </div>
 
     <div class="col-lg-12">
@@ -221,7 +225,7 @@
       <div
         class="modal-body"
         style="
-          background-image: url('assets/vendors/imgs/pattern.png');
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
           background-size: cover;
         "
       >
@@ -238,7 +242,11 @@
 
                 <div
                   class="text-danger"
-                  *ngIf="addPermissionForm.get('permissionDate')?.errors?.['notToday'] && addPermissionForm.get('permissionDate')?.touched"
+                  *ngIf="
+                    addPermissionForm.get('permissionDate')?.errors?.[
+                      'notToday'
+                    ] && addPermissionForm.get('permissionDate')?.touched
+                  "
                 >
                   لا يمكن اختيار تاريخ سابق
                 </div>
@@ -524,14 +532,14 @@
                 <td>{{ i + 1 }}</td>
                 <td>{{ item.itemName }}</td>
                 <td>{{ item.quantity }}</td>
-                <td>{{ item.unitPrice | number : "1.2-2" }} ج.م</td>
-                <td>{{ item.totalPrice | number : "1.2-2" }} ج.م</td>
+                <td>{{ item.unitPrice | number: "1.2-2" }} ج.م</td>
+                <td>{{ item.totalPrice | number: "1.2-2" }} ج.م</td>
               </tr>
             </tbody>
             <tfoot class="fw-bold bg-light">
               <tr>
                 <td colspan="4">الإجمالي</td>
-                <td colspan="1">{{ getTotal() | number : "1.2-2" }} ج.م</td>
+                <td colspan="1">{{ getTotal() | number: "1.2-2" }} ج.م</td>
               </tr>
             </tfoot>
           </table>
@@ -602,12 +610,12 @@
             <tr>
               <td>1</td>
               <td>من حــ\ {{ savedOrderData?.supplierName }}</td>
-              <td>{{ savedOrderData?.totalAmount | number : "1.2-2" }} ج.م</td>
+              <td>{{ savedOrderData?.totalAmount | number: "1.2-2" }} ج.م</td>
             </tr>
             <tr>
               <td>2</td>
               <td>إلى حــ\ {{ savedOrderData?.storeName }}</td>
-              <td>{{ savedOrderData?.totalAmount | number : "1.2-2" }} ج.م</td>
+              <td>{{ savedOrderData?.totalAmount | number: "1.2-2" }} ج.م</td>
             </tr>
           </tbody>
         </table>
@@ -698,14 +706,14 @@
                 <td>{{ i + 1 }}</td>
                 <td>{{ item.itemName }}</td>
                 <td>{{ item.quantity }}</td>
-                <td>{{ item.unitPrice | number : "1.2-2" }} ج.م</td>
-                <td>{{ item.totalPrice | number : "1.2-2" }} ج.م</td>
+                <td>{{ item.unitPrice | number: "1.2-2" }} ج.م</td>
+                <td>{{ item.totalPrice | number: "1.2-2" }} ج.م</td>
               </tr>
             </tbody>
             <tfoot class="fw-bold bg-light">
               <tr>
                 <td colspan="4">الإجمالي</td>
-                <td colspan="1">{{ getTotal() | number : "1.2-2" }} ج.م</td>
+                <td colspan="1">{{ getTotal() | number: "1.2-2" }} ج.م</td>
               </tr>
             </tfoot>
           </table>
@@ -778,12 +786,12 @@
             <tr>
               <td>1</td>
               <td>من حــ\ {{ savedOrderData?.supplierName }}</td>
-              <td>{{ getTotal() | number : "1.2-2" }} ج.م</td>
+              <td>{{ getTotal() | number: "1.2-2" }} ج.م</td>
             </tr>
             <tr>
               <td>2</td>
               <td>إلى حــ\ {{ savedOrderData?.storeName }}</td>
-              <td>{{ getTotal() | number : "1.2-2" }} ج.م</td>
+              <td>{{ getTotal() | number: "1.2-2" }} ج.م</td>
             </tr>
           </tbody>
         </table>
@@ -827,13 +835,13 @@
         </p>
         <p>
           <strong>التاريخ:</strong>
-          {{ savedOrderData?.permissionDate | date : "yyyy-MM-dd" }}
+          {{ savedOrderData?.permissionDate | date: "yyyy-MM-dd" }}
         </p>
         <p><strong>اسم المورد:</strong> {{ savedOrderData.supplierName }}</p>
         <p><strong>اسم المخزن:</strong> {{ savedOrderData.storeName }}</p>
         <p>
           <strong>الإجمالي:</strong>
-          {{ savedOrderData.totalAmount | number : "1.2-2" }} ج.م
+          {{ savedOrderData.totalAmount | number: "1.2-2" }} ج.م
         </p>
         <div class="table-responsive">
           <table class="table table-bordered">

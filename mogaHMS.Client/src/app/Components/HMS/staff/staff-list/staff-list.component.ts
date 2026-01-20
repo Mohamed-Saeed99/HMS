@@ -1,5 +1,6 @@
 import { trigger, transition, style, animate } from '@angular/animations';
 import {
+  ChangeDetectorRef,
   Component,
   ElementRef,
   OnDestroy,
@@ -9,7 +10,7 @@ import {
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { StaffService } from '../../../../Services/HMS/staff.service';
 import { Subject, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs';
-import { FilterModel } from '../../../../Models/Generics/PagingFilterModel';
+import { FilterModel, PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel';
 import html2pdf from 'html2pdf.js';
 import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
@@ -39,6 +40,12 @@ export class StaffListComponent implements OnInit, OnDestroy {
   filterForm: FormGroup;
   pageSize = 16;
   currentPage = 1;
+  pagingFilterModel: PagingFilterModel = {
+    currentPage: 1,
+    pageSize: 16,
+    filterList: [],
+    searchText: '',
+  };
   total = 0;
   fixed = 0;
   selectedEmployee: any;
@@ -49,7 +56,8 @@ export class StaffListComponent implements OnInit, OnDestroy {
     private staffService: StaffService,
     private fb: FormBuilder,
     private router: Router,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.fb.group({
       Search: [''],
@@ -119,54 +127,58 @@ export class StaffListComponent implements OnInit, OnDestroy {
     return item ? item.back : 'linear-gradient(237.82deg, #ccc, #eee)';
   }
 
-  onPageChange(page: number) {
-    this.currentPage = page;
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
     this.getEmployees();
   }
 
   getEmployees() {
     const { Search, Type } = this.filterForm.value;
     const mappedType = this.mapType(Type);
-    this.staffService
-      .getAllStaff(
-        this.currentPage,
-        this.pageSize,
-        Search,
-        mappedType,
-        undefined,
-        undefined,
-        []
-      )
-      .subscribe({
-        next: (res) => {
-          console.log('getEmployees', res);
-          const results = Array.isArray(res?.result.data) ? res.result.data : [];
-          this.employees = results.map((employee: any) => {
-            switch (employee.type) {
-              case 'ممرض':
-                employee.type = 'ممرضين';
-                break;
-              case 'اداري':
-                employee.type = 'إداريين';
-                break;
-              case 'عامل':
-                employee.type = 'عمال';
-                break;
-              default:
-                employee.type = employee.type || 'غير محدد';
-            }
-            return employee;
-          });
-          this.total = res?.totalCount || 0;
-          this.fixed = Math.ceil(this.total / this.pageSize) || 1;
-        },
-        error: (err) => {
-          this.employees = [];
-          this.total = 0;
-          this.fixed = 1;
-        },
-      });
+
+    this.staffService.getAllStaff(this.pagingFilterModel, mappedType).subscribe({
+      next: (res: any) => {
+        console.log('Full API Response (Employees):', res);
+
+        const results = Array.isArray(res?.result.data) ? res.result.data : [];
+        this.employees = results.map((employee: any) => {
+          switch (employee.type) {
+            case 'ممرض':
+              employee.type = 'ممرضين';
+              break;
+            case 'اداري':
+              employee.type = 'إداريين';
+              break;
+            case 'عامل':
+              employee.type = 'عمال';
+              break;
+            default:
+              employee.type = employee.type || 'غير محدد';
+          }
+          return employee;
+        });
+
+        this.total = res?.result.totalCount || 0;
+        this.fixed = Math.ceil(this.total / this.pageSize) || 1;
+
+        console.log('Employees:', this.employees);
+        console.log('Total Employees:', this.total);
+
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('فشل جلب الموظفين:', err);
+        this.employees = [];
+        this.total = 0;
+        this.fixed = 1;
+        this.cdr.detectChanges();
+      },
+    });
   }
+
 
   getCounts() {
     this.staffService.getCounts().subscribe({

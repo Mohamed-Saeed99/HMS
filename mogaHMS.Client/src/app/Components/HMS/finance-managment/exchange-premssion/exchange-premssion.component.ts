@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { FinancialService } from '../../../../Services/HMS/financial.service';
 import Swal from 'sweetalert2';
@@ -29,7 +29,7 @@ export class ExchangePremssionComponent implements OnInit {
   items: any[] = [];
   total: number = 0;
   pagingFilterModel: any = {
-    pageSize: 16,
+    pageSize: 2,
     currentPage: 1,
   };
   //
@@ -60,7 +60,8 @@ export class ExchangePremssionComponent implements OnInit {
     private fb: FormBuilder,
     private financialService: FinancialService,
     private settingsService: SettingService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -92,31 +93,43 @@ export class ExchangePremssionComponent implements OnInit {
     this.applyFilters();
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
-  //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   getDispensePermissions() {
     this.financialService
       .getDispensePermissions(this.pagingFilterModel)
-      .subscribe((res: any) => {
-        this.exchanges = res.result.data;
-        console.log('exchanges', this.exchanges);
-        this.total = res.count;
-        this.applyFilters();
+      .subscribe({
+        next: (res: any) => {
+          console.log('Full API Response (Dispense Permissions):', res);
+
+          this.exchanges = res.result.data;
+          this.total = res.result.totalCount;
+
+          console.log('Dispense Permissions:', this.exchanges);
+          console.log('Total Dispense Permissions:', this.total);
+
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('فشل جلب أذون الصرف:', err);
+        }
       });
   }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getDispensePermissions();
+  }
+
   getItems() {
     this.financialService
       .getItems(this.pagingFilterModel)
       .subscribe((res: any) => {
         this.items = res.results;
         console.log('items', this.items);
-        this.total = res.count;
+        // this.total = res.count;
       });
   }
   getTreasuries() {
@@ -125,7 +138,7 @@ export class ExchangePremssionComponent implements OnInit {
       .subscribe((res: any) => {
         this.treasuries = res.result.data;
         console.log('treasuries', this.treasuries);
-        this.total = res.count;
+        // this.total = res.count;
       });
   }
   // getSuppliers(){

@@ -105,7 +105,7 @@ export class PurchaseOrderComponent {
       .getItems(this.pagingFilterModel)
       .subscribe((res: any) => {
         this.allItems = res.result.data;
-        this.total = res.totalCount;
+        // this.total = res.totalCount;
         console.log('allItems', this.allItems);
         this.setupQuotationSelectionListener();
       });
@@ -160,7 +160,7 @@ export class PurchaseOrderComponent {
       .subscribe((res: any) => {
         console.log('allSuppliers', res);
         this.allSuppliers = res.result.data;
-        this.total = res.totalCount;
+        // this.total = res.totalCount;
       });
   }
 
@@ -170,21 +170,40 @@ export class PurchaseOrderComponent {
       .subscribe((res: any) => {
         console.log('purchaseRequests', res);
         this.purchaseRequests = res.result.data;
-        this.total = res.totalCount;
+        // this.total = res.totalCount;
         console.log('this.purchaseRequests', this.purchaseRequests);
       });
   }
 
   getpurchaseOrders() {
-    this.financialService
-      .getPurchaseOrders(this.pagingFilterModelSelect)
-      .subscribe((res: any) => {
-        console.log('purchaseOrders', res);
+    this.financialService.getPurchaseOrders(this.pagingFilterModel).subscribe({
+
+      next: (res: any) => {
+        console.log('Full API Response (purchaseOrders):', res);
+
         this.purchaseOrders = res.result.data;
-        this.total = res.totalCount;
-        console.log('this.purchaseOrders', this.purchaseOrders);
-      });
+        this.total = res.result.totalCount;
+
+        console.log('Purchase Orders:', this.purchaseOrders);
+        console.log('Total Orders:', this.total);
+
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        console.error('فشل جلب أوامر الشراء:', err);
+      }
+    });
   }
+
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.applyFilters();
+
+  }
+
 
   getPriceQutations() {
     this.financialService.getApprovedPriceQutations().subscribe({
@@ -196,11 +215,6 @@ export class PurchaseOrderComponent {
     });
   }
 
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
 
   applyFilters() {
     this.getpurchaseOrders();

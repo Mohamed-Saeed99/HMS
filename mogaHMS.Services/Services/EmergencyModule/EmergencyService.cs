@@ -241,16 +241,44 @@ public class EmergencyService : IEmergencyService
             .Success(AppErrors.Success, MapToResponse(visit));
     }
 
-    public async Task<ApiResponse<IReadOnlyList<EmergencyVisitResponseDto>>> GetActiveAsync(
-    CancellationToken cancellationToken)
+    public async Task<ApiResponse<PagedResponse<EmergencyVisitResponseDto>>> GetActiveAsync(
+        SearchRequest request,
+        CancellationToken cancellationToken)
     {
-        var spec = new EmergencyActiveSpecification();
-        var visits = await _unitOfWork.Repository<EmergencyVisit>()
-            .ListAsync(spec, cancellationToken);
+        try
+        {
+            var spec = new EmergencySpecification(request);
 
-        return ApiResponse<IReadOnlyList<EmergencyVisitResponseDto>>
-            .Success(AppErrors.Success, visits.Select(MapToResponse).ToList());
+            var visits = await _unitOfWork.Repository<EmergencyVisit>()
+                .ListAsync(spec, cancellationToken);
+
+            // نسخة من الـ spec بدون pagination
+            var countSpec = new EmergencySpecification(request);
+            countSpec.DisablePagination();
+
+            var totalCount = await _unitOfWork.Repository<EmergencyVisit>()
+                .CountBySpecAsync(countSpec, cancellationToken);
+
+            var response = visits.Select(MapToResponse).ToList();
+
+            var pagedResponse = new PagedResponse<EmergencyVisitResponseDto>(
+                response,
+                totalCount,
+                request.PageNumber,
+                request.PageSize
+            );
+
+            return ApiResponse<PagedResponse<EmergencyVisitResponseDto>>.Success(
+                AppErrors.Success,
+                pagedResponse
+            );
+        }
+        catch (Exception ex)
+        {
+            return ApiResponse<PagedResponse<EmergencyVisitResponseDto>>.Failure(AppErrors.TransactionFailed);
+        }
     }
+
     public async Task<ApiResponse<EmergencySummaryResponse>> GetEmergencySummaryAsync(CancellationToken cancellationToken = default)
     {
         try

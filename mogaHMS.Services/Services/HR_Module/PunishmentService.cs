@@ -152,12 +152,18 @@ namespace mogaHMS.Services.Services.HR_Module
             }
         }
 
-        public async Task<ApiResponse<IEnumerable<PunishmentResponse>>> GetAllAsync(SearchRequest request, CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<PagedResponse<PunishmentResponse>>> GetAllAsync(
+      SearchRequest request,
+      CancellationToken cancellationToken = default)
         {
             try
             {
                 var spec = new PunishmentSpecification(request);
+                var countSpec = new PunishmentSpecification(request);
+                countSpec.DisablePagination(); // لإيجاد العدد الكلي بدون pagination
+
                 var punishments = await _unitOfWork.Repository<Punishment>().ListAsync(spec, cancellationToken);
+                var totalCount = await _unitOfWork.Repository<Punishment>().CountBySpecAsync(countSpec, cancellationToken);
 
                 var response = punishments.Select(p => new PunishmentResponse
                 {
@@ -170,16 +176,19 @@ namespace mogaHMS.Services.Services.HR_Module
                     PunishmentDate = p.PunishmentDate,
                     Notes = p.Notes,
                     IsDeleted = p.IsDeleted
-                });
+                }).ToList();
 
-                return ApiResponse<IEnumerable<PunishmentResponse>>.Success(AppErrors.Success, response);
+                var pagedResponse = new PagedResponse<PunishmentResponse>(response, totalCount, request.PageNumber, request.PageSize);
+
+                return ApiResponse<PagedResponse<PunishmentResponse>>.Success(AppErrors.Success, pagedResponse);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error getting all punishments");
-                return ApiResponse<IEnumerable<PunishmentResponse>>.Failure(AppErrors.TransactionFailed);
+                return ApiResponse<PagedResponse<PunishmentResponse>>.Failure(AppErrors.TransactionFailed);
             }
         }
+
 
     }
 }

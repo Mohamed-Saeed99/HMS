@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import Swal from 'sweetalert2';
 export declare var bootstrap: any;
@@ -56,7 +56,8 @@ export class AddNoticeComponent {
     private financialService: FinancialService,
     private banksService: BanksService,
     private settingsService: SettingService,
-    private toastService: MessageService
+    private toastService: MessageService,
+    private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -83,13 +84,7 @@ export class AddNoticeComponent {
     this.applyFilters();
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
-  //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   restrictionData!: any;
   addAdditionNotification() {
@@ -273,12 +268,33 @@ export class AddNoticeComponent {
   getAdditionNotifications() {
     this.financialService
       .getAdditionNotifications(this.pagingFilterModel)
-      .subscribe((res: any) => {
-        this.additionNotifications = res.result.data;
-        this.total = res.count;
-        this.applyFilters();
+      .subscribe({
+        next: (res: any) => {
+          console.log('Full API Response (Addition Notifications):', res);
+
+          this.additionNotifications = res.result.data;
+          this.total = res.result.totalCount;
+
+          console.log('Addition Notifications:', this.additionNotifications);
+          console.log('Total Addition Notifications:', this.total);
+
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('فشل جلب إشعارات الإضافة:', err);
+        }
       });
   }
+
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getAdditionNotifications();
+  }
+
+
   //
   filterChecked(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;

@@ -61,7 +61,7 @@ export class DoctorsDepartmentsListComponent {
         this.jobDeps = res.result.data;
         this.total = res.result.totalCount;
       },
-      error: (err) => {},
+      error: (err) => { },
     });
   }
   applyFilters(filter: FilterModel[]) {

@@ -82,13 +82,7 @@ export class BanksComponent implements OnInit {
     return result;
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
-  //
-  openItem(id: number) {}
+  openItem(id: number) { }
   //
   isEditMode: boolean = false;
   currentBankId: number | null = null;
@@ -281,10 +275,17 @@ export class BanksComponent implements OnInit {
       .getBanks(this.pagingFilterModel)
       .subscribe((res: any) => {
         this.banks = res.result.data;
-        this.total = res.count;
-        console.log(this.banks);
         this.applyFilters();
+        this.total = res.result.totalCount;
+        console.log(this.banks);
       });
+  }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getBanks();
   }
   //
   resetFormOnClose() {

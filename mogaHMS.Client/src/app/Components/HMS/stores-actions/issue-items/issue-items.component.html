@@ -61,14 +61,14 @@
           </button>
         </div>
       </div>
-      <div class="col-md-4 mb-2" *ngIf="total > 0">
+      <!-- <div class="col-md-4 mb-2" *ngIf="total > 0">
         <app-pagination
           (pageChanged)="onPageChange($event)"
           [currentPage]="pagingFilterModel.currentPage"
           [pageSize]="pagingFilterModel.pageSize"
           [totalCount]="total"
         ></app-pagination>
-      </div>
+      </div> -->
       <div
         class="col-md-12 mt-3"
         #collapse="ngbCollapse"
@@ -109,14 +109,14 @@
                       id: 'paginate',
                       itemsPerPage: pagingFilterModel.pageSize,
                       currentPage: pagingFilterModel.currentPage,
-                      totalItems: total
+                      totalItems: total,
                     }
             "
             (click)="openMainGroup(add.id)"
             style="cursor: pointer"
           >
             <td class="fw-bold">{{ add.permissionNumber }}</td>
-            <td>{{ add.permissionDate | date : "yyyy-MM-dd" }}</td>
+            <td>{{ add.permissionDate | date: "yyyy-MM-dd" }}</td>
             <td>{{ getDisbursementTypeArabic(add.type) }}</td>
             <td>{{ add.targetName }}</td>
             <td>
@@ -152,6 +152,19 @@
           </tr>
         </tbody>
       </table>
+    </div>
+    <div
+      class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+    >
+      <div class="col-md-8 mb-2"></div>
+      <div class="col-md-4 mb-2" *ngIf="total > 0">
+        <app-pagination
+          (pageChanged)="onPageChange($event)"
+          [currentPage]="pagingFilterModel.currentPage"
+          [pageSize]="pagingFilterModel.pageSize"
+          [totalCount]="total"
+        ></app-pagination>
+      </div>
     </div>
 
     <div class="col-lg-12">
@@ -199,7 +212,7 @@
       <div
         class="modal-body"
         style="
-          background-image: url('assets/vendors/imgs/pattern.png');
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
           background-size: cover;
         "
       >
@@ -216,7 +229,11 @@
 
                 <div
                   class="text-danger"
-                  *ngIf="addPermissionForm.get('permissionDate')?.errors?.['notToday'] && addPermissionForm.get('permissionDate')?.touched"
+                  *ngIf="
+                    addPermissionForm.get('permissionDate')?.errors?.[
+                      'notToday'
+                    ] && addPermissionForm.get('permissionDate')?.touched
+                  "
                 >
                   لا يمكن اختيار تاريخ سابق
                 </div>
@@ -238,7 +255,11 @@
 
                 <div
                   class="text-danger"
-                  *ngIf="addPermissionForm.get('disbursementRequestId')?.errors?.['required'] && addPermissionForm.get('disbursementRequestId')?.touched"
+                  *ngIf="
+                    addPermissionForm.get('disbursementRequestId')?.errors?.[
+                      'required'
+                    ] && addPermissionForm.get('disbursementRequestId')?.touched
+                  "
                 >
                   الرجاء اختيار رقم طلب الصرف
                 </div>
@@ -264,7 +285,10 @@
 
                 <div
                   class="text-danger"
-                  *ngIf="addPermissionForm.get('type')?.errors?.['required'] && addPermissionForm.get('type')?.touched"
+                  *ngIf="
+                    addPermissionForm.get('type')?.errors?.['required'] &&
+                    addPermissionForm.get('type')?.touched
+                  "
                 >
                   الرجاء اختيار نوع الصرف
                 </div>
@@ -303,7 +327,10 @@
 
                 <div
                   class="text-danger"
-                  *ngIf="addPermissionForm.get('targetId')?.errors?.['required'] && addPermissionForm.get('targetId')?.touched"
+                  *ngIf="
+                    addPermissionForm.get('targetId')?.errors?.['required'] &&
+                    addPermissionForm.get('targetId')?.touched
+                  "
                 >
                   الرجاء اختيار صرف إلى
                 </div>
@@ -382,9 +409,9 @@
                         item.get('availableQuantity')?.value
                           ? 'text-danger'
                           : item.get('quantity')?.value ==
-                            item.get('availableQuantity')?.value
-                          ? 'text-warning'
-                          : 'text-success'
+                              item.get('availableQuantity')?.value
+                            ? 'text-warning'
+                            : 'text-success'
                       "
                     >
                       الكمية المتاحة
@@ -501,8 +528,8 @@
           <td>{{ printedPermissionData?.itemsNames[i] }}</td>
           <td>{{ item.quantity }}</td>
           <td>{{ item.unit }}</td>
-          <td>{{ item.unitPrice | number : "1.2-2" }} ج.م</td>
-          <td>{{ item.totalPrice | number : "1.2-2" }} ج.م</td>
+          <td>{{ item.unitPrice | number: "1.2-2" }} ج.م</td>
+          <td>{{ item.totalPrice | number: "1.2-2" }} ج.م</td>
         </tr>
       </tbody>
     </table>
@@ -574,12 +601,12 @@
           <tr>
             <td>1</td>
             <td>من حــ\ {{ printedPermissionData?.from }}</td>
-            <td>{{ printedPermissionData?.amount | number : "1.2-2" }} ج.م</td>
+            <td>{{ printedPermissionData?.amount | number: "1.2-2" }} ج.م</td>
           </tr>
           <tr>
             <td>2</td>
             <td>إلى حــ\ {{ printedPermissionData?.to }}</td>
-            <td>{{ printedPermissionData?.amount | number : "1.2-2" }} ج.م</td>
+            <td>{{ printedPermissionData?.amount | number: "1.2-2" }} ج.م</td>
           </tr>
         </tbody>
       </table>
@@ -659,8 +686,8 @@
           <td>{{ dataForRePrint?.itemsNames[i] }}</td>
           <td>{{ item.quantity }}</td>
           <td>{{ item.unit }}</td>
-          <td>{{ item.unitPrice | number : "1.2-2" }} ج.م</td>
-          <td>{{ item.totalPrice | number : "1.2-2" }} ج.م</td>
+          <td>{{ item.unitPrice | number: "1.2-2" }} ج.م</td>
+          <td>{{ item.totalPrice | number: "1.2-2" }} ج.م</td>
         </tr>
       </tbody>
     </table>
@@ -729,12 +756,12 @@
           <tr>
             <td>1</td>
             <td>من حــ\ {{ dataForRePrint?.from }}</td>
-            <td>{{ dataForRePrint?.amount | number : "1.2-2" }} ج.م</td>
+            <td>{{ dataForRePrint?.amount | number: "1.2-2" }} ج.م</td>
           </tr>
           <tr>
             <td>2</td>
             <td>إلى حــ\ {{ dataForRePrint?.to }}</td>
-            <td>{{ dataForRePrint?.amount | number : "1.2-2" }} ج.م</td>
+            <td>{{ dataForRePrint?.amount | number: "1.2-2" }} ج.م</td>
           </tr>
         </tbody>
       </table>

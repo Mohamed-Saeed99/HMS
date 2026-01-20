@@ -8,7 +8,7 @@
       class="fa"
       [ngClass]="{
         'fa-arrow-right': isCollapsed,
-        'fa-arrow-left': !isCollapsed
+        'fa-arrow-left': !isCollapsed,
       }"
     ></i>
   </button>
@@ -27,7 +27,7 @@
         <a
           [routerLink]="item.route"
           routerLinkActive="activSide"
-          (click)="toggleSidebar()"
+          (click)="moveSidebar()"
         >
           <i [class]="item.icon"></i>
           <span *ngIf="!isCollapsed">{{ item.displayName }}</span>

@@ -45,14 +45,14 @@
           </button>
         </div>
       </div>
-      <div class="col-md-4 mb-2" *ngIf="total > 0">
+      <!-- <div class="col-md-4 mb-2" *ngIf="total > 0">
         <app-pagination
           (pageChanged)="onPageChange($event)"
           [currentPage]="pagingFilterModel.currentPage"
           [pageSize]="pagingFilterModel.pageSize"
           [totalCount]="total"
         ></app-pagination>
-      </div>
+      </div> -->
       <div
         class="col-md-12 mt-3"
         #collapse="ngbCollapse"
@@ -88,7 +88,7 @@
                       id: 'paginate',
                       itemsPerPage: pagingFilterModel.pageSize,
                       currentPage: pagingFilterModel.currentPage,
-                      totalItems: total
+                      totalItems: total,
                     }
             "
             style="cursor: pointer"
@@ -132,6 +132,19 @@
           </tr>
         </tbody>
       </table>
+    </div>
+    <div
+      class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+    >
+      <div class="col-md-8 mb-2"></div>
+      <div class="col-md-4 mb-2" *ngIf="total > 0">
+        <app-pagination
+          (pageChanged)="onPageChange($event)"
+          [currentPage]="pagingFilterModel.currentPage"
+          [pageSize]="pagingFilterModel.pageSize"
+          [totalCount]="total"
+        ></app-pagination>
+      </div>
     </div>
 
     <div class="col-lg-12">

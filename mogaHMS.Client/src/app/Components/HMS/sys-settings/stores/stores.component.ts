@@ -51,13 +51,7 @@ export class StoresComponent {
     this.applyFilters();
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
-  //
-  openItem(id: number) {}
+  openItem(id: number) { }
   loadAccounts() {
     this.financialService.getAllAccounts().subscribe((res) => {
       this.accounts = this.extractLeafAccounts(res.result);
@@ -254,10 +248,17 @@ export class StoresComponent {
       .getStores(this.pagingFilterModel)
       .subscribe((res: any) => {
         this.items = res.result;
-        this.total = res.count;
+        this.total = res.result.length;
         console.log(this.items);
         this.applyFilters();
       });
+  }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getStores();
   }
   storeTypes!: any[];
   getStoreTypes() {
@@ -265,7 +266,7 @@ export class StoresComponent {
       .getStoresTypes(this.pagingFilterModel)
       .subscribe((res: any) => {
         this.storeTypes = res.result;
-        this.total = res.totalCount;
+        // this.total = res.totalCount;
         console.log(this.items);
         this.applyFilters();
       });

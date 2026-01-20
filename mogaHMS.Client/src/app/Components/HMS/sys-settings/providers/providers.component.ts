@@ -72,8 +72,15 @@ export class ProvidersComponent {
         this.providers = res.result.data;
         console.log(this.providers);
 
-        this.total = res.total;
+        this.total = res.result.totalCount;
       });
+  }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getProviders();
   }
   loadAccounts() {
     this.financialService.getAllAccounts().subscribe((res) => {
@@ -103,13 +110,7 @@ export class ProvidersComponent {
     this.applyFilters();
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
-  //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   addProvider() {
     if (this.providerForm.invalid) {

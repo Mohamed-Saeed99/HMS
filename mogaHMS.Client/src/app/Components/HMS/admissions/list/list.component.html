@@ -91,7 +91,7 @@
                     class="text-white status-pill ng-star-inserted"
                     [ngStyle]="{
                       backgroundColor: getStatusColor(admission.status),
-                      width: 'fit-content'
+                      width: 'fit-content',
                     }"
                   >
                     {{ mapStatusToArabic(admission.status) }}
@@ -114,7 +114,7 @@
           <div class="col-md-8 mb-2"></div>
           <div class="col-md-4 mb-2" *ngIf="totalRecords > 0">
             <app-pagination
-              (pageChanged)="changePage($event)"
+              (pageChanged)="onPageChange($event)"
               [currentPage]="pagingFilterModel.currentPage"
               [pageSize]="pagingFilterModel.pageSize"
               [totalCount]="totalRecords"
@@ -164,13 +164,13 @@
         <div class="row mb-3">
           <div class="col-lg-3">
             <strong>تاريخ الدخول:</strong>
-            {{ patientDetails?.admissionDate | date : "yyyy/MM/dd HH:mm" }}
+            {{ patientDetails?.admissionDate | date: "yyyy/MM/dd HH:mm" }}
           </div>
           <div class="col-lg-3">
             <strong>تاريخ الخروج:</strong>
             {{
               patientDetails?.dischargeDate
-                ? (patientDetails.dischargeDate | date : "yyyy/MM/dd HH:mm")
+                ? (patientDetails.dischargeDate | date: "yyyy/MM/dd HH:mm")
                 : "— لم يتم الخروج بعد —"
             }}
           </div>
@@ -273,7 +273,7 @@
               <td>{{ i + 1 }}</td>
               <td>{{ c.medicalServiceName || c.description }}</td>
               <td>{{ c.doctorName || "—" }}</td>
-              <td>{{ c.createdOn | date : "yyyy/MM/dd HH:mm" }}</td>
+              <td>{{ c.createdOn | date: "yyyy/MM/dd HH:mm" }}</td>
               <td>{{ c.price | number }} ج.م</td>
             </tr>
           </tbody>

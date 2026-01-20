@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import {
   FormGroup,
   FormBuilder,
@@ -41,7 +41,8 @@ export class RestrictionsComponent {
     private fb: FormBuilder,
     private financialService: FinancialService,
     private settingService: SettingService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -160,13 +161,7 @@ export class RestrictionsComponent {
     this.applyFilters();
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
-  //
-  openRestriction(id: number) {}
+  openRestriction(id: number) { }
   //
   isEditMode: boolean = false;
   currentRestrictionId: number | null = null;
@@ -363,13 +358,30 @@ export class RestrictionsComponent {
         this.pagingFilterModel.pageSize,
         this.pagingFilterModel.searchText
       )
-      .subscribe((res: any) => {
-        this.restrictions = res.result.data;
-        this.total = res.totalCount;
-        console.log('Restrictions:', this.restrictions);
-        this.applyFilters();
+      .subscribe({
+        next: (res: any) => {
+          console.log('Full API Response (Daily Restrictions):', res);
+
+          this.restrictions = res.result.data;
+          this.total = res.result.totalCount;
+
+          console.log('Restrictions:', this.restrictions);
+          console.log('Total Restrictions:', this.total);
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('فشل جلب القيود اليومية:', err);
+        }
       });
   }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getDailyRestrictions();
+  }
+
   //
   accounts: any[] = [];
   costCenters: any;
@@ -516,8 +528,8 @@ export class RestrictionsComponent {
         return name;
     }
   }
-  generateEntryPDFById(id: number) {}
-  exportToPDF(id: number) {}
+  generateEntryPDFById(id: number) { }
+  exportToPDF(id: number) { }
   getTotalDebit(): number {
     return (
       this.selectedRestriction?.details?.reduce(
@@ -561,7 +573,7 @@ export class RestrictionsComponent {
     return costCenter ? costCenter.nameAR : '---';
   }
   //
-  printRestriction(id: number) {}
+  printRestriction(id: number) { }
   resetForm() {
     this.restrictionForm.reset();
     this.currentRestrictionId = null;

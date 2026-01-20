@@ -64,7 +64,7 @@
                         id: 'paginate',
                         itemsPerPage: pageSize,
                         currentPage: currentPage,
-                        totalItems: total
+                        totalItems: total,
                       }
               "
               (click)="openStaffModal(employee.id)"
@@ -92,7 +92,7 @@
                 <span
                   [ngClass]="{
                     'text-success': employee.status === 'Active',
-                    'text-secondary': employee.status !== 'Active'
+                    'text-secondary': employee.status !== 'Active',
                   }"
                 >
                   {{ getStatusName(employee.status) }}
@@ -110,6 +110,19 @@
             </tbody>
           </ng-template>
         </table>
+      </div>
+      <div
+        class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+      >
+        <div class="col-md-8 mb-2"></div>
+        <div class="col-md-4 mb-2" *ngIf="total > 0">
+          <app-pagination
+            (pageChanged)="onPageChange($event)"
+            [currentPage]="pagingFilterModel.currentPage"
+            [pageSize]="pagingFilterModel.pageSize"
+            [totalCount]="total"
+          ></app-pagination>
+        </div>
       </div>
 
       <div class="col-lg-12" *ngIf="total > pageSize">
@@ -192,7 +205,7 @@
             <div class="col-lg-4">
               <strong>تاريخ التعيين:</strong>
               <span>{{
-                selectedEmployee?.hireDate || "---" | date : "yyyy/MM/dd"
+                selectedEmployee?.hireDate || "---" | date: "yyyy/MM/dd"
               }}</span>
             </div>
             <div class="col-lg-4">
@@ -227,7 +240,7 @@
               <strong>المرتب الأساسي:</strong>
               <span
                 >{{
-                  selectedEmployee?.basicSalary | number : "1.2-2"
+                  selectedEmployee?.basicSalary | number: "1.2-2"
                 }}
                 جنيه</span
               >
@@ -235,25 +248,19 @@
             <div class="col-lg-3">
               <strong>البدلات:</strong>
               <span
-                >{{
-                  selectedEmployee?.allowances | number : "1.2-2"
-                }}
-                جنيه</span
+                >{{ selectedEmployee?.allowances | number: "1.2-2" }} جنيه</span
               >
             </div>
             <div class="col-lg-3">
               <strong>الخصومات:</strong>
               <span
-                >{{
-                  selectedEmployee?.deductions | number : "1.2-2"
-                }}
-                جنيه</span
+                >{{ selectedEmployee?.deductions | number: "1.2-2" }} جنيه</span
               >
             </div>
             <div class="col-lg-3">
               <strong>صافي المرتب:</strong>
               <span
-                >{{ selectedEmployee?.netSalary | number : "1.2-2" }} جنيه</span
+                >{{ selectedEmployee?.netSalary | number: "1.2-2" }} جنيه</span
               >
             </div>
           </div>

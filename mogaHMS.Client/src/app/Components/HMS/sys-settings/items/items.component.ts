@@ -63,10 +63,18 @@ export class ItemsComponent {
     this.financialService
       .getItems(this.pagingFilterModel)
       .subscribe((res: any) => {
+        console.log("res", res)
         this.items = res.result.data;
-        this.total = res.totalCount;
+        this.total = res.result.totalCount;
         console.log(this.items);
       });
+  }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getItems();
   }
   getGroups() {
     this.financialService
@@ -92,13 +100,7 @@ export class ItemsComponent {
     this.applyFilters();
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
-  //
-  openItem(id: number) {}
+  openItem(id: number) { }
   //
   addItem() {
     if (this.itemForm.invalid) {

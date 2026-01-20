@@ -90,6 +90,10 @@ export class HMSSideMenueComponent {
     this.isCollapsed = !this.isCollapsed;
     this.sidebarToggled.emit(this.isCollapsed);
   }
+  moveSidebar() {
+    this.sidebarToggled.emit(this.isCollapsed);
+  }
+
 
   logout() {
     Swal.fire({

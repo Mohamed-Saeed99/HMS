@@ -62,14 +62,14 @@
           </button>
         </div>
       </div>
-      <div class="col-md-4 mb-2" *ngIf="total > 0">
+      <!-- <div class="col-md-4 mb-2" *ngIf="total > 0">
         <app-pagination
           (pageChanged)="onPageChange($event)"
           [currentPage]="pagingFilterModel.currentPage"
           [pageSize]="pagingFilterModel.pageSize"
           [totalCount]="total"
         ></app-pagination>
-      </div>
+      </div> -->
       <div
         class="col-md-12 mt-3"
         #collapse="ngbCollapse"
@@ -106,7 +106,7 @@
             "
             [ngClass]="{
               'deleted-row': entry.isDeleted,
-              'from-transaction-row': entry.isFromTransaction
+              'from-transaction-row': entry.isFromTransaction,
             }"
             [attr.title]="
               entry.isFromTransaction ? 'هذا القيد ناتج عن قيد حركة' : null
@@ -116,9 +116,9 @@
           >
             <td class="fw-bold">{{ entry.restrictionNumber }}</td>
             <td>
-              {{ entry.restrictionDate | date : "dd/MM/yyyy, hh:mm a" }}
+              {{ entry.restrictionDate | date: "dd/MM/yyyy, hh:mm a" }}
             </td>
-            <td>{{ getTotalDebitForShow(entry) | number : "1.2-2" }} جنيه</td>
+            <td>{{ getTotalDebitForShow(entry) | number: "1.2-2" }} جنيه</td>
             <td>{{ getArabicName(entry.restrictionType) }}</td>
             <td>{{ getArabicName(entry.accountingGuidance) }}</td>
             <td>
@@ -150,6 +150,19 @@
           </tr>
         </tbody>
       </table>
+    </div>
+    <div
+      class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+    >
+      <div class="col-md-8 mb-2"></div>
+      <div class="col-md-4 mb-2" *ngIf="total > 0">
+        <app-pagination
+          (pageChanged)="onPageChange($event)"
+          [currentPage]="pagingFilterModel.currentPage"
+          [pageSize]="pagingFilterModel.pageSize"
+          [totalCount]="total"
+        ></app-pagination>
+      </div>
     </div>
 
     <div class="col-lg-12">
@@ -197,7 +210,7 @@
       <div
         class="modal-body"
         style="
-          background-image: url('assets/vendors/imgs/pattern.png');
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
           background-size: cover;
         "
       >
@@ -214,7 +227,11 @@
               />
               <div
                 class="text-danger"
-                *ngIf="restrictionForm.get('restrictionDate')?.errors?.['notToday'] && restrictionForm.get('restrictionDate')?.touched"
+                *ngIf="
+                  restrictionForm.get('restrictionDate')?.errors?.[
+                    'notToday'
+                  ] && restrictionForm.get('restrictionDate')?.touched
+                "
               >
                 لا يمكن اختيار تاريخ سابق
               </div>
@@ -235,7 +252,11 @@
               </select>
               <div
                 class="text-danger"
-                *ngIf="restrictionForm.get('restrictionTypeId')?.errors?.['required'] && restrictionForm.get('restrictionTypeId')?.touched"
+                *ngIf="
+                  restrictionForm.get('restrictionTypeId')?.errors?.[
+                    'required'
+                  ] && restrictionForm.get('restrictionTypeId')?.touched
+                "
               >
                 يرجى إدخال نوع القيد
               </div>
@@ -263,7 +284,11 @@
               </select>
               <div
                 class="text-danger"
-                *ngIf="restrictionForm.get('accountingGuidanceId')?.errors?.['required'] && restrictionForm.get('accountingGuidanceId')?.touched"
+                *ngIf="
+                  restrictionForm.get('accountingGuidanceId')?.errors?.[
+                    'required'
+                  ] && restrictionForm.get('accountingGuidanceId')?.touched
+                "
               >
                 يرجى إدخال التوجيه المحاسبي
               </div>
@@ -414,13 +439,13 @@
           <div class="col-lg-4">
             <strong>تاريخ القيد : </strong>
             <span>{{
-              selectedRestriction?.restrictionDate | date : "yyyy-MM-dd"
+              selectedRestriction?.restrictionDate | date: "yyyy-MM-dd"
             }}</span>
           </div>
           <div class="col-lg-4">
             <strong>وقت القيد : </strong>
             <span>{{
-              selectedRestriction?.restrictionDate | date : "HH:mm"
+              selectedRestriction?.restrictionDate | date: "HH:mm"
             }}</span>
           </div>
           <div class="col-lg-4">
@@ -461,8 +486,8 @@
                   {{ detail.debit > 0 ? "من" : detail.credit > 0 ? "إلى" : "" }}
                   حـ / {{ detail.accountName }}
                 </td>
-                <td>{{ detail.debit | number : "1.2-2" }}</td>
-                <td>{{ detail.credit | number : "1.2-2" }}</td>
+                <td>{{ detail.debit | number: "1.2-2" }}</td>
+                <td>{{ detail.credit | number: "1.2-2" }}</td>
                 <!-- <td>
                     {{
                       detail.costCenterName ||
@@ -475,8 +500,8 @@
             <tfoot class="table-light">
               <tr>
                 <th>الإجمالي</th>
-                <th>{{ getTotalDebit() | number : "1.2-2" }}</th>
-                <th>{{ getTotalCredit() | number : "1.2-2" }}</th>
+                <th>{{ getTotalDebit() | number: "1.2-2" }}</th>
+                <th>{{ getTotalCredit() | number: "1.2-2" }}</th>
                 <th colspan="2"></th>
               </tr>
             </tfoot>

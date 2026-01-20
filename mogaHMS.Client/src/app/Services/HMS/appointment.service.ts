@@ -13,7 +13,7 @@ import { ErrorResponseModel } from '../../Models/Generics/ErrorResponseModel';
 })
 export class AppointmentService {
   baseUrl = environment.baseUrl;
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getAllAppointments(
     searchTerm: string,
@@ -24,7 +24,7 @@ export class AppointmentService {
   ) {
     return this.http.get(
       this.baseUrl +
-        `appointments?PageNumber=${pageNumber}&PageSize=${pageSize}&SortBy=${sortBy}&SortDescending=${sortDescending}&SearchTerm=${searchTerm}`
+      `appointments?PageNumber=${pageNumber}&PageSize=${pageSize}&SortBy=${sortBy}&SortDescending=${sortDescending}&SearchTerm=${searchTerm}`
     );
   }
 
@@ -93,16 +93,20 @@ export class AppointmentService {
     currentPage: number = 1,
     pageSize: number = 16,
     searchText: string = '',
-    filterList: any = {}
+    filterList: any[] = []
   ) {
-    const params = new HttpParams()
-      .set('CurrentPage', currentPage.toString())
-      .set('PageSize', pageSize.toString())
-      .set('SearchText', searchText)
-      .set('FilterList', JSON.stringify(filterList));
+    const url = `${this.baseUrl}medical-services`;
 
-    return this.http.get<any>(`${this.baseUrl}medical-services`, { params });
+    const params = {
+      PageNumber: currentPage.toString(),
+      PageSize: pageSize.toString(),
+      SearchTerm: searchText || '',
+      FilterList: JSON.stringify(filterList)
+    };
+    return this.http.get<any>(url, { params });
   }
+
+
 
   GetMedicalService(pagingFilter: PagingFilterModel) {
     return this.http.post<any>(`${this.baseUrl}medical-services`, pagingFilter);

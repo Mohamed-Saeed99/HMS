@@ -20,7 +20,7 @@ export class BoxsComponent implements OnInit {
   accounts: any[] = [];
   total: number = 0;
   pagingFilterModel: any = {
-    pageSize: 16,
+    pageSize: 1,
     currentPage: 1,
   };
   isFilter: boolean = true;
@@ -55,13 +55,7 @@ export class BoxsComponent implements OnInit {
     this.applyFilters();
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
-  //
-  openItem(id: number) {}
+  openItem(id: number) { }
   //
   isEditMode: boolean = false;
   currentTreasuryId: number | null = null;
@@ -257,11 +251,19 @@ export class BoxsComponent implements OnInit {
     this.financialService
       .getTreasuries(this.pagingFilterModel)
       .subscribe((res: any) => {
+        console.log(res)
         this.items = res.result.data;
-        this.total = res.count;
-        console.log(this.items);
         this.applyFilters();
+        this.total = res.result.totalCount;
+        console.log(this.items);
       });
+  }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getTreasuries();
   }
   // getBranches() {
   //   this.staffService.GetBranches({

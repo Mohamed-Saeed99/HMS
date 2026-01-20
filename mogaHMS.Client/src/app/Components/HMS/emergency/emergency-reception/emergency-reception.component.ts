@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { trigger, transition, style, animate } from '@angular/animations';
@@ -73,7 +73,8 @@ export class EmergencyReceptionComponent {
     private emergencyService: EmergencyService,
     private doctorService: StaffService,
     private fb: FormBuilder,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private cdr: ChangeDetectorRef
   ) {
     this.assignDoctorForm = this.fb.group({
       doctorId: [null, Validators.required],
@@ -99,21 +100,35 @@ export class EmergencyReceptionComponent {
     this.getDoctors();
   }
   getActiveEmergencies() {
-    this.emergencyService.getEmergencyApps().subscribe({
+    this.emergencyService.getEmergencyApps(this.pagingFilterModel).subscribe({
       next: (res: any) => {
-        this.activeEmergencies = res.result;
-        this.total = (res as any).result.totalCount;
+        console.log('Full API Response (Active Emergencies):', res);
+
+        this.activeEmergencies = res.result.data || [];
+        this.total = res.result.totalCount || 0;
+
+        console.log('Active Emergencies:', this.activeEmergencies);
+        console.log('Total Active Emergencies:', this.total);
+
+        this.cdr.detectChanges();
       },
+      error: (err) => {
+        console.error('فشل جلب الحالات الطارئة:', err);
+        this.activeEmergencies = [];
+        this.total = 0;
+        this.cdr.detectChanges();
+      }
     });
   }
+
   getDoctors() {
     this.doctorService.getDoctors('', 1, 10000).subscribe({
       next: (res: any) => {
         this.doctors = res.result.data;
         console.log('doc', this.doctors);
-        this.total = res.totalCount;
+        // this.total = res.totalCount;
       },
-      error: () => {},
+      error: () => { },
     });
   }
   onPageChange(page: any) {

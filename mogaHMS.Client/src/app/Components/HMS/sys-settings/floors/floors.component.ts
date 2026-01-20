@@ -49,11 +49,15 @@ export class FloorsComponent implements OnInit {
       },
     });
   }
-  openFloorDetails(id: any) {}
-  onPageChange(page: number) {
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
     this.pagingFilterModel.currentPage = page;
     this.getWards();
   }
+
+  openFloorDetails(id: any) { }
   applyFilters(filters: FilterModel[]) {
     this.pagingFilterModel.filterList = filters;
     this.pagingFilterModel.currentPage = 1;

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { PagingFilterModel } from '../../Models/Generics/PagingFilterModel';
 import { Observable } from 'rxjs';
 @Injectable({
@@ -11,8 +11,14 @@ export class BanksService {
   constructor(private http: HttpClient) { }
 
   getBanks(pagingFilter: PagingFilterModel) {
-    return this.http.get<any>(this.baseUrl + 'Banks?currentPage=' + pagingFilter.currentPage + '&pageSize=' + pagingFilter.pageSize + '&filterList=' + pagingFilter.filterList);
+    const params = new HttpParams()
+      .set('PageNumber', pagingFilter.currentPage.toString())
+      .set('PageSize', pagingFilter.pageSize.toString())
+      .set('SearchTerm', pagingFilter.searchText ?? '');
+
+    return this.http.get<any>(this.baseUrl + 'Banks', { params });
   }
+
   getBankById(id: number) {
     return this.http.get<any>(this.baseUrl + 'Banks/' + id);
   }

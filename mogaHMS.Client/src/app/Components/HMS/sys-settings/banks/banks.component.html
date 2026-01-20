@@ -43,14 +43,6 @@
           </button>
         </div>
       </div>
-      <div class="col-md-4 mb-2" *ngIf="total > 0">
-        <app-pagination
-          (pageChanged)="onPageChange($event)"
-          [currentPage]="pagingFilterModel.currentPage"
-          [pageSize]="pagingFilterModel.pageSize"
-          [totalCount]="total"
-        ></app-pagination>
-      </div>
       <div
         class="col-md-12 mt-3"
         #collapse="ngbCollapse"
@@ -89,7 +81,7 @@
                       id: 'paginate',
                       itemsPerPage: pagingFilterModel.pageSize,
                       currentPage: pagingFilterModel.currentPage,
-                      totalItems: total
+                      totalItems: total,
                     }
             "
             [ngClass]="{ isDeleted: item.isDeleted }"
@@ -139,7 +131,19 @@
         </tbody>
       </table>
     </div>
-
+    <div
+      class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+    >
+      <div class="col-md-8 mb-2"></div>
+      <div class="col-md-4 mb-2" *ngIf="total > 0">
+        <app-pagination
+          (pageChanged)="onPageChange($event)"
+          [currentPage]="pagingFilterModel.currentPage"
+          [pageSize]="pagingFilterModel.pageSize"
+          [totalCount]="total"
+        ></app-pagination>
+      </div>
+    </div>
     <div class="col-lg-12">
       <div
         *ngIf="total > 16"
@@ -185,7 +189,7 @@
       <div
         class="modal-body"
         style="
-          background-image: url('assets/vendors/imgs/pattern.png');
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
           background-size: cover;
         "
       >
@@ -305,7 +309,9 @@
                 class="text-danger"
               >
                 <ng-container
-                  *ngIf="accountForm.get('initialBalance')?.errors?.['required']"
+                  *ngIf="
+                    accountForm.get('initialBalance')?.errors?.['required']
+                  "
                   >هذا الحقل مطلوب</ng-container
                 >
               </div>

@@ -70,7 +70,7 @@
                           id: 'paginate',
                           itemsPerPage: pagingFilterModel.pageSize,
                           currentPage: pagingFilterModel.currentPage,
-                          totalItems: total
+                          totalItems: total,
                         }
                 "
                 [ngClass]="{ isDeleted: order.isDeleted }"
@@ -78,7 +78,7 @@
                 style="cursor: pointer"
               >
                 <td class="fw-bold">{{ order.requestNumber }}</td>
-                <td>{{ order.requestDate | date : "yyyy-MM-dd" }}</td>
+                <td>{{ order.requestDate | date: "yyyy-MM-dd" }}</td>
                 <!-- <td>{{ order.expiryDate | date: 'yyyy-MM-dd – HH:mm' }}</td> -->
                 <td>{{ order.storeName }}</td>
                 <td>{{ order.purpose || "-" }}</td>
@@ -88,7 +88,7 @@
                     class="text-white status-pill fw-bold"
                     *ngIf="order.status"
                     [ngStyle]="{
-                      backgroundColor: getStatusColor(order.status)
+                      backgroundColor: getStatusColor(order.status),
                     }"
                   >
                     {{ getStatusName(order.status) }}
@@ -142,6 +142,42 @@
             </tbody>
           </table>
         </div>
+        <div
+          class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+        >
+          <div class="col-md-8 mb-2"></div>
+          <div class="col-md-4 mb-2" *ngIf="total > 0">
+            <app-pagination
+              (pageChanged)="onPageChange($event)"
+              [currentPage]="pagingFilterModel.currentPage"
+              [pageSize]="pagingFilterModel.pageSize"
+              [totalCount]="total"
+            ></app-pagination>
+          </div>
+        </div>
+        <div class="col-lg-12">
+          <div
+            *ngIf="total > 16"
+            class="pagination-container my-0 px-3 d-flex justify-content-center align-items-center"
+          >
+            <div class="my-pagination">
+              <pagination-controls
+                id="paginate"
+                (pageChange)="onPageChange($event)"
+                (pageBoundsCorrection)="onPageChange($event)"
+                [maxSize]="16"
+                [directionLinks]="true"
+                [autoHide]="true"
+                [responsive]="true"
+                previousLabel=""
+                nextLabel=""
+                screenReaderPageLabel="page"
+                screenReaderCurrentLabel="You're on page"
+              >
+              </pagination-controls>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -166,7 +202,7 @@
       <div
         class="modal-body"
         style="
-          background-image: url('assets/vendors/imgs/pattern.png');
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
           background-size: cover;
         "
       >
@@ -202,19 +238,31 @@
                   *ngIf="purchaseRequestForm.get('requestDate')?.touched"
                 >
                   <div
-                    *ngIf="purchaseRequestForm.get('requestDate')?.errors?.['pastDate']"
+                    *ngIf="
+                      purchaseRequestForm.get('requestDate')?.errors?.[
+                        'pastDate'
+                      ]
+                    "
                   >
                     لا يمكن اختيار تاريخ سابق
                   </div>
 
                   <div
-                    *ngIf="purchaseRequestForm.get('requestDate')?.errors?.['futureDate']"
+                    *ngIf="
+                      purchaseRequestForm.get('requestDate')?.errors?.[
+                        'futureDate'
+                      ]
+                    "
                   >
                     لا يمكن اختيار تاريخ لم يأتِ بعد
                   </div>
 
                   <div
-                    *ngIf="purchaseRequestForm.get('requestDate')?.errors?.['required']"
+                    *ngIf="
+                      purchaseRequestForm.get('requestDate')?.errors?.[
+                        'required'
+                      ]
+                    "
                   >
                     التاريخ مطلوب
                   </div>
@@ -373,7 +421,7 @@
   <div class="row">
     <div class="col-md-6 mb-2">
       <strong>تاريخ الطلب:</strong>
-      {{ purchaseRequestData.requestDate | date : "yyyy-MM-dd" }}
+      {{ purchaseRequestData.requestDate | date: "yyyy-MM-dd" }}
     </div>
 
     <div class="col-md-6 mb-2">
@@ -393,7 +441,7 @@
 
     <div class="col-md-6 mb-2" *ngIf="purchaseRequestData.dueDate">
       <strong>تاريخ التسليم:</strong>
-      {{ purchaseRequestData.dueDate | date : "yyyy-MM-dd" }}
+      {{ purchaseRequestData.dueDate | date: "yyyy-MM-dd" }}
     </div>
   </div>
 
@@ -431,7 +479,7 @@
     <div class="col-md-6"><strong>اسم المستخدم:</strong> {{ userName }}</div>
     <div class="col-md-6 text-end">
       <strong>تاريخ الطباعة:</strong>
-      {{ purchaseRequestData.createdOn | date : "yyyy-MM-dd HH:mm" }}
+      {{ purchaseRequestData.createdOn | date: "yyyy-MM-dd HH:mm" }}
     </div>
   </div>
 </div>
@@ -453,7 +501,7 @@
       <div
         class="modal-body"
         style="
-          background-image: url('assets/vendors/imgs/pattern.png');
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
           background-size: cover;
         "
       >
@@ -717,7 +765,7 @@
           </div>
           <div class="col-lg-4">
             <strong>تاريخ الطلب:</strong>
-            {{ selectedPurchaseRequest.requestDate | date : "yyyy-MM-dd" }}
+            {{ selectedPurchaseRequest.requestDate | date: "yyyy-MM-dd" }}
           </div>
           <div class="col-lg-4">
             <strong>اسم المخزن:</strong> {{ selectedPurchaseRequest.storeName }}

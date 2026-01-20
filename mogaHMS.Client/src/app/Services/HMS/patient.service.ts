@@ -3,6 +3,7 @@ import { environment } from '../../../environments/environment';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { PagingFilterModel } from '../../Models/Generics/PagingFilterModel';
 import { Observable } from 'rxjs';
+import { PagedResponseModel } from '../../Models/Generics/PagedResponseModel';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +11,7 @@ import { Observable } from 'rxjs';
 export class PatientService {
   baseUrl: string = environment.baseUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getPatients(
     searchTerm: string,
@@ -19,11 +20,18 @@ export class PatientService {
     sortBy = 'Id',
     sortDescending = 'true'
   ) {
-    return this.http.get(
-      this.baseUrl +
-        `Patients?PageNumber=${pageNumber}&PageSize=${pageSize}&SortBy=${sortBy}&SortDescending=${sortDescending}&SearchTerm=${searchTerm}`
-    );
+    const url = `${this.baseUrl}Patients`;
+    const params = {
+      PageNumber: pageNumber.toString(),
+      PageSize: pageSize.toString(),
+      SortBy: sortBy,
+      SortDescending: sortDescending,
+      SearchTerm: searchTerm || ''
+    };
+    console.log('Calling API URL:', url, params);
+    return this.http.get<PagedResponseModel<any>>(url, { params });
   }
+
 
   getPatientById(id: number) {
     return this.http.get<any>(this.baseUrl + 'Patients/' + id);

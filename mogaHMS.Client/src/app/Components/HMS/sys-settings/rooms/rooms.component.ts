@@ -48,7 +48,6 @@ export class RoomsComponent {
     this.appointmentService.getWards().subscribe({
       next: (res) => {
         this.wards = res.result.data;
-        this.total = res.result.totalCount;
         console.log(this.wards);
       },
       error: (err) => {
@@ -56,6 +55,8 @@ export class RoomsComponent {
       },
     });
   }
+
+
   getRooms() {
     this.appointmentService.getRooms().subscribe({
       next: (res) => {
@@ -68,11 +69,14 @@ export class RoomsComponent {
       },
     });
   }
-  openRoomsDetails(id: any) {}
-  onPageChange(page: number) {
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
     this.pagingFilterModel.currentPage = page;
     this.getRooms();
   }
+  openRoomsDetails(id: any) { }
   applyFilters(filters: FilterModel[]) {
     this.pagingFilterModel.filterList = filters;
     this.pagingFilterModel.currentPage = 1;

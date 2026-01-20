@@ -93,10 +93,17 @@ export class DoctorsListComponent implements OnInit {
           console.log('doc', res);
           this.doctors = res.result.data;
 
-          this.total = res.totalCount;
+          this.total = res.result.totalCount;
         },
-        error: () => {},
+        error: () => { },
       });
+  }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getDoctors();
   }
 
   filterChecked(filters: FilterModel[]) {
@@ -143,7 +150,7 @@ export class DoctorsListComponent implements OnInit {
       next: (data: any) => {
         this.doctorsData = data.results;
       },
-      error: (err) => {},
+      error: (err) => { },
     });
   }
   getDoctorColor(type: string): string {
@@ -162,7 +169,7 @@ export class DoctorsListComponent implements OnInit {
 
     this.router.navigate(['/hms/settings/doctors', doctorId]);
   }
-  print() {}
+  print() { }
   exportToPDF() {
     if (!this.printSection) return;
 
@@ -180,12 +187,7 @@ export class DoctorsListComponent implements OnInit {
 
     html2pdf().from(element).set(options).save();
   }
-  susbendDoctor() {}
-  //
-  onPageChange(page: number) {
-    this.pagingFilterModel.currentPage = page;
-    this.getDoctors();
-  }
+  susbendDoctor() { }
 
   goToEditDoctor(id: any, event: Event) {
     event.stopPropagation();

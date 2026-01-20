@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
   FilterModel,
@@ -59,7 +59,8 @@ export class ListComponent {
     private sharedService: SharedService,
     private messageService: MessageService,
     private staffService: StaffService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private cdr: ChangeDetectorRef
   ) {
     this.cancellationForm = this.fb.group({
       cancellationReason: ['', Validators.required],
@@ -78,13 +79,19 @@ export class ListComponent {
     this.getDoctors();
   }
   getLabs() {
-    this.labService.getLabOrders().subscribe({
+    this.labService.getLabOrders(this.pagingFilterModel).subscribe({
       next: (res: any) => {
         this.labOrders = res.result.data;
-        console.log(this.labOrders);
+        this.total = res.result.totalCount;
+
+        this.cdr.detectChanges();
       },
+      error: (err) => {
+        console.error('فشل جلب طلبات المعمل:', err);
+      }
     });
   }
+
   getDoctors() {
     this.staffService.getDoctors('', 1, 1000).subscribe({
       next: (res: any) => {

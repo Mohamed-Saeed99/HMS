@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormDropdownModel } from '../../../../Models/Generics/FormDropdownModel';
 import { EmployeeContractModel } from '../../../../Models/HMS/Staff/EmployeeContractModel';
 import { EmployeePenaltyModel } from '../../../../Models/HMS/Staff/EmployeePenaltyModel';
@@ -29,14 +29,18 @@ export class HrPenaltyComponent implements OnInit {
   employeeContract: EmployeeContractModel;
   selectedEmployeeId: number = null;
   isUpdate: boolean = false;
-  pageSize = 16;
-  currentPage = 1;
-  totalCount = 0;
+  pagingFilterModel: PagingFilterModel = {
+    currentPage: 1,
+    pageSize: 16,
+    filterList: [],
+    searchText: '',
+  };
+  total = 0;
 
   employeePenaltyModel: any;
   employeePenaltyFilter: PagingFilterModel = {
     filterList: [],
-    pageSize: 10,
+    pageSize: 100,
     currentPage: 1,
     searchText: '',
   };
@@ -62,7 +66,8 @@ export class HrPenaltyComponent implements OnInit {
     private form: FormBuilder,
     private datePipe: DatePipe,
     private offcanvasService: NgbOffcanvas,
-    private staffService: StaffService
+    private staffService: StaffService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -71,26 +76,37 @@ export class HrPenaltyComponent implements OnInit {
   }
 
   loadPenalties() {
-    this.staffService.getAllPenalties(
-      this.searchText,
-      this.currentPage,
-      this.pageSize,
-      this.filterList
-    ).subscribe(
-      (res: any) => {
-        console.log('Penalties Response:', res);
-        // لو الـ API عنده result فقط بدون pagination
-        this.penalties = res.result;
-        // لو الـ API بترجع totalCount (لو عندك pagination)
-        this.totalCount = res.totalCount ?? res.result.length;
-        console.log('Penalties:', this.penalties);
-      },
-      (err) => {
-        console.error('Error fetching penalties', err);
-      }
-    );
+    this.staffService
+      .getAllPenalties(
+        this.pagingFilterModel.searchText,
+        this.pagingFilterModel.currentPage,
+        this.pagingFilterModel.pageSize,
+        this.pagingFilterModel.filterList
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.penalties = res.result.data || [];
+          this.total = res.result.totalCount || 0;
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('فشل جلب الجزاءات:', err);
+          this.penalties = [];
+          this.total = 0;
+          this.cdr.detectChanges();
+        }
+      });
+
   }
 
+
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.loadPenalties();
+  }
 
   getPenaltiesByEmployeeId() {
     if (!this.checkEmployee()) return;
@@ -306,7 +322,7 @@ export class HrPenaltyComponent implements OnInit {
   }
 
   getActiveEmployeesSelector() {
-    this.staffService.getAllStaff(this.currentPage, this.pageSize)
+    this.staffService.getAllStaff(this.employeePenaltyFilter)
       .subscribe((res) => {
         this.employeeSelectorData = res.result.data
           .filter((e: any) => e.status === 'Active')

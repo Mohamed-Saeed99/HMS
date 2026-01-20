@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
+import { PagedResponseModel } from '../../Models/Generics/PagedResponseModel';
+import { PagingFilterModel } from '../../Models/Generics/PagingFilterModel';
 
 @Injectable({
   providedIn: 'root',
@@ -8,10 +10,19 @@ import { environment } from '../../../environments/environment';
 export class EmergencyService {
   baseUrl = environment.baseUrl;
 
-  constructor(private http: HttpClient) {}
-  getEmergencyApps() {
-    return this.http.get<any>(`${this.baseUrl}emergency/active`);
+  constructor(private http: HttpClient) { }
+  getEmergencyApps(pagingFilter: PagingFilterModel) {
+    const params = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchTerm: pagingFilter.searchText || ''
+    };
+
+    console.log('Calling API URL:', this.baseUrl + 'emergency/active', params);
+
+    return this.http.get<PagedResponseModel<any>>(this.baseUrl + 'emergency/active', { params });
   }
+
 
   getEmergencyById(id: number) {
     return this.http.get<any>(`${this.baseUrl}emergency/${id}`);

@@ -51,14 +51,6 @@
           </button>
         </div>
       </div>
-      <div class="col-md-4 mb-2" *ngIf="total > 0">
-        <app-pagination
-          (pageChanged)="onPageChange($event)"
-          [currentPage]="pagingFilterModel.currentPage"
-          [pageSize]="pagingFilterModel.pageSize"
-          [totalCount]="total"
-        ></app-pagination>
-      </div>
       <div
         class="col-md-12 mt-3"
         #collapse="ngbCollapse"
@@ -99,7 +91,7 @@
                     id: 'paginate',
                     itemsPerPage: pagingFilterModel.pageSize,
                     currentPage: pagingFilterModel.currentPage,
-                    totalItems: total
+                    totalItems: total,
                   }
           "
           [ngClass]="{ isDeleted: exchange.isDeleted }"
@@ -155,6 +147,19 @@
         </tr>
       </tbody>
     </table>
+    <div
+      class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+    >
+      <div class="col-md-8 mb-2"></div>
+      <div class="col-md-4 mb-2" *ngIf="total > 0">
+        <app-pagination
+          (pageChanged)="onPageChange($event)"
+          [currentPage]="pagingFilterModel.currentPage"
+          [pageSize]="pagingFilterModel.pageSize"
+          [totalCount]="total"
+        ></app-pagination>
+      </div>
+    </div>
 
     <div class="col-lg-12">
       <div
@@ -199,7 +204,7 @@
       <div
         class="modal-body"
         style="
-          background-image: url('assets/vendors/imgs/pattern.png');
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
           background-size: cover;
         "
       >
@@ -217,7 +222,10 @@
                 />
                 <div
                   class="text-danger"
-                  *ngIf="exPermissionForm.get('date')?.errors?.['notToday'] && exPermissionForm.get('date')?.touched"
+                  *ngIf="
+                    exPermissionForm.get('date')?.errors?.['notToday'] &&
+                    exPermissionForm.get('date')?.touched
+                  "
                 >
                   لا يمكن اختيار تاريخ سابق
                 </div>
@@ -239,7 +247,10 @@
                 </ng-select>
                 <div
                   class="text-danger"
-                  *ngIf="exPermissionForm.get('treasuryId')?.errors?.['required'] && exPermissionForm.get('treasuryId')?.touched"
+                  *ngIf="
+                    exPermissionForm.get('treasuryId')?.errors?.['required'] &&
+                    exPermissionForm.get('treasuryId')?.touched
+                  "
                 >
                   يرجى إدخال الخزينة
                 </div>
@@ -256,7 +267,10 @@
                 />
                 <div
                   class="text-danger"
-                  *ngIf="exPermissionForm.get('dispenseTo')?.errors?.['required'] && exPermissionForm.get('dispenseTo')?.touched"
+                  *ngIf="
+                    exPermissionForm.get('dispenseTo')?.errors?.['required'] &&
+                    exPermissionForm.get('dispenseTo')?.touched
+                  "
                 >
                   يرجى إدخال اسم المستلم
                 </div>
@@ -278,7 +292,10 @@
                 </ng-select>
                 <div
                   class="text-danger"
-                  *ngIf="exPermissionForm.get('accountId')?.errors?.['required'] && exPermissionForm.get('accountId')?.touched"
+                  *ngIf="
+                    exPermissionForm.get('accountId')?.errors?.['required'] &&
+                    exPermissionForm.get('accountId')?.touched
+                  "
                 >
                   يرجى إدخال اسم الحساب
                 </div>
@@ -300,7 +317,11 @@
                 </ng-select>
                 <div
                   class="text-danger"
-                  *ngIf="exPermissionForm.get('costCenterId')?.errors?.['required'] && exPermissionForm.get('costCenterId')?.touched"
+                  *ngIf="
+                    exPermissionForm.get('costCenterId')?.errors?.[
+                      'required'
+                    ] && exPermissionForm.get('costCenterId')?.touched
+                  "
                 >
                   يرجى اختيار مركز التكلفة
                 </div>
@@ -318,7 +339,10 @@
                 />
                 <div
                   class="text-danger"
-                  *ngIf="exPermissionForm.get('amount')?.errors?.['required'] && exPermissionForm.get('amount')?.touched"
+                  *ngIf="
+                    exPermissionForm.get('amount')?.errors?.['required'] &&
+                    exPermissionForm.get('amount')?.touched
+                  "
                 >
                   يرجى إدخال المبلغ
                 </div>

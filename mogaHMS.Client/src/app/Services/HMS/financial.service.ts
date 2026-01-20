@@ -9,16 +9,16 @@ import { catchError, Observable, of, tap } from 'rxjs';
 })
 export class FinancialService {
   baseUrl = environment.baseUrl;
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
   getMainGroups(pagingFilter: PagingFilterModel) {
     return this.http.get<any>(
       this.baseUrl +
-        'MainGroups?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
+      'MainGroups?currentPage=' +
+      pagingFilter.currentPage +
+      '&pageSize=' +
+      pagingFilter.pageSize +
+      '&filterList=' +
+      pagingFilter.filterList
     );
   }
   getMainGroupsById(id: number) {
@@ -37,12 +37,12 @@ export class FinancialService {
   getItemsGroups(pagingFilter: PagingFilterModel) {
     return this.http.get<any>(
       this.baseUrl +
-        'ItemGroups?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
+      'ItemGroups?currentPage=' +
+      pagingFilter.currentPage +
+      '&pageSize=' +
+      pagingFilter.pageSize +
+      '&filterList=' +
+      pagingFilter.filterList
     );
   }
   getItemsGroupsById(id: number) {
@@ -60,13 +60,21 @@ export class FinancialService {
   //
   getItems(pagingFilter: PagingFilterModel) {
     const params = new HttpParams()
-      .set('currentPage', pagingFilter.currentPage.toString())
-      .set('pageSize', pagingFilter.pageSize.toString())
-      .set('searchTerm', pagingFilter.searchText || '')
-      .set('filterList', JSON.stringify(pagingFilter.filterList || []));
+      .set('PageNumber', pagingFilter.currentPage.toString())
+      .set('PageSize', pagingFilter.pageSize.toString())
+      .set('SearchTerm', pagingFilter.searchText || '')
+      .set('FilterList', JSON.stringify(pagingFilter.filterList || []));
+
+    console.log('Calling Items API with params:', {
+      PageNumber: pagingFilter.currentPage,
+      PageSize: pagingFilter.pageSize,
+      SearchTerm: pagingFilter.searchText,
+      FilterList: pagingFilter.filterList
+    });
 
     return this.http.get<any>(this.baseUrl + 'Items', { params });
   }
+
 
   getItemStoreBalance(itemId: number, storeId: number) {
     const url = `${this.baseUrl}Items/GetItemStoreBalance?itemId=${itemId}&storeId=${storeId}`;
@@ -93,12 +101,12 @@ export class FinancialService {
   getUnits(pagingFilter: PagingFilterModel) {
     return this.http.get<any>(
       this.baseUrl +
-        'ItemUnits?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
+      'ItemUnits?currentPage=' +
+      pagingFilter.currentPage +
+      '&pageSize=' +
+      pagingFilter.pageSize +
+      '&filterList=' +
+      pagingFilter.filterList
     );
   }
   getUnitsById(id: number) {
@@ -140,12 +148,12 @@ export class FinancialService {
   getStores(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(
       this.baseUrl +
-        'Stores?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
+      'Stores?currentPage=' +
+      pagingFilter.currentPage +
+      '&pageSize=' +
+      pagingFilter.pageSize +
+      '&filterList=' +
+      pagingFilter.filterList
     );
   }
   getStoresById(id: number) {
@@ -164,12 +172,12 @@ export class FinancialService {
   getStoresTypes(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(
       this.baseUrl +
-        'StoreTypes?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
+      'StoreTypes?currentPage=' +
+      pagingFilter.currentPage +
+      '&pageSize=' +
+      pagingFilter.pageSize +
+      '&filterList=' +
+      pagingFilter.filterList
     );
   }
   getStoresTypesById(id: number) {
@@ -186,20 +194,16 @@ export class FinancialService {
   }
   //
   getPurchaseRequests(pagingFilter: PagingFilterModel) {
-    let params = new HttpParams()
-      .set('currentPage', pagingFilter.currentPage.toString())
-      .set('pageSize', pagingFilter.pageSize.toString())
-      .set('filterList', JSON.stringify(pagingFilter.filterList || []));
-
-    if (pagingFilter.searchText) {
-      params = params.set('searchTerm', pagingFilter.searchText);
-    }
-
-    return this.http.get<PagedResponseModel<any>>(
-      this.baseUrl + 'PurchaseRequests',
-      { params }
-    );
+    const url = `${this.baseUrl}PurchaseRequests`;
+    const params = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchTerm: pagingFilter.searchText || ''
+    };
+    console.log('Calling API URL:', url, params);
+    return this.http.get<PagedResponseModel<any>>(url, { params });
   }
+
 
   getPurchaseRequestsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'PurchaseRequests/' + id);
@@ -223,12 +227,12 @@ export class FinancialService {
   getapprovedPurchaseRequests(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(
       this.baseUrl +
-        'PurchaseRequests/approved?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
+      'PurchaseRequests/approved?currentPage=' +
+      pagingFilter.currentPage +
+      '&pageSize=' +
+      pagingFilter.pageSize +
+      '&filterList=' +
+      pagingFilter.filterList
     );
   }
   approvePurchaseRequest(id: number) {
@@ -240,17 +244,15 @@ export class FinancialService {
 
   //
   getPurchaseOrders(pagingFilter: PagingFilterModel) {
-    const params = new HttpParams()
-      .set('currentPage', pagingFilter.currentPage.toString())
-      .set('pageSize', pagingFilter.pageSize.toString())
-      .set('filterList', JSON.stringify(pagingFilter.filterList || []))
-      .set('searchTerm', pagingFilter.searchText || '');
-
-    return this.http.get<PagedResponseModel<any>>(
-      this.baseUrl + 'PurchaseOrders',
-      { params }
-    );
+    const url = `${this.baseUrl}PurchaseOrders`;
+    const params = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchTerm: pagingFilter.searchText || ''
+    };
+    return this.http.get<PagedResponseModel<any>>(url, { params });
   }
+
 
   getPurchaseOrdersById(id: number) {
     return this.http.get<any>(this.baseUrl + 'PurchaseOrders/' + id);
@@ -269,17 +271,15 @@ export class FinancialService {
   }
   //
   getOffers(pagingFilter: PagingFilterModel) {
-    const params = new HttpParams()
-      .set('currentPage', pagingFilter.currentPage.toString())
-      .set('pageSize', pagingFilter.pageSize.toString())
-      .set('searchTerm', pagingFilter.searchText || '')
-      .set('filterList', JSON.stringify(pagingFilter.filterList || []));
-
-    return this.http.get<PagedResponseModel<any>>(
-      this.baseUrl + 'PriceQuotations',
-      { params }
-    );
+    const url = `${this.baseUrl}PriceQuotations`;
+    const params = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchTerm: pagingFilter.searchText || ''
+    };
+    return this.http.get<PagedResponseModel<any>>(url, { params });
   }
+
 
   getOffersById(id: number) {
     return this.http.get<any>(this.baseUrl + 'PriceQuotations/' + id);
@@ -318,16 +318,16 @@ export class FinancialService {
 
   //
   getAdditionNotifications(pagingFilter: PagingFilterModel) {
-    return this.http.get<PagedResponseModel<any>>(
-      this.baseUrl +
-        'AdditionNotifications?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
-    );
+    const url = `${this.baseUrl}AdditionNotifications`;
+    const params = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchTerm: pagingFilter.searchText || ''
+    };
+    console.log('Calling API URL:', url, params);
+    return this.http.get<PagedResponseModel<any>>(url, { params });
   }
+
   getAdditionNotificationsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'AdditionNotifications/' + id);
   }
@@ -348,16 +348,15 @@ export class FinancialService {
   }
   //
   getDebitNotification(pagingFilter: PagingFilterModel) {
-    return this.http.get<PagedResponseModel<any>>(
-      this.baseUrl +
-        'DebitNotification?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
-    );
+    const url = `${this.baseUrl}DebitNotification`;
+    const params = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchTerm: pagingFilter.searchText || ''
+    };
+    return this.http.get<PagedResponseModel<any>>(url, { params });
   }
+
   getDebitNotificationById(id: number) {
     return this.http.get<any>(this.baseUrl + 'DebitNotification/' + id);
   }
@@ -378,16 +377,16 @@ export class FinancialService {
   }
   //
   getReceiptPermissions(pagingFilter: PagingFilterModel) {
-    return this.http.get<PagedResponseModel<any>>(
-      this.baseUrl +
-        'ReceiptPermissions?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
-    );
+    const url = `${this.baseUrl}ReceiptPermissions`;
+    const params = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchTerm: pagingFilter.searchText || ''
+    };
+    return this.http.get<PagedResponseModel<any>>(url, { params });
   }
+
+
   getReceiptPermissionsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'ReceiptPermissions/' + id);
   }
@@ -408,17 +407,16 @@ export class FinancialService {
   }
   //
   getIssueRequests(pagingFilter: PagingFilterModel) {
-    const params = new HttpParams()
-      .set('currentPage', pagingFilter.currentPage.toString())
-      .set('pageSize', pagingFilter.pageSize.toString())
-      .set('searchTerm', pagingFilter.searchText || '') // مهم جدًا
-      .set('filterList', JSON.stringify(pagingFilter.filterList || []));
-
-    return this.http.get<PagedResponseModel<any>>(
-      this.baseUrl + 'DisbursementRequest',
-      { params }
-    );
+    const url = `${this.baseUrl}DisbursementRequest`;
+    const params = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchTerm: pagingFilter.searchText || ''
+    };
+    console.log('Calling API URL:', url, params);
+    return this.http.get<PagedResponseModel<any>>(url, { params });
   }
+
 
   getApprovedIssueRequests() {
     return this.http.get<any>(this.baseUrl + 'DisbursementRequest/approved');
@@ -443,17 +441,16 @@ export class FinancialService {
   }
   //
   getMaterialIssuePermissions(pagingFilter: PagingFilterModel) {
-    const params = new HttpParams()
-      .set('currentPage', pagingFilter.currentPage.toString())
-      .set('pageSize', pagingFilter.pageSize.toString())
-      .set('searchTerm', pagingFilter.searchText || '')
-      .set('filterList', JSON.stringify(pagingFilter.filterList || []));
-
-    return this.http.get<PagedResponseModel<any>>(
-      this.baseUrl + 'MaterialIssuePermissions',
-      { params }
-    );
+    const url = `${this.baseUrl}MaterialIssuePermissions`;
+    const params = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchTerm: pagingFilter.searchText || ''
+    };
+    console.log('Calling API URL:', url, params);
+    return this.http.get<PagedResponseModel<any>>(url, { params });
   }
+
 
   getMaterialIssuePermissionsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'MaterialIssuePermissions/' + id);
@@ -477,16 +474,19 @@ export class FinancialService {
   }
   //
   getDispensePermissions(pagingFilter: PagingFilterModel) {
-    return this.http.get<PagedResponseModel<any>>(
-      this.baseUrl +
-        'DispensePermissions?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
-    );
+    const url = `${this.baseUrl}DispensePermissions`;
+
+    const params = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchTerm: pagingFilter.searchText || ''
+    };
+
+    console.log('Calling API URL:', url, params);
+
+    return this.http.get<PagedResponseModel<any>>(url, { params });
   }
+
   getDispensePermissionsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'DispensePermissions/' + id);
   }
@@ -532,16 +532,21 @@ export class FinancialService {
   }
   //
   getTreasuries(pagingFilter: PagingFilterModel) {
-    return this.http.get<any>(
-      this.baseUrl +
-        'Treasuries?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
-    );
+    const params = new HttpParams()
+      .set('PageNumber', pagingFilter.currentPage.toString())
+      .set('PageSize', pagingFilter.pageSize.toString())
+      .set('SearchTerm', pagingFilter.searchText ?? '');
+
+    console.log('Calling Treasuries API with params:', {
+      PageNumber: pagingFilter.currentPage,
+      PageSize: pagingFilter.pageSize,
+      SearchTerm: pagingFilter.searchText ?? ''
+    });
+
+    return this.http.get<any>(this.baseUrl + 'Treasuries', { params });
   }
+
+
   getEnabledTreasuries() {
     return this.http.get<any>(this.baseUrl + 'Treasuries/Movement/Enabled');
   }
@@ -563,7 +568,7 @@ export class FinancialService {
   disableTreasury(id: number, closeInDate: any) {
     return this.http.put<any>(
       this.baseUrl +
-        `Treasuries/Movement/${id}/Disable?closeInDate=${closeInDate}`,
+      `Treasuries/Movement/${id}/Disable?closeInDate=${closeInDate}`,
       {}
     );
   }
@@ -596,14 +601,25 @@ export class FinancialService {
     sortBy: string = 'Id',
     sortDescending: boolean = true
   ) {
-    const url = `${this.baseUrl}DailyRestrictions?PageNumber=${pageNumber}&PageSize=${pageSize}&SearchTerm=${searchTerm}&SortBy=${sortBy}&SortDescending=${sortDescending}`;
-    return this.http.get<{ data: any[]; totalCount: number }>(url).pipe(
-      catchError((err) => {
-        console.error('Error fetching daily entries', err);
-        return of({ data: [], totalCount: 0 });
-      })
-    );
+    const url = `${this.baseUrl}DailyRestrictions`;
+
+    const params = {
+      PageNumber: pageNumber.toString(),
+      PageSize: pageSize.toString(),
+      SearchTerm: searchTerm || '',
+      SortBy: sortBy,
+      SortDescending: sortDescending.toString()
+    };
+    return this.http
+      .get<{ data: any[]; totalCount: number }>(url, { params })
+      .pipe(
+        catchError((err) => {
+          console.error('Error fetching daily entries', err);
+          return of({ data: [], totalCount: 0 });
+        })
+      );
   }
+
   getDailyRestrictionsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'DailyRestrictions/' + id);
   }
@@ -639,12 +655,12 @@ export class FinancialService {
   getDailyRestrictionsTypes(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(
       this.baseUrl +
-        'RestrictionTypes?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
+      'RestrictionTypes?currentPage=' +
+      pagingFilter.currentPage +
+      '&pageSize=' +
+      pagingFilter.pageSize +
+      '&filterList=' +
+      pagingFilter.filterList
     );
   }
   getDailyRestrictionsTypesById(id: number) {
@@ -669,12 +685,12 @@ export class FinancialService {
   getAccountingGuidance(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(
       this.baseUrl +
-        'AccountingGuidance?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
+      'AccountingGuidance?currentPage=' +
+      pagingFilter.currentPage +
+      '&pageSize=' +
+      pagingFilter.pageSize +
+      '&filterList=' +
+      pagingFilter.filterList
     );
   }
   getAccountingGuidanceById(id: number) {
@@ -699,12 +715,12 @@ export class FinancialService {
   getAccounts(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(
       this.baseUrl +
-        'AccountTree/GetAccountTreeData?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
+      'AccountTree/GetAccountTreeData?currentPage=' +
+      pagingFilter.currentPage +
+      '&pageSize=' +
+      pagingFilter.pageSize +
+      '&filterList=' +
+      pagingFilter.filterList
     );
   }
   //
@@ -729,16 +745,15 @@ export class FinancialService {
   }
   //
   getSupplyReceipts(pagingFilter: PagingFilterModel) {
-    return this.http.get<PagedResponseModel<any>>(
-      this.baseUrl +
-        'SupplyReceipts?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
-    );
+    const url = `${this.baseUrl}SupplyReceipts`;
+    const params = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchTerm: pagingFilter.searchText || ''
+    };
+    return this.http.get<PagedResponseModel<any>>(url, { params });
   }
+
   getSupplyReceiptsById(id: number) {
     return this.http.get<any>(this.baseUrl + 'SupplyReceipts/' + id);
   }
@@ -765,12 +780,12 @@ export class FinancialService {
   getAccountsGuidances(pagingFilter: PagingFilterModel) {
     return this.http.get<PagedResponseModel<any>>(
       this.baseUrl +
-        'AccountingGuidance?currentPage=' +
-        pagingFilter.currentPage +
-        '&pageSize=' +
-        pagingFilter.pageSize +
-        '&filterList=' +
-        pagingFilter.filterList
+      'AccountingGuidance?currentPage=' +
+      pagingFilter.currentPage +
+      '&pageSize=' +
+      pagingFilter.pageSize +
+      '&filterList=' +
+      pagingFilter.filterList
     );
   }
   getAccountsGuidancesById(id: number) {
@@ -800,8 +815,8 @@ export class FinancialService {
   GetAccountTreeHierarchicalData(SearchText: string) {
     return this.http.get<any>(
       this.baseUrl +
-        'Accounting/AccountTree/Hierarchical?SearchText=' +
-        SearchText
+      'Accounting/AccountTree/Hierarchical?SearchText=' +
+      SearchText
     );
   }
   getAccountById(id: number) {
@@ -877,8 +892,8 @@ export class FinancialService {
   GetCostCenterTreeHierarchicalData(SearchText: string) {
     return this.http.get<any>(
       this.baseUrl +
-        'CostCenterTree/GetCostCenterTreeHierarchicalData?SearchText=' +
-        SearchText
+      'CostCenterTree/GetCostCenterTreeHierarchicalData?SearchText=' +
+      SearchText
     );
   }
   addCostCenter(costCenter: any) {

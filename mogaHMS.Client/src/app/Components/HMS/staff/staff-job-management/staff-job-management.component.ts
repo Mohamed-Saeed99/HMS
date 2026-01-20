@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { FilterModel, PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel';
@@ -28,7 +28,7 @@ export class StaffJobManagementComponent {
   //
   jobDeps!: any;
   isFilter = true;
-  constructor(private staffService: StaffService, private fb: FormBuilder, private messageService: MessageService) { }
+  constructor(private staffService: StaffService, private fb: FormBuilder, private messageService: MessageService, private cdr: ChangeDetectorRef) { }
   ngOnInit(): void {
     this.jobTitleForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(3)]],
@@ -55,15 +55,29 @@ export class StaffJobManagementComponent {
   }
 
   getJobTitles() {
-    this.staffService.getJobTitles(this.pagingFilterModel.searchText, this.pagingFilterModel.currentPage, this.pagingFilterModel.pageSize, this.pagingFilterModel.filterList).subscribe({
-      next: (res) => {
-        this.jobTitles = res.result;
-        this.total = res.totalCount;
-      },
-      error: (err) => {
-      }
-    })
+    this.staffService
+      .getJobTitles(
+        this.pagingFilterModel.searchText,
+        this.pagingFilterModel.currentPage,
+        this.pagingFilterModel.pageSize,
+        this.pagingFilterModel.filterList
+      )
+      .subscribe({
+        next: (res: any) => {
+          this.jobTitles = res.result || [];
+          this.total = res.result.length || 0;
+
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('فشل جلب المسميات الوظيفية:', err);
+          this.jobTitles = [];
+          this.total = 0;
+          this.cdr.detectChanges();
+        },
+      });
   }
+
   //
   applyFilters(filters: FilterModel[]) {
     this.pagingFilterModel.currentPage = 1;

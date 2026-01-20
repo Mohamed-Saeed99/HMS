@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import Swal from 'sweetalert2';
 declare var bootstrap: any;
@@ -40,6 +40,7 @@ export class IssueRequestComponent implements OnInit {
   isEditMode: boolean = false;
   //
   username = sessionStorage.getItem('fullName');
+
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -60,7 +61,8 @@ export class IssueRequestComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
-    private staffService: StaffService
+    private staffService: StaffService,
+    private cdr: ChangeDetectorRef
   ) {
     this.issuseRequestForm = this.fb.group({
       date: [new Date().toISOString().substring(0, 10), [todayDateValidator]],
@@ -100,8 +102,9 @@ export class IssueRequestComponent implements OnInit {
     this.financialService.getIssueRequests(this.pagingFilterModel).subscribe({
       next: (res: any) => {
         this.issues = res.result.data;
-        this.total = res.totalCount;
+        this.total = res.result.totalCount;
         console.log(this.pagingFilterModel);
+        this.cdr.detectChanges();
 
       },
     });

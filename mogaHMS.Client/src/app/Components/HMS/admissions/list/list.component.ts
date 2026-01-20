@@ -22,7 +22,7 @@ export class ListComponent {
   pagingFilterModel: PagingFilterModel = {
     searchText: '',
     currentPage: 1,
-    pageSize: 10,
+    pageSize: 16,
     filterList: [],
   };
 
@@ -89,12 +89,21 @@ export class ListComponent {
           this.admissions = res.result.data;
           console.log('res', this.admissions);
 
-          this.totalRecords = res.totalCount;
+          this.totalRecords = res.result.totalCount;
           this.loading = false;
         },
         error: () => (this.loading = false),
       });
   }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.loadAdmissions();
+  }
+
+
 
   getAdmissionSummary() {
     this.admissionService.getSummary().subscribe({
@@ -159,10 +168,6 @@ export class ListComponent {
     this.loadAdmissions();
   }
 
-  changePage(page: number): void {
-    this.pagingFilterModel.currentPage = page;
-    this.loadAdmissions();
-  }
 
   loadWards(): void {
     this.admissionService.getWards().subscribe((res) => {
@@ -183,7 +188,7 @@ export class ListComponent {
         console.log('doc', this.doctors);
         this.total = res.totalCount;
       },
-      error: () => {},
+      error: () => { },
     });
   }
   medicalServices!: any;
@@ -193,7 +198,7 @@ export class ListComponent {
         this.medicalServices = res.result.data;
         console.log(this.medicalServices);
       },
-      error: () => {},
+      error: () => { },
     });
   }
   openPatientDetails(admission: any) {

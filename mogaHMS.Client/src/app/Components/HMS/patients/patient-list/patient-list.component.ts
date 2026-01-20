@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { AdmissionService } from '../../../../Services/HMS/admission.service';
@@ -59,7 +59,8 @@ export class PatientListComponent {
     private fb: FormBuilder,
     private messageService: MessageService,
     private sharedService: SharedService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.fb.group({
       Search: [''],
@@ -129,11 +130,16 @@ export class PatientListComponent {
       .subscribe({
         next: (data: any) => {
           this.patients = data.result.data;
-          console.log(this.patients);
+          this.total = data.result.totalCount;
 
-          this.total = data.totalCount;
+          console.log('Patients:', this.patients);
+          console.log('Total Patients:', this.total);
+
+          this.cdr.detectChanges();
         },
-        error: () => {
+        error: (err) => {
+          console.error('فشل تحميل المرضى:', err);
+
           this.messageService.add({
             severity: 'error',
             summary: 'فشل التحميل',
@@ -141,6 +147,15 @@ export class PatientListComponent {
           });
         },
       });
+  }
+
+
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.loadPatients();
   }
 
   getCounts() {
@@ -360,10 +375,6 @@ export class PatientListComponent {
     }
   }
 
-  onPageChange(page: any) {
-    this.pagingFilterModel.currentPage = page.page;
-    this.loadPatients();
-  }
 
   openStatusUpdateModal() {
     if (!this.patientDetails?.id) return;

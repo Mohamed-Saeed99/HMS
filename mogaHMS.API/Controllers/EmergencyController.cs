@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using mogaHMS.Domain.Contracts.Emergency;
 using mogaHMS.Domain.Interfaces.Emergency;
+using mogaHMS.Domain.Wrappers;
 using mogaHMS.Services.Services.EmergencyModule;
 
 namespace mogaHMS.API.Controllers;
@@ -51,9 +52,12 @@ public class EmergencyController : SecureApiController
         => Ok(await _service.GetByIdAsync(id, cancellationToken));
 
     [HttpGet("active")]
-    public async Task<IActionResult> GetActive(
-        CancellationToken cancellationToken)
-        => Ok(await _service.GetActiveAsync(cancellationToken));
+    public async Task<IActionResult> GetActive([FromQuery] SearchRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _service.GetActiveAsync(request, cancellationToken);
+        return Ok(result);
+    }
+
 
 
     [HttpGet("summary")]

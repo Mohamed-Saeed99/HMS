@@ -78,7 +78,7 @@ export class AppointmentListComponent implements OnInit {
     private messageService: MessageService,
     private sharedService: SharedService,
     private cdr: ChangeDetectorRef
-  ) {}
+  ) { }
   ngOnInit() {
     this.filterForm = this.fb.group({
       Type: [''],

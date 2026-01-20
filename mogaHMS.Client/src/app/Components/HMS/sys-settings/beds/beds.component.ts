@@ -46,7 +46,7 @@ export class BedsComponent {
     this.appointmentService.getRooms().subscribe({
       next: (res) => {
         this.rooms = res.result.data;
-        this.total = res.result.totalCount;
+        // this.total = res.result.totalCount;
         console.log(this.rooms);
       },
       error: (err) => {
@@ -66,11 +66,14 @@ export class BedsComponent {
       },
     });
   }
-  openBedDetails(id: any) {}
-  onPageChange(page: number) {
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
     this.pagingFilterModel.currentPage = page;
     this.getBeds();
   }
+  openBedDetails(id: any) { }
   applyFilters(filters: FilterModel[]) {
     this.pagingFilterModel.filterList = filters;
     this.pagingFilterModel.currentPage = 1;

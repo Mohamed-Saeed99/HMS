@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { FinancialService } from '../../../../Services/HMS/financial.service';
 import { SettingService } from '../../../../Services/HMS/setting.service';
@@ -57,7 +57,8 @@ export class SupplyReceiptComponent implements OnInit {
     private fb: FormBuilder,
     private financialService: FinancialService,
     private settingService: SettingService,
-    private messageService: MessageService
+    private messageService: MessageService,
+    private cdr: ChangeDetectorRef
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -90,11 +91,31 @@ export class SupplyReceiptComponent implements OnInit {
   getSupplyReceipts() {
     this.financialService
       .getSupplyReceipts(this.pagingFilterModel)
-      .subscribe((res: any) => {
-        this.adds = res.result.data;
-        console.log('Supply Receipts : ', this.adds);
+      .subscribe({
+        next: (res: any) => {
+          console.log('Full API Response (Supply Receipts):', res);
+
+          this.adds = res.result.data;
+          this.total = res.result.totalCount;
+
+          console.log('Supply Receipts:', this.adds);
+          console.log('Total Supply Receipts:', this.total);
+
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('فشل جلب أذون الصرف:', err);
+        }
       });
   }
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getSupplyReceipts();
+  }
+
   applyFilters() {
     this.total = this.adds.length;
   }
@@ -103,13 +124,7 @@ export class SupplyReceiptComponent implements OnInit {
     this.applyFilters();
   }
   //
-  onPageChange(event: any) {
-    this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage;
-    this.applyFilters();
-  }
-  //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   isEditMode: boolean = false;
   currentSupplyReceiptId: number | null = null;

@@ -34,6 +34,10 @@ const routes: Routes = [
     component: InsuranceFormComponent,
   },
   {
+    path: 'insurance-companies/add-company/:id',
+    component: InsuranceFormComponent,
+  },
+  {
     path: 'apps-management',
     component: AppsManagmementComponent,
     canActivate: [authGuard],
@@ -67,4 +71,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class SysSettingsRoutingModule {}
+export class SysSettingsRoutingModule { }

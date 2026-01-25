@@ -1,10 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { InsuranceService } from '../../../../Services/HMS/insurance.service';
 import { InsuranceCompany } from '../../../../Models/HMS/insurance';
 import { trigger, transition, style, animate } from '@angular/animations';
 import { Router } from '@angular/router';
 import { FilterModel, PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel';
+import Swal from 'sweetalert2';
+import { MessageService } from 'primeng/api';
+import html2pdf from 'html2pdf.js';
 declare var bootstrap: any;
 
 @Component({
@@ -45,7 +48,7 @@ export class InsuranceListComponent implements OnInit {
   };
   //
   userRole: string | null = null;
-  constructor(private fb: FormBuilder, private insuranceService: InsuranceService, private router: Router) {
+  constructor(private fb: FormBuilder, private insuranceService: InsuranceService, private router: Router, private messageService: MessageService, private cdr: ChangeDetectorRef) {
     this.filterForm = this.fb.group({
       Search: ['', Validators.required],
     });
@@ -60,7 +63,8 @@ export class InsuranceListComponent implements OnInit {
   getAllInsurances() {
     this.insuranceService.getAllInsurances().subscribe({
       next: (res: any) => {
-        this.insurnaces = res.results;
+        console.log('INSURANCES:', res);
+        this.insurnaces = res.result;
         this.total = res.totalCount;
         console.log(res);
         console.log(this.insurnaces);
@@ -72,7 +76,8 @@ export class InsuranceListComponent implements OnInit {
   getInsuranceById(id: number) {
     this.insuranceService.getInsuranceById(id).subscribe({
       next: (res: any) => {
-        this.selectedInsurance = res.results;
+        console.log('SELECTED INSURANCE:', res.result);
+        this.selectedInsurance = res.result;
       },
       error: (err) => {
       }
@@ -91,19 +96,50 @@ export class InsuranceListComponent implements OnInit {
       }
     }
 
-    this.router.navigate(['hms/insurance/add-insurance', companyId]);
+    this.router.navigate(['hms/system-settings/insurance-companies/add-company', companyId]);
   }
   //
   onPageChange(event: number) {
     this.currentPage = event;
   }
-  print() {
-    const printContents = document.getElementById('pdfContent')?.innerHTML;
-    const originalContents = document.body.innerHTML;
-    document.body.innerHTML = printContents;
-    window.print();
-    document.body.innerHTML = originalContents;
+  printInsuranceById(id: number) {
+    this.insuranceService.getInsuranceById(id).subscribe({
+      next: (res: any) => {
+        const insurance = res.result;
+        if (!insurance) {
+          alert('لا توجد بيانات لهذه الشركة');
+          return;
+        }
+
+        this.selectedInsurance = insurance;
+        this.cdr.detectChanges();
+
+        setTimeout(() => {
+          const element = document.getElementById('pdfContent');
+          if (!element) {
+            console.error('عنصر الطباعة غير موجود');
+            return;
+          }
+
+          html2pdf()
+            .set({
+              margin: 0.5,
+              filename: `تفاصيل_شركة_التأمين_${insurance.name}.pdf`,
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: { scale: 2 },
+              jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
+            })
+            .from(element)
+            .save();
+        }, 100);
+      },
+      error: (err) => {
+        console.error('فشل تحميل بيانات الشركة:', err);
+        alert('حدث خطأ أثناء تحميل بيانات الشركة');
+      },
+    });
   }
+
   exportToPDF() {
     const printContents = document.getElementById('pdfContent')?.innerHTML;
     const originalContents = document.body.innerHTML;
@@ -120,4 +156,85 @@ export class InsuranceListComponent implements OnInit {
       this.pagingFilterModel.searchText = '';
     this.getAllInsurances();
   }
+  deleteInsurance(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل أنت متأكد من حذف شركة التأمين؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، حذف',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.insuranceService.deleteInsurance(id).subscribe({
+          next: (res: any) => {
+            this.getAllInsurances();
+            if (res.isSuccess) {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'تم الحذف بنجاح',
+                detail: 'تم حذف الشركة بنجاح',
+              });
+            } else {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'فشل الحذف',
+                detail: 'فشل حذف الشركة',
+              });
+            }
+          },
+          error: (err) => {
+            console.error('فشل حذف شركة التأمين:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل الحذف',
+            });
+          },
+        });
+      }
+    });
+  }
+  restoreInsurance(id: number) {
+    Swal.fire({
+      title: 'هل أنت متأكد؟',
+      text: 'هل أنت متأكد من استعادة شركة التأمين؟',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'نعم، استعادة',
+      cancelButtonText: 'إلغاء',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.insuranceService.deleteInsurance(id).subscribe({
+          next: (res: any) => {
+            this.getAllInsurances();
+            if (res.isSuccess) {
+              this.messageService.add({
+                severity: 'success',
+                summary: 'تم الاستعادة بنجاح',
+                detail: 'تم حذف الشركة بنجاح',
+              });
+            } else {
+              this.messageService.add({
+                severity: 'error',
+                summary: 'فشل الاستعادة',
+                detail: 'فشل استعادة الشركة',
+              });
+            }
+          },
+          error: (err) => {
+            console.error('فشل استعادة شركة التأمين:', err);
+            this.messageService.add({
+              severity: 'error',
+              summary: 'فشل الاستعادة',
+            });
+          },
+        });
+      }
+    });
+  }
 }
+

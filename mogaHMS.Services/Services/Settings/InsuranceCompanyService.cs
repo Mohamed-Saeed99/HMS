@@ -152,6 +152,8 @@ namespace mogaHMS.Services.Services.Settings
                     Id = x.Id,
                     Name = x.Name,
                     Code = x.Code,
+                    Phone = x.Phone,
+                    Email = x.Email,
                     IsActive = x.IsActive
                 })
                 .ToListAsync(cancellationToken);

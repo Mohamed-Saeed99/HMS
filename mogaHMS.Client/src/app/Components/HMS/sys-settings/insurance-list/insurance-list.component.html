@@ -193,19 +193,13 @@
           </div>
 
           <div class="row mb-3">
-            <div class="col-lg-4">
+            <div class="col-lg-6">
               <strong class="strong">رقم التواصل:</strong>
-              <span class="span"> {{ selectedInsurance?.contactNumber }}</span>
+              <span class="span"> {{ selectedInsurance?.phone }}</span>
             </div>
-            <div class="col-lg-4">
+            <div class="col-lg-6">
               <strong class="strong">البريد الإلكتروني:</strong>
               <span class="span"> {{ selectedInsurance?.email }}</span>
-            </div>
-            <div class="col-lg-4">
-              <strong class="strong">عدد الحالات المعالجة:</strong>
-              <span class="span">
-                {{ selectedInsurance?.processedClaimsCount }}</span
-              >
             </div>
           </div>
 
@@ -221,30 +215,20 @@
           <hr />
 
           <h4 class="mb-3">📝تفاصيل العقد</h4>
-          <div class="row mb-3">
-            <div class="col-lg-4">
-              <strong class="strong">تاريخ التسجيل:</strong>
-              <span class="span">
-                {{
-                  selectedInsurance?.registrationDate | date: "yyyy-MM-dd"
-                }}</span
+          <div class="row mb-3" *ngFor="let plan of selectedInsurance?.plans">
+            <div class="col-lg-6">
+              <strong class="strong"
+                >تاريخ البدء ({{ plan.contractName }}):</strong
               >
+              <span class="span">{{
+                plan.startDate | date: "yyyy-MM-dd"
+              }}</span>
             </div>
-            <div class="col-lg-4">
-              <strong class="strong">تاريخ البدء:</strong>
-              <span class="span">
-                {{
-                  selectedInsurance?.contractStartDate | date: "yyyy-MM-dd"
-                }}</span
+            <div class="col-lg-6">
+              <strong class="strong"
+                >تاريخ الانتهاء ({{ plan.contractName }}):</strong
               >
-            </div>
-            <div class="col-lg-4">
-              <strong class="strong">تاريخ الانتهاء:</strong>
-              <span class="span">
-                {{
-                  selectedInsurance?.contractEndDate | date: "yyyy-MM-dd"
-                }}</span
-              >
+              <span class="span">{{ plan.endDate | date: "yyyy-MM-dd" }}</span>
             </div>
           </div>
 
@@ -253,13 +237,13 @@
           <h4 class="mb-3">💰فئات التغطية</h4>
           <div
             class="row mb-3"
-            *ngFor="let category of selectedInsurance?.insuranceCategories"
+            *ngFor="let category of selectedInsurance?.plans[0]?.categories"
           >
             <div class="col-lg-4">
               <strong class="strong">{{ category.name }}:</strong>
-              <span class="span"
-                >تغطي {{ category.rate }}% من تكلفة العلاج</span
-              >
+              <span class="span">
+                تغطي {{ category.coveragePercentage }}% من تكلفة العلاج
+              </span>
             </div>
           </div>
         </div>
@@ -275,19 +259,32 @@
           </button>
         </div>
         <div class="col-3 m-0">
-          <button class="btn col-12 btn-outline-info">عقود سابقة</button>
-        </div>
-        <div class="col-3 m-0">
-          <button class="btn col-12 btn-outline-primary" (click)="print()">
-            طباعة
+          <button
+            *ngIf="selectedInsurance?.isActive == true"
+            class="btn col-12 btn-outline-info"
+            (click)="deleteInsurance(selectedInsurance.id)"
+          >
+            مسح
+          </button>
+          <button
+            *ngIf="selectedInsurance?.isActive == false"
+            class="btn col-12 btn-outline-info"
+            (click)="restoreInsurance(selectedInsurance.id)"
+          >
+            استعادة
           </button>
         </div>
         <div class="col-3 m-0">
           <button
-            class="btn col-12 btn-outline-success"
-            (click)="exportToPDF()"
+            class="btn col-12 btn-outline-primary"
+            (click)="printInsuranceById(selectedInsurance.id)"
           >
-            تحويل إلى PDF
+            طباعة
+          </button>
+        </div>
+        <div class="col-3 m-0">
+          <button class="btn col-12 btn-outline-danger" data-bs-dismiss="modal">
+            خروج
           </button>
         </div>
       </div>

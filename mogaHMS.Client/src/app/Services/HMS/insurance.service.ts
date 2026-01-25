@@ -11,19 +11,20 @@ import { ErrorResponseModel } from '../../Models/Generics/ErrorResponseModel';
 export class InsuranceService {
   baseUrl = environment.baseUrl;
   constructor(private http: HttpClient) { }
-  getAllInsurances():Observable<ErrorResponseModel<InsuranceCompany[]>> {
-    return this.http.get<ErrorResponseModel<InsuranceCompany[]>>(`${this.baseUrl}Insurances/company`);
+  getAllInsurances(): Observable<ErrorResponseModel<InsuranceCompany[]>> {
+    return this.http.get<ErrorResponseModel<InsuranceCompany[]>>(`${this.baseUrl}InsuranceCompanies`);
   }
-  getInsuranceById(id:number):Observable<InsuranceCompany> {
-    return this.http.get<InsuranceCompany>(`${this.baseUrl}Insurances/company/${id}`);
+  getInsuranceById(id: number): Observable<InsuranceCompany> {
+    return this.http.get<InsuranceCompany>(`${this.baseUrl}InsuranceCompanies/${id}`);
   }
-  addInsurance(insurance: InsuranceCompany):Observable<InsuranceCompany> {
-    return this.http.post<InsuranceCompany>(`${this.baseUrl}Insurances/company`, insurance);
+  addInsurance(insurance: any): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}InsuranceCompanies`, insurance);
   }
-  updateInsurance( insuranceId , insurance: InsuranceCompany):Observable<InsuranceCompany> {
-    return this.http.put<InsuranceCompany>(`${this.baseUrl}Insurances/company/${insuranceId}`, insurance);
+
+  updateInsurance(insuranceId, insurance: InsuranceCompany): Observable<InsuranceCompany> {
+    return this.http.put<InsuranceCompany>(`${this.baseUrl}InsuranceCompanies/${insuranceId}`, insurance);
   }
-  deleteInsurance(id: number):Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}Insurances/company/${id}`);
+  deleteInsurance(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}InsuranceCompanies/${id}`);
   }
 }

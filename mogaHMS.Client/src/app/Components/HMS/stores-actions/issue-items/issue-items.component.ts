@@ -531,5 +531,16 @@ export class IssueItemsComponent implements OnInit {
     this.isEditMode = false;
     this.currentMaterialIssuePermissionId = null;
   }
+  filterChecked(filters: FilterModel[]) {
+    this.pagingFilterModel.currentPage = 1;
+    this.pagingFilterModel.filterList = filters;
+
+    const searchFilter = filters.find(f => f.categoryName === 'SearchText');
+    this.pagingFilterModel.searchText = searchFilter ? searchFilter.itemValue : '';
+
+    console.log('Search Text:', this.pagingFilterModel.searchText);
+
+    this.getMaterialIssuePermissions();
+  }
 
 }

@@ -104,7 +104,15 @@ export class EmergencyReceptionComponent {
       next: (res: any) => {
         console.log('Full API Response (Active Emergencies):', res);
 
-        this.activeEmergencies = res.result.data || [];
+        // this.activeEmergencies = res.result.data || [];
+        this.activeEmergencies = (res.result.data || []).map((emergency: any) => {
+          return {
+            ...emergency,
+            arrivalTime: emergency.arrivalTime ? new Date(emergency.arrivalTime + 'Z') : null,
+            dischargeTime: emergency.dischargeTime ? new Date(emergency.dischargeTime + 'Z') : null
+          };
+        });
+
         this.total = res.result.totalCount || 0;
 
         console.log('Active Emergencies:', this.activeEmergencies);
@@ -306,13 +314,21 @@ export class EmergencyReceptionComponent {
   openEmergencyDetails(id: number) {
     this.emergencyService.getEmergencyById(id).subscribe({
       next: (res: any) => {
-        this.emergencyDetails = res.result;
+        console.log("emergencyDetails", res)
+        const details = res.result;
+
+        details.arrivalTime = details.arrivalTime ? new Date(details.arrivalTime + 'Z') : null;
+        details.dischargeTime = details.dischargeTime ? new Date(details.dischargeTime + 'Z') : null;
+
+        this.emergencyDetails = details;
+
         const modalElement = document.getElementById('emergencyDetailsModal');
         if (modalElement) {
           const modal = new bootstrap.Modal(modalElement);
           modal.show();
         }
       },
+
     });
   }
 

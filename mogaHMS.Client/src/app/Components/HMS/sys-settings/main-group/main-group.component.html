@@ -105,6 +105,7 @@
                 *ngIf="mainGroup.isDeleted == false"
                 type="button"
                 class="btn btn-primary mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="editMainGroup(mainGroup.id)"
               >
                 <i class="fa fa-edit"></i>
@@ -113,6 +114,7 @@
                 *ngIf="mainGroup.isDeleted == false"
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="deleteMainGroup(mainGroup.id)"
               >
                 <i class="fa fa-trash"></i>
@@ -121,6 +123,7 @@
                 *ngIf="mainGroup.isDeleted == true"
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="restoreMainGroup(mainGroup.id)"
               >
                 <i class="fa fa-undo"></i>

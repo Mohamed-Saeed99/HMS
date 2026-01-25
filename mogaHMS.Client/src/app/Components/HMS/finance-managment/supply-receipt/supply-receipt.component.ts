@@ -35,6 +35,8 @@ export class SupplyReceiptComponent implements OnInit {
   //
   receiptNumber!: any;
   amountInWords!: any;
+  //
+  userRole: string | null = null;
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -81,6 +83,7 @@ export class SupplyReceiptComponent implements OnInit {
     this.getSupplyReceipts();
     this.getCostCenters();
     this.getAccounts();
+    this.userRole = sessionStorage.getItem('role');
     this.addPermissionForm.valueChanges.subscribe((value) => {
       console.log('Form Values:', value);
     });

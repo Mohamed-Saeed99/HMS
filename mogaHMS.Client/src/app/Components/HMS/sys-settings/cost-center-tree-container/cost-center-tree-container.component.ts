@@ -36,6 +36,8 @@ export class CostCenterTreeContainerComponent implements OnInit {
   currentCostCenterId: number | null = null;
   costCenterData: any;
   selectedParent: any;
+  //
+  userRole: string | null = null;
   constructor(
     private financialService: FinancialService,
     private messageService: MessageService,
@@ -56,6 +58,7 @@ export class CostCenterTreeContainerComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadCostCenters();
+    this.userRole = sessionStorage.getItem('role');
   }
 
   loadCostCenters() {

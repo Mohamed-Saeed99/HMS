@@ -96,7 +96,9 @@
                 class="btn btn-warning mx-1"
                 (click)="editIssueRequest(issue.id)"
                 [disabled]="
-                  issue.status === 'Approved' || issue.status === 'Rejected'
+                  issue.status === 'Approved' ||
+                  issue.status === 'Rejected' ||
+                  userRole === 'Employee'
                 "
               >
                 <i class="fa fa-edit"></i>
@@ -106,7 +108,9 @@
                 class="btn btn-danger mx-1"
                 (click)="deleteIssueRequest(issue.id)"
                 [disabled]="
-                  issue.status === 'Approved' || issue.status === 'Rejected'
+                  issue.status === 'Approved' ||
+                  issue.status === 'Rejected' ||
+                  userRole === 'Employee'
                 "
               >
                 <i class="fa fa-trash"></i>

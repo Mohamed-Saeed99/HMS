@@ -35,6 +35,7 @@ export class TreasuryIndexComponent {
   treasuryReportData: any = null;
   //
   userName = sessionStorage.getItem('fullName');
+  userRole: string | null = null;
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -85,6 +86,7 @@ export class TreasuryIndexComponent {
     this.getEnabledTreasuries();
     this.getDisabledTreasuries();
     this.getAccounts();
+    this.userRole = sessionStorage.getItem('role');
     this.recloseTreasuryForm.valueChanges.subscribe((value) => {
       console.log('Form Value:', value);
     });

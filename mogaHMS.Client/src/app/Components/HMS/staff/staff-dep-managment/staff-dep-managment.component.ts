@@ -31,6 +31,8 @@ export class StaffDepManagmentComponent implements OnInit {
   };
   total!: number;
   isFilter = true;
+  //
+  userRole: string | null = null;
   constructor(
     private staffService: StaffService,
     private fb: FormBuilder,
@@ -57,6 +59,7 @@ export class StaffDepManagmentComponent implements OnInit {
   }
   ngOnInit(): void {
     this.getDeps();
+    this.userRole = sessionStorage.getItem('role');
   }
   getDeps() {
     this.staffService

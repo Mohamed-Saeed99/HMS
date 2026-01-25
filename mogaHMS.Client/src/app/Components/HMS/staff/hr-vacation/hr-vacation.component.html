@@ -108,7 +108,9 @@
               <div class="d-flex align-items-center text-center">
                 <button
                   *ngIf="item.isDeleted == false"
-                  class="button-table-action btn-edit d-flex align-items-center justify-content-center gap-2 me-2"
+                  class="button-table-action d-flex align-items-center justify-content-center gap-2 me-2"
+                  [class.btn-edit]="userRole !== 'Employee'"
+                  [disabled]="userRole === 'Employee'"
                   (click)="openEditSidePanel(AddModal, item)"
                 >
                   <i class="uil uil-pen"></i>
@@ -116,7 +118,9 @@
                 </button>
                 <button
                   *ngIf="item.isDeleted == false"
-                  class="button-table-action btn-delete d-flex align-items-center justify-content-center gap-2"
+                  class="button-table-action d-flex align-items-center justify-content-center gap-2"
+                  [class.btn-delete]="userRole !== 'Employee'"
+                  [disabled]="userRole === 'Employee'"
                   (click)="openDeleteModal(deleteModal, item.vacationId)"
                 >
                   <i class="uil uil-trash-alt"></i>
@@ -124,7 +128,9 @@
                 </button>
                 <button
                   *ngIf="item.isDeleted == true"
-                  class="button-table-action btn-delete d-flex align-items-center justify-content-center gap-2"
+                  class="button-table-action d-flex align-items-center justify-content-center gap-2"
+                  [class.btn-delete]="userRole !== 'Employee'"
+                  [disabled]="userRole === 'Employee'"
                   (click)="restoreEmployeeVacation(item.vacationId)"
                 >
                   <i class="fa fa-undo"></i>

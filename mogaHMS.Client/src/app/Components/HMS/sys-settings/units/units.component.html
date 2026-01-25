@@ -101,6 +101,7 @@
               <button
                 type="button"
                 class="btn btn-primary mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="editUnit(unit.id)"
               >
                 <i class="fa fa-edit"></i>
@@ -109,6 +110,7 @@
                 *ngIf="unit.isDeleted == false"
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="deleteUnit(unit.id)"
               >
                 <i class="fa fa-trash"></i>
@@ -117,6 +119,7 @@
                 *ngIf="unit.isDeleted == true"
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="restoreUnit(unit.id)"
               >
                 <i class="fa fa-undo"></i>

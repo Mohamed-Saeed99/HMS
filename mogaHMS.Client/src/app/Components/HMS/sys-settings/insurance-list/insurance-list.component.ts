@@ -25,24 +25,26 @@ declare var bootstrap: any;
 })
 export class InsuranceListComponent implements OnInit {
   filterForm!: FormGroup;
-  TitleList = ['إعدادات النظام' , 'وكلاء التأمين'];
-  // 
+  TitleList = ['إعدادات النظام', 'وكلاء التأمين'];
+  //
   insurnaces!: InsuranceCompany[];
-  // 
+  //
   pageSize = 16;
   currentPage = 1;
   total = 0;
   fixed = Math.ceil(this.total / this.pageSize);
-  // 
+  //
   selectedInsurance!: any;
-  // 
+  //
   isFilter = true;
   pagingFilterModel: PagingFilterModel = {
-      searchText: '',
-      currentPage: 1,
-      pageSize: 16,
-      filterList: []
-    };
+    searchText: '',
+    currentPage: 1,
+    pageSize: 16,
+    filterList: []
+  };
+  //
+  userRole: string | null = null;
   constructor(private fb: FormBuilder, private insuranceService: InsuranceService, private router: Router) {
     this.filterForm = this.fb.group({
       Search: ['', Validators.required],
@@ -50,10 +52,11 @@ export class InsuranceListComponent implements OnInit {
   }
   ngOnInit(): void {
     this.getAllInsurances();
+    this.userRole = sessionStorage.getItem('role');
   }
   applyFilters() { }
   resetFilters() { }
-  // 
+  //
   getAllInsurances() {
     this.insuranceService.getAllInsurances().subscribe({
       next: (res: any) => {
@@ -90,7 +93,7 @@ export class InsuranceListComponent implements OnInit {
 
     this.router.navigate(['hms/insurance/add-insurance', companyId]);
   }
-  // 
+  //
   onPageChange(event: number) {
     this.currentPage = event;
   }
@@ -109,12 +112,12 @@ export class InsuranceListComponent implements OnInit {
     document.body.innerHTML = originalContents;
   }
   filterChecked(filters: FilterModel[]) {
-        this.pagingFilterModel.currentPage = 1;
-        this.pagingFilterModel.filterList = filters;
-        if (filters.some(i => i.categoryName == 'SearchText'))
-          this.pagingFilterModel.searchText = filters.find(i => i.categoryName == 'SearchText')?.itemValue;
-        else
-          this.pagingFilterModel.searchText = '';
-        this.getAllInsurances();
+    this.pagingFilterModel.currentPage = 1;
+    this.pagingFilterModel.filterList = filters;
+    if (filters.some(i => i.categoryName == 'SearchText'))
+      this.pagingFilterModel.searchText = filters.find(i => i.categoryName == 'SearchText')?.itemValue;
+    else
+      this.pagingFilterModel.searchText = '';
+    this.getAllInsurances();
   }
 }

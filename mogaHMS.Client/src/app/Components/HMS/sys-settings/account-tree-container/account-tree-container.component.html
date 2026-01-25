@@ -74,7 +74,7 @@
           class="account"
           [style.margin-right.px]="level * 20"
           [ngStyle]="{
-            color: getAccountColor(level, account.highlight)
+            color: getAccountColor(level, account.highlight),
           }"
         >
           <div
@@ -105,6 +105,7 @@
             </button>
             <button
               (click)="editAccount(account.id); $event.stopPropagation()"
+              [disabled]="userRole === 'Employee'"
               class="btn btn-warning mx-2"
             >
               تعديل
@@ -112,6 +113,7 @@
             <button
               *ngIf="!account.isParent"
               (click)="deleteAccount(account.id); $event.stopPropagation()"
+              [disabled]="userRole === 'Employee'"
               class="btn btn-danger mx-2"
             >
               حذف
@@ -347,7 +349,7 @@
             [ngTemplateOutlet]="printTemplate"
             [ngTemplateOutletContext]="{
               $implicit: child,
-              level: level + 1
+              level: level + 1,
             }"
           ></ng-container>
         </ng-container>

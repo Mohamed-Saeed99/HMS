@@ -39,6 +39,8 @@ export class ExchangePremssionComponent implements OnInit {
   //
   accounts!: any[];
   costCenters!: any[];
+  //
+  userRole: string | null = null;
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -84,6 +86,7 @@ export class ExchangePremssionComponent implements OnInit {
     this.getItems();
     this.getAccounts();
     this.getCostCenters();
+    this.userRole = sessionStorage.getItem('role');
   }
   applyFilters() {
     this.total = this.exchanges.length;

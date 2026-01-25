@@ -95,31 +95,26 @@
                   </p>
                 </td>
                 <!-- <td>{{ order.items }}</td> -->
-                <td>
+                <td (click)="$event.stopPropagation()">
                   <button
                     class="btn btn-primary mx-1"
-                    (click)="
-                      generatePurchaseRequestPDFById(order.id);
-                      $event.stopPropagation()
-                    "
+                    (click)="generatePurchaseRequestPDFById(order.id)"
                   >
                     <i class="fa fa-print"></i>
                   </button>
                   <button
                     *ngIf="order.isDeleted == false"
                     class="btn btn-warning mx-1"
-                    (click)="
-                      editPurchaseRequest(order.id); $event.stopPropagation()
-                    "
+                    [disabled]="userRole === 'Employee'"
+                    (click)="editPurchaseRequest(order.id)"
                   >
                     <i class="fa fa-edit"></i>
                   </button>
                   <button
                     *ngIf="order.isDeleted == false"
                     class="btn btn-danger mx-1"
-                    (click)="
-                      deletePurchaseRequest(order.id); $event.stopPropagation()
-                    "
+                    [disabled]="userRole === 'Employee'"
+                    (click)="deletePurchaseRequest(order.id)"
                   >
                     <i class="fa fa-trash"></i>
                   </button>

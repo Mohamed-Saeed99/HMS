@@ -27,6 +27,8 @@ export class RoomsComponent {
   rooms!: any[];
   total!: any;
   roomForm!: FormGroup;
+  //
+  userRole: string | null = null;
   constructor(
     private appointmentService: AppointmentService,
     private fb: FormBuilder,
@@ -43,6 +45,7 @@ export class RoomsComponent {
   ngOnInit(): void {
     this.getRooms();
     this.getWards();
+    this.userRole = sessionStorage.getItem('role');
   }
   getWards() {
     this.appointmentService.getWards().subscribe({

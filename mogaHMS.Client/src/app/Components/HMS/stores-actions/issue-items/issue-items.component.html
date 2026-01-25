@@ -130,6 +130,7 @@
               <button
                 type="button"
                 class="btn btn-warning mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="editPermission(add.id)"
               >
                 <i class="fa fa-edit"></i>
@@ -137,6 +138,7 @@
               <button
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="deletePermission(add.id)"
               >
                 <i class="fa fa-trash"></i>

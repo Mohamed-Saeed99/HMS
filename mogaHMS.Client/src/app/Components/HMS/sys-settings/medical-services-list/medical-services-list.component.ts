@@ -58,6 +58,8 @@ export class MedicalServicesListComponent implements OnInit {
   ];
 
   isFilter = true;
+  //
+  userRole: string | null = null;
   constructor(
     private appointmentService: AppointmentService,
     private fb: FormBuilder,
@@ -89,6 +91,7 @@ export class MedicalServicesListComponent implements OnInit {
   ngOnInit(): void {
     this.getServices();
     this.getDeps();
+    this.userRole = sessionStorage.getItem('role');
   }
   get weekDays(): FormArray {
     return this.serviceForm.get('weekDays') as FormArray;

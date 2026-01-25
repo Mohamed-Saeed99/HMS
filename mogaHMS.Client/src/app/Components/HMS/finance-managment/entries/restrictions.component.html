@@ -121,11 +121,12 @@
             <td>{{ getTotalDebitForShow(entry) | number: "1.2-2" }} جنيه</td>
             <td>{{ getArabicName(entry.restrictionType) }}</td>
             <td>{{ getArabicName(entry.accountingGuidance) }}</td>
-            <td>
+            <td (click)="$event.stopPropagation()">
               <button
                 *ngIf="entry?.isDeleted == false"
                 type="button"
                 class="btn btn-warning mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="editRestriction(entry.id)"
               >
                 <i class="fa fa-edit"></i>
@@ -134,6 +135,7 @@
                 *ngIf="entry?.isDeleted == false"
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="deleteRestriction(entry.id)"
               >
                 <i class="fa fa-trash"></i>
@@ -142,6 +144,7 @@
                 *ngIf="entry?.isDeleted == true"
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="restoreRestriction(entry.id)"
               >
                 <i class="fa fa-undo"></i>

@@ -40,6 +40,7 @@ export class IssueRequestComponent implements OnInit {
   isEditMode: boolean = false;
   //
   username = sessionStorage.getItem('fullName');
+  userRole: string | null = null;
 
   get today(): string {
     const date = new Date();
@@ -78,6 +79,7 @@ export class IssueRequestComponent implements OnInit {
     this.getDoctors();
     this.getStores();
     this.getDeps();
+    this.userRole = sessionStorage.getItem('role');
   }
   //
   createItemGroup(): FormGroup {

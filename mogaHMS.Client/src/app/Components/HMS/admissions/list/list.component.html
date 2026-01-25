@@ -164,13 +164,13 @@
         <div class="row mb-3">
           <div class="col-lg-3">
             <strong>تاريخ الدخول:</strong>
-            {{ patientDetails?.admissionDate | date: "yyyy/MM/dd HH:mm" }}
+            {{ patientDetails?.admissionDate | date: "yyyy/MM/dd - h:mm a" }}
           </div>
           <div class="col-lg-3">
             <strong>تاريخ الخروج:</strong>
             {{
               patientDetails?.dischargeDate
-                ? (patientDetails.dischargeDate | date: "yyyy/MM/dd HH:mm")
+                ? (patientDetails.dischargeDate | date: "yyyy/MM/dd - h:mm a")
                 : "— لم يتم الخروج بعد —"
             }}
           </div>

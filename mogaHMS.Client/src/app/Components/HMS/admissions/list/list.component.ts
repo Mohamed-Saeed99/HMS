@@ -203,10 +203,20 @@ export class ListComponent {
   }
   openPatientDetails(admission: any) {
     this.admissionService.getAdmissionById(admission.id).subscribe((res) => {
-      this.patientDetails = res.result;
+      const details = res.result;
+
+      details.admissionDate = details.admissionDate
+        ? new Date(details.admissionDate + 'Z')
+        : null;
+
+      details.dischargeDate = details.dischargeDate
+        ? new Date(details.dischargeDate + 'Z')
+        : null;
+
+      this.patientDetails = details;
+
       console.log(this.patientDetails);
       this.selectedAdmissionId = this.patientDetails.id;
-      console.log(this.selectedAdmissionId);
 
       const modal = new bootstrap.Modal(
         document.getElementById('inpatientDetailsModal') as HTMLElement
@@ -214,6 +224,7 @@ export class ListComponent {
       modal.show();
     });
   }
+
 
   // edit
   // editAdmission(data: any) {

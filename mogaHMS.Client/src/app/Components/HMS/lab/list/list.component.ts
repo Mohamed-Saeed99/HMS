@@ -81,7 +81,16 @@ export class ListComponent {
   getLabs() {
     this.labService.getLabOrders(this.pagingFilterModel).subscribe({
       next: (res: any) => {
-        this.labOrders = res.result.data;
+        console.log("res", res)
+        // this.labOrders = res.result.data;
+        this.labOrders = res.result.data.map((order: any) => {
+          return {
+            ...order,
+            createdOn: new Date(order.createdOn + 'Z'),
+            appointmentDate: order.appointmentDate ? new Date(order.appointmentDate + 'Z') : null
+          };
+        });
+
         this.total = res.result.totalCount;
 
         this.cdr.detectChanges();

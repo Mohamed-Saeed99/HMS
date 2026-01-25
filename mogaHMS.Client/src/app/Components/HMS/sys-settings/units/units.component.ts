@@ -25,6 +25,8 @@ export class UnitsComponent {
   //
   filterForm!: FormGroup;
   unitForm!: FormGroup;
+  //
+  userRole: string | null = null;
   constructor(
     private finService: FinancialService,
     private fb: FormBuilder,
@@ -39,6 +41,7 @@ export class UnitsComponent {
   }
   ngOnInit(): void {
     this.getUnits();
+    this.userRole = sessionStorage.getItem('role');
     this.filterForm
       .get('Search')
       .valueChanges.pipe(debounceTime(300), distinctUntilChanged())

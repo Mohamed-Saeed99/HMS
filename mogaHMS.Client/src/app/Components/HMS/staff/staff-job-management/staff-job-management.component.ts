@@ -28,6 +28,8 @@ export class StaffJobManagementComponent {
   //
   jobDeps!: any;
   isFilter = true;
+  //
+  userRole: string | null = null;
   constructor(private staffService: StaffService, private fb: FormBuilder, private messageService: MessageService, private cdr: ChangeDetectorRef) { }
   ngOnInit(): void {
     this.jobTitleForm = this.fb.group({
@@ -52,6 +54,7 @@ export class StaffJobManagementComponent {
         this.pagingFilterModel.searchText = value
         this.getJobTitles();
       });
+    this.userRole = sessionStorage.getItem('role');
   }
 
   getJobTitles() {

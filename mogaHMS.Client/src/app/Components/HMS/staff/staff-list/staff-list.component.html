@@ -278,6 +278,7 @@
         <div class="col-3 m-0">
           <button
             class="btn col-12 btn-outline-warning"
+            [disabled]="userRole === 'Employee'"
             (click)="editEmployee()"
           >
             تعديل البيانات
@@ -294,7 +295,8 @@
             "
             [disabled]="
               selectedEmployee?.status === 'Suspended' ||
-              selectedEmployee?.status === 'OnLeave'
+              selectedEmployee?.status === 'OnLeave' ||
+              userRole === 'Employee'
             "
             class="btn col-12 btn-outline-primary"
             (click)="inActiveEmployee()"
@@ -311,7 +313,8 @@
             class="btn col-12 btn-outline-primary"
             [disabled]="
               selectedEmployee?.status === 'Suspended' ||
-              selectedEmployee?.status === 'OnLeave'
+              selectedEmployee?.status === 'OnLeave' ||
+              userRole === 'Employee'
             "
             (click)="activeEmployee()"
             data-bs-dismiss="modal"
@@ -325,7 +328,8 @@
             (click)="suspendedEmployee()"
             [disabled]="
               selectedEmployee?.status === 'Suspended' ||
-              selectedEmployee?.status === 'OnLeave'
+              selectedEmployee?.status === 'OnLeave' ||
+              userRole === 'Employee'
             "
             data-bs-dismiss="modal"
           >
@@ -338,7 +342,8 @@
             (click)="onLeaveEmployee()"
             [disabled]="
               selectedEmployee?.status === 'Suspended' ||
-              selectedEmployee?.status === 'OnLeave'
+              selectedEmployee?.status === 'OnLeave' ||
+              userRole === 'Employee'
             "
             data-bs-dismiss="modal"
           >

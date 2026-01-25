@@ -60,6 +60,8 @@ export class HrPenaltyComponent implements OnInit {
   };
   filterList: any[];
   searchText: string;
+  //
+  userRole: string | null = null;
 
   constructor(
     private modalService: NgbModal,
@@ -73,6 +75,7 @@ export class HrPenaltyComponent implements OnInit {
   ngOnInit(): void {
     this.getActiveEmployeesSelector();
     this.loadPenalties();
+    this.userRole = sessionStorage.getItem('role');
   }
 
   loadPenalties() {

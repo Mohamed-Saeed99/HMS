@@ -32,6 +32,7 @@ export class DiscountNoticeComponent implements OnInit {
   accounts!: any[];
   //
   userName = sessionStorage.getItem('fullName');
+  userRole: string | null = null;
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -75,6 +76,7 @@ export class DiscountNoticeComponent implements OnInit {
     this.getDiscountNotifications();
     this.getBanks();
     this.getAccounts();
+    this.userRole = sessionStorage.getItem('role');
   }
   applyFilters() {
     this.total = this.discounts.length;

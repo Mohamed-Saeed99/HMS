@@ -58,6 +58,8 @@ export class AccountTreeContainerComponent implements OnInit {
   currentAccountId: number | null = null;
   accountData: any;
   selectedParent: any;
+  //
+  userRole: string | null = null;
   constructor(
     private financeService: FinancialService,
     private messageService: MessageService,
@@ -79,6 +81,7 @@ export class AccountTreeContainerComponent implements OnInit {
   ngOnInit(): void {
     this.loadAccounts();
     this.loadFormData();
+    this.userRole = sessionStorage.getItem('role');
   }
 
   loadAccounts() {
@@ -262,8 +265,8 @@ export class AccountTreeContainerComponent implements OnInit {
           this.accountData.accountNature === 'Debit'
             ? 1
             : this.accountData.accountNature === 'Credit'
-            ? 2
-            : null;
+              ? 2
+              : null;
         this.accountForm.patchValue({
           nameAR: this.accountData.nameAR,
           nameEN: this.accountData.nameEN,
@@ -347,7 +350,7 @@ export class AccountTreeContainerComponent implements OnInit {
       );
     }
   }
-  resetForm() {}
+  resetForm() { }
   //
   getAccountColor(level: number, highlight: boolean = false): string {
     if (highlight) return 'var(--second-color)';

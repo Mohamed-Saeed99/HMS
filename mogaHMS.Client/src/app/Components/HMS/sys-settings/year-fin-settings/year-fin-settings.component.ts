@@ -21,12 +21,15 @@ export class YearFinSettingsComponent {
     'إعدادات السنة المالية',
   ];
   financialYearForm: FormGroup;
+  //
+  userRole: string | null = null;
 
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService
-  ) {}
+  ) { }
   ngOnInit() {
+    this.userRole = sessionStorage.getItem('role');
     this.financialYearForm = this.fb.group(
       {
         startDate: [null, Validators.required],

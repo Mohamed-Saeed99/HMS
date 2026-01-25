@@ -20,11 +20,13 @@ export class BoxsComponent implements OnInit {
   accounts: any[] = [];
   total: number = 0;
   pagingFilterModel: any = {
-    pageSize: 1,
+    pageSize: 16,
     currentPage: 1,
   };
   isFilter: boolean = true;
   branches: any[] = [];
+  //
+  userRole: string | null = null;
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
@@ -46,6 +48,7 @@ export class BoxsComponent implements OnInit {
     this.getTreasuries();
     // this.getBranches();
     this.loadAccounts();
+    this.userRole = sessionStorage.getItem('role');
   }
   applyFilters() {
     this.total = this.items.length;

@@ -116,6 +116,7 @@
               *ngIf="exchange.isDeleted == false"
               type="button"
               class="btn btn-warning mx-2"
+              [disabled]="userRole === 'Employee'"
               (click)="editPermission(exchange.id)"
             >
               <i class="fa fa-edit"></i>
@@ -124,6 +125,7 @@
               *ngIf="exchange.isDeleted == false"
               type="button"
               class="btn btn-danger mx-2"
+              [disabled]="userRole === 'Employee'"
               (click)="deletePermission(exchange.id)"
             >
               <i class="fa fa-trash"></i>
@@ -132,6 +134,7 @@
               *ngIf="exchange.isDeleted == true"
               type="button"
               class="btn btn-danger mx-2"
+              [disabled]="userRole === 'Employee'"
               (click)="restorePermission(exchange.id)"
             >
               <i class="fa fa-undo"></i>

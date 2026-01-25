@@ -121,6 +121,7 @@
                 *ngIf="add.isDeleted == false"
                 type="button"
                 class="btn btn-warning mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="editSupplyReceipt(add.id)"
               >
                 <i class="fa fa-edit"></i>
@@ -129,6 +130,7 @@
                 *ngIf="add.isDeleted == false"
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="deleteSupplyReceipt(add.id)"
               >
                 <i class="fa fa-trash"></i>
@@ -137,6 +139,7 @@
                 *ngIf="add.isDeleted == true"
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="restoreSupplyReceipt(add.id)"
               >
                 <i class="fa fa-undo"></i>

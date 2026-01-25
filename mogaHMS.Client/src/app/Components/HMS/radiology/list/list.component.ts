@@ -84,7 +84,14 @@ export class ListComponent {
       next: (res: any) => {
         console.log('Full API Response (Radiologies):', res);
 
-        this.radiologyOrders = res.result.data;
+        // this.radiologyOrders = res.result.data;
+        this.radiologyOrders = res.result.data.map((order: any) => {
+          return {
+            ...order,
+            createdOn: new Date(order.createdOn + 'Z')
+          };
+        });
+
         this.total = res.result.totalCount;
 
         console.log('Radiology Orders:', this.radiologyOrders);

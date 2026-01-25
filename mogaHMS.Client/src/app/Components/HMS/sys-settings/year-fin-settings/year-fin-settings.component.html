@@ -46,7 +46,7 @@
       <div
         class="modal-body"
         style="
-          background-image: url('assets/vendors/imgs/pattern.png');
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
           background-size: cover;
         "
       >
@@ -85,7 +85,7 @@
             <button
               type="submit"
               class="btn-blue px-5"
-              [disabled]="financialYearForm.invalid"
+              [disabled]="financialYearForm.invalid || userRole === 'Employee'"
             >
               إنشاء السنة المالية
             </button>
@@ -112,7 +112,7 @@
       <div
         class="modal-body"
         style="
-          background-image: url('assets/vendors/imgs/pattern.png');
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
           background-size: cover;
         "
       >
@@ -148,7 +148,7 @@
             <button
               type="submit"
               class="btn-blue px-5"
-              [disabled]="financialYearForm.invalid"
+              [disabled]="financialYearForm.invalid || userRole === 'Employee'"
             >
               إغلاق السنة المالية
             </button>

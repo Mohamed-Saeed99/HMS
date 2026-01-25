@@ -108,12 +108,14 @@
               <button
                 *ngIf="provider.isDeleted == false"
                 class="btn btn-primary mx-1"
+                [disabled]="userRole === 'Employee'"
                 (click)="editProvider(provider.id)"
               >
                 <i class="fa fa-edit"></i>
               </button>
               <button
                 *ngIf="provider.isDeleted == false"
+                [disabled]="userRole === 'Employee'"
                 class="btn btn-danger mx-1"
                 (click)="deleteProvider(provider.id)"
               >

@@ -51,6 +51,9 @@ export class HrVacationComponent implements OnInit {
   pageSize = 16;
   currentPage = 1;
   total = 0;
+  //
+  userRole: string | null = null;
+
 
   constructor(private modalService: NgbModal,
     private staffService: StaffService,
@@ -62,6 +65,7 @@ export class HrVacationComponent implements OnInit {
   ngOnInit(): void {
     this.getActiveEmployeesSelector();
     this.loadVacations();
+    this.userRole = sessionStorage.getItem('role');
     this.vacationTypeSelectorData = [
       { name: 'مرضية', value: 'SickLeave' },
       { name: 'طارئة', value: 'EmergencyLeave' },

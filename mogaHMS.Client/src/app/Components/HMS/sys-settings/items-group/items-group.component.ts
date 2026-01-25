@@ -26,6 +26,8 @@ export class ItemsGroupComponent {
   };
   //
   isFilter: boolean = true;
+  //
+  userRole: string | null = null;
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
@@ -43,6 +45,7 @@ export class ItemsGroupComponent {
   ngOnInit(): void {
     this.getItemGroups();
     this.getMainGroups();
+    this.userRole = sessionStorage.getItem('role');
     this.filterForm
       .get('Search')
       .valueChanges.pipe(debounceTime(300), distinctUntilChanged())

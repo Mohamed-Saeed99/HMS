@@ -39,6 +39,7 @@ export class IssueItemsComponent implements OnInit {
   jobDeps: any[] = [];
   //
   username = sessionStorage.getItem('fullName');
+  userRole: string | null = null;
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -96,6 +97,7 @@ export class IssueItemsComponent implements OnInit {
     this.getDoctors();
     this.getAllRequests();
     this.getDeps();
+    this.userRole = sessionStorage.getItem('role');
     //
     this.addPermissionForm
       .get('disbursementRequestId')
@@ -190,7 +192,7 @@ export class IssueItemsComponent implements OnInit {
   //
 
   //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   getMaterialIssuePermissions() {
     this.financialService
@@ -540,15 +542,4 @@ export class IssueItemsComponent implements OnInit {
     this.currentMaterialIssuePermissionId = null;
   }
 
-  filterChecked(filters: FilterModel[]) {
-    this.pagingFilterModel.currentPage = 1; // إعادة الصفحة الأولى
-    this.pagingFilterModel.filterList = filters;
-
-    const searchFilter = filters.find((f) => f.categoryName === 'SearchText');
-    this.pagingFilterModel.searchText = searchFilter
-      ? searchFilter.itemValue
-      : '';
-
-    this.getMaterialIssuePermissions();
-  }
 }

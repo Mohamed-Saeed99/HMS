@@ -75,6 +75,8 @@ export class AddItemsComponent implements OnInit {
   purchaseOrders: any[] = [];
   //
   isFilter: boolean = true;
+  //
+  userRole: string | null = null;
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
@@ -111,6 +113,7 @@ export class AddItemsComponent implements OnInit {
     this.addPermissionForm.valueChanges.subscribe((formValues) => {
       console.log('Current form values:', formValues);
     });
+    this.userRole = sessionStorage.getItem('role');
   }
   createItemGroup(): FormGroup {
     return this.fb.group({
@@ -227,7 +230,7 @@ export class AddItemsComponent implements OnInit {
   }
 
   //
-  openMainGroup(id: number) {}
+  openMainGroup(id: number) { }
   //
   getReceiptPermissions() {
     this.financialService

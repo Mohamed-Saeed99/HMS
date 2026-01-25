@@ -96,40 +96,34 @@
               <td>{{ order.supplierName }}</td>
               <!-- <td>{{ order.status || '-' }}</td> -->
               <td>{{ order.purchaseRequestNumber || "-" }}</td>
-              <td>
+              <td (click)="$event.stopPropagation()">
                 <button
                   class="btn btn-primary mx-1"
-                  (click)="
-                    generatePurchaseOrderPDFById(order.id);
-                    $event.stopPropagation()
-                  "
+                  (click)="generatePurchaseOrderPDFById(order.id)"
                 >
                   <i class="fa fa-print"></i>
                 </button>
                 <button
                   *ngIf="order.isDeleted == false"
                   class="btn btn-warning mx-1"
-                  (click)="
-                    editPurchaseorder(order.id); $event.stopPropagation()
-                  "
+                  [disabled]="userRole === 'Employee'"
+                  (click)="editPurchaseorder(order.id)"
                 >
                   <i class="fa fa-edit"></i>
                 </button>
                 <button
                   *ngIf="order.isDeleted == false"
                   class="btn btn-danger mx-1"
-                  (click)="
-                    deletePurchaseorder(order.id); $event.stopPropagation()
-                  "
+                  [disabled]="userRole === 'Employee'"
+                  (click)="deletePurchaseorder(order.id)"
                 >
                   <i class="fa fa-trash"></i>
                 </button>
                 <button
                   *ngIf="order.isDeleted == true"
                   class="btn btn-danger mx-1"
-                  (click)="
-                    restorePurchaseorder(order.id); $event.stopPropagation()
-                  "
+                  [disabled]="userRole === 'Employee'"
+                  (click)="restorePurchaseorder(order.id)"
                 >
                   <i class="fa fa-undo"></i>
                 </button>

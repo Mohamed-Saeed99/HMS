@@ -27,6 +27,9 @@ export class ProvidersComponent {
   //
   isEditMode = false;
   currentProviderId: number | null = null;
+  //
+  userRole: string | null = null;
+
 
   constructor(
     private fb: FormBuilder,
@@ -60,6 +63,7 @@ export class ProvidersComponent {
   ngOnInit(): void {
     this.loadAccounts();
     this.getProviders();
+    this.userRole = sessionStorage.getItem('role');
   }
   getProviders() {
     this.financialService

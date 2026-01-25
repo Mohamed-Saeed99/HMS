@@ -51,6 +51,8 @@ export class StaffListComponent implements OnInit, OnDestroy {
   selectedEmployee: any;
   isFilter = true;
   private destroy$ = new Subject<void>();
+  //
+  userRole: string | null = null;
 
   constructor(
     private staffService: StaffService,
@@ -69,6 +71,7 @@ export class StaffListComponent implements OnInit, OnDestroy {
     // this.getCounts();
     this.setupRealTimeSearch();
     this.getEmployees();
+    this.userRole = sessionStorage.getItem('role');
   }
 
   ngOnDestroy(): void {

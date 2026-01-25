@@ -32,6 +32,9 @@ export class DoctorsDepartmentsListComponent {
   };
   total!: number;
   isFilter = true;
+  //
+  userRole: string | null = null;
+
   constructor(
     private admissionService: AdmissionService,
     private fb: FormBuilder,
@@ -54,6 +57,7 @@ export class DoctorsDepartmentsListComponent {
   }
   ngOnInit(): void {
     this.getDeps();
+    this.userRole = sessionStorage.getItem('role');
   }
   getDeps() {
     this.admissionService.getDepartments().subscribe({

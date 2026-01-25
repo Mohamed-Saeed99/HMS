@@ -72,7 +72,7 @@
                         id: 'paginate',
                         itemsPerPage: pageSize,
                         currentPage: currentPage,
-                        totalItems: total
+                        totalItems: total,
                       }
               "
               (click)="openInsuranceModal(insurnace.id)"
@@ -102,7 +102,7 @@
                   class="status-pill"
                   [ngClass]="{
                     'bg-success': insurnace.isActive === true,
-                    'bg-secondary': insurnace.isActive === false
+                    'bg-secondary': insurnace.isActive === false,
                   }"
                 >
                   {{ insurnace.isActive ? "متاح" : "غير متاح" }}
@@ -226,7 +226,7 @@
               <strong class="strong">تاريخ التسجيل:</strong>
               <span class="span">
                 {{
-                  selectedInsurance?.registrationDate | date : "yyyy-MM-dd"
+                  selectedInsurance?.registrationDate | date: "yyyy-MM-dd"
                 }}</span
               >
             </div>
@@ -234,7 +234,7 @@
               <strong class="strong">تاريخ البدء:</strong>
               <span class="span">
                 {{
-                  selectedInsurance?.contractStartDate | date : "yyyy-MM-dd"
+                  selectedInsurance?.contractStartDate | date: "yyyy-MM-dd"
                 }}</span
               >
             </div>
@@ -242,7 +242,7 @@
               <strong class="strong">تاريخ الانتهاء:</strong>
               <span class="span">
                 {{
-                  selectedInsurance?.contractEndDate | date : "yyyy-MM-dd"
+                  selectedInsurance?.contractEndDate | date: "yyyy-MM-dd"
                 }}</span
               >
             </div>

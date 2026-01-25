@@ -27,6 +27,8 @@ export class PurchaseOrderComponent {
   total: number = 0;
   isFilter: boolean = true;
   //
+  userRole: string | null = null;
+  //
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -99,6 +101,7 @@ export class PurchaseOrderComponent {
     this.getPurchaseRequests();
     this.getPriceQutations();
     this.getpurchaseOrders();
+    this.userRole = sessionStorage.getItem('role');
   }
   getItems() {
     this.financialService

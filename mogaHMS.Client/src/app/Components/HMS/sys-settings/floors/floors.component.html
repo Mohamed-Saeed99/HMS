@@ -85,6 +85,7 @@
                 <button
                   type="button"
                   class="btn btn-primary mx-2"
+                  [disabled]="userRole === 'Employee'"
                   (click)="editWard(floor.id)"
                 >
                   <i class="fa fa-edit"></i>
@@ -92,6 +93,7 @@
                 <button
                   type="button"
                   class="btn btn-danger mx-2"
+                  [disabled]="userRole === 'Employee'"
                   (click)="deleteFloor(floor.id)"
                 >
                   <i class="fa fa-trash"></i>

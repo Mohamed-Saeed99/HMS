@@ -33,6 +33,8 @@ export class ItemsComponent {
   };
   groups: any[];
   units!: any[];
+  //
+  userRole: string | null = null;
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
@@ -58,6 +60,7 @@ export class ItemsComponent {
     this.getItems();
     this.getGroups();
     this.getUnits();
+    this.userRole = sessionStorage.getItem('role');
   }
   getItems() {
     this.financialService

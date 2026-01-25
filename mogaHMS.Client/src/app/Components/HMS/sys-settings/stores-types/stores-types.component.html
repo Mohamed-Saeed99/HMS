@@ -101,6 +101,7 @@
                 *ngIf="item.isDeleted == false"
                 type="button"
                 class="btn btn-primary"
+                [disabled]="userRole === 'Employee'"
                 (click)="editStoreType(item.id)"
               >
                 <i class="fa fa-edit"></i>
@@ -109,6 +110,7 @@
                 *ngIf="item.isDeleted == false"
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="deleteStoreType(item.id)"
               >
                 <i class="fa fa-trash"></i>
@@ -117,6 +119,7 @@
                 *ngIf="item.isDeleted == true"
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="restoreStoreType(item.id)"
               >
                 <i class="fa fa-undo"></i>

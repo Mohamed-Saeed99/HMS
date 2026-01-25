@@ -120,6 +120,7 @@
                 *ngIf="add.isDeleted == false"
                 type="button"
                 class="btn btn-warning mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="editAdditionNotification(add.id)"
               >
                 <i class="fa fa-edit"></i>
@@ -128,6 +129,7 @@
                 *ngIf="add.isDeleted == false"
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="deleteAdditionNotification(add.id)"
               >
                 <i class="fa fa-trash"></i>
@@ -136,6 +138,7 @@
                 *ngIf="add.isDeleted == true"
                 type="button"
                 class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
                 (click)="restoreAdditionNotification(add.id)"
               >
                 <i class="fa fa-undo"></i>

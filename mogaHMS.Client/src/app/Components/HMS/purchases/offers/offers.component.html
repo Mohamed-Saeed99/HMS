@@ -91,12 +91,10 @@
                     {{ getStatusName(order.status) }}
                   </p>
                 </td>
-                <td>
+                <td (click)="$event.stopPropagation()">
                   <button
                     class="btn btn-primary mx-1"
-                    (click)="
-                      printOffersById(order.id); $event.stopPropagation()
-                    "
+                    (click)="printOffersById(order.id)"
                   >
                     <i class="fa fa-print"></i>
                   </button>
@@ -104,9 +102,11 @@
                     *ngIf="order.isDeleted == false"
                     class="btn btn-warning mx-1"
                     [disabled]="
-                      order.status === 'Approved' || order.status === 'Rejected'
+                      order.status === 'Approved' ||
+                      order.status === 'Rejected' ||
+                      userRole === 'Employee'
                     "
-                    (click)="editOffer(order.id); $event.stopPropagation()"
+                    (click)="editOffer(order.id)"
                   >
                     <i class="fa fa-edit"></i>
                   </button>
@@ -114,9 +114,11 @@
                     *ngIf="order.isDeleted == false"
                     class="btn btn-danger mx-1"
                     [disabled]="
-                      order.status === 'Approved' || order.status === 'Rejected'
+                      order.status === 'Approved' ||
+                      order.status === 'Rejected' ||
+                      userRole === 'Employee'
                     "
-                    (click)="deleteOffer(order.id); $event.stopPropagation()"
+                    (click)="deleteOffer(order.id)"
                   >
                     <i class="fa fa-trash"></i>
                   </button>
@@ -124,9 +126,11 @@
                     *ngIf="order.isDeleted == true"
                     class="btn btn-danger mx-1"
                     [disabled]="
-                      order.status === 'Approved' || order.status === 'Rejected'
+                      order.status === 'Approved' ||
+                      order.status === 'Rejected' ||
+                      userRole === 'Employee'
                     "
-                    (click)="restoreOffer(order.id); $event.stopPropagation()"
+                    (click)="restoreOffer(order.id)"
                   >
                     <i class="fa fa-undo"></i>
                   </button>

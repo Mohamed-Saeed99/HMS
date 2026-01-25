@@ -38,6 +38,8 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
   units: any[] = [];
   isFilter: boolean = true;
   //
+  userRole: string | null = null;
+  //
   userName = sessionStorage.getItem('fullName');
   get today(): string {
     const date = new Date();
@@ -128,6 +130,7 @@ export class PurchaseRequestComponent implements OnInit, AfterViewInit {
     this.getStores();
     this.getGroups();
     this.getUnits();
+    this.userRole = sessionStorage.getItem('role');
   }
   ngAfterViewInit() {
     const addItemModalEl = document.getElementById('addItemModal');

@@ -106,7 +106,7 @@
                 </td>
 
                 <td>
-                  {{ emergency.arrivalTime | date : "shortTime" }}
+                  {{ emergency.arrivalTime | date: "shortTime" }}
                 </td>
 
                 <td>
@@ -199,7 +199,7 @@
         <div class="row mb-3">
           <div class="col-lg-4">
             <strong>وقت الوصول:</strong>
-            {{ emergencyDetails?.arrivalTime | date : "yyyy-MM-dd HH:mm" }}
+            {{ emergencyDetails?.arrivalTime | date: "yyyy-MM-dd / h:mm a" }}
           </div>
           <div class="col-lg-4">
             <strong>الحالة:</strong>

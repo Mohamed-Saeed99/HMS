@@ -25,6 +25,8 @@ export class BanksComponent implements OnInit {
   };
   //
   isFilter: boolean = true;
+  //
+  userRole: string | null = null;
   constructor(
     private fb: FormBuilder,
     private financialService: BanksService,
@@ -53,6 +55,7 @@ export class BanksComponent implements OnInit {
   ngOnInit(): void {
     this.getBanks();
     this.loadAccounts();
+    this.userRole = sessionStorage.getItem('role');
   }
   applyFilters() {
     this.total = this.banks.length;

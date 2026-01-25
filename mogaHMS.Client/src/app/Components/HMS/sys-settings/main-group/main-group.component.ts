@@ -30,6 +30,8 @@ export class MainGroupComponent implements OnInit {
     'إعدادات الإدارة المالية',
     'المجموعات الرئيسية',
   ];
+  //
+  userRole: string | null = null;
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
@@ -53,6 +55,7 @@ export class MainGroupComponent implements OnInit {
         this.pagingFilterModel.currentPage = 1;
         this.getMainGroups();
       });
+    this.userRole = sessionStorage.getItem('role');
   }
   applyFilters() {
     this.total = this.mainGroups.length;

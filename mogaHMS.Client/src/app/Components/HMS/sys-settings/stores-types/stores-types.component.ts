@@ -23,6 +23,8 @@ export class StoresTypesComponent {
     currentPage: 1,
   };
   isFilter: boolean = true;
+  //
+  userRole: string | null = null;
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
@@ -37,6 +39,7 @@ export class StoresTypesComponent {
   }
   ngOnInit(): void {
     this.getStoresTypes();
+    this.userRole = sessionStorage.getItem('role');
   }
   applyFilters() {
     this.total = this.items.length;

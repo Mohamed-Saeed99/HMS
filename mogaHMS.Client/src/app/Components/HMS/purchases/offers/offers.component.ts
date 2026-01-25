@@ -39,6 +39,9 @@ export class OffersComponent {
   uniqueItems: string[] = [];
   structuredTable: any[] = [];
   selectedPurchaseRequestId: number | null = null;
+  //
+  userRole: string | null = null;
+
 
   TitleList = ['المشتريات', 'عروض أسعار'];
   constructor(
@@ -93,6 +96,7 @@ export class OffersComponent {
         this.purchaseRequestSelected(id);
       }
     });
+    this.userRole = sessionStorage.getItem('role');
   }
   getItems() {
     this.financialService

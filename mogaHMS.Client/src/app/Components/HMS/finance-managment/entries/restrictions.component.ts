@@ -37,6 +37,8 @@ export class RestrictionsComponent {
   totalDebit = 0;
   totalCredit = 0;
   isBalanced = true;
+  //
+  userRole: string | null = null;
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
@@ -127,6 +129,7 @@ export class RestrictionsComponent {
     //   console.log("Form Value:", value);
     //   console.log("Form Valid:", this.restrictionForm.valid);
     // });
+    this.userRole = sessionStorage.getItem('role');
   }
 
   openEntryDetails(id: number) {

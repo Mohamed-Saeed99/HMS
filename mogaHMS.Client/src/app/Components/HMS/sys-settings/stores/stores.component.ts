@@ -24,6 +24,8 @@ export class StoresComponent {
     currentPage: 1,
   };
   isFilter: boolean = true;
+  //
+  userRole: string | null = null;
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
@@ -42,6 +44,7 @@ export class StoresComponent {
     this.loadAccounts();
     this.getStores();
     this.getStoreTypes();
+    this.userRole = sessionStorage.getItem('role');
   }
   applyFilters() {
     this.total = this.items?.length;

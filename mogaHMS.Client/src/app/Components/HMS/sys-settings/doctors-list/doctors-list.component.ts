@@ -61,6 +61,8 @@ export class DoctorsListComponent implements OnInit {
   //
   selectedDoctor!: any;
   isFilter = true;
+  //
+  userRole: string | null = null;
   constructor(
     private fb: FormBuilder,
     private doctorService: StaffService,
@@ -80,6 +82,7 @@ export class DoctorsListComponent implements OnInit {
   ngOnInit(): void {
     this.getDoctors();
     // this.getCounts();
+    this.userRole = sessionStorage.getItem('role');
   }
   getDoctors() {
     this.doctorService

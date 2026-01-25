@@ -34,6 +34,7 @@ export class AddNoticeComponent {
   //
   isFilter: boolean = true;
   userName = sessionStorage.getItem('fullName');
+  userRole: string | null = null;
   get today(): string {
     const date = new Date();
     const dateStr = date.toLocaleDateString('ar-EG', {
@@ -75,6 +76,7 @@ export class AddNoticeComponent {
     this.getAdditionNotifications();
     this.getBanks();
     this.getAccounts();
+    this.userRole = sessionStorage.getItem('role');
   }
   applyFilters() {
     this.total = this.additionNotifications.length;

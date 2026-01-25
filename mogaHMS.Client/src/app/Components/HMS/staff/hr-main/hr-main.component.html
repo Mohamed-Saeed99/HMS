@@ -2,7 +2,7 @@
   <div class="container-fluid">
     <div class="row g-4">
       <!-- الموظفين -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('StaffList')">
         <div class="dashboard-card" routerLink="/hms/staff/list">
           <div class="icon bg-primary">
             <i class="fa-solid fa-users"></i>
@@ -16,7 +16,7 @@
       </div>
 
       <!-- الأقسام -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('DepartmentAdmin')">
         <div class="dashboard-card" routerLink="/hms/staff/department-admin">
           <div class="icon bg-warning">
             <i class="fa-solid fa-building"></i>
@@ -30,7 +30,7 @@
       </div>
 
       <!-- الوظائف -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('JobManagement')">
         <div class="dashboard-card" routerLink="/hms/staff/job-management">
           <div class="icon bg-secondary">
             <i class="fa-solid fa-briefcase"></i>
@@ -44,7 +44,7 @@
       </div>
 
       <!-- الإجازات -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('Vacations')">
         <div class="dashboard-card" routerLink="/hms/staff/vacations">
           <div class="icon bg-success">
             <i class="fa-solid fa-calendar-days"></i>
@@ -58,7 +58,7 @@
       </div>
 
       <!-- الجزاءات -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('Penalties')">
         <div class="dashboard-card" routerLink="/hms/staff/penalties">
           <div class="icon bg-danger">
             <i class="fa-solid fa-gavel"></i>
@@ -72,7 +72,7 @@
       </div>
 
       <!-- الحضور والانصراف -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('Attendance')">
         <div class="dashboard-card" routerLink="/hms/staff/attendance">
           <div class="icon bg-primary">
             <i class="fa-solid fa-clock"></i>

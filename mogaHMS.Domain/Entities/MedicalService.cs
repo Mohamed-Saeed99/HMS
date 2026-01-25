@@ -55,5 +55,18 @@ public class MedicalServiceDetail : BaseEntity
     public int? RadiologyOrderId { get; set; }
     public RadiologyOrder? RadiologyOrder { get; set; }
 
+    public int? InsuranceCompanyId { get; set; }
+    public InsuranceCompany? InsuranceCompany { get; set; }
+
+    public int? InsurancePlanId { get; set; }
+    public InsurancePlan? InsurancePlan { get; set; }
+
+    public int? InsuranceCategoryId { get; set; }
+    public InsuranceCategory? InsuranceCategory { get; set; }
+    public decimal TotalPrice { get; set; }
+
+    public decimal InsuranceAmount { get; set; }
+    public decimal PatientAmount { get; set; }
+
     public DateTime ServiceDate { get; set; } = DateTime.UtcNow;
 }

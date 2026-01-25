@@ -1,7 +1,7 @@
 <main id="main" @fadeIn>
   <div class="container-fluid">
     <div class="row g-4">
-      <div class="col-lg-12">
+      <div class="col-lg-12" *ngIf="auth.hasFeature('PurchaseRequests')">
         <div
           class="dashboard-card"
           routerLink="/hms/purchases/purchase-requests"
@@ -17,7 +17,7 @@
         </div>
       </div>
 
-      <div class="col-lg-12">
+      <div class="col-lg-12" *ngIf="auth.hasFeature('PriceQuotes')">
         <div class="dashboard-card" routerLink="/hms/purchases/price-quotes">
           <div class="icon bg-warning">
             <i class="fa-solid fa-tags"></i>
@@ -30,7 +30,7 @@
         </div>
       </div>
 
-      <div class="col-lg-12">
+      <div class="col-lg-12" *ngIf="auth.hasFeature('PurchaseOrders')">
         <div class="dashboard-card" routerLink="/hms/purchases/purchase-orders">
           <div class="icon bg-success">
             <i class="fa-solid fa-truck-fast"></i>

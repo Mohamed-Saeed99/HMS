@@ -1,5 +1,6 @@
 import { trigger, transition, style, animate } from '@angular/animations';
 import { Component } from '@angular/core';
+import { AuthService } from '../../../../Auth/auth.service';
 
 @Component({
   selector: 'app-stores-main',
@@ -15,4 +16,6 @@ import { Component } from '@angular/core';
     ]),
   ],
 })
-export class StoresMainComponent {}
+export class StoresMainComponent {
+  constructor(public auth: AuthService) {}
+}

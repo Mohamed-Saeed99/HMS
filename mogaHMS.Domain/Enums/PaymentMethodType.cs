@@ -11,5 +11,4 @@ public enum PaymentMethodType
     Cash = 1,
     Visa = 2,
     Insurance = 3,
-    Corporate = 4
 }

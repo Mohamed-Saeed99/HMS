@@ -46,12 +46,6 @@ const routes: Routes = [
     data: { pageName: 'StaffList' },
   },
   {
-    path: 'progression',
-    component: StaffProgressionManagmentComponent,
-    canActivate: [authGuard],
-    data: { pageName: 'Progression' },
-  },
-  {
     path: 'classification',
     component: StaffClassManagmentComponent,
     canActivate: [authGuard],
@@ -100,4 +94,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class StaffRoutingModule { }
+export class StaffRoutingModule {}

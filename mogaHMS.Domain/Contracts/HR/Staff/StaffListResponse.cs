@@ -10,6 +10,8 @@ namespace mogaHMS.Domain.Contracts.HR.Staff
     {
         public int Id { get; set; }
         public string FullName { get; set; }
+        public string UserId { get; set; }
+
         public int? JobTitleId { get; set; }
         public string? JobTitleName { get; set; }
 

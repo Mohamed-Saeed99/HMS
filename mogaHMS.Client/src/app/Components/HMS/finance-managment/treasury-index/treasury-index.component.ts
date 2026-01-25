@@ -104,6 +104,15 @@ export class TreasuryIndexComponent {
         next: (res: any) => {
           console.log(res);
           this.getTreasuries();
+          this.financialService.getTreasuriesMovements().subscribe({
+            next: (res: any) => {
+              this.movements = res.result.data;
+              console.log('Movements', this.movements);
+            },
+            error: (err) => {
+              console.log(err);
+            },
+          });
           console.log(this.closeTreasuryForm.value.treasuryId);
           console.log('تم الإغلاق بنجاح');
           this.toastrService.add({

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Http;
+using mogaHMS.Domain.Enums.Permissions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -47,4 +48,12 @@ namespace mogaHMS.Domain.Contracts.HR.Staff
         public string Role { get; set; } // Manager | Employee
 
     }
+
+    public class UserLookupResponse
+    {
+        public string UserId { get; set; } = default!;
+        public string FullName { get; set; } = default!;
+        public string DepartmentName { get; set; } = default!;
+    }
+
 }

@@ -30,6 +30,7 @@ public class AuthService : IAuthService
     {
         var user = await _userManager.Users
             .Include(u => u.Pages)
+            .Include(s => s.Features)
             .FirstOrDefaultAsync(u => u.UserName == request.UserName, cancellationToken);
 
         if (user == null)
@@ -50,7 +51,7 @@ public class AuthService : IAuthService
             FullName = user.Name,
             Token = token,
             ExpiresIn = expiresIn,
-
+            Features = user.Features.Select(p => p.Feature.ToString()).ToList(),
             Role = user.Role.ToString(),
             Pages = user.Pages.Select(p => p.Page.ToString()).ToList()
         };
@@ -90,4 +91,5 @@ public class AuthService : IAuthService
 
         return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
     }
+
 }

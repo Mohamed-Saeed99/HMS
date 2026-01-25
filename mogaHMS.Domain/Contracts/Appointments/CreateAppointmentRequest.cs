@@ -20,13 +20,17 @@ namespace mogaHMS.Domain.Contracts.Appointments
         public PaymentMethodType? PaymentMethod { get; set; }
 
         public List<int> MedicalServiceIds { get; set; } = new();
+        public bool IsInsurance { get; set; }
+
         public int? InsuranceCompanyId { get; set; }
+        public int? InsurancePlanId { get; set; }
         public int? InsuranceCategoryId { get; set; }
         public string? InsuranceNumber { get; set; }
 
         public string? ChiefComplaint { get; set; }
         public string? Notes { get; set; }
     }
+
     public class UpdateAppointmentRequest
     {
 

@@ -26,15 +26,16 @@ export class AuthService {
           sessionStorage.setItem('fullName', user.fullName ?? '');
           sessionStorage.setItem('role', user.role);
           sessionStorage.setItem('pages', user.pages.join(','));
+          sessionStorage.setItem('features', user.features.join(','));
         }
-      })
+      }),
     );
   }
 
   register(data: any) {
     return this.http.post<ErrorResponseModel<string>>(
       `${this.baseUrl}Auth/register`,
-      data
+      data,
     );
   }
 
@@ -62,6 +63,24 @@ export class AuthService {
     if (!role) return false;
 
     return roles.includes(role);
+  }
+
+  get features(): string[] {
+    const f = sessionStorage.getItem('features');
+    return f ? f.split(',') : [];
+  }
+
+  hasFeature(feature: string): boolean {
+    if (this.hasFullAccess()) return true;
+    return this.features.includes(feature);
+  }
+
+  hasAnyFeature(features: string[]): boolean {
+    if (this.hasFullAccess()) return true;
+    return features.some((f) => this.features.includes(f));
+  }
+  hasFullAccess(): boolean {
+    return this.features.includes('FullAccess');
   }
 
   //

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using mogaHMS.Domain.Enums.Permissions;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -64,7 +65,10 @@ namespace mogaHMS.Domain.Entities
         //public ICollection<MeetingActivity> Meetings { get; set; } = new List<MeetingActivity>();
         public ICollection<Attendance> Attendances { get; set; } = new List<Attendance>();
         public ICollection<Punishment> Punishments { get; set; } = new List<Punishment>();
+        public ICollection<UserFeature> Features { get; set; } = new HashSet<UserFeature>();
 
 
     }
+
+
 }

@@ -15,6 +15,8 @@ namespace mogaHMS.Domain.Contracts.Auth
         public string FullName { get; set; }
         public string Role { get; set; }
         public List<string> Pages { get; set; }
+        public List<string> Features { get; set; }
+
     }
 
 }

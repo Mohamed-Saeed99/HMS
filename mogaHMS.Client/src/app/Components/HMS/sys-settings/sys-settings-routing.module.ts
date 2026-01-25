@@ -23,6 +23,8 @@ import { BoxsComponent } from './boxs/boxs.component';
 import { BanksComponent } from './banks/banks.component';
 import { YearFinSettingsComponent } from './year-fin-settings/year-fin-settings.component';
 import { CostCenterTreeContainerComponent } from './cost-center-tree-container/cost-center-tree-container.component';
+import { authGuard } from '../../../Auth/auth.guard';
+import { AppsManagmementComponent } from '../settings/apps-managmement/apps-managmement.component';
 
 const routes: Routes = [
   { path: '', component: SettingsMainComponent },
@@ -30,6 +32,12 @@ const routes: Routes = [
   {
     path: 'insurance-companies/add-company',
     component: InsuranceFormComponent,
+  },
+  {
+    path: 'apps-management',
+    component: AppsManagmementComponent,
+    canActivate: [authGuard],
+    data: { pageName: 'AppsManagement' },
   },
   { path: 'suppliers', component: ProvidersComponent },
   { path: 'medical-departments', component: DoctorsDepartmentsListComponent },

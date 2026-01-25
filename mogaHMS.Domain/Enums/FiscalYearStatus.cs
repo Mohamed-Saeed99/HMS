@@ -4,7 +4,10 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace mogaHMS.Infrastructure
+namespace mogaHMS.Domain.Enums;
+
+public enum FiscalYearStatus
 {
-    public class Dummy { }
+    Open,
+    Close
 }

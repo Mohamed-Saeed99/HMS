@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using mogaHMS.Domain.Common;
 using mogaHMS.Domain.Contracts.HR.Staff;
+using mogaHMS.Domain.Entities;
 using mogaHMS.Domain.Enums.Permissions;
 using mogaHMS.Domain.Interfaces.HR_Module;
 using mogaHMS.Services.Specifications;
@@ -9,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace mogaHMS.Services.Services.HR_Module
@@ -125,8 +127,7 @@ namespace mogaHMS.Services.Services.HR_Module
 
                 if (request.IsAuthorized && !string.IsNullOrWhiteSpace(request.UserName))
                 {
-                    ApplicationUser user =
-                        await _userManager.FindByNameAsync(request.UserName);
+                    ApplicationUser user = await _userManager.FindByNameAsync(request.UserName);
 
                     if (user == null)
                     {
@@ -240,6 +241,7 @@ namespace mogaHMS.Services.Services.HR_Module
                 {
                     Id = s.Id,
                     FullName = s.FullName,
+                    UserId = s.UserLoginId,
                     Status = s.Status.ToString(),
                     JobTitleId = s.JobTitleId,
                     JobTitleName = s.JobTitle?.Name,
@@ -296,6 +298,7 @@ namespace mogaHMS.Services.Services.HR_Module
                     BranchName = staff.Branch?.Name,
                     AnnualDays = staff.AnnualDays,
                     Tax = staff.Tax,
+                    UserId = staff.UserLoginId,
                     Insurance = staff.Insurance,
                     VisaCode = staff.VisaCode,
                     Allowances = staff.Allowances,
@@ -628,6 +631,92 @@ namespace mogaHMS.Services.Services.HR_Module
                 return ApiResponse<string>.Failure(new ErrorModel("Failed to update staff.", AppStatusCode.Failed));
             }
         }
+
+        public async Task<ApiResponse<string>> AssignFeaturesAsync(string userId,IEnumerable<AppFeature> features, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var userExists = await _unitOfWork
+                    .Repository<ApplicationUser>()
+                    .AnyAsync(u => u.Id == userId, cancellationToken);
+
+                if (!userExists)
+                    return ApiResponse<string>.Failure(
+                        new ErrorModel("المستخدم غير موجود", AppStatusCode.NotFound));
+
+                if (features == null || !features.Any())
+                    return ApiResponse<string>.Failure(
+                        new ErrorModel("يجب اختيار صلاحية واحدة على الأقل", AppStatusCode.Failed));
+
+                var invalidFeatures = features
+                    .Where(f => !Enum.IsDefined(typeof(AppFeature), f))
+                    .ToList();
+
+                if (invalidFeatures.Any())
+                    return ApiResponse<string>.Failure(
+                        new ErrorModel("يوجد صلاحيات غير صحيحة", AppStatusCode.Failed));
+
+                var repo = _unitOfWork.Repository<UserFeature>();
+
+                var old = await repo.Query(x => x.UserId == userId)
+                    .ToListAsync(cancellationToken);
+
+                if (old.Any())
+                    repo.RemoveRange(old);
+
+                foreach (var feature in features.Distinct())
+                {
+                    await repo.AddAsync(new UserFeature
+                    {
+                        UserId = userId,
+                        Feature = feature
+                    }, cancellationToken);
+                }
+
+                await _unitOfWork.CompleteAsync(cancellationToken);
+
+                return ApiResponse<string>.Success(AppErrors.Success);
+            }
+            catch
+            {
+                await _unitOfWork.RollbackTransactionAsync(cancellationToken);
+                return ApiResponse<string>.Failure(
+                    new ErrorModel("فشل تحديث صلاحيات المستخدم", AppStatusCode.Failed));
+            }
+        }
+
+        public async Task<ApiResponse<List<UserLookupResponse>>> GetUsersForPermissionsAsync(CancellationToken cancellationToken)
+        {
+            var users = await _unitOfWork.Repository<Staff>()
+                .Query(s => s.UserLoginId != null)
+                .Include(s => s.UserLogin)
+                .Select(s => new UserLookupResponse
+                {
+                    UserId = s.UserLogin!.Id,
+                    FullName = s.FullName,
+                    DepartmentName = s.JobDepartment.Name
+                })
+                .OrderBy(x => x.FullName)
+                .ToListAsync(cancellationToken);
+
+            return ApiResponse<List<UserLookupResponse>>.Success(AppErrors.Success, users);
+        }
+
+        public async Task<ApiResponse<List<string>>> GetUserFeaturesAsync(string userId,CancellationToken cancellationToken)
+        {
+            var user = await _userManager.Users
+                .Include(u => u.Features)
+                .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+
+            if (user == null)
+                return ApiResponse<List<string>>.Failure(
+                    new ErrorModel("المستخدم غير موجود", AppStatusCode.NotFound));
+
+            var features = user.Features.Select(f => f.Feature.ToString()).ToList();
+
+            return ApiResponse<List<string>>.Success(AppErrors.Success, features);
+        }
+
     }
     public static class DepartmentPages
     {
@@ -637,6 +726,7 @@ namespace mogaHMS.Services.Services.HR_Module
                 [SystemDepartment.Reception] = new[]
                 {
                 AppPage.PatientList,
+                AppPage.Admissions,
                 AppPage.AppointmentList,
                 AppPage.Emergency,
                 AppPage.Laboratory,

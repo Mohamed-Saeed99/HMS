@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using mogaHMS.Domain.Entities;
 using mogaHMS.Domain.Interfaces.Common;
 using mogaHMS.Infrastructure._Data.Configurations;
+using System.Reflection.Emit;
 
 namespace mogaHMS.Infrastructure._Data;
 
@@ -39,6 +40,9 @@ public class ApplicationDbContext
     public DbSet<Encounter> Encounters => Set<Encounter>();
     public DbSet<InsuranceCompany> InsuranceCompanies => Set<InsuranceCompany>();
     public DbSet<InsuranceCategory> InsuranceCategories => Set<InsuranceCategory>();
+    public DbSet<InsurancePlan> InsurancePlans => Set<InsurancePlan>();
+    public DbSet<PatientInsurance> PatientInsurance => Set<PatientInsurance>();
+
     public DbSet<MedicalService> MedicalServices => Set<MedicalService>();
     public DbSet<LabOrder> LabOrders => Set<LabOrder>();
     public DbSet<LabResult> LabResults => Set<LabResult>();
@@ -85,10 +89,13 @@ public class ApplicationDbContext
     public DbSet<TreasuryOperation> TreasuryOperations => Set<TreasuryOperation>();
     public DbSet<Branch> Branchs => Set<Branch>();
     public DbSet<AdditionNotice> AdditionNotices => Set<AdditionNotice>();
+    public DbSet<FiscalYear> FiscalYears => Set<FiscalYear>();
 
     public DbSet<DebitNotice> DebitNotices => Set<DebitNotice>();
 
     public DbSet<Staff> Staffs => Set<Staff>();
+    public DbSet<UserFeature> StaffFeature => Set<UserFeature>();
+
 
     public DbSet<StaffTreasury> StaffTreasuries => Set<StaffTreasury>();
 
@@ -212,6 +219,46 @@ public class ApplicationDbContext
             .HasForeignKey(i => i.AppointmentId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.Entity<InsurancePlan>()
+        .HasOne(p => p.InsuranceCompany)
+        .WithMany(c => c.Plans)
+        .HasForeignKey(p => p.InsuranceCompanyId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+        // ================= InsurancePlan -> InsuranceCategory =================
+        builder.Entity<InsuranceCategory>()
+            .HasOne(c => c.InsurancePlan)
+            .WithMany(p => p.Categories)
+            .HasForeignKey(c => c.InsurancePlanId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // ================= PatientInsurance -> Patient =================
+        builder.Entity<PatientInsurance>()
+            .HasOne(pi => pi.Patient)
+            .WithMany()
+            .HasForeignKey(pi => pi.PatientId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // ================= PatientInsurance -> InsuranceCompany =================
+        builder.Entity<PatientInsurance>()
+            .HasOne(pi => pi.InsuranceCompany)
+            .WithMany()
+            .HasForeignKey(pi => pi.InsuranceCompanyId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        // ================= PatientInsurance -> InsurancePlan =================
+        builder.Entity<PatientInsurance>()
+            .HasOne(pi => pi.InsurancePlan)
+            .WithMany()
+            .HasForeignKey(pi => pi.InsurancePlanId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        // ================= PatientInsurance -> InsuranceCategory =================
+        builder.Entity<PatientInsurance>()
+            .HasOne(pi => pi.InsuranceCategory)
+            .WithMany()
+            .HasForeignKey(pi => pi.InsuranceCategoryId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         builder.ApplyConfiguration(new AccountTreeConfiguration());
         builder.ApplyConfiguration(new AccountTypeConfiguration());

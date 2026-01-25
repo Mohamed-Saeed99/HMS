@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
-import { AppsService } from '../../../../Services/Permissions/apps.service';
-import { AuthService } from '../../../../Auth/auth.service';
+import { HttpClient } from '@angular/common/http';
+import { StaffService } from '../../../../Services/HMS/staff.service';
 import { MessageService } from 'primeng/api';
-import { MenueService } from '../../../../Services/menue.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-apps-managmement',
@@ -10,125 +10,318 @@ import { MenueService } from '../../../../Services/menue.service';
   styleUrl: './apps-managmement.component.css',
 })
 export class AppsManagmementComponent {
-  // TitleList = ['الإعدادات العامة', 'إدارة التطبيقات'];
-  // Pages: any[] = [];
-  // Roles: any[] = [];
-  // RoleId: any;
-  // permissions: { [key: string]: boolean } = {};
-  // constructor(
-  //   private permissionService: AppsService,
-  //   private authService: AuthService,
-  //   private messageService: MessageService,
-  //   private menueService: MenueService
-  // ) {
-  //   this.Pages = this.menueService.flattenMenuLevels(this.menueService.menus);
-  // }
-  // ngOnInit(): void {
-  //   this.RoleId = '';
-  //   this.GetAllRoles();
-  //   this.GetAllPages();
-  //   this.permissionService.permissions$.subscribe((permissions) => {
-  //     this.permissions = permissions;
-  //   });
-  // }
-  // updatePermission(key: string): void {
-  //   this.permissionService.updatePermission(key, this.permissions[key]);
-  // }
-  // GetAllRoles() {
-  //   this.authService.GetAllRoles().subscribe((data: any) => {
-  //     this.Roles = data;
-  //   });
-  // }
-  // markSelected(menus, allowedPages) {
-  //   for (const menu of menus) {
-  //     if (menu.pageName) {
-  //       menu.isSelected = allowedPages.includes(menu.pageName);
-  //     }
-  //     if (menu.subMenus && menu.subMenus.length > 0) {
-  //       this.markSelected(menu.subMenus, allowedPages);
-  //     }
-  //   }
-  //   return menus;
-  // }
-  // setPageId(menus, allowedPages) {
-  //   for (const menu of menus) {
-  //     if (menu.pageName) {
-  //       let pageId = allowedPages.find(
-  //         (page) => page.pageName == menu.pageName
-  //       )?.pageId;
-  //       menu.pageId = pageId;
-  //     }
-  //     if (menu.subMenus && menu.subMenus.length > 0) {
-  //       this.setPageId(menu.subMenus, allowedPages);
-  //     }
-  //   }
-  //   return menus;
-  // }
-  // GetAllPages() {
-  //   this.authService.GetAllPages().subscribe((data: any) => {
-  //     let allPages = data.results;
-  //     this.Pages = this.setPageId(this.Pages, allPages);
-  //   });
-  // }
-  // GetPagesByRoleId() {
-  //   this.authService.GetPagesByRoleId(this.RoleId).subscribe((data: any) => {
-  //     let allowedPages = data.results;
-  //     this.Pages = this.markSelected(this.Pages, allowedPages);
-  //   });
-  // }
-  // AssignRoleToPages() {
-  //   if (!this.RoleId) {
-  //     this.messageService.add({
-  //       severity: 'error',
-  //       summary: 'خطأ',
-  //       detail: 'برجاء اختيار صلاحية',
-  //     });
-  //     return;
-  //   }
-  //   const allUnselected = this.Pages.every((page) => {
-  //     const parentUnselected = !page.isSelected;
-  //     const childrenUnselected = page.subMenus.every(
-  //       (child) => !child.isSelected
-  //     );
-  //     return parentUnselected && childrenUnselected;
-  //   });
-  //   if (allUnselected) {
-  //     this.messageService.add({
-  //       severity: 'error',
-  //       summary: 'خطأ',
-  //       detail: 'برجاء اختيار صفحة',
-  //     });
-  //     return;
-  //   }
-  //   let model = {
-  //     roleId: this.RoleId,
-  //     pageIds: this.Pages.flatMap((page) => {
-  //       const ids: number[] = [];
-  //       if (page.isSelected) {
-  //         ids.push(page.pageId);
-  //       }
-  //       page.subMenus.forEach((child) => {
-  //         if (child.isSelected) {
-  //           ids.push(child.pageId);
-  //         }
-  //       });
-  //       return ids;
-  //     }),
-  //   };
-  //   this.authService.AssignRoleToPages(model).subscribe((data: any) => {
-  //     if (data.isSuccess) {
-  //       this.messageService.add({
-  //         severity: 'success',
-  //         summary: 'نجاح',
-  //         detail: data.message,
-  //       });
-  //     } else {
-  //       this.messageService.add({
-  //         severity: 'error',
-  //         summary: 'خطأ',
-  //         detail: data.message,
-  //       });
-  //     }
-  //   });
-  // }
+  users: any = [];
+  selectedUserId: any = '';
+  permissionTree = [
+    // ================= Reception =================
+    {
+      page: 'Reception',
+      displayName: 'الاستقبال',
+      emoji: '🛎️',
+      selected: false,
+      features: [
+        { key: 'ViewPatients', displayName: ' المرضى', selected: false },
+        {
+          key: 'ViewAdmissions',
+          displayName: ' الاقامة الداخلية',
+          selected: false,
+        },
+        {
+          key: 'ViewAppointments',
+          displayName: ' العيادات الخارجية',
+          selected: false,
+        },
+        {
+          key: 'EmergencyReception',
+          displayName: 'استقبال الطوارئ',
+          selected: false,
+        },
+        {
+          key: 'LaboratoryList',
+          displayName: 'معمل التحاليل',
+          selected: false,
+        },
+        { key: 'RadiologyList', displayName: 'مركز الأشعة', selected: false },
+      ],
+    },
+
+    // ================= Purchases =================
+    {
+      page: 'Purchases',
+      displayName: 'المشتريات',
+      emoji: '🛒',
+      selected: false,
+      features: [
+        {
+          key: 'PurchaseRequests',
+          displayName: 'طلبات الشراء',
+          selected: false,
+        },
+        { key: 'PurchaseOrders', displayName: 'أوامر الشراء', selected: false },
+        { key: 'PriceQuotes', displayName: 'عروض الأسعار', selected: false },
+      ],
+    },
+
+    // ================= Stores =================
+    {
+      page: 'Stores',
+      displayName: 'المخازن',
+      emoji: '🏬',
+      selected: false,
+      features: [
+        { key: 'ReceiveVouchers', displayName: 'إذن استلام', selected: false },
+        { key: 'IssueRequests', displayName: 'طلب صرف', selected: false },
+        { key: 'IssueVouchers', displayName: 'إذن صرف', selected: false },
+        { key: 'StockCounts', displayName: 'جرد المخزون', selected: false },
+      ],
+    },
+
+    // ================= Finance =================
+    {
+      page: 'FinanceManagment',
+      emoji: '💰',
+      displayName: 'الإدارة المالية',
+      selected: false,
+      features: [
+        { key: 'TreasuryIndex', displayName: 'حركة الخزينة', selected: false },
+
+        { key: 'AddNotice', displayName: 'إشعار إضافة', selected: false },
+        { key: 'DeductNotice', displayName: 'إشعار خصم', selected: false },
+        { key: 'JournalEntries', displayName: 'قيود اليومية', selected: false },
+      ],
+    },
+
+    // ================= HR =================
+    {
+      page: 'HRManagment',
+      emoji: '👥',
+      displayName: 'شئون العاملين',
+      selected: false,
+      features: [
+        { key: 'StaffList', displayName: 'قائمة الموظفين', selected: false },
+
+        {
+          key: 'DepartmentAdmin',
+          displayName: 'إدارة الأقسام',
+          selected: false,
+        },
+        { key: 'JobManagement', displayName: 'إدارة الوظائف', selected: false },
+
+        { key: 'Attendance', displayName: 'الحضور والانصراف', selected: false },
+        { key: 'Penalties', displayName: 'الجزاءات', selected: false },
+        { key: 'Vacations', displayName: 'الإجازات', selected: false },
+      ],
+    },
+
+    // ================= Settings =================
+    {
+      page: 'Settings',
+      emoji: '⚙️',
+      displayName: 'الإعدادات',
+      selected: false,
+      features: [
+        {
+          key: 'InsuranceCompanies',
+          displayName: 'شركات التأمين',
+          selected: false,
+        },
+        {
+          key: 'Suppliers',
+          displayName: 'شركات التأمين',
+          selected: false,
+        },
+        {
+          key: 'MedicalDepartments',
+          displayName: 'الأقسام الطبية',
+          selected: false,
+        },
+        {
+          key: 'MedicalServicesList',
+          displayName: 'قائمة الخدمات الطبية',
+          selected: false,
+        },
+        { key: 'DoctorsList', displayName: 'قائمة الأطباء', selected: false },
+        { key: 'Floors', displayName: 'الأدوار', selected: false },
+        { key: 'Rooms', displayName: 'الغرف', selected: false },
+        {
+          key: 'MainGroups',
+          displayName: 'المجموعات الرئيسية',
+          selected: false,
+        },
+        { key: 'ItemGroups', displayName: 'مجموعات الأصناف', selected: false },
+        { key: 'Units', displayName: 'الوحدات', selected: false },
+        { key: 'Items', displayName: 'الأصناف', selected: false },
+        { key: 'StoreTypes', displayName: 'أنواع المخازن', selected: false },
+        { key: 'Stores', displayName: 'المخازن', selected: false },
+        { key: 'AccountTree', displayName: 'شجرة الحسابات', selected: false },
+        {
+          key: 'CostCenterTree',
+          displayName: 'شجرة مراكز التكلفة',
+          selected: false,
+        },
+        { key: 'Treasuries', displayName: 'الخزائن', selected: false },
+        { key: 'Banks', displayName: 'البنوك', selected: false },
+        { key: 'FiscalYears', displayName: 'السنة المالية', selected: false },
+        {
+          key: 'PermissionsManagement',
+          displayName: 'إدارة الصلاحيات',
+          selected: false,
+        },
+        {
+          key: 'AppsManagement',
+          displayName: 'إدارة التطبيقات',
+          selected: false,
+        },
+      ],
+    },
+    {
+      page: 'Full Access',
+      emoji: '👑',
+      displayName: 'التحكم الكامل بالنظام',
+      selected: false,
+      features: [
+        {
+          key: 'FullAccess',
+          displayName: 'التحكم الكامل بالنظام',
+          selected: false,
+        },
+      ],
+    },
+  ];
+
+  constructor(
+    private staffService: StaffService,
+    private messageService: MessageService,
+  ) {}
+
+  ngOnInit(): void {
+    this.loadUsers();
+  }
+
+  loadUsers(): void {
+    this.staffService.getAllUsers().subscribe({
+      next: (data: any) => {
+        this.users = data.result;
+        console.log(this.users);
+      },
+    });
+  }
+
+  loadUserPermissions(): void {
+    if (!this.selectedUserId) return;
+
+    this.staffService
+      .getUserFeatures(this.selectedUserId)
+      .subscribe((res: any) => {
+        const features = res.result ?? [];
+
+        this.permissionTree.forEach((p) => {
+          p.selected = false;
+          p.features.forEach((f) => (f.selected = false));
+        });
+
+        this.permissionTree.forEach((page) => {
+          page.features.forEach((feature) => {
+            if (features.includes(feature.key)) {
+              feature.selected = true;
+              page.selected = true;
+            }
+          });
+        });
+      });
+  }
+
+  togglePage(page: any): void {
+    page.features.forEach((f: any) => (f.selected = page.selected));
+  }
+
+  addPermissions(): void {
+    const allExceptFull = this.permissionTree
+      .flatMap((p) => p.features)
+      .filter((f) => f.key !== 'FullAccess');
+
+    const isAllExceptFullSelected =
+      allExceptFull.length > 0 && allExceptFull.every((f) => f.selected);
+
+    if (isAllExceptFullSelected) {
+      this.permissionTree.forEach((p) => {
+        p.selected = false;
+        p.features.forEach((f) => {
+          f.selected = f.key === 'FullAccess';
+        });
+      });
+
+      this.messageService.add({
+        severity: 'info',
+        summary: 'تحويل تلقائي',
+        detail:
+          'تم اختيار جميع الصلاحيات، لذلك تم تفعيل التحكم الكامل (Full Access) تلقائيًا.',
+      });
+      return;
+    }
+
+    const features = this.permissionTree
+      .flatMap((p) => p.features)
+      .filter((f) => f.selected)
+      .map((f) => f.key);
+
+    if (features.length === 0) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'تنبيه',
+        detail: 'يجب اختيار صلاحية واحدة على الأقل',
+      });
+      return;
+    }
+
+    const hasFullAccess = features.includes('FullAccess');
+
+    const pages = this.permissionTree
+      .filter((p) => p.features.some((f) => f.selected))
+      .map((p) => p.displayName);
+
+    Swal.fire({
+      icon: hasFullAccess ? 'warning' : 'question',
+      title: hasFullAccess ? 'تحذير هام' : 'تأكيد الصلاحيات',
+      html: hasFullAccess
+        ? `
+        <p>أنت على وشك منح <b>تحكم كامل بالنظام</b> لهذا المستخدم.</p>
+        <p class="text-danger fw-bold">
+          سيتمكن من الدخول إلى جميع الصفحات والوظائف.
+        </p>
+        <p>هل أنت متأكد؟</p>
+      `
+        : `
+        <p>المستخدم سيتمكن من الوصول إلى الصفحات التالية:</p>
+        <ul style="text-align:right">
+          ${pages.map((p) => `<li>📌 ${p}</li>`).join('')}
+        </ul>
+        <p class="fw-bold">هل أنت متأكد من الحفظ؟</p>
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'تأكيد',
+      cancelButtonText: 'إلغاء',
+      confirmButtonColor: hasFullAccess ? '#d33' : undefined,
+    }).then((result) => {
+      if (!result.isConfirmed) return;
+
+      this.staffService
+        .addFeatures(this.selectedUserId, features)
+        .subscribe(() => {
+          this.messageService.add({
+            severity: 'success',
+            summary: 'نجاح',
+            detail: 'تم تحديث الصلاحيات بنجاح',
+          });
+        });
+    });
+  }
+
+  getSelectedCount(page: any): number {
+    return page.features.filter((f: any) => f.selected).length;
+  }
+  onFeatureChange(page: any): void {
+    const selectedCount = page.features.filter((f: any) => f.selected).length;
+    page.selected = selectedCount === page.features.length;
+  }
 }

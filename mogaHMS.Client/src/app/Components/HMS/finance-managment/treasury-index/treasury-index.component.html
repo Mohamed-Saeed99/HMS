@@ -445,7 +445,7 @@
                     <option [value]="movement.id">
                       حركة خزينة رقم {{ movement.treasuryNumber }} |
                       {{ movement.openedIn | date : "dd/MM/yyyy" }} -
-                      {{ movement.closedIn ? movement.closedIn : "سارية" }}
+                      {{ movement.closedIn | date : "dd/MM/yyyy" : "سارية" }}
                     </option>
                   </ng-container>
                 </select>

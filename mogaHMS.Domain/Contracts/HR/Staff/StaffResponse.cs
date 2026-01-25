@@ -21,6 +21,7 @@ namespace mogaHMS.Domain.Contracts.HR.Staff
         public string? Address { get; set; }
         public string Gender { get; set; }
         public string? Notes { get; set; }
+        public string UserId { get; set; }
 
         public List<string> AttachmentsUrls { get; set; } = new List<string>();
 

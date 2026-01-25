@@ -124,6 +124,9 @@ td {
 .col-2 {
   width: calc(95.7% / 5) !important;
 }
+.col-lg-2 {
+  width: calc(100% / 5) !important;
+}
 .percentage {
   p {
     font-weight: 700;

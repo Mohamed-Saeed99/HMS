@@ -6,6 +6,7 @@ using mogaHMS.Domain.Interfaces.EncGenerator;
 using mogaHMS.Domain.Interfaces.Reports;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -313,11 +314,18 @@ public class ReportService : IReportService
                 .ToListAsync(cancellationToken);
 
             var trendData = services
-                .GroupBy(x => x.ServiceDate.Date)
+                .GroupBy(x =>
+                {
+                    var p = ResolvePeriod(x.ServiceDate, request.Period);
+                    return p.periodDate;
+                })
                 .Select(g =>
                 {
-                    var dayEncounters = encounters
-                        .Where(e => e.StartDate.Date == g.Key)
+                    var periodInfo = ResolvePeriod(g.First().ServiceDate, request.Period);
+
+                    var periodEncounters = encounters
+                        .Where(e =>
+                            ResolvePeriod(e.StartDate, request.Period).periodDate == g.Key)
                         .Select(e => e.PatientId)
                         .Distinct()
                         .Count();
@@ -325,13 +333,16 @@ public class ReportService : IReportService
                     return new TrendReportPoint
                     {
                         PeriodDate = g.Key,
+                        PeriodLabel = periodInfo.label,
+
                         ServicesCount = g.Count(),
-                        PatientsCount = dayEncounters,
+                        PatientsCount = periodEncounters,
                         TotalRevenue = g.Sum(x => x.MedicalService.Price ?? 0)
                     };
                 })
                 .OrderBy(x => x.PeriodDate)
                 .ToList();
+
 
             var totalServices = trendData.Sum(x => x.ServicesCount);
             var totalPatients = encounters.Select(x => x.PatientId).Distinct().Count();
@@ -444,7 +455,7 @@ public class ReportService : IReportService
         }
     }
 
-    public async Task<ApiResponse<PerformanceReportResponse>>GetPerformanceReportAsync( GetPerformanceReportRequest request, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PerformanceReportResponse>> GetPerformanceReportAsync( GetPerformanceReportRequest request,CancellationToken cancellationToken = default)
     {
         try
         {
@@ -473,42 +484,50 @@ public class ReportService : IReportService
                        ?? d.Admission?.PatientId;
             }
 
+            static int? ResolveDoctorId(MedicalServiceDetail d)
+            {
+                return d.Encounter?.DoctorId
+                       ?? d.Appointment?.DoctorId
+                       ?? d.Admission?.DoctorId;
+            }
+
+            // ===================== DOCTOR =====================
             if (request.Target == PerformanceTarget.Doctor)
             {
                 var grouped = serviceDetails
-                    .Where(x => x.Encounter?.DoctorId != null)
-                    .GroupBy(x => x.Encounter!.DoctorId!.Value);
+                    .Select(x => new
+                    {
+                        Detail = x,
+                        DoctorId = ResolveDoctorId(x)
+                    })
+                    .Where(x => x.DoctorId.HasValue)
+                    .GroupBy(x => x.DoctorId!.Value);
 
                 foreach (var g in grouped)
                 {
-                    var doctorId = g.Key;
-
                     var doctor = await _unitOfWork.Repository<Doctor>()
-                        .GetByIdAsync(doctorId, cancellationToken);
+                        .GetByIdAsync(g.Key, cancellationToken);
 
                     if (doctor == null) continue;
 
-                    var totalServices = g.Count();
+                    var details = g.Select(x => x.Detail).ToList();
 
-                    var totalPatients = g
+                    var totalServices = details.Count;
+
+                    var totalPatients = details
                         .Select(ResolvePatientId)
                         .Where(x => x.HasValue)
                         .Distinct()
                         .Count();
 
                     var totalRevenue =
-                        g.Sum(x => x.MedicalService?.Price ?? 0);
+                        details.Sum(x => x.MedicalService?.Price ?? 0);
 
                     var revenuePerService =
                         totalServices == 0 ? 0 : totalRevenue / totalServices;
 
                     var revenuePerPatient =
                         totalPatients == 0 ? 0 : totalRevenue / totalPatients;
-
-                    var level = CalculatePerformanceLevel(
-                        totalServices,
-                        revenuePerService,
-                        totalPatients);
 
                     response.Items.Add(new PerformanceItem
                     {
@@ -520,13 +539,12 @@ public class ReportService : IReportService
 
                         TotalRevenue = totalRevenue,
                         RevenuePerService = revenuePerService,
-                        RevenuePerPatient = revenuePerPatient,
-
-                        Level = level
+                        RevenuePerPatient = revenuePerPatient
                     });
                 }
             }
 
+            // ===================== DEPARTMENT =====================
             if (request.Target == PerformanceTarget.Department)
             {
                 var grouped = serviceDetails
@@ -538,34 +556,29 @@ public class ReportService : IReportService
 
                 foreach (var g in grouped)
                 {
-                    var departmentId = g.Key;
-
                     var department = await _unitOfWork.Repository<Department>()
-                        .GetByIdAsync(departmentId, cancellationToken);
+                        .GetByIdAsync(g.Key, cancellationToken);
 
                     if (department == null) continue;
 
-                    var totalServices = g.Count();
+                    var details = g.ToList();
 
-                    var totalPatients = g
+                    var totalServices = details.Count;
+
+                    var totalPatients = details
                         .Select(ResolvePatientId)
                         .Where(x => x.HasValue)
                         .Distinct()
                         .Count();
 
                     var totalRevenue =
-                        g.Sum(x => x.MedicalService?.Price ?? 0);
+                        details.Sum(x => x.MedicalService?.Price ?? 0);
 
                     var revenuePerService =
                         totalServices == 0 ? 0 : totalRevenue / totalServices;
 
                     var revenuePerPatient =
                         totalPatients == 0 ? 0 : totalRevenue / totalPatients;
-
-                    var level = CalculatePerformanceLevel(
-                        totalServices,
-                        revenuePerService,
-                        totalPatients);
 
                     response.Items.Add(new PerformanceItem
                     {
@@ -577,13 +590,15 @@ public class ReportService : IReportService
 
                         TotalRevenue = totalRevenue,
                         RevenuePerService = revenuePerService,
-                        RevenuePerPatient = revenuePerPatient,
-
-                        Level = level
+                        RevenuePerPatient = revenuePerPatient
                     });
                 }
             }
 
+            // ===================== LEVEL (SMART) =====================
+            CalculatePerformanceLevel(response.Items);
+
+            // ===================== INSIGHTS =====================
             if (response.Items.Count > 1)
             {
                 var top = response.Items
@@ -602,27 +617,12 @@ public class ReportService : IReportService
                     Level = InsightType.Positive
                 });
 
-                if (low.RevenuePerService < 200)
-                {
-                    response.Insights.Add(new PerformanceInsight
-                    {
-                        Title = "أداء يحتاج مراجعة",
-                        Description =
-                            $"{low.Name} يسجل متوسط إيراد منخفض لكل خدمة ({low.RevenuePerService:n0} ج.م).",
-                        Level = InsightType.Warning
-                    });
-                }
-            }
-            else if (response.Items.Count == 1)
-            {
-                var only = response.Items.First();
-
                 response.Insights.Add(new PerformanceInsight
                 {
-                    Title = "نظرة عامة",
+                    Title = "أداء أقل من المتوسط",
                     Description =
-                        $"تم تحليل أداء {only.Name} فقط خلال الفترة المحددة، بإجمالي {only.TotalServices} خدمة ومتوسط إيراد {only.RevenuePerService:n0} ج.م.",
-                    Level = InsightType.Info
+                        $"{low.Name} يسجل أقل متوسط إيراد لكل خدمة ({low.RevenuePerService:n0} ج.م).",
+                    Level = InsightType.Warning
                 });
             }
 
@@ -635,7 +635,7 @@ public class ReportService : IReportService
                 {
                     Title = "المتوسط العام",
                     Description =
-                        $"متوسط الإيراد لكل خدمة في المستشفى خلال الفترة هو {avgRevenue:n0} ج.م.",
+                        $"متوسط الإيراد لكل خدمة خلال الفترة هو {avgRevenue:n0} ج.م.",
                     Level = InsightType.Info
                 });
             }
@@ -770,8 +770,7 @@ public class ReportService : IReportService
         }
     }
 
-    public async Task<ApiResponse<HospitalInsightResponse>>
-GetHospitalInsightsAsync(CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<HospitalInsightResponse>>GetHospitalInsightsAsync(CancellationToken cancellationToken = default)
     {
         try
         {
@@ -1080,21 +1079,32 @@ GetHospitalInsightsAsync(CancellationToken cancellationToken = default)
     }
 
 
-
     // Helpers
-    private static PerformanceLevel CalculatePerformanceLevel(int totalServices, decimal revenuePerService, int totalPatients)
+    private static void CalculatePerformanceLevel(List<PerformanceItem> items)
     {
-        if (totalServices >= 20 && revenuePerService >= 300 && totalPatients >= 10)
-            return PerformanceLevel.High;
+        if (items == null || items.Count == 0)
+            return;
 
-        if (totalServices >= 10 && revenuePerService >= 200)
-            return PerformanceLevel.Medium;
+        var ordered = items
+            .OrderByDescending(x => x.RevenuePerService)
+            .ToList();
 
-        return PerformanceLevel.Low;
+        var count = ordered.Count;
+
+        for (int i = 0; i < count; i++)
+        {
+            var percentile = (i + 1) / (decimal)count;
+
+            if (percentile <= 0.25m)
+                ordered[i].Level = PerformanceLevel.High;
+            else if (percentile <= 0.75m)
+                ordered[i].Level = PerformanceLevel.Medium;
+            else
+                ordered[i].Level = PerformanceLevel.Low;
+        }
     }
-    private int CalculatePatientExperienceScore(
-    decimal returningPercentage,
-    int totalPatients)
+
+    private int CalculatePatientExperienceScore(decimal returningPercentage,int totalPatients)
     {
         // Stage 1: New / Small hospital
         if (totalPatients <= 50)
@@ -1155,6 +1165,45 @@ GetHospitalInsightsAsync(CancellationToken cancellationToken = default)
         var score = profitMargin * 100;
 
         return (int)Math.Clamp(score, 0, 100);
+    }
+    static DateTime ResolvePeriodDate(DateTime date, TrendPeriod period)
+    {
+        return period switch
+        {
+            TrendPeriod.Daily => date.Date,
+
+            TrendPeriod.Weekly =>
+                date.Date.AddDays(-(int)date.DayOfWeek), 
+
+            TrendPeriod.Monthly =>
+                new DateTime(date.Year, date.Month, 1),
+
+            _ => date.Date
+        };
+    }
+    static (DateTime periodDate, string label) ResolvePeriod( DateTime date,TrendPeriod period)
+    {
+        return period switch
+        {
+            TrendPeriod.Daily => (
+                date.Date,
+                date.ToString("yyyy-MM-dd")
+            ),
+
+            TrendPeriod.Weekly =>
+            (
+                date.Date.AddDays(-(int)date.DayOfWeek),
+                $"الأسبوع {ISOWeek.GetWeekOfYear(date)} - {date.Year}"
+            ),
+
+            TrendPeriod.Monthly =>
+            (
+                new DateTime(date.Year, date.Month, 1),
+                $"{date:MMMM yyyy}"
+            ),
+
+            _ => (date.Date, date.ToShortDateString())
+        };
     }
 
 

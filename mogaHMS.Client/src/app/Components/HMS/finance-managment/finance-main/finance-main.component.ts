@@ -1,5 +1,6 @@
 import { animate, style, transition, trigger } from '@angular/animations';
 import { Component } from '@angular/core';
+import { AuthService } from '../../../../Auth/auth.service';
 
 @Component({
   selector: 'app-finance-main',
@@ -15,4 +16,6 @@ import { Component } from '@angular/core';
     ]),
   ],
 })
-export class FinanceMainComponent {}
+export class FinanceMainComponent {
+  constructor(public auth: AuthService) {}
+}

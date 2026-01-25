@@ -35,12 +35,12 @@ export class MedicalReportsComponent {
       icon: 'fa-users',
       title: 'المرضى الجدد والمترددين',
     },
-    {
-      key: 'doctorsFinancial',
-      modal: '#doctorsFinancialModal',
-      icon: 'fa-user-doctor',
-      title: 'الأطباء ومستحقاتهم',
-    },
+    // {
+    //   key: 'doctorsFinancial',
+    //   modal: '#doctorsFinancialModal',
+    //   icon: 'fa-user-doctor',
+    //   title: 'الأطباء ومستحقاتهم',
+    // },
     {
       key: 'trend',
       modal: '#trendsFilterModal',
@@ -88,7 +88,7 @@ export class MedicalReportsComponent {
     private reportService: ReportService,
     private admisionService: AdmissionService,
     private doctorService: StaffService,
-    private pdfService: PdfService
+    private pdfService: PdfService,
   ) {
     this.medicalServiceFilterForm = this.fb.group({
       fromDate: [null, Validators.required],
@@ -171,7 +171,7 @@ export class MedicalReportsComponent {
       });
 
     const modal = new bootstrap.Modal(
-      document.getElementById('medicalServicesReportModal')!
+      document.getElementById('medicalServicesReportModal')!,
     );
     modal.show();
   }
@@ -192,7 +192,7 @@ export class MedicalReportsComponent {
       });
 
     const modal = new bootstrap.Modal(
-      document.getElementById('departmentServicesReportModal')!
+      document.getElementById('departmentServicesReportModal')!,
     );
     modal.show();
   }
@@ -214,7 +214,7 @@ export class MedicalReportsComponent {
       });
 
     const modal = new bootstrap.Modal(
-      document.getElementById('newReturningPatientsReportModal')!
+      document.getElementById('newReturningPatientsReportModal')!,
     );
     modal.show();
   }
@@ -295,13 +295,13 @@ export class MedicalReportsComponent {
       });
 
     const modal = new bootstrap.Modal(
-      document.getElementById('trendsReportModal')!
+      document.getElementById('trendsReportModal')!,
     );
     modal.show();
   }
   prepareTrendCharts() {
     const categories = this.trendsReport.data.map((x) =>
-      new Date(x.periodDate).toLocaleDateString('ar-EG')
+      new Date(x.periodDate).toLocaleDateString('ar-EG'),
     );
 
     const revenues = this.trendsReport.data.map((x) => x.totalRevenue);
@@ -345,7 +345,7 @@ export class MedicalReportsComponent {
   buildActivityChart(
     categories: string[],
     services: number[],
-    patients: number[]
+    patients: number[],
   ) {
     this.activityTrendChart = new Chart({
       chart: {
@@ -404,7 +404,7 @@ export class MedicalReportsComponent {
       });
 
     const modal = new bootstrap.Modal(
-      document.getElementById('performanceReportModal')!
+      document.getElementById('performanceReportModal')!,
     );
     modal.show();
   }
@@ -455,7 +455,7 @@ export class MedicalReportsComponent {
       ];
 
       const modal = new bootstrap.Modal(
-        document.getElementById('executiveReportModal')!
+        document.getElementById('executiveReportModal')!,
       );
       modal.show();
     });
@@ -465,7 +465,7 @@ export class MedicalReportsComponent {
       this.intelligenceData = res.result;
 
       const modal = new bootstrap.Modal(
-        document.getElementById('hospitalIntelligenceModal')!
+        document.getElementById('hospitalIntelligenceModal')!,
       );
       modal.show();
     });
@@ -479,7 +479,7 @@ export class MedicalReportsComponent {
   getTotalRevenue() {
     return this.medicalServicesReport.reduce(
       (sum, x) => sum + x.totalRevenue,
-      0
+      0,
     );
   }
 
@@ -488,7 +488,7 @@ export class MedicalReportsComponent {
 
     return this.departmentServicesReport.reduce(
       (sum, x) => sum + (x.totalServicesCount || 0),
-      0
+      0,
     );
   }
 
@@ -497,7 +497,7 @@ export class MedicalReportsComponent {
 
     return this.departmentServicesReport.reduce(
       (sum, x) => sum + (x.totalRevenue || 0),
-      0
+      0,
     );
   }
 
@@ -506,7 +506,7 @@ export class MedicalReportsComponent {
 
     return this.departmentServicesReport.reduce(
       (sum, x) => sum + (x.totalExpenses || 0),
-      0
+      0,
     );
   }
 
@@ -515,7 +515,7 @@ export class MedicalReportsComponent {
 
     return this.departmentServicesReport.reduce(
       (sum, x) => sum + (x.netRevenue || 0),
-      0
+      0,
     );
   }
   getPerformanceLevelArabic(level: string): string {

@@ -5,6 +5,8 @@ public class Appointment : BaseEntity
     public int? EncounterId { get; set; }
     public int PatientId { get; set; }
     public int? DoctorId { get; set; }
+    public bool IsInsurance { get; set; }
+    public int? PatientInsuranceId { get; set; }
 
     public DateTime? AppointmentDate { get; set; }
     public int DurationInMinutes { get; set; } = 15;

@@ -2,7 +2,7 @@
   <div class="container-fluid">
     <div class="row g-4">
       <!-- شركات التأمين -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('InsuranceCompanies')">
         <div
           class="dashboard-card"
           routerLink="/hms/system-settings/insurance-companies"
@@ -18,7 +18,7 @@
       </div>
 
       <!-- الموردين -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('Suppliers')">
         <div class="dashboard-card" routerLink="/hms/system-settings/suppliers">
           <div class="icon bg-success">
             <i class="fa-solid fa-truck"></i>
@@ -31,7 +31,7 @@
       </div>
 
       <!-- الأقسام الطبية -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('MedicalDepartments')">
         <div
           class="dashboard-card"
           routerLink="/hms/system-settings/medical-departments"
@@ -47,7 +47,7 @@
       </div>
 
       <!-- الخدمات الطبية -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('MedicalServicesList')">
         <div
           class="dashboard-card"
           routerLink="/hms/system-settings/medical-services"
@@ -63,7 +63,7 @@
       </div>
 
       <!-- الأطباء -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('DoctorsList')">
         <div class="dashboard-card" routerLink="/hms/system-settings/doctors">
           <div class="icon bg-primary">
             <i class="fa-solid fa-user-doctor"></i>
@@ -76,7 +76,7 @@
       </div>
 
       <!-- الطوابق -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('Floors')">
         <div class="dashboard-card" routerLink="/hms/system-settings/floors">
           <div class="icon bg-secondary">
             <i class="fa-solid fa-building"></i>
@@ -89,7 +89,7 @@
       </div>
 
       <!-- الغرف -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('Rooms')">
         <div class="dashboard-card" routerLink="/hms/system-settings/rooms">
           <div class="icon bg-info">
             <i class="fa-solid fa-door-open"></i>
@@ -102,7 +102,7 @@
       </div>
 
       <!-- السراير -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('Beds')">
         <div class="dashboard-card" routerLink="/hms/system-settings/beds">
           <div class="icon bg-danger">
             <i class="fa-solid fa-bed"></i>
@@ -115,7 +115,7 @@
       </div>
 
       <!-- المجموعات الرئيسية -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('MainGroups')">
         <div
           class="dashboard-card"
           routerLink="/hms/system-settings/main-groups"
@@ -131,7 +131,7 @@
       </div>
 
       <!-- مجموعات الأصناف -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('ItemGroups')">
         <div
           class="dashboard-card"
           routerLink="/hms/system-settings/item-groups"
@@ -147,7 +147,7 @@
       </div>
 
       <!-- الوحدات -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('Units')">
         <div class="dashboard-card" routerLink="/hms/system-settings/units">
           <div class="icon bg-warning">
             <i class="fa-solid fa-ruler-combined"></i>
@@ -160,7 +160,7 @@
       </div>
 
       <!-- الأصناف -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('Items')">
         <div class="dashboard-card" routerLink="/hms/system-settings/items">
           <div class="icon bg-info">
             <i class="fa-solid fa-boxes-stacked"></i>
@@ -173,7 +173,7 @@
       </div>
 
       <!-- أنواع المخازن -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('StoreTypes')">
         <div
           class="dashboard-card"
           routerLink="/hms/system-settings/store-types"
@@ -189,7 +189,7 @@
       </div>
 
       <!-- المخازن -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('Stores')">
         <div class="dashboard-card" routerLink="/hms/system-settings/stores">
           <div class="icon bg-primary">
             <i class="fa-solid fa-store"></i>
@@ -202,7 +202,7 @@
       </div>
 
       <!-- شجرة الحسابات -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('AccountTree')">
         <div
           class="dashboard-card"
           routerLink="/hms/system-settings/chart-of-accounts"
@@ -218,7 +218,7 @@
       </div>
 
       <!-- الخزائن -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('Treasuries')">
         <div
           class="dashboard-card"
           routerLink="/hms/system-settings/treasuries"
@@ -234,7 +234,7 @@
       </div>
 
       <!-- البنوك -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('Banks')">
         <div class="dashboard-card" routerLink="/hms/system-settings/banks">
           <div class="icon bg-info">
             <i class="fa-solid fa-building-columns"></i>
@@ -247,7 +247,7 @@
       </div>
 
       <!-- السنة المالية -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('FiscalYears')">
         <div
           class="dashboard-card"
           routerLink="/hms/system-settings/fiscal-years"
@@ -263,7 +263,7 @@
       </div>
 
       <!-- مراكز التكلفة -->
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('CostCenterTree')">
         <div
           class="dashboard-card"
           routerLink="/hms/system-settings/cost-centers"
@@ -274,6 +274,21 @@
           <div class="content">
             <h5>مراكز التكلفة</h5>
             <p>إدارة مراكز التكلفة وربطها بالعمليات</p>
+          </div>
+        </div>
+      </div>
+      <!-- الصلاحيات -->
+      <div class="col-lg-6" *ngIf="auth.hasFeature('AppsManagement')">
+        <div
+          class="dashboard-card"
+          routerLink="/hms/system-settings/apps-management"
+        >
+          <div class="icon bg-warning">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <div class="content">
+            <h5>الصلاحيات</h5>
+            <p>إدارة الصلاحيات</p>
           </div>
         </div>
       </div>

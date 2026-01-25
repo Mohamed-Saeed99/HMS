@@ -1,4 +1,6 @@
 ﻿using mogaHMS.Domain.Contracts.HR.Staff;
+using mogaHMS.Domain.Enums.Permissions;
+using mogaHMS.Domain.Wrappers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,8 +25,9 @@ namespace mogaHMS.Domain.Interfaces.HR_Module
 
         Task<ApiResponse<string>> OnLeaveStaffAsync(int id, CancellationToken cancellationToken = default);
         Task<ApiResponse<StaffCountsResponse>> GetStaffCountsAsync(CancellationToken cancellationToken = default);
-
-        //Task<PagedResponseModel<DataTable>> GetCountsAsync(PagingFilterModel pagingFilter, CancellationToken cancellationToken = default);
+        Task<ApiResponse<string>> AssignFeaturesAsync(string userId,IEnumerable<AppFeature> features,CancellationToken cancellationToken);
+        Task<ApiResponse<List<UserLookupResponse>>> GetUsersForPermissionsAsync(CancellationToken cancellationToken);
+        Task<ApiResponse<List<string>>> GetUserFeaturesAsync(string userId, CancellationToken cancellationToken);
     }
 
 }

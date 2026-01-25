@@ -87,6 +87,7 @@ public class GetTrendsReportRequest
 public enum TrendPeriod
 {
     Daily,
+    Weekly,
     Monthly
 }
 
@@ -101,6 +102,7 @@ public class TrendsReportResponse
 public class TrendReportPoint
 {
     public DateTime PeriodDate { get; set; }
+    public string PeriodLabel { get; set; }
     public int ServicesCount { get; set; }
     public int PatientsCount { get; set; }
     public decimal TotalRevenue { get; set; }

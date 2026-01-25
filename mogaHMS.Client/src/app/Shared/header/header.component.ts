@@ -28,13 +28,13 @@ declare var bootstrap: any;
         style({ opacity: 0, transform: 'translateY(-10px)' }),
         animate(
           '150ms ease-out',
-          style({ opacity: 1, transform: 'translateY(0)' })
+          style({ opacity: 1, transform: 'translateY(0)' }),
         ),
       ]),
       transition(':leave', [
         animate(
           '120ms ease-in',
-          style({ opacity: 0, transform: 'translateY(-10px)' })
+          style({ opacity: 0, transform: 'translateY(-10px)' }),
         ),
       ]),
     ]),
@@ -67,7 +67,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private notificationsService: NotificationsService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ) {
     this.userId = sessionStorage.getItem('userId')!;
     this.userName = sessionStorage.getItem('fullName')!;
@@ -277,9 +277,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         return 'المخازن';
       case '/hms/system-settings/store-types':
         return 'أنواع المخازن';
-      case '/hms/settings/apps-managmement':
-        return 'إدارة التطبيقات';
-      case '/hms/settings/permissions':
+      case '/hms/system-settings/apps-management':
         return 'إدارة الصلاحيات';
 
       default:
@@ -356,7 +354,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   openAllNotifications() {
     const modal = new bootstrap.Modal(
-      document.getElementById('notificationModal')!
+      document.getElementById('notificationModal')!,
     );
     modal.show();
   }

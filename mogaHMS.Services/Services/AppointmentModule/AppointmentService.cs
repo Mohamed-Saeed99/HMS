@@ -53,16 +53,16 @@ namespace mogaHMS.Services.Services.AppointmentModule
             return ApiResponse<AppointmentResponse>.Success(AppErrors.Success, MapToResponse(appointment));
         }
 
-        public async Task<ApiResponse<AppointmentResponse>> CreateAsync( CreateAppointmentRequest request, CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<AppointmentResponse>> CreateAsync(CreateAppointmentRequest request, CancellationToken cancellationToken = default)
         {
             await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
             try
             {
-
                 var patientRepo = _unitOfWork.Repository<Patient>();
 
-                var patient = await patientRepo.Query(p => p.Phone == request.PatientPhone)
+                var patient = await patientRepo
+                    .Query(p => p.Phone == request.PatientPhone)
                     .FirstOrDefaultAsync(cancellationToken);
 
                 if (patient == null)
@@ -72,9 +72,6 @@ namespace mogaHMS.Services.Services.AppointmentModule
                         FullName = request.PatientName,
                         Phone = request.PatientPhone,
                         Gender = request.Gender,
-                        InsuranceCompanyId = request.InsuranceCompanyId,
-                        InsuranceCategoryId = request.InsuranceCategoryId,
-                        InsuranceNumber = request.InsuranceNumber,
                         Status = PatientStatus.Active,
                         LastVisitDate = DateTime.UtcNow
                     };
@@ -85,38 +82,82 @@ namespace mogaHMS.Services.Services.AppointmentModule
                 {
                     patient.FullName = request.PatientName;
                     patient.Gender = request.Gender;
-                    patient.InsuranceCompanyId = request.InsuranceCompanyId;
-                    patient.InsuranceCategoryId = request.InsuranceCategoryId;
-                    patient.InsuranceNumber = request.InsuranceNumber;
                     patient.LastVisitDate = DateTime.UtcNow;
 
                     patientRepo.Update(patient);
                 }
 
+
                 await _unitOfWork.CompleteAsync(cancellationToken);
 
+                if (request.IsInsurance)
+                {
+                    if (!request.InsuranceCompanyId.HasValue ||!request.InsurancePlanId.HasValue || string.IsNullOrWhiteSpace(request.InsuranceNumber))
+                    {
+                        return ApiResponse<AppointmentResponse>.Failure(
+                            new ErrorModel("بيانات التأمين غير مكتملة", AppErrors.InvalidInput.Status));
+                    }
+
+                    var existingInsurance = await _unitOfWork.Repository<PatientInsurance>()
+                        .Query(x => x.PatientId == patient.Id && x.IsActive)
+                        .FirstOrDefaultAsync(cancellationToken);
+
+                    if (existingInsurance == null || existingInsurance.InsurancePlanId != request.InsurancePlanId)
+                    {
+                        if (existingInsurance != null)
+                        {
+                            existingInsurance.IsActive = false;
+                            _unitOfWork.Repository<PatientInsurance>().Update(existingInsurance);
+                        }
+
+                        var patientInsurance = new PatientInsurance
+                        {
+                            PatientId = patient.Id,
+                            InsuranceCompanyId = request.InsuranceCompanyId!.Value,
+                            InsurancePlanId = request.InsurancePlanId!.Value,
+                            InsuranceCategoryId = request.InsuranceCategoryId,
+                            PolicyNumber = request.InsuranceNumber!,
+                            IsPrimary = true,
+                            IsActive = true
+                        };
+
+                        await _unitOfWork.Repository<PatientInsurance>().AddAsync(patientInsurance, cancellationToken);
+                    }
+                }
+
                 if (request.MedicalServiceIds == null || !request.MedicalServiceIds.Any())
-                {
-                    await _unitOfWork.RollbackTransactionAsync(cancellationToken);
                     return ApiResponse<AppointmentResponse>.Failure(AppErrors.InvalidInput);
-                }
-
-                var firstServiceId = request.MedicalServiceIds.First();
-
-                var departmentId = await _unitOfWork.Repository<MedicalService>()
-                    .Query(ms => ms.Id == firstServiceId)
-                    .Select(ms => ms.DepartmentId)
-                    .FirstOrDefaultAsync(cancellationToken);
-
-                if (departmentId == 0)
-                {
-                    await _unitOfWork.RollbackTransactionAsync(cancellationToken);
-                    return ApiResponse<AppointmentResponse>.Failure(AppErrors.InvalidInput);
-                }
 
                 if (request.AppointmentDate == default)
                     return ApiResponse<AppointmentResponse>.Failure(AppErrors.InvalidInput);
 
+                InsurancePlan? plan = null;
+                InsuranceCategory? category = null;
+
+                if (request.IsInsurance)
+                {
+                    var patientInsurance = await _unitOfWork.Repository<PatientInsurance>()
+                        .Query(x =>
+                            x.PatientId == patient.Id &&
+                            x.InsuranceCompanyId == request.InsuranceCompanyId &&
+                            x.IsActive)
+                        .FirstOrDefaultAsync(cancellationToken);
+
+                    if (patientInsurance == null)
+                        return ApiResponse<AppointmentResponse>.Failure(AppErrors.TransactionFailed);
+
+                    plan = await _unitOfWork.Repository<InsurancePlan>()
+                        .GetByIdAsync(request.InsurancePlanId!.Value, cancellationToken);
+
+                    if (plan == null)
+                        return ApiResponse<AppointmentResponse>.Failure(AppErrors.NotFound);
+
+                    if (request.InsuranceCategoryId.HasValue)
+                    {
+                        category = await _unitOfWork.Repository<InsuranceCategory>()
+                            .GetByIdAsync(request.InsuranceCategoryId.Value, cancellationToken);
+                    }
+                }
 
                 var appointmentDate = request.AppointmentDate.Date;
 
@@ -125,8 +166,7 @@ namespace mogaHMS.Services.Services.AppointmentModule
                         !a.IsDeleted &&
                         a.AppointmentDate.HasValue &&
                         a.AppointmentDate.Value.Date == appointmentDate &&
-                        a.DoctorId == request.DoctorId
-                    )
+                        a.DoctorId == request.DoctorId)
                     .CountAsync(cancellationToken) + 1;
 
                 var encounterCode = await _encounterCodeGenerator
@@ -140,47 +180,85 @@ namespace mogaHMS.Services.Services.AppointmentModule
                     EncounterCode = encounterCode
                 };
 
-                await _unitOfWork.Repository<Encounter>().AddAsync(encounter, cancellationToken);
+                await _unitOfWork.Repository<Encounter>()
+                    .AddAsync(encounter, cancellationToken);
+
                 await _unitOfWork.CompleteAsync(cancellationToken);
+
                 var openShift = await GetOrCreateOpenShiftAsync(cancellationToken);
+
                 var appointment = new Appointment
                 {
                     PatientId = patient.Id,
                     DoctorId = request.DoctorId,
                     AppointmentDate = request.AppointmentDate,
                     Type = request.AppointmentType,
-                    PaymentMethod = request.PaymentMethod,
                     Status = AppointmentStatus.Pending,
                     EncounterId = encounter.Id,
                     AppointmentNumber = appointmentNumber,
-                    ShiftId = openShift.Id
+                    ShiftId = openShift.Id,
+                    IsInsurance = request.IsInsurance,
+                    PaymentMethod = request.IsInsurance
+                        ? PaymentMethodType.Insurance
+                        : request.PaymentMethod
                 };
 
-                await _unitOfWork.Repository<Appointment>().AddAsync(appointment, cancellationToken);
+                await _unitOfWork.Repository<Appointment>()
+                    .AddAsync(appointment, cancellationToken);
+
                 await _unitOfWork.CompleteAsync(cancellationToken);
 
-                var serviceDetails = request.MedicalServiceIds.Select(serviceId =>
-                    new MedicalServiceDetail
+                var services = await _unitOfWork.Repository<MedicalService>()
+                    .Query(x => request.MedicalServiceIds.Contains(x.Id))
+                    .ToListAsync(cancellationToken);
+
+                var serviceDetails = services.Select(service =>
+                {
+                    var price = service.Price ?? 0m;
+
+                    decimal insurancePercent = 0;
+
+                    if (request.IsInsurance)
+                    {
+                        insurancePercent = category?.CoveragePercentage
+                            ?? plan!.DefaultCoveragePercentage;
+                    }
+
+                    var insuranceAmount = price * insurancePercent / 100;
+                    var patientAmount = price - insuranceAmount;
+
+                    return new MedicalServiceDetail
                     {
                         AppointmentId = appointment.Id,
-                        MedicalServiceId = serviceId,
+                        MedicalServiceId = service.Id,
                         ServiceDate = DateTime.UtcNow,
-                    }).ToList();
 
-                await _unitOfWork.Repository<MedicalServiceDetail>()
-                    .AddRangeAsync(serviceDetails, cancellationToken);
+                        InsuranceCompanyId = request.IsInsurance
+                            ? request.InsuranceCompanyId
+                            : null,
 
+                        InsurancePlanId = request.IsInsurance
+                            ? request.InsurancePlanId
+                            : null,
+
+                        InsuranceCategoryId = request.IsInsurance
+                            ? request.InsuranceCategoryId
+                            : null,
+
+                        TotalPrice = price,
+                        InsuranceAmount = insuranceAmount,
+                        PatientAmount = patientAmount,
+
+                    };
+                }).ToList();
+
+                await _unitOfWork.Repository<MedicalServiceDetail>().AddRangeAsync(serviceDetails, cancellationToken);
                 await _unitOfWork.CompleteAsync(cancellationToken);
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
-                var appointmentWithServices =
-                    await _unitOfWork.Repository<Appointment>()
-                        .GetEntityWithSpecAsync(
-                            new AppointmentWithServicesSpecification(appointment.Id),
-                            cancellationToken);
+                var appointmentWithServices = await _unitOfWork.Repository<Appointment>().GetEntityWithSpecAsync( new AppointmentWithServicesSpecification(appointment.Id),cancellationToken);
 
-                return ApiResponse<AppointmentResponse>
-                    .Success(AppErrors.AddSuccess, MapToResponse(appointmentWithServices));
+                return ApiResponse<AppointmentResponse>.Success(AppErrors.AddSuccess, MapToResponse(appointmentWithServices));
             }
             catch
             {
@@ -443,12 +521,15 @@ namespace mogaHMS.Services.Services.AppointmentModule
 
                 // ================== 7) Emergency Services ==================
                 var emergencyServices = emergencyVisits
+                    .Where(e =>
+                        e.MedicalService != null &&
+                        e.MedicalServiceId != null)
                     .GroupBy(e => new
                     {
                         e.DoctorId,
                         e.MedicalServiceId,
-                        e.MedicalService.Name,
-                        e.MedicalService.Price
+                        Name = e.MedicalService!.Name,
+                        Price = e.MedicalService!.Price
                     })
                     .Select(g => new ShiftMedicalService
                     {

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using mogaHMS.Domain.Contracts.HR.Staff;
+using mogaHMS.Domain.Enums.Permissions;
 using mogaHMS.Domain.Interfaces.HR_Module;
 using mogaHMS.Domain.Wrappers;
 
@@ -88,5 +89,30 @@ namespace mogaHMS.API.Controllers
             var result = await _staffService.DeleteAsync(id, cancellationToken);
             return result.IsSuccess ? Ok(result) : BadRequest(result);
         }
+
+        [HttpPut("users/{userId}/features")]
+        public async Task<IActionResult> AssignUserFeatures(string userId,[FromBody] IEnumerable<AppFeature> features,CancellationToken cancellationToken)
+        {
+            var result = await _staffService.AssignFeaturesAsync( userId, features,cancellationToken);
+
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
+        }
+
+        [HttpGet("users")]
+        public async Task<IActionResult> GetUsersForPermissions( CancellationToken cancellationToken)
+        {
+            var result = await _staffService.GetUsersForPermissionsAsync(cancellationToken);
+
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
+        }
+        [HttpGet("users/{userId}/features")]
+        public async Task<IActionResult> GetUserFeatures( string userId,CancellationToken cancellationToken)
+        {
+            var result = await _staffService.GetUserFeaturesAsync(userId, cancellationToken);
+
+            return result.IsSuccess ? Ok(result) : BadRequest(result);
+        }
+
+
     }
 }

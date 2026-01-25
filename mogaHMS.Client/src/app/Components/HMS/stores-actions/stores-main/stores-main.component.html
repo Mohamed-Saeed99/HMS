@@ -1,7 +1,7 @@
 <main id="main" @fadeIn>
   <div class="container-fluid">
     <div class="row g-3">
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('ReceiveVouchers')">
         <div
           class="dashboard-card"
           routerLink="/hms/stores-actions/receive-vouchers"
@@ -17,7 +17,7 @@
         </div>
       </div>
 
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('IssueRequests')">
         <div
           class="dashboard-card"
           routerLink="/hms/stores-actions/issue-requests"
@@ -33,7 +33,7 @@
         </div>
       </div>
 
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('IssueVouchers')">
         <div
           class="dashboard-card"
           routerLink="/hms/stores-actions/issue-vouchers"
@@ -49,7 +49,7 @@
         </div>
       </div>
 
-      <div class="col-lg-6">
+      <div class="col-lg-6" *ngIf="auth.hasFeature('StockCounts')">
         <div
           class="dashboard-card"
           routerLink="/hms/stores-actions/stock-count"

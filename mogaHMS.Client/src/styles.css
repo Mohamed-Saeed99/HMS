@@ -1,7 +1,7 @@
 :root {
   --main-color: #3d5da7;
   --second-color: #ed3b93;
-  --card-bg: whitesmoke;
+  --card-bg: rgb(238, 238, 238);
   --text-color: black;
   --border-color: #ccc;
 }

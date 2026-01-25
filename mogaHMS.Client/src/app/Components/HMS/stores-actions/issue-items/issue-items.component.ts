@@ -68,7 +68,7 @@ export class IssueItemsComponent implements OnInit {
     private fb: FormBuilder,
     private financialService: FinancialService,
     private staffService: StaffService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ) {
     this.filterForm = this.fb.group({
       SearchText: [],
@@ -196,8 +196,8 @@ export class IssueItemsComponent implements OnInit {
     this.financialService
       .getMaterialIssuePermissions(this.pagingFilterModel)
       .subscribe((res: any) => {
-        console.log("res", res)
-        console.log("this.pagingFilterModel", this.pagingFilterModel)
+        console.log('res', res);
+        console.log('this.pagingFilterModel', this.pagingFilterModel);
         this.adds = res.result.data;
         this.total = res.result.totalCount;
         console.log('Issues:', this.adds);
@@ -207,24 +207,14 @@ export class IssueItemsComponent implements OnInit {
       });
   }
 
-
   onPageChange(event: any) {
     this.pagingFilterModel.currentPage = event.page;
-    this.pagingFilterModel.pageSize = event.itemsPerPage || this.pagingFilterModel.pageSize;
+    this.pagingFilterModel.pageSize =
+      event.itemsPerPage || this.pagingFilterModel.pageSize;
 
     this.getMaterialIssuePermissions();
   }
 
-  filterChecked(filters: FilterModel[]) {
-    this.pagingFilterModel.currentPage = 1;
-    this.pagingFilterModel.filterList = filters;
-    if (filters.some((i) => i.categoryName == 'SearchText'))
-      this.pagingFilterModel.searchText = filters.find(
-        (i) => i.categoryName == 'SearchText'
-      )?.itemValue;
-    else this.pagingFilterModel.searchText = '';
-    this.getMaterialIssuePermissions();
-  }
   getItems() {
     this.financialService
       .getItems(this.pagingFilterModelSelect)
@@ -270,7 +260,7 @@ export class IssueItemsComponent implements OnInit {
         this.pagingFilterModelSelect.searchText,
         this.pagingFilterModelSelect.currentPage,
         this.pagingFilterModelSelect.pageSize,
-        this.pagingFilterModelSelect.filterList
+        this.pagingFilterModelSelect.filterList,
       )
       .subscribe({
         next: (data: any) => {
@@ -296,7 +286,7 @@ export class IssueItemsComponent implements OnInit {
       this.financialService
         .updateMaterialIssuePermission(
           this.currentMaterialIssuePermissionId,
-          formData
+          formData,
         )
         .subscribe({
           next: () => this.getMaterialIssuePermissions(),
@@ -323,7 +313,7 @@ export class IssueItemsComponent implements OnInit {
             to: res.results.dailyRestriction?.to,
             disbursementRequestNumber:
               this.allRequests.find(
-                (ar) => ar.id === formData.disbursementRequestId
+                (ar) => ar.id === formData.disbursementRequestId,
               )?.number || '',
             storeName:
               this.stores.find((s) => s.id === formData.storeId)?.name || '',
@@ -390,7 +380,7 @@ export class IssueItemsComponent implements OnInit {
         });
 
         const modal = new bootstrap.Modal(
-          document.getElementById('addPermissionModal')!
+          document.getElementById('addPermissionModal')!,
         );
         modal.show();
       },

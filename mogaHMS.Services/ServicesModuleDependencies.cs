@@ -81,6 +81,8 @@ public static class ServicesModuleDependencies
 
         //
         services.AddScoped<IAccountingGuidanceService, AccountingGuidanceService>();
+        services.AddScoped<IInsuranceCompanyService, InsuranceCompanyService>();
+
         services.AddScoped<IAccountTreeService, AccountTreeService>();
         services.AddScoped<IAccountTypeService, AccountTypeService>();
         services.AddScoped<IBankService, BankService>();
@@ -100,7 +102,7 @@ public static class ServicesModuleDependencies
         services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
         services.AddScoped<IAdditionNotificationService, AdditionNotificationService>();
         services.AddScoped<IInventoryCountService, InventoryCountService>();
-
+        services.AddScoped<IFiscalYearService, FiscalYearService>();
 
         /////
         services.AddScoped<IAttendanceService, AttendanceService>();

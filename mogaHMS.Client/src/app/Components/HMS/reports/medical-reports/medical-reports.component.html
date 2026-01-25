@@ -273,12 +273,12 @@
 
                   <td>{{ d.totalServicesCount }}</td>
 
-                  <td>{{ d.totalRevenue | number : "1.0-0" }} ج.م</td>
+                  <td>{{ d.totalRevenue | number: "1.0-0" }} ج.م</td>
 
-                  <td>{{ d.totalExpenses | number : "1.0-0" }} ج.م</td>
+                  <td>{{ d.totalExpenses | number: "1.0-0" }} ج.م</td>
 
                   <td class="fw-bold text-success">
-                    {{ d.netRevenue | number : "1.0-0" }} ج.م
+                    {{ d.netRevenue | number: "1.0-0" }} ج.م
                   </td>
 
                   <td>
@@ -288,10 +288,10 @@
                         'bg-success': d.profitPercentage >= 90,
                         'bg-warning text-dark':
                           d.profitPercentage < 90 && d.profitPercentage >= 70,
-                        'bg-danger': d.profitPercentage < 70
+                        'bg-danger': d.profitPercentage < 70,
                       }"
                     >
-                      {{ d.profitPercentage | number : "1.0-2" }}%
+                      {{ d.profitPercentage | number: "1.0-2" }}%
                     </span>
                   </td>
                 </tr>
@@ -303,12 +303,12 @@
                   <td>{{ getTotalServicesCount() }}</td>
 
                   <td>
-                    {{ getTotalRevenueForDepartments() | number : "1.2-2" }} ج.م
+                    {{ getTotalRevenueForDepartments() | number: "1.2-2" }} ج.م
                   </td>
 
-                  <td>{{ getTotalExpenses() | number : "1.2-2" }} ج.م</td>
+                  <td>{{ getTotalExpenses() | number: "1.2-2" }} ج.م</td>
 
-                  <td>{{ getTotalNetRevenue() | number : "1.2-2" }} ج.م</td>
+                  <td>{{ getTotalNetRevenue() | number: "1.2-2" }} ج.م</td>
 
                   <td>-</td>
                 </tr>
@@ -567,7 +567,7 @@
               <div class="card-body">
                 <small class="text-muted">أعلى يوم إيراد</small>
                 <h4 class="text-center fw-bold">
-                  {{ trendsReport.summary.peakDay | date : "yyyy-MM-dd" }}
+                  {{ trendsReport.summary.peakDay | date: "yyyy-MM-dd" }}
                 </h4>
               </div>
             </div>
@@ -613,7 +613,7 @@
             <table class="table table-bordered">
               <thead class="table-light">
                 <tr>
-                  <th>التاريخ</th>
+                  <th>الفترة</th>
                   <th>عدد الخدمات</th>
                   <th>عدد المرضى</th>
                   <th>إجمالي الإيراد</th>
@@ -621,7 +621,7 @@
               </thead>
               <tbody>
                 <tr *ngFor="let d of trendsReport.data">
-                  <td>{{ d.periodDate | date : "yyyy-MM-dd" }}</td>
+                  <td>{{ d.periodLabel }}</td>
                   <td>{{ d.servicesCount }}</td>
                   <td>{{ d.patientsCount }}</td>
                   <td>{{ d.totalRevenue | number }} ج.م</td>
@@ -641,7 +641,7 @@
               [ngClass]="{
                 'alert-success': i.type === 'Positive',
                 'alert-warning': i.type === 'Warning',
-                'alert-info': i.type === 'Info'
+                'alert-info': i.type === 'Info',
               }"
             >
               {{ i.message }}
@@ -774,15 +774,15 @@
                 <td>{{ i.totalServices }}</td>
                 <td>{{ i.totalPatients }}</td>
                 <td>{{ i.totalRevenue | number }} ج.م</td>
-                <td>{{ i.revenuePerService | number : "1.0-0" }}</td>
-                <td>{{ i.revenuePerPatient | number : "1.0-0" }}</td>
+                <td>{{ i.revenuePerService | number: "1.0-0" }}</td>
+                <td>{{ i.revenuePerPatient | number: "1.0-0" }}</td>
                 <td>
                   <span
                     class="badge d-inline-flex align-items-center gap-1"
                     [ngClass]="{
                       'bg-success': i.level === 'High',
                       'bg-warning text-dark': i.level === 'Medium',
-                      'bg-danger': i.level === 'Low'
+                      'bg-danger': i.level === 'Low',
                     }"
                   >
                     <i
@@ -790,7 +790,7 @@
                       [ngClass]="{
                         'fa-arrow-up': i.level === 'High',
                         'fa-minus': i.level === 'Medium',
-                        'fa-arrow-down': i.level === 'Low'
+                        'fa-arrow-down': i.level === 'Low',
                       }"
                     ></i>
 
@@ -812,7 +812,7 @@
               [ngClass]="{
                 'alert-info': ins.level === 'Info',
                 'alert-success': ins.level === 'Positive',
-                'alert-warning': ins.level === 'Warning'
+                'alert-warning': ins.level === 'Warning',
               }"
             >
               <strong>{{ ins.title }}:</strong>
@@ -1001,7 +1001,7 @@
                       intelligenceData?.healthScore?.patientExperience >= 40 &&
                       intelligenceData?.healthScore?.patientExperience < 70,
                     'text-success':
-                      intelligenceData?.healthScore?.patientExperience >= 70
+                      intelligenceData?.healthScore?.patientExperience >= 70,
                   }"
                 ></i>
                 <h6 class="fw-bold text-start">تجربة المرضى</h6>
@@ -1023,7 +1023,7 @@
                 'border-warning':
                   intelligenceData?.healthScore?.overallLevel === 'Weak',
                 'border-danger':
-                  intelligenceData?.healthScore?.overallLevel === 'Critical'
+                  intelligenceData?.healthScore?.overallLevel === 'Critical',
               }"
             >
               <div class="card-body">
@@ -1052,7 +1052,7 @@
             [ngClass]="{
               'alert-success': insight.type === 'Positive',
               'alert-warning': insight.type === 'Warning',
-              'alert-danger': insight.type === 'Negative'
+              'alert-danger': insight.type === 'Negative',
             }"
           >
             <strong>{{ insight.title }}</strong>
@@ -1079,7 +1079,7 @@
             [ngClass]="{
               'alert-warning': issue.severity === 'Warning',
               'alert-danger': issue.severity === 'Negative',
-              'alert-success': issue.severity === 'Positive'
+              'alert-success': issue.severity === 'Positive',
             }"
           >
             <strong>{{ issue.title }}</strong>

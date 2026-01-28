@@ -19,6 +19,7 @@ public class ApplicationDbContext
     {
         _currentUserService = currentUserService;
     }
+    public DbSet<SystemSetting> SystemSetting => Set<SystemSetting>();
 
     public DbSet<AccountTree> AccountTree => Set<AccountTree>();
     public DbSet<Admission> Admissions => Set<Admission>();

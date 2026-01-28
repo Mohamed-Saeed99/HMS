@@ -2,6 +2,7 @@
 using mogaHMS.Domain.Entities;
 using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Domain.Interfaces.ProcurementModule;
+using mogaHMS.Domain.Interfaces.Settings;
 using mogaHMS.Services.Specifications;
 using System;
 using System.Collections.Generic;
@@ -11,12 +12,12 @@ using System.Threading.Tasks;
 
 namespace mogaHMS.Services.Services.ProcurementModule
 {
-    public class SupplierService(IUnitOfWork unitOfWork, IMapper mapper , IAccountTreeService accountTreeService) : ISupplierService
+    public class SupplierService(IUnitOfWork unitOfWork, IMapper mapper , IAccountTreeService accountTreeService , ISettingsService settingsService) : ISupplierService
     {
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
         private readonly IMapper _mapper = mapper;
         private readonly IAccountTreeService _accountTreeService = accountTreeService;
-
+        private readonly ISettingsService _settingsService = settingsService;
         public async Task<ApiResponse<string>> CreateSupplierAsync( SupplierRequest request, CancellationToken cancellationToken = default)
         {
             await _unitOfWork.BeginTransactionAsync(cancellationToken);
@@ -42,7 +43,15 @@ namespace mogaHMS.Services.Services.ProcurementModule
                         .Failure(AppErrors.TransactionFailed, "نوع الدفع غير صالح");
                 }
 
-                const int SuppliersLiabilityAccountId = 41; // TODO
+                var settingsResult = await _settingsService.GetAsync(cancellationToken);
+
+                var suppliersAccountId = settingsResult.Result.SuppliersAccountId;
+
+                if (suppliersAccountId == null)
+                {
+                    throw new Exception("حساب الموردين الرئيسي غير معرف في الإعدادات");
+                }
+                var SuppliersLiabilityAccountId = suppliersAccountId;
 
                 var parentAccount = await _unitOfWork.Repository<AccountTree>()
                     .GetByIdAsync(SuppliersLiabilityAccountId, cancellationToken);

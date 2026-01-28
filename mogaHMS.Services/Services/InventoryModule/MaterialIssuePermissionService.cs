@@ -5,6 +5,7 @@ using mogaHMS.Domain.Contracts.Inventory.ReceiptPermissions;
 using mogaHMS.Domain.Extensions;
 using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Domain.Interfaces.Inventory;
+using mogaHMS.Domain.Interfaces.Settings;
 using mogaHMS.Services.Specifications;
 using System;
 using System.Collections.Generic;
@@ -19,13 +20,16 @@ namespace mogaHMS.Services.Services.InventoryModule
         IDailyRestrictionService dailyRestrictionService,
         IInventoryMonitoringService inventoryMonitoringService,
         IReceiptPermissionService receiptPermissionService,
-        ILogger<MaterialIssuePermissionService> logger) : IMaterialIssuePermissionService
+        ILogger<MaterialIssuePermissionService> logger ,
+        ISettingsService settingsService
+        ) : IMaterialIssuePermissionService
     {
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
         private readonly IDailyRestrictionService _dailyRestrictionService = dailyRestrictionService;
         private readonly IInventoryMonitoringService _inventoryMonitoringService = inventoryMonitoringService;
         private readonly IReceiptPermissionService _receiptPermissionService = receiptPermissionService;
         private readonly ILogger<MaterialIssuePermissionService> _logger = logger;
+        private readonly ISettingsService _settingsService = settingsService;
 
         public async Task<ApiResponse<MaterialIssuePermissionToReturnResponse>> CreateAsync( MaterialIssuePermissionRequest request, DailyRestriction? dailyRestrictionRequest,CancellationToken cancellationToken = default)
         {
@@ -702,6 +706,14 @@ namespace mogaHMS.Services.Services.InventoryModule
 
         private async Task<(int? TargetId, string TargetName, int? AccountId)>ResolveTargetAsync(MaterialIssueType type,int storeId,int? targetId,CancellationToken cancellationToken)
         {
+            var settingsResult = await _settingsService.GetAsync(cancellationToken);
+
+            var inventoryLossAccountId = settingsResult.Result?.InventoryLossAccountId;
+
+            if (inventoryLossAccountId == null)
+            {
+                throw new Exception("حساب خسائر فرق الجرد غير معرف في الإعدادات");
+            }
             switch (type)
             {
                 case MaterialIssueType.StoreTransfer:
@@ -762,11 +774,9 @@ namespace mogaHMS.Services.Services.InventoryModule
                         return (
                             store.Id,
                             "عجز جرد مخزن",
-                            74   // حساب العجز
-                            // TODO
+                            inventoryLossAccountId 
                         );
                     }
-                // TODO
 
                 //case MaterialIssueType.Department:
                 //    {

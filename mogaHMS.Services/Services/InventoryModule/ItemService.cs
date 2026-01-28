@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using mogaHMS.Domain.Contracts.Inventory.Items;
 using mogaHMS.Domain.Interfaces.Inventory;
+using mogaHMS.Domain.Interfaces.Settings;
 using mogaHMS.Services.Specifications;
 using System;
 using System.Collections.Generic;
@@ -13,11 +14,15 @@ namespace mogaHMS.Services.Services.InventoryModule
 {
     public class ItemService(
         IUnitOfWork unitOfWork,
-        IMapper mapper, ILogger<ItemService> logger) : IItemService
+        IMapper mapper,
+        ILogger<ItemService> logger ,
+        ISettingsService settingsService
+        ) : IItemService
     {
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
         private readonly IMapper _mapper = mapper;
         private readonly ILogger<ItemService> _logger = logger;
+        private readonly ISettingsService _settingsService = settingsService;
 
         public async Task<ApiResponse<string>> CreateItemAsync(ItemRequest request, CancellationToken cancellationToken = default)
         {
@@ -229,11 +234,18 @@ namespace mogaHMS.Services.Services.InventoryModule
                 var cleanedName = CleanString(item.Name);
 
                 var batchNumber = $"{cleanedName}-{mmYY}-{expYY}-{seq}";
+                var settingsResult = await _settingsService.GetAsync(cancellationToken);
 
+                var mainStoreId = settingsResult.Result.MainStoreId;
+
+                if (mainStoreId == null)
+                {
+                    throw new Exception("حساب المخزن الرئيسي غير معرف في الإعدادات");
+                }
                 var batch = new ItemBatch
                 {
                     ItemId = item.Id,
-                    StoreId = 1, // TODO المخزن الرئيسي
+                    StoreId = mainStoreId,
                     Quantity = newQty,
                     RemainingQuantity = newQty,
                     UnitCost = newPrice,

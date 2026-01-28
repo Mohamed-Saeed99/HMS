@@ -1,13 +1,16 @@
 ﻿using mogaHMS.Domain.Contracts.Settings;
 using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Domain.Interfaces.Settings;
+using mogaHMS.Services.Specifications;
 namespace mogaHMS.Services.Services.Settings
 {
     public class InsuranceCompanyService(IUnitOfWork unitOfWork, IAccountTreeService accountTreeService) : IInsuranceCompanyService
     {
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
         private readonly IAccountTreeService _accountTreeService = accountTreeService;
-        public async Task<ApiResponse<string>> CreateInsuranceCompanyAsync( InsuranceCompanyCreateRequest request, CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<string>> CreateInsuranceCompanyAsync(
+     InsuranceCompanyCreateRequest request,
+     CancellationToken cancellationToken = default)
         {
             try
             {
@@ -22,29 +25,35 @@ namespace mogaHMS.Services.Services.Settings
                             "كود شركة التأمين مستخدم بالفعل",
                             AppErrors.TransactionFailed.Status));
 
-                var planRequest = request.Plan;
-
-                if (planRequest.StartDate >= planRequest.EndDate)
+                if (!request.Plans.Any())
                     return ApiResponse<string>.Failure(
                         new ErrorModel(
-                            "تاريخ بداية الخطة يجب أن يكون قبل تاريخ النهاية",
+                            "يجب إضافة خطة واحدة على الأقل",
                             AppErrors.TransactionFailed.Status));
-
-                if (planRequest.DefaultCoveragePercentage +
-                    planRequest.DefaultPatientSharePercentage != 100)
-                    return ApiResponse<string>.Failure(
-                        new ErrorModel(
-                            "مجموع نسبة التغطية ونسبة المريض يجب أن يساوي 100%",
-                            AppErrors.TransactionFailed.Status));
-
-                foreach (var category in planRequest.Categories)
+                foreach (var planRequest in request.Plans)
                 {
-                    if (category.CoveragePercentage +
-                        category.PatientSharePercentage != 100)
+                    if (planRequest.StartDate >= planRequest.EndDate)
                         return ApiResponse<string>.Failure(
                             new ErrorModel(
-                                $"فئة ({category.Name}) مجموع النسب يجب أن يساوي 100%",
+                                "تاريخ بداية الخطة يجب أن يكون قبل تاريخ النهاية",
                                 AppErrors.TransactionFailed.Status));
+
+                    if (planRequest.DefaultCoveragePercentage +
+                        planRequest.DefaultPatientSharePercentage != 100)
+                        return ApiResponse<string>.Failure(
+                            new ErrorModel(
+                                "مجموع نسبة التغطية ونسبة المريض يجب أن يساوي 100%",
+                                AppErrors.TransactionFailed.Status));
+
+                    foreach (var category in planRequest.Categories)
+                    {
+                        if (category.CoveragePercentage +
+                            category.PatientSharePercentage != 100)
+                            return ApiResponse<string>.Failure(
+                                new ErrorModel(
+                                    $"فئة ({category.Name}) مجموع النسب يجب أن يساوي 100%",
+                                    AppErrors.TransactionFailed.Status));
+                    }
                 }
 
                 const int InsuranceCompaniesAccountId = 32;
@@ -55,10 +64,9 @@ namespace mogaHMS.Services.Services.Settings
                 if (parentAccount == null)
                     throw new Exception("حساب ذمم شركات التأمين غير موجود");
 
-                var accountNumberResult =
-                    await _accountTreeService.GenerateAccountNumberAsync(
-                        InsuranceCompaniesAccountId,
-                        cancellationToken);
+                var accountNumberResult = await _accountTreeService.GenerateAccountNumberAsync(
+                    InsuranceCompaniesAccountId,
+                    cancellationToken);
 
                 var insuranceCompanyAcc = new AccountTree
                 {
@@ -74,10 +82,9 @@ namespace mogaHMS.Services.Services.Settings
                     IsActive = true
                 };
 
-                await _unitOfWork.Repository<AccountTree>()
-                    .AddAsync(insuranceCompanyAcc, cancellationToken);
-
+                await _unitOfWork.Repository<AccountTree>().AddAsync(insuranceCompanyAcc, cancellationToken);
                 await _unitOfWork.CompleteAsync(cancellationToken);
+
                 var company = new InsuranceCompany
                 {
                     Name = request.Name,
@@ -87,39 +94,39 @@ namespace mogaHMS.Services.Services.Settings
                     AccountTreeId = insuranceCompanyAcc.Id
                 };
 
-                await _unitOfWork.Repository<InsuranceCompany>()
-                    .AddAsync(company, cancellationToken);
-
+                await _unitOfWork.Repository<InsuranceCompany>().AddAsync(company, cancellationToken);
                 await _unitOfWork.CompleteAsync(cancellationToken);
-                var plan = new InsurancePlan
-                {
-                    InsuranceCompanyId = company.Id,
-                    ContractName = planRequest.ContractName,
-                    StartDate = planRequest.StartDate,
-                    EndDate = planRequest.EndDate,
-                    DefaultCoveragePercentage = planRequest.DefaultCoveragePercentage,
-                    DefaultPatientSharePercentage = planRequest.DefaultPatientSharePercentage,
-                    RequiresApproval = planRequest.RequiresApproval
-                };
 
-                await _unitOfWork.Repository<InsurancePlan>()
-                    .AddAsync(plan, cancellationToken);
-
-                await _unitOfWork.CompleteAsync(cancellationToken);
-                if (planRequest.Categories.Any())
+                foreach (var planRequest in request.Plans)
                 {
-                    var categories = planRequest.Categories.Select(c => new InsuranceCategory
+                    var plan = new InsurancePlan
                     {
-                        InsurancePlanId = plan.Id,
-                        Name = c.Name,
-                        CoveragePercentage = c.CoveragePercentage,
-                        PatientSharePercentage = c.PatientSharePercentage
-                    });
+                        InsuranceCompanyId = company.Id,
+                        ContractName = planRequest.ContractName,
+                        StartDate = planRequest.StartDate,
+                        EndDate = planRequest.EndDate,
+                        DefaultCoveragePercentage = planRequest.DefaultCoveragePercentage,
+                        DefaultPatientSharePercentage = planRequest.DefaultPatientSharePercentage,
+                        RequiresApproval = planRequest.RequiresApproval
+                    };
 
-                    await _unitOfWork.Repository<InsuranceCategory>()
-                        .AddRangeAsync(categories, cancellationToken);
-
+                    await _unitOfWork.Repository<InsurancePlan>().AddAsync(plan, cancellationToken);
                     await _unitOfWork.CompleteAsync(cancellationToken);
+
+                    if (planRequest.Categories.Any())
+                    {
+                        var categories = planRequest.Categories.Select(c => new InsuranceCategory
+                        {
+                            InsurancePlanId = plan.Id,
+                            Name = c.Name,
+                            CoveragePercentage = c.CoveragePercentage,
+                            PatientSharePercentage = c.PatientSharePercentage
+                        });
+
+                        await _unitOfWork.Repository<InsuranceCategory>()
+                            .AddRangeAsync(categories, cancellationToken);
+                        await _unitOfWork.CompleteAsync(cancellationToken);
+                    }
                 }
 
                 await _unitOfWork.CommitTransactionAsync(cancellationToken);
@@ -135,19 +142,25 @@ namespace mogaHMS.Services.Services.Settings
             }
         }
 
-        public async Task<ApiResponse<IReadOnlyList<InsuranceCompanyResponse>>> GetAllInsuranceCompaniesAsync( SearchRequest request, CancellationToken cancellationToken = default)
+
+        public async Task<ApiResponse<PagedResponse<InsuranceCompanyResponse>>> GetAllInsuranceCompaniesAsync(SearchRequest request, CancellationToken cancellationToken = default)
         {
-            var query = _unitOfWork.Repository<InsuranceCompany>().Query();
-
-            if (!string.IsNullOrWhiteSpace(request.SearchTerm))
+            try
             {
-                var search = request.SearchTerm.ToLower();
-                query = query.Where(x => x.Name.ToLower().Contains(search)
-                                      || x.Code.ToLower().Contains(search));
-            }
+                var spec = new InsuranceCompanySpecification(request);
 
-            var companies = await query
-                .Select(x => new InsuranceCompanyResponse
+                var companies = await _unitOfWork
+                    .Repository<InsuranceCompany>()
+                    .ListAsync(spec, cancellationToken);
+
+                var countSpec = new InsuranceCompanySpecification(request);
+                countSpec.DisablePagination(); // علشان يجيب العدد الكلي بدون Skip/Take
+
+                var totalCount = await _unitOfWork
+                    .Repository<InsuranceCompany>()
+                    .CountBySpecAsync(countSpec, cancellationToken);
+
+                var responses = companies.Select(x => new InsuranceCompanyResponse
                 {
                     Id = x.Id,
                     Name = x.Name,
@@ -155,11 +168,25 @@ namespace mogaHMS.Services.Services.Settings
                     Phone = x.Phone,
                     Email = x.Email,
                     IsActive = x.IsActive
-                })
-                .ToListAsync(cancellationToken);
+                }).ToList();
 
-            return ApiResponse<IReadOnlyList<InsuranceCompanyResponse>>.Success(AppErrors.Success, companies);
+                var paged = new PagedResponse<InsuranceCompanyResponse>(
+                    responses,
+                    totalCount,
+                    request.PageNumber,
+                    request.PageSize
+                );
+
+                return ApiResponse<PagedResponse<InsuranceCompanyResponse>>
+                    .Success(AppErrors.Success, paged);
+            }
+            catch (Exception ex)
+            {
+                return ApiResponse<PagedResponse<InsuranceCompanyResponse>>
+                    .Failure(AppErrors.TransactionFailed);
+            }
         }
+
 
         public async Task<ApiResponse<InsuranceCompanyDetailsResponse>> GetInsuranceCompanyByIdAsync(int id, CancellationToken cancellationToken = default)
         {
@@ -220,7 +247,10 @@ namespace mogaHMS.Services.Services.Settings
             }
         }
 
-        public async Task<ApiResponse<string>> UpdateInsuranceCompanyAsync(int id, InsuranceCompanyCreateRequest request, CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<string>> UpdateInsuranceCompanyAsync(
+            int id,
+            InsuranceCompanyCreateRequest request,
+            CancellationToken cancellationToken = default)
         {
             try
             {
@@ -234,43 +264,10 @@ namespace mogaHMS.Services.Services.Settings
                     .AnyAsync(x => x.Code == request.Code && x.Id != id, cancellationToken);
 
                 if (codeExists)
-                {
                     return ApiResponse<string>.Failure(
                         new ErrorModel(
                             "كود شركة التأمين مستخدم بالفعل",
                             AppErrors.TransactionFailed.Status));
-                }
-
-                var planRequest = request.Plan;
-
-                if (planRequest.StartDate >= planRequest.EndDate)
-                {
-                    return ApiResponse<string>.Failure(
-                        new ErrorModel(
-                            "تاريخ بداية الخطة يجب أن يكون قبل تاريخ النهاية",
-                            AppErrors.TransactionFailed.Status));
-                }
-
-                if (planRequest.DefaultCoveragePercentage +
-                    planRequest.DefaultPatientSharePercentage != 100)
-                {
-                    return ApiResponse<string>.Failure(
-                        new ErrorModel(
-                            "مجموع نسبة التغطية ونسبة المريض يجب أن يساوي 100%",
-                            AppErrors.TransactionFailed.Status));
-                }
-
-                foreach (var category in planRequest.Categories)
-                {
-                    if (category.CoveragePercentage +
-                        category.PatientSharePercentage != 100)
-                    {
-                        return ApiResponse<string>.Failure(
-                            new ErrorModel(
-                                $"فئة ({category.Name}) مجموع النسب يجب أن يساوي 100%",
-                                AppErrors.TransactionFailed.Status));
-                    }
-                }
 
                 company.Name = request.Name;
                 company.Code = request.Code;
@@ -280,46 +277,102 @@ namespace mogaHMS.Services.Services.Settings
                 _unitOfWork.Repository<InsuranceCompany>().Update(company);
                 await _unitOfWork.CompleteAsync(cancellationToken);
 
-                var plan = await _unitOfWork.Repository<InsurancePlan>()
+                var existingPlans = await _unitOfWork.Repository<InsurancePlan>()
                     .Query(x => x.InsuranceCompanyId == company.Id && x.IsActive)
-                    .FirstOrDefaultAsync(cancellationToken);
-
-                if (plan == null)
-                    return ApiResponse<string>.Failure(AppErrors.NotFound);
-
-                plan.ContractName = planRequest.ContractName;
-                plan.StartDate = planRequest.StartDate;
-                plan.EndDate = planRequest.EndDate;
-                plan.DefaultCoveragePercentage = planRequest.DefaultCoveragePercentage;
-                plan.DefaultPatientSharePercentage = planRequest.DefaultPatientSharePercentage;
-                plan.RequiresApproval = planRequest.RequiresApproval;
-
-                _unitOfWork.Repository<InsurancePlan>().Update(plan);
-                await _unitOfWork.CompleteAsync(cancellationToken);
-
-                var categoryRepo = _unitOfWork.Repository<InsuranceCategory>();
-
-                var oldCategories = await categoryRepo
-                    .Query(x => x.InsurancePlanId == plan.Id)
                     .ToListAsync(cancellationToken);
 
-                if (oldCategories.Any())
-                    categoryRepo.RemoveRange(oldCategories);
+                var planIdsToKeep = request.Plans
+                    .Where(p => p.Id != 0)
+                    .Select(p => p.Id)
+                    .ToList();
 
-                if (planRequest.Categories.Any())
+                var plansToRemove = existingPlans
+                    .Where(p => !planIdsToKeep.Contains(p.Id))
+                    .ToList();
+
+                if (plansToRemove.Any())
                 {
-                    var newCategories = planRequest.Categories.Select(c => new InsuranceCategory
-                    {
-                        InsurancePlanId = plan.Id,
-                        Name = c.Name,
-                        CoveragePercentage = c.CoveragePercentage,
-                        PatientSharePercentage = c.PatientSharePercentage
-                    });
-
-                    await categoryRepo.AddRangeAsync(newCategories, cancellationToken);
+                    _unitOfWork.Repository<InsurancePlan>().RemoveRange(plansToRemove);
                 }
 
-                await _unitOfWork.CompleteAsync(cancellationToken);
+                foreach (var planRequest in request.Plans)
+                {
+                    if (planRequest.StartDate >= planRequest.EndDate)
+                        return ApiResponse<string>.Failure(
+                            new ErrorModel(
+                                "تاريخ بداية الخطة يجب أن يكون قبل تاريخ النهاية",
+                                AppErrors.TransactionFailed.Status));
+
+                    if (planRequest.DefaultCoveragePercentage +
+                        planRequest.DefaultPatientSharePercentage != 100)
+                        return ApiResponse<string>.Failure(
+                            new ErrorModel(
+                                "مجموع نسبة التغطية ونسبة المريض يجب أن يساوي 100%",
+                                AppErrors.TransactionFailed.Status));
+
+                    foreach (var category in planRequest.Categories)
+                    {
+                        if (category.CoveragePercentage + category.PatientSharePercentage != 100)
+                            return ApiResponse<string>.Failure(
+                                new ErrorModel(
+                                    $"فئة ({category.Name}) مجموع النسب يجب أن يساوي 100%",
+                                    AppErrors.TransactionFailed.Status));
+                    }
+
+                    InsurancePlan planEntity;
+
+                    if (planRequest.Id != 0)
+                    {
+                        planEntity = existingPlans.First(p => p.Id == planRequest.Id);
+                        planEntity.ContractName = planRequest.ContractName;
+                        planEntity.StartDate = planRequest.StartDate;
+                        planEntity.EndDate = planRequest.EndDate;
+                        planEntity.DefaultCoveragePercentage = planRequest.DefaultCoveragePercentage;
+                        planEntity.DefaultPatientSharePercentage = planRequest.DefaultPatientSharePercentage;
+                        planEntity.RequiresApproval = planRequest.RequiresApproval;
+
+                        _unitOfWork.Repository<InsurancePlan>().Update(planEntity);
+
+                        var oldCategories = await _unitOfWork.Repository<InsuranceCategory>()
+                            .Query(x => x.InsurancePlanId == planEntity.Id)
+                            .ToListAsync(cancellationToken);
+
+                        if (oldCategories.Any())
+                            _unitOfWork.Repository<InsuranceCategory>().RemoveRange(oldCategories);
+                    }
+                    else
+                    {
+                        planEntity = new InsurancePlan
+                        {
+                            InsuranceCompanyId = company.Id,
+                            ContractName = planRequest.ContractName,
+                            StartDate = planRequest.StartDate,
+                            EndDate = planRequest.EndDate,
+                            DefaultCoveragePercentage = planRequest.DefaultCoveragePercentage,
+                            DefaultPatientSharePercentage = planRequest.DefaultPatientSharePercentage,
+                            RequiresApproval = planRequest.RequiresApproval
+                        };
+
+                        await _unitOfWork.Repository<InsurancePlan>().AddAsync(planEntity, cancellationToken);
+                        await _unitOfWork.CompleteAsync(cancellationToken);
+                    }
+
+                    if (planRequest.Categories.Any())
+                    {
+                        var newCategories = planRequest.Categories.Select(c => new InsuranceCategory
+                        {
+                            InsurancePlanId = planEntity.Id,
+                            Name = c.Name,
+                            CoveragePercentage = c.CoveragePercentage,
+                            PatientSharePercentage = c.PatientSharePercentage
+                        });
+
+                        await _unitOfWork.Repository<InsuranceCategory>()
+                            .AddRangeAsync(newCategories, cancellationToken);
+                    }
+
+                    await _unitOfWork.CompleteAsync(cancellationToken);
+                }
 
                 return ApiResponse<string>.Success(AppErrors.UpdateSuccess);
             }
@@ -328,6 +381,7 @@ namespace mogaHMS.Services.Services.Settings
                 return ApiResponse<string>.Failure(AppErrors.TransactionFailed);
             }
         }
+
 
         public async Task<ApiResponse<string>> InactiveInsuranceCompanyAsync(int id, CancellationToken cancellationToken = default)
         {

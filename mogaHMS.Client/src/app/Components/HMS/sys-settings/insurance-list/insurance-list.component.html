@@ -126,6 +126,19 @@
           </tbody>
         </table>
       </div>
+      <div
+        class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+      >
+        <div class="col-md-8 mb-2"></div>
+        <div class="col-md-4 mb-2" *ngIf="total > 0">
+          <app-pagination
+            (pageChanged)="onPageChange($event)"
+            [currentPage]="pagingFilterModel.currentPage"
+            [pageSize]="pagingFilterModel.pageSize"
+            [totalCount]="total"
+          ></app-pagination>
+        </div>
+      </div>
       <div class="col-lg-12">
         <div
           *ngIf="total > 16"
@@ -185,10 +198,8 @@
             <div class="col-lg-4">
               <strong class="strong">الحالة:</strong>
               <span class="span">
-                {{
-                  selectedInsurance?.isActive === true ? "متاح" : "غير متاح"
-                }}</span
-              >
+                {{ selectedInsurance?.isActive ? "متاح" : "غير متاح" }}
+              </span>
             </div>
           </div>
 
@@ -203,48 +214,39 @@
             </div>
           </div>
 
-          <div class="row mb-3">
-            <div class="col-lg-6">
-              <strong class="strong">إجمالي المبلغ المستحق من الشركة:</strong>
-              <span class="span">
-                {{ selectedInsurance?.totalAmountDue || "غير مذكور" }}</span
-              >
-            </div>
-          </div>
-
           <hr />
 
-          <h4 class="mb-3">📝تفاصيل العقد</h4>
-          <div class="row mb-3" *ngFor="let plan of selectedInsurance?.plans">
-            <div class="col-lg-6">
-              <strong class="strong"
-                >تاريخ البدء ({{ plan.contractName }}):</strong
-              >
-              <span class="span">{{
-                plan.startDate | date: "yyyy-MM-dd"
-              }}</span>
+          <h4 class="mb-3">📝تفاصيل العقود</h4>
+          <div *ngFor="let plan of selectedInsurance?.plans" class="mb-4">
+            <h5>{{ plan.contractName }}</h5>
+            <div class="row mb-2">
+              <div class="col-lg-6">
+                <strong>تاريخ البدء: </strong>
+                <span>{{ plan.startDate | date: "yyyy-MM-dd" }}</span>
+              </div>
+              <div class="col-lg-6">
+                <strong>تاريخ الانتهاء: </strong>
+                <span>{{ plan.endDate | date: "yyyy-MM-dd" }}</span>
+              </div>
             </div>
-            <div class="col-lg-6">
-              <strong class="strong"
-                >تاريخ الانتهاء ({{ plan.contractName }}):</strong
-              >
-              <span class="span">{{ plan.endDate | date: "yyyy-MM-dd" }}</span>
-            </div>
-          </div>
 
-          <hr />
-
-          <h4 class="mb-3">💰فئات التغطية</h4>
-          <div
-            class="row mb-3"
-            *ngFor="let category of selectedInsurance?.plans[0]?.categories"
-          >
-            <div class="col-lg-4">
-              <strong class="strong">{{ category.name }}:</strong>
-              <span class="span">
-                تغطي {{ category.coveragePercentage }}% من تكلفة العلاج
-              </span>
+            <!-- عرض فئات كل خطة -->
+            <div *ngIf="plan.categories?.length > 0">
+              <h6>💰فئات التغطية:</h6>
+              <div class="row mb-2" *ngFor="let category of plan.categories">
+                <div class="col-lg-6">
+                  <strong>{{ category.name }}:</strong>
+                  <span>
+                    تغطي {{ category.coveragePercentage }}% من تكلفة العلاج
+                  </span>
+                </div>
+                <div class="col-lg-6">
+                  <strong>نسبة المريض:</strong>
+                  <span>{{ category.patientSharePercentage }}%</span>
+                </div>
+              </div>
             </div>
+            <hr />
           </div>
         </div>
       </div>
@@ -254,22 +256,27 @@
           <button
             (click)="editInsurance(selectedInsurance.id)"
             class="btn col-12 btn-outline-warning"
+            [disabled]="userRole === 'Employee' || !selectedInsurance?.isActive"
           >
             تعديل البيانات
           </button>
         </div>
         <div class="col-3 m-0">
           <button
-            *ngIf="selectedInsurance?.isActive == true"
+            *ngIf="selectedInsurance?.isActive"
             class="btn col-12 btn-outline-info"
+            [disabled]="userRole === 'Employee'"
             (click)="deleteInsurance(selectedInsurance.id)"
+            data-bs-dismiss="modal"
           >
             مسح
           </button>
           <button
-            *ngIf="selectedInsurance?.isActive == false"
+            *ngIf="!selectedInsurance?.isActive"
             class="btn col-12 btn-outline-info"
+            [disabled]="userRole === 'Employee'"
             (click)="restoreInsurance(selectedInsurance.id)"
+            data-bs-dismiss="modal"
           >
             استعادة
           </button>
@@ -278,6 +285,7 @@
           <button
             class="btn col-12 btn-outline-primary"
             (click)="printInsuranceById(selectedInsurance.id)"
+            data-bs-dismiss="modal"
           >
             طباعة
           </button>

@@ -13,11 +13,12 @@ namespace mogaHMS.Domain.Contracts.Settings
         public string? Phone { get; set; }
         public string? Email { get; set; }
 
-        public InsurancePlanCreateRequest Plan { get; set; } = default!;
+        public List<InsurancePlanCreateRequest> Plans { get; set; } = new();
     }
 
     public class InsurancePlanCreateRequest
     {
+        public int Id { get; set; }
         public string? ContractName { get; set; }
 
         public DateOnly StartDate { get; set; }

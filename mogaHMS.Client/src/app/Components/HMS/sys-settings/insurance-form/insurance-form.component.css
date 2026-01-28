@@ -1,0 +1,6 @@
+/* خلي الماين نفسه scrollable */
+.ins-form-scrollable {
+  max-height: 80vh; /* ارتفاع مناسب بالنسبة للشاشة */
+  overflow-y: auto; /* شغل السكروول الرأسي */
+  padding-right: 15px; /* تجنب اخفاء scrollbar */
+}

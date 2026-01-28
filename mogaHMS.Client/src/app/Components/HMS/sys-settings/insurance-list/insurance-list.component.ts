@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { InsuranceService } from '../../../../Services/HMS/insurance.service';
 import { InsuranceCompany } from '../../../../Models/HMS/insurance';
@@ -61,18 +61,24 @@ export class InsuranceListComponent implements OnInit {
   resetFilters() { }
   //
   getAllInsurances() {
-    this.insuranceService.getAllInsurances().subscribe({
-      next: (res: any) => {
-        console.log('INSURANCES:', res);
-        this.insurnaces = res.result;
-        this.total = res.totalCount;
-        console.log(res);
-        console.log(this.insurnaces);
-      },
-      error: (err) => {
-      }
-    })
+    this.insuranceService
+      .getAllInsurances(this.pagingFilterModel)
+      .subscribe({
+        next: (res: any) => {
+          console.log('INSURANCES RESPONSE:', res);
+
+          this.insurnaces = res.result.data;
+          this.total = res.result.totalCount;
+
+          console.log('INSURANCES:', this.insurnaces);
+          console.log('TOTAL:', this.total);
+        },
+        error: (err) => {
+          console.error('Error loading insurances:', err);
+        }
+      });
   }
+
   getInsuranceById(id: number) {
     this.insuranceService.getInsuranceById(id).subscribe({
       next: (res: any) => {
@@ -97,10 +103,17 @@ export class InsuranceListComponent implements OnInit {
     }
 
     this.router.navigate(['hms/system-settings/insurance-companies/add-company', companyId]);
+    setTimeout(() => {
+      window.location.reload();
+    }, 2);
   }
   //
-  onPageChange(event: number) {
-    this.currentPage = event;
+  onPageChange(event: any) {
+    const page = event.page !== undefined ? event.page : event;
+    console.log('Page Changed To:', page);
+
+    this.pagingFilterModel.currentPage = page;
+    this.getAllInsurances();
   }
   printInsuranceById(id: number) {
     this.insuranceService.getInsuranceById(id).subscribe({
@@ -171,6 +184,7 @@ export class InsuranceListComponent implements OnInit {
         this.insuranceService.deleteInsurance(id).subscribe({
           next: (res: any) => {
             this.getAllInsurances();
+
             if (res.isSuccess) {
               this.messageService.add({
                 severity: 'success',
@@ -235,6 +249,14 @@ export class InsuranceListComponent implements OnInit {
         });
       }
     });
+  }
+  @ViewChild('insuranceModal') insuranceModalRef!: ElementRef;
+  closeInsuranceModal() {
+    const modalInstance =
+      (window as any).bootstrap.Modal.getInstance(this.insuranceModalRef.nativeElement) ||
+      new (window as any).bootstrap.Modal(this.insuranceModalRef.nativeElement);
+
+    modalInstance.hide();
   }
 }
 

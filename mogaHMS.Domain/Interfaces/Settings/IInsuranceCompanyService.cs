@@ -10,7 +10,7 @@ namespace mogaHMS.Domain.Interfaces.Settings
     public interface IInsuranceCompanyService
     {
         Task<ApiResponse<string>> CreateInsuranceCompanyAsync(InsuranceCompanyCreateRequest request, CancellationToken cancellationToken = default);
-        Task<ApiResponse<IReadOnlyList<InsuranceCompanyResponse>>> GetAllInsuranceCompaniesAsync(SearchRequest request, CancellationToken cancellationToken = default);
+        Task<ApiResponse<PagedResponse<InsuranceCompanyResponse>>> GetAllInsuranceCompaniesAsync(SearchRequest request, CancellationToken cancellationToken = default);
         Task<ApiResponse<InsuranceCompanyDetailsResponse>> GetInsuranceCompanyByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<ApiResponse<string>> UpdateInsuranceCompanyAsync(int id, InsuranceCompanyCreateRequest request, CancellationToken cancellationToken = default);
         Task<ApiResponse<string>> InactiveInsuranceCompanyAsync(int id, CancellationToken cancellationToken = default);

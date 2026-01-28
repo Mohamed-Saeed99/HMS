@@ -41,6 +41,8 @@ export class IssueRequestComponent implements OnInit {
   //
   username = sessionStorage.getItem('fullName');
   userRole: string | null = null;
+  selectedIssue: any;
+
 
   get today(): string {
     const date = new Date();
@@ -102,6 +104,7 @@ export class IssueRequestComponent implements OnInit {
   }
   getIssues() {
     this.financialService.getIssueRequests(this.pagingFilterModel).subscribe({
+
       next: (res: any) => {
         this.issues = res.result.data;
         this.total = res.result.totalCount;
@@ -167,7 +170,20 @@ export class IssueRequestComponent implements OnInit {
     });
   }
   //
-  openMainGroup(id: number) { }
+  openIssueDetailsModal(id: number) {
+    this.financialService.getIssueRequestById(id).subscribe(res => {
+      if (res?.isSuccess) {
+        console.log('Selected Issue:', res);
+        this.selectedIssue = res.result;
+
+        const modal = new (window as any).bootstrap.Modal(
+          document.getElementById('issueDetailsModal')
+        );
+        modal.show();
+      }
+    });
+  }
+
   onPageChange(page: any) {
     console.log('Page changed to:', page);
     this.pagingFilterModel.currentPage = page.page;
@@ -424,4 +440,14 @@ export class IssueRequestComponent implements OnInit {
     this.items.clear();
     this.addItemRow();
   }
+  getDisbursementRequestTypeName(type: string): string {
+    const map: { [key: string]: string } = {
+      StoreTransfer: 'تحويل من المخزن',
+      DepartmentTransfer: 'تحويل بين الأقسام',
+      DoctorTransfer: 'صرف لطبيب',
+    };
+
+    return map[type] || type || '---';
+  }
+
 }

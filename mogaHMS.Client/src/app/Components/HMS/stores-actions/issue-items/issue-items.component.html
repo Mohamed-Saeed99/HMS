@@ -112,7 +112,7 @@
                       totalItems: total,
                     }
             "
-            (click)="openMainGroup(add.id)"
+            (click)="openMaterialIssuePermissionDetails(add.id)"
             style="cursor: pointer"
           >
             <td class="fw-bold">{{ add.permissionNumber }}</td>
@@ -123,7 +123,7 @@
               <button
                 type="button"
                 class="btn btn-primary mx-2"
-                (click)="rePrintPermission(add.id)"
+                (click)="rePrintPermission(add.id); $event.stopPropagation()"
               >
                 <i class="fa fa-print"></i>
               </button>
@@ -131,7 +131,7 @@
                 type="button"
                 class="btn btn-warning mx-2"
                 [disabled]="userRole === 'Employee'"
-                (click)="editPermission(add.id)"
+                (click)="editPermission(add.id); $event.stopPropagation()"
               >
                 <i class="fa fa-edit"></i>
               </button>
@@ -139,7 +139,7 @@
                 type="button"
                 class="btn btn-danger mx-2"
                 [disabled]="userRole === 'Employee'"
-                (click)="deletePermission(add.id)"
+                (click)="deletePermission(add.id); $event.stopPropagation()"
               >
                 <i class="fa fa-trash"></i>
               </button>
@@ -781,6 +781,171 @@
         </div>
         <div class="col-6">
           <p><strong>التاريخ:</strong> {{ today }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div
+  class="modal fade"
+  id="materialIssuePermissionDetailsModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title">تفاصيل إذن الصرف</h5>
+      </div>
+      <div class="modal-body p-4" *ngIf="selectedMaterialIssuePermission">
+        <h4>🧾 بيانات الإذن</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>رقم الإذن:</strong>
+            <span>
+              {{ selectedMaterialIssuePermission.permissionNumber || "---" }}
+            </span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>التاريخ:</strong>
+            <span>
+              {{
+                selectedMaterialIssuePermission.permissionDate
+                  | date: "yyyy/MM/dd HH:mm"
+              }}
+            </span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>نوع الصرف:</strong>
+            <span>
+              {{
+                getDisbursementTypeArabic(selectedMaterialIssuePermission.type)
+              }}
+            </span>
+          </div>
+        </div>
+
+        <hr />
+        <h4>🏬 بيانات المخزن</h4>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>اسم المخزن:</strong>
+            <span>
+              {{ selectedMaterialIssuePermission.storeName || "---" }}
+            </span>
+          </div>
+
+          <div class="col-lg-6">
+            <strong>يصرف إلى:</strong>
+            <span>
+              {{ selectedMaterialIssuePermission.targetName || "---" }}
+            </span>
+          </div>
+        </div>
+        <hr />
+        <h4>📦 الأصناف</h4>
+        <div class="table-responsive mb-3">
+          <table class="table table-bordered text-center">
+            <thead class="table-light">
+              <tr>
+                <th>الصنف</th>
+                <th>الوحدة</th>
+                <th>الكمية</th>
+                <th>سعر الوحدة</th>
+                <th>الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of selectedMaterialIssuePermission.items">
+                <td class="text-center">{{ item.itemName }}</td>
+                <td class="text-center">{{ item.unit }}</td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-center">
+                  {{ item.unitPrice | number: "1.2-2" }}
+                </td>
+                <td class="text-center">
+                  {{ item.quantity * item.unitPrice | number: "1.2-2" }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <hr />
+        <h4>👤 بيانات الإنشاء</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>تم الإنشاء بواسطة:</strong>
+            <span>
+              {{ selectedMaterialIssuePermission.createdBy?.name || "---" }}
+            </span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>تاريخ الإنشاء:</strong>
+            <span>
+              {{
+                selectedMaterialIssuePermission.createdOn
+                  | date: "yyyy/MM/dd HH:mm"
+              }}
+            </span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>آخر تعديل:</strong>
+            <span>
+              {{
+                selectedMaterialIssuePermission.updatedOn
+                  | date: "yyyy/MM/dd HH:mm"
+              }}
+            </span>
+          </div>
+        </div>
+
+        <hr />
+        <h4>📝 ملاحظات</h4>
+        <p class="text-muted">
+          {{ selectedMaterialIssuePermission.notes || "لا يوجد ملاحظات" }}
+        </p>
+      </div>
+      <div class="modal-footer row">
+        <div class="col-3 m-0">
+          <button
+            class="btn col-12 btn-outline-primary"
+            (click)="rePrintPermission(selectedMaterialIssuePermission.id)"
+          >
+            طباعة
+          </button>
+        </div>
+
+        <div class="col-3 m-0">
+          <button
+            class="btn col-12 btn-outline-warning"
+            [disabled]="userRole === 'Employee'"
+            (click)="editPermission(selectedMaterialIssuePermission.id)"
+            data-bs-dismiss="modal"
+          >
+            تعديل
+          </button>
+        </div>
+
+        <div class="col-3 m-0">
+          <button
+            class="btn col-12 btn-outline-danger"
+            [disabled]="userRole === 'Employee'"
+            (click)="deletePermission(selectedMaterialIssuePermission.id)"
+            data-bs-dismiss="modal"
+          >
+            حذف
+          </button>
+        </div>
+
+        <div class="col-3 m-0">
+          <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
         </div>
       </div>
     </div>

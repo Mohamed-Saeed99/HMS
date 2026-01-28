@@ -64,7 +64,7 @@
                       totalItems: total,
                     }
             "
-            (click)="openMainGroup(issue.id)"
+            (click)="openIssueDetailsModal(issue.id)"
             style="cursor: pointer"
           >
             <td>
@@ -87,14 +87,14 @@
               <button
                 type="button"
                 class="btn btn-primary mx-1"
-                (click)="rePrintIssue(issue.id)"
+                (click)="rePrintIssue(issue.id); $event.stopPropagation()"
               >
                 <i class="fa fa-print"></i>
               </button>
               <button
                 type="button"
                 class="btn btn-warning mx-1"
-                (click)="editIssueRequest(issue.id)"
+                (click)="editIssueRequest(issue.id); $event.stopPropagation()"
                 [disabled]="
                   issue.status === 'Approved' ||
                   issue.status === 'Rejected' ||
@@ -106,7 +106,7 @@
               <button
                 type="button"
                 class="btn btn-danger mx-1"
-                (click)="deleteIssueRequest(issue.id)"
+                (click)="deleteIssueRequest(issue.id); $event.stopPropagation()"
                 [disabled]="
                   issue.status === 'Approved' ||
                   issue.status === 'Rejected' ||
@@ -454,6 +454,136 @@
     </div>
     <div class="col-6">
       <p><strong>التاريخ:</strong> {{ today }}</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="issueDetailsModal" tabindex="-1" aria-hidden="true">
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title">تفاصيل طلب الصرف</h5>
+      </div>
+      <div class="modal-body p-4" *ngIf="selectedIssue">
+        <h4>🧾 بيانات الطلب</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>رقم الطلب:</strong>
+            <span>{{ selectedIssue.number || "---" }}</span>
+          </div>
+          <div class="col-lg-4">
+            <strong>التاريخ:</strong>
+            <span>
+              {{ selectedIssue.date | date: "yyyy/MM/dd" }}
+            </span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>الحالة:</strong>
+            <span
+              class="status-pill fw-bold"
+              [ngStyle]="{
+                color: getStatusColor(selectedIssue?.status),
+              }"
+            >
+              {{ getStatusName(selectedIssue?.status) }}
+            </span>
+          </div>
+        </div>
+        <hr />
+        <h4>🧑‍💼 جهة الطلب</h4>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>اسم الجهة:</strong>
+            <span>{{ selectedIssue.targetName || "---" }}</span>
+          </div>
+
+          <div class="col-lg-6">
+            <strong>نوع الطلب:</strong>
+            <span>
+              {{ getDisbursementRequestTypeName(selectedIssue?.type) }}
+            </span>
+          </div>
+        </div>
+        <hr />
+        <h4>👤 بيانات الإنشاء</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>تم الإنشاء بواسطة:</strong>
+            <span>{{ selectedIssue.createdBy?.name || "---" }}</span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>تاريخ الإنشاء:</strong>
+            <span>
+              {{ selectedIssue.createdOn | date: "yyyy/MM/dd HH:mm" }}
+            </span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>آخر تعديل:</strong>
+            <span>
+              {{
+                selectedIssue.updatedOn
+                  ? (selectedIssue.updatedOn | date: "yyyy/MM/dd HH:mm")
+                  : "---"
+              }}
+            </span>
+          </div>
+        </div>
+
+        <hr />
+        <h4>📝 ملاحظات</h4>
+        <p class="text-muted">
+          {{ selectedIssue.notes || "لا يوجد ملاحظات" }}
+        </p>
+      </div>
+      <div class="modal-footer row">
+        <div class="col-3 m-0">
+          <button
+            class="btn col-12 btn-outline-warning"
+            [disabled]="
+              selectedIssue?.status === 'Approved' ||
+              selectedIssue?.status === 'Rejected' ||
+              userRole === 'Employee'
+            "
+            (click)="editIssueRequest(selectedIssue.id)"
+            data-bs-dismiss="modal"
+          >
+            تعديل
+          </button>
+        </div>
+
+        <div class="col-3 m-0">
+          <button
+            class="btn col-12 btn-outline-primary"
+            (click)="rePrintIssue(selectedIssue.id)"
+          >
+            طباعة
+          </button>
+        </div>
+
+        <div class="col-3 m-0">
+          <button
+            class="btn col-12 btn-outline-danger"
+            [disabled]="
+              selectedIssue?.status === 'Approved' ||
+              selectedIssue?.status === 'Rejected' ||
+              userRole === 'Employee'
+            "
+            (click)="deleteIssueRequest(selectedIssue.id)"
+            data-bs-dismiss="modal"
+          >
+            حذف
+          </button>
+        </div>
+
+        <div class="col-3 m-0">
+          <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>

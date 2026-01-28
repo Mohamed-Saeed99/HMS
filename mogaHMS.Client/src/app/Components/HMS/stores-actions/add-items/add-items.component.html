@@ -109,7 +109,7 @@
           <tr
             *ngFor="let add of adds"
             [ngClass]="{ isDeleted: add.isDeleted }"
-            (click)="openMainGroup(add.id)"
+            (click)="openDetailsModal(add.id)"
             style="cursor: pointer"
           >
             <td>
@@ -127,7 +127,10 @@
             <td>
               <button
                 class="btn btn-primary mx-1"
-                (click)="generateReceiptPermissionPDFById(add.id)"
+                (click)="
+                  generateReceiptPermissionPDFById(add.id);
+                  $event.stopPropagation()
+                "
               >
                 <i class="fa fa-print"></i>
               </button>
@@ -136,7 +139,7 @@
                 type="button"
                 class="btn btn-warning mx-1"
                 [disabled]="userRole === 'Employee'"
-                (click)="editPermission(add.id)"
+                (click)="editPermission(add.id); $event.stopPropagation()"
               >
                 <i class="fa fa-edit"></i>
               </button>
@@ -145,7 +148,7 @@
                 type="button"
                 class="btn btn-danger mx-1"
                 [disabled]="userRole === 'Employee'"
-                (click)="deletePermission(add.id)"
+                (click)="deletePermission(add.id); $event.stopPropagation()"
               >
                 <i class="fa fa-trash"></i>
               </button>
@@ -154,7 +157,7 @@
                 type="button"
                 class="btn btn-danger mx-1"
                 [disabled]="userRole === 'Employee'"
-                (click)="restorePermission(add.id)"
+                (click)="restorePermission(add.id); $event.stopPropagation()"
               >
                 <i class="fa fa-undo"></i>
               </button>
@@ -874,6 +877,140 @@
         <button class="btn-red" (click)="printReceipt(savedOrderData)">
           طباعة إذن الاستلام
         </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="receiptPermissionDetailsModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title">تفاصيل إذن الاستلام</h5>
+      </div>
+
+      <div class="modal-body p-4" *ngIf="selectedPermission">
+        <h4>🧾 بيانات الإذن</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>رقم الإذن:</strong>
+            <span>{{ selectedPermission.permissionNumber || "---" }}</span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>التاريخ:</strong>
+            <span>{{
+              selectedPermission.permissionDate | date: "yyyy/MM/dd"
+            }}</span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>الحالة:</strong>
+            <span>{{ selectedPermission.status || "---" }}</span>
+          </div>
+        </div>
+        <hr />
+        <h4>🏬 بيانات المخزن</h4>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>اسم المخزن:</strong>
+            <span>{{ selectedPermission.storeName || "---" }}</span>
+          </div>
+        </div>
+        <hr />
+        <h4>🧑‍💼 بيانات المورد</h4>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>اسم المورد:</strong>
+            <span>{{ selectedPermission.targetName || "---" }}</span>
+          </div>
+
+          <div class="col-lg-6">
+            <strong>رقم أمر التوريد:</strong>
+            <span>{{ selectedPermission.purchaseOrderNumber || "---" }}</span>
+          </div>
+
+          <div class="col-lg-6">
+            <strong>رقم المستند:</strong>
+            <span>{{ selectedPermission.documentNumber || "---" }}</span>
+          </div>
+        </div>
+        <hr />
+        <h4>💰 البيانات المالية</h4>
+        <div class="row mb-3">
+          <div class="col-lg-3">
+            <strong>إجمالي المبلغ:</strong>
+            <span>
+              {{ selectedPermission.totalAmount | number: "1.2-2" }} جنيه
+            </span>
+          </div>
+
+          <div class="col-lg-3">
+            <strong>المدفوع:</strong>
+            <span>
+              {{ selectedPermission.paidAmount | number: "1.2-2" }} جنيه
+            </span>
+          </div>
+
+          <div class="col-lg-3">
+            <strong>المتبقي:</strong>
+            <span>
+              {{ selectedPermission.remainingAmount | number: "1.2-2" }} جنيه
+            </span>
+          </div>
+
+          <div class="col-lg-3">
+            <strong>تم السداد:</strong>
+            <span>
+              {{ selectedPermission.isPaid ? "نعم" : "لا" }}
+            </span>
+          </div>
+        </div>
+        <hr />
+        <h4>📝 ملاحظات</h4>
+        <p class="text-muted">
+          {{ selectedPermission.notes || "لا يوجد ملاحظات" }}
+        </p>
+      </div>
+      <div class="modal-footer row">
+        <div class="col-3 m-0">
+          <button
+            class="btn col-12 btn-outline-warning"
+            [disabled]="userRole === 'Employee'"
+            (click)="editPermission(selectedPermission.id)"
+            data-bs-dismiss="modal"
+          >
+            تعديل
+          </button>
+        </div>
+        <div class="col-3 m-0">
+          <button
+            class="btn col-12 btn-outline-primary"
+            (click)="generateReceiptPermissionPDFById(selectedPermission.id)"
+          >
+            طباعة
+          </button>
+        </div>
+        <div class="col-3 m-0">
+          <button
+            class="btn col-12 btn-outline-danger"
+            [disabled]="userRole === 'Employee'"
+            (click)="deletePermission(selectedPermission.id)"
+            data-bs-dismiss="modal"
+          >
+            حذف
+          </button>
+        </div>
+        <div class="col-3 m-0">
+          <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
+        </div>
       </div>
     </div>
   </div>

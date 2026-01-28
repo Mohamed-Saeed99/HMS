@@ -192,7 +192,18 @@ export class IssueItemsComponent implements OnInit {
   //
 
   //
-  openMainGroup(id: number) {}
+  selectedMaterialIssuePermission: any;
+  openMaterialIssuePermissionDetails(id: number) {
+    this.financialService.getMaterialIssuePermissionsById(id).subscribe(res => {
+      this.selectedMaterialIssuePermission = res.result;
+
+      const modal = new (window as any).bootstrap.Modal(
+        document.getElementById('materialIssuePermissionDetailsModal')
+      );
+      modal.show();
+    });
+  }
+
   //
   getMaterialIssuePermissions() {
     this.financialService

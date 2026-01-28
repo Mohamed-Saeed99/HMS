@@ -77,6 +77,8 @@ export class AddItemsComponent implements OnInit {
   isFilter: boolean = true;
   //
   userRole: string | null = null;
+  selectedPermission: any;
+
   constructor(
     private fb: FormBuilder,
     private financialService: FinancialService,
@@ -230,7 +232,19 @@ export class AddItemsComponent implements OnInit {
   }
 
   //
-  openMainGroup(id: number) { }
+  openDetailsModal(id: number) {
+    this.financialService.getReceiptPermissionsById(id).subscribe(res => {
+      if (res?.isSuccess) {
+        this.selectedPermission = res.result;
+
+        const modal = new (window as any).bootstrap.Modal(
+          document.getElementById('receiptPermissionDetailsModal')
+        );
+        modal.show();
+      }
+    });
+  }
+
   //
   getReceiptPermissions() {
     this.financialService

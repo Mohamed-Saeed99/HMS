@@ -192,7 +192,7 @@ export class IssueItemsComponent implements OnInit {
   //
 
   //
-  openMainGroup(id: number) { }
+  openMainGroup(id: number) {}
   //
   getMaterialIssuePermissions() {
     this.financialService
@@ -535,12 +535,13 @@ export class IssueItemsComponent implements OnInit {
     this.pagingFilterModel.currentPage = 1;
     this.pagingFilterModel.filterList = filters;
 
-    const searchFilter = filters.find(f => f.categoryName === 'SearchText');
-    this.pagingFilterModel.searchText = searchFilter ? searchFilter.itemValue : '';
+    const searchFilter = filters.find((f) => f.categoryName === 'SearchText');
+    this.pagingFilterModel.searchText = searchFilter
+      ? searchFilter.itemValue
+      : '';
 
     console.log('Search Text:', this.pagingFilterModel.searchText);
 
     this.getMaterialIssuePermissions();
   }
-
 }

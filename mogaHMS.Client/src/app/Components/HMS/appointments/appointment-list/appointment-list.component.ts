@@ -77,8 +77,8 @@ export class AppointmentListComponent implements OnInit {
     private fb: FormBuilder,
     private messageService: MessageService,
     private sharedService: SharedService,
-    private cdr: ChangeDetectorRef
-  ) { }
+    private cdr: ChangeDetectorRef,
+  ) {}
   ngOnInit() {
     this.filterForm = this.fb.group({
       Type: [''],
@@ -120,7 +120,7 @@ export class AppointmentListComponent implements OnInit {
       .getAllAppointments(
         this.pagingFilterModel.searchText,
         this.pagingFilterModel.currentPage,
-        this.pagingFilterModel.pageSize
+        this.pagingFilterModel.pageSize,
       )
       .subscribe({
         next: (res) => {
@@ -146,7 +146,7 @@ export class AppointmentListComponent implements OnInit {
     this.pagingFilterModel.filterList = filters;
     if (filters.some((i) => i.categoryName == 'SearchText'))
       this.pagingFilterModel.searchText = filters.find(
-        (i) => i.categoryName == 'SearchText'
+        (i) => i.categoryName == 'SearchText',
       )?.itemValue;
     else this.pagingFilterModel.searchText = '';
     this.getPatients();
@@ -377,7 +377,7 @@ export class AppointmentListComponent implements OnInit {
           },
           () => {
             Swal.fire('خطأ', 'فشل الاتصال بالسيرفر', 'error');
-          }
+          },
         );
       }
     });
@@ -387,18 +387,18 @@ export class AppointmentListComponent implements OnInit {
     const opt = {
       margin: 0.5,
       filename: `تقرير-إيرادات-الشيفت-${new Date().toLocaleDateString(
-        'ar-EG'
+        'ar-EG',
       )}.pdf`,
       image: { type: 'jpeg', quality: 0.98 },
       html2canvas: { scale: 2 },
-      jsPDF: { unit: 'cm', format: 'a4', orientation: 'portrait' },
+      jsPDF: { unit: 'cm', format: 'a4', orientation: 'landscape' },
     };
     html2pdf().set(opt).from(element).save();
   }
   //
   backToMainModal(
     currentModalId: string,
-    mainModalId: string = 'bookingDetailsModal'
+    mainModalId: string = 'bookingDetailsModal',
   ) {
     const currentModalEl = document.getElementById(currentModalId);
     const mainModalEl = document.getElementById(mainModalId);
@@ -422,7 +422,7 @@ export class AppointmentListComponent implements OnInit {
   formatDate(dateString: string): string {
     const date = new Date(dateString);
     return `${this.getDayName(dateString)} ${date.toLocaleDateString(
-      'ar-EG'
+      'ar-EG',
     )} - ${date.toLocaleTimeString('ar-EG', {
       hour: '2-digit',
       minute: '2-digit',
@@ -446,10 +446,10 @@ export class AppointmentListComponent implements OnInit {
     }
 
     return `🔒 شيفت مقفول | ${this.getDayName(
-      shift.closedAt
+      shift.closedAt,
     )} ${this.formatDateOnly(shift.closedAt)}
 من ${this.formatTime(shift.openedAt)} → ${this.formatTime(
-      shift.closedAt
+      shift.closedAt,
     )} | الإجمالي: ${shift.totalAmount} ج | بواسطة: ${shift.closedBy || '—'}`;
   }
 
@@ -477,11 +477,11 @@ export class AppointmentListComponent implements OnInit {
           this.shiftDay = data.day;
           this.userName = data.closedBy;
           const chooseModal = bootstrap.Modal.getInstance(
-            document.getElementById('chooseShiftModal')!
+            document.getElementById('chooseShiftModal')!,
           );
           chooseModal?.hide();
           const reportModal = new bootstrap.Modal(
-            document.getElementById('shiftReportModal')!
+            document.getElementById('shiftReportModal')!,
           );
           reportModal.show();
         } else {

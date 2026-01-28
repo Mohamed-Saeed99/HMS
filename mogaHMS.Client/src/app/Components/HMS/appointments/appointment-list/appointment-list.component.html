@@ -150,7 +150,7 @@
                       class="text-white status-pill ng-star-inserted"
                       [ngStyle]="{
                         backgroundColor: getStatusColor(appointment.status),
-                        width: 'fit-content'
+                        width: 'fit-content',
                       }"
                     >
                       {{ appointment.status }}
@@ -220,7 +220,7 @@
             <strong class="strong">تاريخ الحجز:</strong>
             <span class="span">
               {{
-                selectedAppointment?.appointmentDate | date : "yyyy-MM-dd"
+                selectedAppointment?.appointmentDate | date: "yyyy-MM-dd"
               }}</span
             >
           </div>
@@ -260,7 +260,7 @@
                         <td>
                           {{
                             selectedAppointment?.appointmentDate
-                              | date : "dd/MM/yyyy"
+                              | date: "dd/MM/yyyy"
                           }}
                         </td>
 
@@ -402,7 +402,7 @@
     <div class="col-lg-6">
       <p>
         <strong>التاريخ:</strong>
-        {{ selectedAppointment?.createdOn | date : "yyyy-MM-dd" }}
+        {{ selectedAppointment?.createdOn | date: "yyyy-MM-dd" }}
       </p>
       <p>
         <strong>الوقت:</strong> {{ selectedAppointment?.createdOn | time12 }}
@@ -440,7 +440,7 @@
       </thead>
       <tbody>
         <tr *ngFor="let item of selectedAppointment?.medicalServices">
-          <td>{{ item.medicalServiceDate | date : "dd/MM/yyyy" }}</td>
+          <td>{{ item.medicalServiceDate | date: "dd/MM/yyyy" }}</td>
           <td>{{ item.medicalServiceName }}</td>
           <td
             *ngIf="
@@ -547,11 +547,32 @@
                 <td>{{ i + 1 }}</td>
                 <td class="text-start fw-medium">
                   {{ service.medicalServiceName }}
+
+                  <span
+                    *ngIf="service.isInsurance"
+                    class="badge bg-info ms-2"
+                    title="تابع لشركة تأمين"
+                  >
+                    تأمين
+                  </span>
                 </td>
+
                 <td>{{ service.count }}</td>
-                <td>{{ service.price | number : "1.2-2" }} ج.م</td>
+                <td>
+                  <span *ngIf="service.isInsurance">
+                    {{ service.originalPrice | number: "1.2-2" }} ج.م
+                    <!-- <small class="text-muted d-block">
+                      السعر الأصلي {{ service.originalPrice }} ج.م
+                    </small> -->
+                  </span>
+
+                  <span *ngIf="!service.isInsurance">
+                    {{ service.price | number: "1.2-2" }} ج.م
+                  </span>
+                </td>
+
                 <td class="fw-bold text-primary">
-                  {{ service.totalPrice | number : "1.2-2" }} ج.م
+                  {{ service.totalPrice | number: "1.2-2" }} ج.م
                 </td>
               </tr>
 
@@ -568,11 +589,13 @@
                   إجمالي إيرادات الشيفت
                 </td>
                 <td class="fw-bold text-success fs-6">
-                  {{ totalAmountForShift | number : "1.2-2" }} ج.م
+                  {{ totalAmountForShift | number: "1.2-2" }} ج.م
                 </td>
               </tr>
             </tfoot>
           </table>
+          الخدمات المميزة بعلامة "تأمين" تم تحصيل جزء منها فقط، والباقي محمّل
+          على شركة التأمين.
         </div>
       </div>
 
@@ -604,63 +627,75 @@
 
 <div class="d-none">
   <div class="border rounded p-5" id="printableShiftModal">
-    <div class="d-flex justify-content-evenly align-items-center">
-      <img
-        src="assets/vendors/imgs/logo.png"
-        alt="logo"
-        style="height: 100px"
-      />
-      <h5 class="fw-bold mb-1">كشف إيرادات الشيفت</h5>
+    <div class="d-flex justify-content-between lign-items-center gap-3 mb-4">
+      <img src="assets/vendors/imgs/logo.png" alt="logo" style="height: 90px" />
+      <h5 class="fw-bold mb-0">كشف إيرادات الشيفت</h5>
     </div>
 
-    <div class="row mt-3">
-      <div class="col-md-4 mb-2"><strong>يوم:</strong> {{ shiftDay }}</div>
-      <div class="col-md-4 mb-2">
-        <strong>التاريخ:</strong> {{ closedAt | date : "dd/MM/yyyy - hh:mm a" }}
-      </div>
-      <div class="col-md-4 mb-2">
-        <strong>اسم الموظف:</strong> {{ userName }}
-      </div>
-    </div>
-
-    <table class="table table-bordered mt-3">
-      <thead>
+    <table class="table table-bordered">
+      <thead class="table-light">
         <tr>
           <th>م</th>
-          <th>نوع الخدمة</th>
+          <th>الخدمة</th>
+          <th>النوع</th>
           <th>العدد</th>
-          <th>السعر</th>
-          <th>السعر الإجمالي</th>
+          <th>السعر الأصلي</th>
+          <th>حصة المريض</th>
+          <th>حصة التأمين</th>
+          <th>إجمالي المحصل</th>
         </tr>
       </thead>
+
       <tbody>
         <tr *ngFor="let service of medicalServices; let i = index">
           <td>{{ i + 1 }}</td>
-          <td>{{ service.medicalServiceName }}</td>
+
+          <td class="text-start">
+            {{ service.medicalServiceName }}
+          </td>
+
+          <td>
+            <span
+              class="badge"
+              [ngClass]="service.isInsurance ? 'bg-success' : 'bg-secondary'"
+            >
+              {{ service.isInsurance ? "تأمين" : "نقدي" }}
+            </span>
+          </td>
+
           <td>{{ service.count }}</td>
-          <td>{{ service.price | number : "1.2-2" }} ج.م</td>
-          <td>{{ service.totalPrice | number : "1.2-2" }} ج.م</td>
+
+          <td>{{ service.originalPrice | number: "1.2-2" }} ج.م</td>
+
+          <td>{{ service.totalPrice | number: "1.2-2" }} ج.م</td>
+
+          <td>{{ service.insuranceAmount | number: "1.2-2" }} ج.م</td>
+
+          <td class="fw-bold">
+            {{ service.totalPrice | number: "1.2-2" }} ج.م
+          </td>
         </tr>
       </tbody>
+
       <tfoot>
-        <tr>
-          <td colspan="4" class="text-start">
-            <strong>إجمالي الإيرادات:</strong>
-          </td>
-          <td>
-            <strong>{{ totalAmountForShift | number : "1.2-2" }} ج.م</strong>
+        <tr class="table-light">
+          <td colspan="7" class="text-start fw-bold">إجمالي إيرادات الشيفت</td>
+          <td class="fw-bold text-primary">
+            {{ totalAmountForShift | number: "1.2-2" }} ج.م
           </td>
         </tr>
       </tfoot>
     </table>
+
     <hr class="my-4" />
-    <div class="row text-center">
-      <div class="col-6">
-        <p><strong>المستخدم:</strong> {{ userName }}</p>
-      </div>
-      <div class="col-6">
-        <p><strong>التاريخ:</strong> {{ today }}</p>
-      </div>
+
+    <div class="d-flex justify-content-between">
+      <span>
+        <strong>المستخدم</strong>
+        <span>&nbsp;:&nbsp;</span>
+        {{ userName }}
+      </span>
+      <span><strong>تاريخ الطباعة:</strong> {{ today }}</span>
     </div>
   </div>
 </div>

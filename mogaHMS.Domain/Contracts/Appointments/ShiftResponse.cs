@@ -25,6 +25,25 @@ namespace mogaHMS.Domain.Contracts.Appointments
         public string? DoctorName { get; set; }
         public int Count { get; set; }
         public decimal? Price { get; set; }
+        public bool IsInsurance { get; set; }
+        public decimal? OriginalPrice { get; set; }
+        public decimal? InsuranceAmount { get; set; }
+
         public decimal? TotalPrice { get; set; }
     }
+
+    public class ShiftServiceCashRow
+    {
+        public int? DoctorId { get; set; }
+        public int MedicalServiceId { get; set; }
+        public string Name { get; set; } = default!;
+
+        public decimal CashPrice { get; set; }
+
+        public decimal OriginalPrice { get; set; }
+        public decimal InsuranceAmount { get; set; }
+        public bool IsInsurance { get; set; }
+    }
+
+
 }

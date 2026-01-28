@@ -51,9 +51,15 @@ export class AppointmentFormComponent implements OnInit {
   submittedData: any = {};
   //
   insuranceCategories!: any;
+  insurancePlans: any[] = [];
+  selectedPlanId!: any;
   appointmentType = '';
   //
   selectedServiceName: string | null = null;
+  finalPrice!: number;
+  selectedInsurance: any;
+  selectedPlan: any;
+  selectedCategory: any;
   selectedServicePrice!: number | null;
   showPrice: boolean = false;
   constructor(
@@ -63,7 +69,6 @@ export class AppointmentFormComponent implements OnInit {
     private messageService: MessageService,
     private insuranceService: InsuranceService,
     private patientService: PatientService,
-    private sharedService: SharedService
   ) {
     this.reservationForm = this.fb.group({
       patientName: ['', Validators.required],
@@ -76,7 +81,9 @@ export class AppointmentFormComponent implements OnInit {
       appointmentType: ['General', Validators.required],
       doctorId: [null, Validators.required],
       medicalServiceIds: [[], Validators.required],
+      isInsurance: [false],
       insuranceCompanyId: [null],
+      insurancePlanId: [null],
       insuranceCategoryId: [null],
       insuranceNumber: [''],
       appointmentDate: [''],
@@ -148,6 +155,29 @@ export class AppointmentFormComponent implements OnInit {
       error: (err) => {},
     });
   }
+  onInsuranceCompanyChange() {
+    const companyId = this.reservationForm.get('insuranceCompanyId')?.value;
+
+    if (!companyId) {
+      this.insuranceCategories = [];
+      return;
+    }
+
+    this.insuranceService.getInsuranceById(companyId).subscribe((res: any) => {
+      const company = res.result;
+      this.insurancePlans = company.plans ?? [];
+      const activePlan = company.plans?.find((p: any) => p.isActive);
+
+      this.insuranceCategories = activePlan?.categories ?? [];
+
+      this.reservationForm.patchValue({
+        insurancePlanId: activePlan?.id ?? null,
+        isInsurance: true,
+        paymentMethod: 'Insurance',
+        insuranceCategoryId: null,
+      });
+    });
+  }
 
   getArabicDayOfWeek(date: Date): string {
     const days = [
@@ -184,9 +214,10 @@ export class AppointmentFormComponent implements OnInit {
       paymentMethod: formValue.paymentMethod,
       appointmentDate: formValue.appointmentDate,
       medicalServiceIds: formValue.medicalServiceIds,
-
+      isInsurance: formValue.isInsurance,
       insuranceCompanyId: formValue.insuranceCompanyId,
       insuranceCategoryId: formValue.insuranceCategoryId,
+      insurancePlanId: formValue.insurancePlanId,
       insuranceNumber: formValue.insuranceNumber,
 
       chiefComplaint: formValue.chiefComplaint,
@@ -247,8 +278,8 @@ export class AppointmentFormComponent implements OnInit {
               this.patientData.gender === 'ذكر'
                 ? 'Male'
                 : this.patientData.gender === 'أنثى'
-                ? 'Female'
-                : null;
+                  ? 'Female'
+                  : null;
 
             this.reservationForm.patchValue({
               patientName: this.patientData.fullName,
@@ -293,7 +324,7 @@ export class AppointmentFormComponent implements OnInit {
     const weekDay = this.getWeekDay(date);
 
     this.filteredServices = this.services.filter((service) =>
-      service.medicalServiceSchedules?.some((s: any) => s.weekDay === weekDay)
+      service.medicalServiceSchedules?.some((s: any) => s.weekDay === weekDay),
     );
 
     this.filteredDoctors = [];
@@ -312,16 +343,17 @@ export class AppointmentFormComponent implements OnInit {
     if (!serviceId || !date) {
       this.selectedServicePrice = null;
       this.selectedServiceName = null;
+      this.showPrice = false;
       return;
     }
 
     const selectedService = this.filteredServices.find(
-      (s: any) => s.id === serviceId
+      (s: any) => s.id === serviceId,
     );
 
     this.selectedServicePrice = selectedService?.price ?? null;
     this.selectedServiceName = selectedService?.name ?? null;
-    this.showPrice = true;
+
     const weekDay = this.getWeekDay(date);
 
     this.reservationForm.patchValue({
@@ -332,11 +364,79 @@ export class AppointmentFormComponent implements OnInit {
     this.filteredDoctors = this.doctors.filter(
       (doctor) =>
         doctor.doctorMedicalServices?.some((ms: any) => ms.id === serviceId) &&
-        doctor.doctorSchedules?.some((s: any) => s.weekDay === weekDay)
+        doctor.doctorSchedules?.some((s: any) => s.weekDay === weekDay),
+    );
+
+    this.calculateFinalPrice();
+  }
+
+  get hasInsurance(): boolean {
+    return !!(
+      this.reservationForm.value.insuranceCompanyId &&
+      this.reservationForm.value.insurancePlanId &&
+      this.reservationForm.value.insuranceCategoryId
     );
   }
 
+  onPlanChanged() {
+    const planId = this.reservationForm.value.insurancePlanId;
+
+    this.selectedPlan = this.insurancePlans.find((p) => p.id === planId);
+
+    this.insuranceCategories = this.selectedPlan?.categories ?? [];
+
+    this.reservationForm.patchValue({
+      insuranceCategoryId: null,
+    });
+
+    this.selectedCategory = null;
+
+    this.calculateFinalPrice();
+  }
+
+  onCategoryChanged() {
+    const categoryId = this.reservationForm.value.insuranceCategoryId;
+
+    this.selectedCategory = this.insuranceCategories.find(
+      (c) => c.id === categoryId,
+    );
+
+    this.calculateFinalPrice();
+  }
+
+  calculateFinalPrice() {
+    if (!this.selectedServicePrice) {
+      this.showPrice = false;
+      return;
+    }
+
+    if (!this.hasInsurance) {
+      this.finalPrice = this.selectedServicePrice;
+      this.showPrice = true;
+      return;
+    }
+
+    const plan = this.insurancePlans.find(
+      (p) => p.id === this.reservationForm.value.insurancePlanId,
+    );
+
+    const category = this.insuranceCategories.find(
+      (c) => c.id === this.reservationForm.value.insuranceCategoryId,
+    );
+
+    const patientSharePercentage =
+      category?.patientSharePercentage ??
+      plan?.defaultPatientSharePercentage ??
+      100;
+
+    this.finalPrice =
+      (this.selectedServicePrice * patientSharePercentage) / 100;
+
+    this.showPrice = true;
+  }
+
   resetForms() {
+    this.showPrice = false;
     this.reservationForm = this.fb.group({
       patientName: [''],
       patientPhone: [''],

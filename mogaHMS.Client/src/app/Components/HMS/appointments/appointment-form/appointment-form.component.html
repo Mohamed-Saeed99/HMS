@@ -31,7 +31,7 @@
     </div>
     <form
       [formGroup]="reservationForm"
-      class="form p-2"
+      class="form p-2 mt-3"
       (ngSubmit)="onSubmit()"
     >
       <p-toast position="top-left"></p-toast>
@@ -156,7 +156,9 @@
             class="text-danger"
           >
             <ng-container
-              *ngIf="reservationForm.get('medicalServiceIds')?.errors?.['required']"
+              *ngIf="
+                reservationForm.get('medicalServiceIds')?.errors?.['required']
+              "
               >الخدمة الطبية مطلوبة</ng-container
             >
           </div>
@@ -200,30 +202,36 @@
               💉 الخدمة المختارة:
               <strong>{{ selectedServiceName }}</strong>
             </span>
-            <span class="fw-bold text-primary">
-              السعر:
-              {{ selectedServicePrice | number }} جنيه
-            </span>
+
+            <div class="text-end">
+              <div *ngIf="!hasInsurance" class="fw-bold text-primary">
+                السعر:
+                {{ selectedServicePrice | number }} جنيه
+              </div>
+
+              <ng-container *ngIf="hasInsurance">
+                <div
+                  class="d-flex justify-content-between align-items-center gap-4"
+                >
+                  <div class="text-muted text-decoration-line-through">
+                    السعر الأصلي:
+                    {{ selectedServicePrice | number }} جنيه
+                  </div>
+
+                  <div class="fw-bold text-success">
+                    حصة المريض:
+                    {{ finalPrice | number }} جنيه
+                  </div>
+                </div>
+              </ng-container>
+            </div>
           </div>
         </div>
       </div>
       <hr />
-      <!-- <div
-        class="card-header border-bottom bg-gray d-flex align-items-center justify-content-between hh-50 px-3"
-      >
-        <h5 class="mb-0 fw-bold">
-          <span>📋بيانات إضافية</span>
-        </h5>
-        <button
-          type="button"
-          class="btn-blue"
-          (click)="showAdditionalInfo = !showAdditionalInfo"
-        >
-          {{ showAdditionalInfo ? "إخفاء" : "إظهار" }}
-        </button>
-      </div>
-      <div class="row mb-3" *ngIf="showAdditionalInfo">
-        <div class="col-lg-4">
+      <h4>📋بيانات التأمين</h4>
+      <div class="row mb-3">
+        <div class="col-lg-3">
           <label for="insuranceCompanyId" class="form-label"
             >شركة التأمين</label
           >
@@ -231,17 +239,48 @@
             id="insuranceCompanyId"
             class="form-select shadow-none"
             formControlName="insuranceCompanyId"
+            (change)="onInsuranceCompanyChange()"
           >
             <option selected disabled value="">اختر شركة التأمين</option>
             <option
               *ngFor="let insuranceCompany of insuranceCompanies"
-              [value]="insuranceCompany.id"
+              [ngValue]="insuranceCompany.id"
             >
               {{ insuranceCompany.name }}
             </option>
           </select>
         </div>
-        <div class="col-lg-4">
+
+        <div class="col-lg-3">
+          <label for="insurancePlanId" class="form-label"
+            >خطة التأمين<span class="text-danger">*</span></label
+          >
+          <select
+            id="insurancePlanId"
+            class="form-select shadow-none"
+            formControlName="insurancePlanId"
+            (change)="onPlanChanged()"
+          >
+            <option selected disabled value="">اختر خطة التأمين</option>
+            <option
+              *ngFor="let insuranceplan of insurancePlans"
+              [ngValue]="insuranceplan.id"
+            >
+              {{ insuranceplan.contractName }}
+            </option>
+          </select>
+          <div
+            *ngIf="
+              reservationForm.get('insurancePlanId')?.invalid &&
+              reservationForm.get('insurancePlanId')?.touched
+            "
+            class="text-danger"
+          >
+            خطة التأمين مطلوبة
+          </div>
+        </div>
+
+        <div class="col-lg-3">
           <label for="insuranceCategoryId" class="form-label"
             >فئة التأمين<span class="text-danger">*</span></label
           >
@@ -249,11 +288,12 @@
             id="insuranceCategoryId"
             class="form-select shadow-none"
             formControlName="insuranceCategoryId"
+            (change)="onCategoryChanged()"
           >
             <option selected disabled value="">اختر فئة التأمين</option>
             <option
               *ngFor="let insuranceCategory of insuranceCategories"
-              [value]="insuranceCategory.id"
+              [ngValue]="insuranceCategory.id"
             >
               {{ insuranceCategory.name }}
             </option>
@@ -268,7 +308,7 @@
             فئة التأمين مطلوبة
           </div>
         </div>
-        <div class="col-lg-4">
+        <div class="col-lg-3">
           <label for="insuranceNumber" class="form-label">رقم التأمين</label>
           <input
             type="text"
@@ -279,61 +319,7 @@
             pattern="[0-9]*"
           />
         </div>
-
-        <div class="col-lg-4 mt-3">
-          <label class="form-label">تم تحويله؟</label>
-          <div class="form-check">
-            <input
-              type="radio"
-              id="referredYes"
-              class="form-check-input shadow-none"
-              formControlName="referred"
-              value="yes"
-            />
-            <label for="referredYes" class="form-check-label">نعم</label>
-          </div>
-          <div class="form-check">
-            <input
-              type="radio"
-              id="referredNo"
-              class="form-check-input shadow-none"
-              formControlName="referred"
-              value="no"
-            />
-            <label for="referredNo" class="form-check-label">لا</label>
-          </div>
-        </div>
-        <div
-          class="col-lg-4 mt-3"
-          *ngIf="reservationForm.get('referred')?.value === 'yes'"
-        >
-          <label for="referredClinic" class="form-label"
-            >العيادة المحول منها</label
-          >
-          <select
-            [disabled]="!reservationForm.get('referred')?.value"
-            id="referredClinic"
-            class="form-select shadow-none"
-            formControlName="referredClinic"
-          >
-            <option selected disabled value="">اختر العيادة</option>
-            <option value="عيادة العظام">عيادة العظام</option>
-            <option value="عيادة الباطنة">عيادة الباطنة</option>
-          </select>
-        </div>
-        <div class="col-lg-4 mt-3">
-          <label for="paymentMethod" class="form-label">وسيلة الدفع</label>
-          <select
-            id="paymentMethod"
-            class="form-select shadow-none"
-            formControlName="paymentMethod"
-          >
-            <option selected disabled value="">اختر وسيلة الدفع</option>
-            <option value="نقدي">نقدي</option>
-            <option value="تحويل لحظي">تحويل لحظي</option>
-          </select>
-        </div>
-      </div> -->
+      </div>
       <div class="row justify-content-center gap-2 px-3">
         <button
           type="submit"

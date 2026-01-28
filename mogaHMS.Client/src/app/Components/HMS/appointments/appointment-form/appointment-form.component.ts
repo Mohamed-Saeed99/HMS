@@ -146,15 +146,25 @@ export class AppointmentFormComponent implements OnInit {
       },
     });
   }
+  pagingFilter = {
+    currentPage: 1,
+    pageSize: 10000,
+    searchTerm: '',
+    sortBy: '',
+    sortDescending: false,
+  };
 
   getInsuranceCompanies() {
-    this.insuranceService.getAllInsurances().subscribe({
-      next: (data: any) => {
-        this.insuranceCompanies = data.result;
+    this.insuranceService.getAllInsurances(this.pagingFilter).subscribe({
+      next: (res: any) => {
+        this.insuranceCompanies = res.result.data;
       },
-      error: (err) => {},
+      error: (err) => {
+        console.error(err);
+      },
     });
   }
+
   onInsuranceCompanyChange() {
     const companyId = this.reservationForm.get('insuranceCompanyId')?.value;
 

@@ -130,6 +130,7 @@ public static class ServicesModuleDependencies
         services.AddScoped<IVacationReportService, VacationReportService>();
         services.AddScoped<IPunishmentReportService, PunishmentReportService>();
         services.AddScoped<IAttendanceReportService, AttendanceReportService>();
+        services.AddScoped<ISettingsService, SettingsService>();
 
 
 

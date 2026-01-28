@@ -7,6 +7,7 @@ using mogaHMS.Domain.Entities;
 using mogaHMS.Domain.Enums;
 using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Domain.Interfaces.Inventory;
+using mogaHMS.Domain.Interfaces.Settings;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,12 +22,14 @@ namespace mogaHMS.Services.Services.InventoryModule
         private readonly IDailyRestrictionService _dailyRestrictionService;
         private readonly IReceiptPermissionService _receiptPermissionService;
         private readonly IMaterialIssuePermissionService _issueVoucherService;
-        public InventoryCountService(IUnitOfWork unitOfWork , IDailyRestrictionService dailyRestrictionService , IReceiptPermissionService receiptPermissionService, IMaterialIssuePermissionService issueVoucherService)
+        private readonly ISettingsService _settingsService;
+        public InventoryCountService(IUnitOfWork unitOfWork , IDailyRestrictionService dailyRestrictionService , IReceiptPermissionService receiptPermissionService, IMaterialIssuePermissionService issueVoucherService , ISettingsService settingsService)
         {
             _unitOfWork = unitOfWork;
             _dailyRestrictionService = dailyRestrictionService;
             _receiptPermissionService = receiptPermissionService;
             _issueVoucherService = issueVoucherService;
+            _settingsService = settingsService;
         }
 
         public async Task<ApiResponse<List<StockSheetItemResponse>>> GetStockSheetAsync( int storeId, CancellationToken cancellationToken = default)
@@ -128,22 +131,6 @@ namespace mogaHMS.Services.Services.InventoryModule
             {
                 return ApiResponse<List<InventoryCountResponse>>.Failure(AppErrors.NotFound);
             }
-        }
-
-        private string GetStatusDetails(decimal shortage, decimal surplus)
-        {
-            if (shortage == 0 && surplus == 0)
-                return "لا توجد فروق";
-
-            var details = new List<string>();
-
-            if (shortage > 0)
-                details.Add($"عجز: {shortage:N2} وحدة");
-
-            if (surplus > 0)
-                details.Add($"زيادة: {surplus:N2} وحدة");
-
-            return string.Join("، ", details);
         }
 
         public async Task<ApiResponse<InventoryCountDetailsResponse>> GetStockCountByIdAsync( int id, CancellationToken cancellationToken = default)
@@ -365,16 +352,16 @@ namespace mogaHMS.Services.Services.InventoryModule
                     Notes = $"تسوية زيادة جرد للصنف {item.Name}",
                     ReceiptType = ReceiptType.SurplusFromStockCount,
                     Items = new List<ReceiptPermissionItemRequest>
-            {
-                new()
-                {
-                    ItemId = item.Id,
-                    Unit = item.Unit!.Name,
-                    Quantity = difference,
-                    UnitPrice = item.AverageCost,
-                    TotalPrice = difference * item.AverageCost
-                }
-            }
+                    {
+                        new()
+                        {
+                            ItemId = item.Id,
+                            Unit = item.Unit!.Name,
+                            Quantity = difference,
+                            UnitPrice = item.AverageCost,
+                            TotalPrice = difference * item.AverageCost
+                        }
+                    }
                 };
 
                 var receiptResponse = await _receiptPermissionService.CreateReceiptPermissionWithoutRestrictionAsync(receiptDto, cancellationToken);
@@ -388,6 +375,14 @@ namespace mogaHMS.Services.Services.InventoryModule
 
                 var increaseAmount = difference * item.AverageCost;
 
+                var settingsResult = await _settingsService.GetAsync(cancellationToken);
+
+                var inventoryGainAccountId = settingsResult.Result?.InventoryGainAccountId;
+
+                if (inventoryGainAccountId == null)
+                {
+                    throw new Exception("حساب أرباح فرق الجرد غير معرف في الإعدادات");
+                }
                 var increaseRestriction = new DailyRestriction
                 {
                     RestrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken),
@@ -396,22 +391,22 @@ namespace mogaHMS.Services.Services.InventoryModule
                     RestrictionType = RestrictionTypes.DoubleEntry,
                     Description = $"قيد تسوية زيادة جرد – إذن {receiptPermission.PermissionNumber}",
                     Details = new List<DailyRestrictionDetail>
-            {
-                new()
-                {
-                    AccountId = store.AccountId,
-                    Debit = increaseAmount,
-                    Credit = 0,
-                    Note = $"استلام زيادة جرد للصنف {item.Name}"
-                },
-                new()
-                {
-                    AccountId = 73,
-                    Debit = 0,
-                    Credit = increaseAmount,
-                    Note = $"أرباح فروق الجرد للصنف {item.Name}"
-                }
-            }
+                    {
+                        new()
+                        {
+                            AccountId = store.AccountId,
+                            Debit = increaseAmount,
+                            Credit = 0,
+                            Note = $"استلام زيادة جرد للصنف {item.Name}"
+                        },
+                        new()
+                        {
+                            AccountId = inventoryGainAccountId, 
+                            Debit = 0,
+                            Credit = increaseAmount,
+                            Note = $"أرباح فروق الجرد للصنف {item.Name}"
+                        }
+                    }
                 };
 
                 await _unitOfWork.Repository<DailyRestriction>()
@@ -460,14 +455,14 @@ namespace mogaHMS.Services.Services.InventoryModule
                     PermissionDate = DateTime.UtcNow,
                     Notes = $"تسوية عجز جرد للصنف {item.Name}",
                     Items = new List<MaterialIssueItemRequest>
-            {
-                new()
-                {
-                    ItemId = item.Id,
-                    Quantity = shortageQty,
-                    Unit = item.Unit!.Name
-                }
-            }
+                    {
+                        new()
+                        {
+                            ItemId = item.Id,
+                            Quantity = shortageQty,
+                            Unit = item.Unit!.Name
+                        }
+                    }
                 };
 
                 var issueResponse = await _issueVoucherService.CreateMaterialIssuePermissionWithoutRestrictionAsync(
@@ -484,6 +479,14 @@ namespace mogaHMS.Services.Services.InventoryModule
 
                 var shortageAmount = shortageQty * item.AverageCost;
 
+                var settingsResult = await _settingsService.GetAsync(cancellationToken);
+
+                var inventoryLossAccountId = settingsResult.Result?.InventoryLossAccountId;
+
+                if (inventoryLossAccountId == null)
+                {
+                    throw new Exception("حساب خسائر فرق الجرد غير معرف في الإعدادات");
+                }
                 var shortageRestriction = new DailyRestriction
                 {
                     RestrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken),
@@ -495,7 +498,7 @@ namespace mogaHMS.Services.Services.InventoryModule
                     {
                         new()
                         {
-                            AccountId = 74,
+                            AccountId = inventoryLossAccountId, 
                             Debit = shortageAmount,
                             Credit = 0,
                             Note = $"عجز جرد للصنف {item.Name}"

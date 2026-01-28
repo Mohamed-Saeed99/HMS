@@ -20,12 +20,14 @@ public class DoctorService : IDoctorService
     private readonly IEncounterCodeGenerator _encService;
     private readonly IFileService _fileService;
     private readonly IAccountTreeService _accountTreeService;
-    public DoctorService(IUnitOfWork unitOfWork, IEncounterCodeGenerator encounterCodeGenerator, IFileService fileService , IAccountTreeService accountTreeService )
+    private readonly ISettingsService _settingsService;
+    public DoctorService(IUnitOfWork unitOfWork, IEncounterCodeGenerator encounterCodeGenerator, IFileService fileService , IAccountTreeService accountTreeService , ISettingsService settingsService)
     {
         _unitOfWork = unitOfWork;
         _encService = encounterCodeGenerator;
         _fileService = fileService;
         _accountTreeService = accountTreeService;
+        _settingsService = settingsService;
     }
 
     public async Task<ApiResponse<PagedResponse<DoctorsResponse>>> GetAllAsync( SearchRequest request, CancellationToken cancellationToken = default)
@@ -90,8 +92,16 @@ public class DoctorService : IDoctorService
             if (exists)
                 return ApiResponse<string>
                     .Failure(AppErrors.DuplicateDoctor, "الطبيب مسجل بالفعل");
-            // TODO
-            const int DoctorsLiabilityAccountId = 42;
+
+
+            var settingsResult = await _settingsService.GetAsync(cancellationToken);
+
+            var DoctorsLiabilityAccountId = settingsResult.Result.DoctorsAccountId;
+
+            if (DoctorsLiabilityAccountId == null)
+            {
+                throw new Exception("حساب الأطباء الرئيسي غير معرف في الإعدادات");
+            }
 
             var parentAccount = await _unitOfWork.Repository<AccountTree>()
                 .GetByIdAsync(DoctorsLiabilityAccountId, cancellationToken);

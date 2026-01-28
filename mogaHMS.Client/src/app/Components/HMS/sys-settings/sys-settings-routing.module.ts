@@ -25,6 +25,7 @@ import { YearFinSettingsComponent } from './year-fin-settings/year-fin-settings.
 import { CostCenterTreeContainerComponent } from './cost-center-tree-container/cost-center-tree-container.component';
 import { authGuard } from '../../../Auth/auth.guard';
 import { AppsManagmementComponent } from '../settings/apps-managmement/apps-managmement.component';
+import { BasicDataComponent } from './basic-data/basic-data.component';
 
 const routes: Routes = [
   { path: '', component: SettingsMainComponent },
@@ -65,10 +66,11 @@ const routes: Routes = [
   { path: 'banks', component: BanksComponent },
   { path: 'fiscal-years', component: YearFinSettingsComponent },
   { path: 'cost-centers', component: CostCenterTreeContainerComponent },
+  { path: 'basic-data', component: BasicDataComponent },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class SysSettingsRoutingModule { }
+export class SysSettingsRoutingModule {}

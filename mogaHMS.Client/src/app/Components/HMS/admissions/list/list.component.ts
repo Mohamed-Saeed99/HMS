@@ -9,6 +9,7 @@ import { AdmissionService } from '../../../../Services/HMS/admission.service';
 import { AppointmentService } from '../../../../Services/HMS/appointment.service';
 import { StaffService } from '../../../../Services/HMS/staff.service';
 declare var bootstrap: any;
+declare var html2pdf: any;
 
 @Component({
   selector: 'app-list',
@@ -47,7 +48,7 @@ export class ListComponent {
     private appointmentService: AppointmentService,
     private fb: FormBuilder,
     private doctorService: StaffService,
-    private messageService: MessageService
+    private messageService: MessageService,
   ) {
     this.assignDoctorForm = this.fb.group({
       doctorId: ['', Validators.required],
@@ -82,7 +83,7 @@ export class ListComponent {
       .getAdmissions(
         this.pagingFilterModel.searchText,
         this.pagingFilterModel.currentPage,
-        this.pagingFilterModel.pageSize
+        this.pagingFilterModel.pageSize,
       )
       .subscribe({
         next: (res: any) => {
@@ -103,8 +104,6 @@ export class ListComponent {
     this.loadAdmissions();
   }
 
-
-
   getAdmissionSummary() {
     this.admissionService.getSummary().subscribe({
       next: (res) => {
@@ -114,7 +113,7 @@ export class ListComponent {
 
         this.admissionSummaryCards = [
           {
-            name: 'المرضى المنومين',
+            name: 'المرضى المحجوزين',
             count: s.currentInpatients,
             color: 'linear-gradient(237.82deg, #3A86FF 30.69%, #87BFFF 105.5%)',
           },
@@ -162,12 +161,11 @@ export class ListComponent {
     this.pagingFilterModel.filterList = filters;
     if (filters.some((i) => i.categoryName == 'SearchText'))
       this.pagingFilterModel.searchText = filters.find(
-        (i) => i.categoryName == 'SearchText'
+        (i) => i.categoryName == 'SearchText',
       )?.itemValue;
     else this.pagingFilterModel.searchText = '';
     this.loadAdmissions();
   }
-
 
   loadWards(): void {
     this.admissionService.getWards().subscribe((res) => {
@@ -188,7 +186,7 @@ export class ListComponent {
         console.log('doc', this.doctors);
         this.total = res.totalCount;
       },
-      error: () => { },
+      error: () => {},
     });
   }
   medicalServices!: any;
@@ -198,7 +196,7 @@ export class ListComponent {
         this.medicalServices = res.result.data;
         console.log(this.medicalServices);
       },
-      error: () => { },
+      error: () => {},
     });
   }
   openPatientDetails(admission: any) {
@@ -219,12 +217,11 @@ export class ListComponent {
       this.selectedAdmissionId = this.patientDetails.id;
 
       const modal = new bootstrap.Modal(
-        document.getElementById('inpatientDetailsModal') as HTMLElement
+        document.getElementById('inpatientDetailsModal') as HTMLElement,
       );
       modal.show();
     });
   }
-
 
   // edit
   // editAdmission(data: any) {
@@ -379,7 +376,7 @@ export class ListComponent {
     this.admissionService
       .addServiceToAddmisssion(
         this.selectedAdmissionId,
-        this.addServiceToAddmisssionForm.value
+        this.addServiceToAddmisssionForm.value,
       )
       .subscribe({
         next: (res) => {
@@ -433,7 +430,7 @@ export class ListComponent {
     this.admissionService
       .dischargeAddmission(
         this.selectedAdmissionId,
-        this.updateStatusForm.value
+        this.updateStatusForm.value,
       )
       .subscribe({
         next: (res) => {
@@ -484,5 +481,51 @@ export class ListComponent {
   }
   resetForms(form: any) {
     form.reset();
+  }
+  selectedAdmission: any = null;
+  exportAdmissionInvoice(admissionId: number) {
+    this.admissionService.getAdmissionById(admissionId).subscribe({
+      next: (res) => {
+        const details = res.result;
+
+        details.admissionDate = details.admissionDate
+          ? new Date(details.admissionDate + 'Z')
+          : null;
+
+        details.dischargeDate = details.dischargeDate
+          ? new Date(details.dischargeDate + 'Z')
+          : null;
+
+        this.selectedAdmission = details;
+
+        setTimeout(() => {
+          this.generatePDF();
+        }, 100);
+      },
+      error: (err) => {
+        console.error('Error loading admission invoice', err);
+      },
+    });
+  }
+  generatePDF() {
+    const element = document.getElementById('printablePDFContent');
+    if (!element) return;
+
+    const options = {
+      margin: 0.3,
+      filename: `فاتورة إقامة - ${this.selectedAdmission.patientName}.pdf`,
+      image: { type: 'jpeg', quality: 1 },
+      html2canvas: {
+        scale: 2,
+        useCORS: true,
+      },
+      jsPDF: {
+        unit: 'in',
+        format: 'a4',
+        orientation: 'portrait',
+      },
+    };
+
+    html2pdf().from(element).set(options).save();
   }
 }

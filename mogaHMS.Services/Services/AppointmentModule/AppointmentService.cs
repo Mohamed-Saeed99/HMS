@@ -6,6 +6,7 @@ using mogaHMS.Domain.Extensions;
 using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Domain.Interfaces.Appointments;
 using mogaHMS.Domain.Interfaces.EncGenerator;
+using mogaHMS.Domain.Interfaces.Settings;
 using mogaHMS.Services.Specifications;
 using static mogaHMS.Services.Specifications.AppointmentSpecification;
 
@@ -18,12 +19,14 @@ namespace mogaHMS.Services.Services.AppointmentModule
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IDailyRestrictionService _dailyRestrictionService;
+        private readonly ISettingsService _settingsService;
         public AppointmentService(
             IUnitOfWork unitOfWork,
             IEncounterCodeGenerator encounterCodeGenerator,
             UserManager<ApplicationUser> userManager,
             IHttpContextAccessor httpContextAccessor,
-            IDailyRestrictionService dailyRestrictionService
+            IDailyRestrictionService dailyRestrictionService,
+            ISettingsService settingsService
             )
         {
             _unitOfWork = unitOfWork;
@@ -31,6 +34,7 @@ namespace mogaHMS.Services.Services.AppointmentModule
             _userManager = userManager;
             _httpContextAccessor = httpContextAccessor;
             _dailyRestrictionService = dailyRestrictionService;
+            _settingsService = settingsService;
         }
         public async Task<ApiResponse<PagedResponse<AppointmentResponse>>> GetAllAsync( SearchRequest request, CancellationToken cancellationToken = default)
         {
@@ -253,8 +257,15 @@ namespace mogaHMS.Services.Services.AppointmentModule
                             .GetByIdAsync(request.InsuranceCompanyId!.Value, cancellationToken)
                             ?? throw new Exception("شركة التأمين غير موجودة");
 
-                        var restrictionNumber =
-                            await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken);
+                        var restrictionNumber = await _dailyRestrictionService.GenerateRestrictionNumberAsync(cancellationToken);
+                        var settingsResult = await _settingsService.GetAsync(cancellationToken);
+
+                        var shiftRevenueAccountId = settingsResult.Result?.ShiftRevenueAccountId;
+
+                        if (shiftRevenueAccountId == null)
+                        {
+                            throw new Exception("حساب إيراد الشيفت غير معرف في الإعدادات");
+                        }
 
                         var dailyRestriction = new DailyRestriction
                         {
@@ -275,7 +286,7 @@ namespace mogaHMS.Services.Services.AppointmentModule
                                 },
                                 new DailyRestrictionDetail
                                 {
-                                    AccountId = 16, //TODO
+                                    AccountId = shiftRevenueAccountId, 
                                     Debit = 0,
                                     Credit = totalInsuranceAmount,
                                     Note = $"دائن: إثبات إيراد خدمات طبية على شركة التأمين"

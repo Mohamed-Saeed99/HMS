@@ -4,6 +4,7 @@ using mogaHMS.Domain.Entities;
 using mogaHMS.Domain.Interfaces.Appointments;
 using mogaHMS.Domain.Interfaces.EncGenerator;
 using mogaHMS.Domain.Interfaces.Reports;
+using mogaHMS.Domain.Interfaces.Settings;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,10 +18,12 @@ public class ReportService : IReportService
 {
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<ReportService> _logger;
-    public ReportService(IUnitOfWork unitOfWork, ILogger<ReportService> logger)
+    private readonly ISettingsService _settingsService;
+    public ReportService(IUnitOfWork unitOfWork, ILogger<ReportService> logger , ISettingsService settingsService)
     {
         _unitOfWork = unitOfWork;
         _logger = logger;
+        _settingsService = settingsService;
     }
 
 
@@ -838,7 +841,7 @@ public class ReportService : IReportService
             response.HealthScore = new HospitalHealthScore
             {
                 Financial = CalculateFinancialScore(overview),
-                Operational = CalculateOperationalScore(performanceItems),
+                Operational = await CalculateOperationalScoreAsync(performanceItems),
                 PatientExperience =
                     CalculatePatientExperienceScore(
                         returningPercentage,
@@ -1141,19 +1144,27 @@ public class ReportService : IReportService
         }
     }
 
-    private int CalculateOperationalScore(List<PerformanceItem> items)
+    private async Task<int> CalculateOperationalScoreAsync(
+        List<PerformanceItem> items,
+        CancellationToken cancellationToken = default)
     {
         if (items == null || !items.Any())
             return 0;
 
         var avgRevenuePerService = items.Average(x => x.RevenuePerService);
 
-        const decimal benchmark = 500m; // TODO: move to config
+        var settingsResult = await _settingsService.GetAsync(cancellationToken);
+
+        if (!settingsResult.IsSuccess || settingsResult.Result?.Benchmark <= 0)
+            return 0;
+
+        var benchmark = settingsResult.Result.Benchmark;
 
         var score = (avgRevenuePerService / benchmark) * 100;
 
         return (int)Math.Clamp(score, 0, 100);
     }
+
 
     private int CalculateFinancialScore(ExecutiveOverview overview)
     {

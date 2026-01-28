@@ -30,6 +30,7 @@ import { UnitsComponent } from './units/units.component';
 import { YearFinSettingsComponent } from './year-fin-settings/year-fin-settings.component';
 import { CostCenterTreeContainerComponent } from './cost-center-tree-container/cost-center-tree-container.component';
 import { BoxsComponent } from './boxs/boxs.component';
+import { BasicDataComponent } from './basic-data/basic-data.component';
 
 @NgModule({
   declarations: [
@@ -55,6 +56,7 @@ import { BoxsComponent } from './boxs/boxs.component';
     TreasuriesComponent,
     BanksComponent,
     YearFinSettingsComponent,
+    BasicDataComponent,
   ],
   imports: [
     CommonModule,

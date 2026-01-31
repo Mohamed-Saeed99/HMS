@@ -2,6 +2,7 @@
 using mogaHMS.Domain.Contracts.AccountingModule.DailyRestriction;
 using mogaHMS.Domain.Contracts.AccountingModule.SupplyReceipt;
 using mogaHMS.Domain.Entities;
+using mogaHMS.Domain.Extensions;
 using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Services.Specifications;
 using mogaHMS.Services.Validators;
@@ -354,7 +355,7 @@ namespace mogaHMS.Services.Services.AccountingModule
                     Id = supplyReceipt.DailyRestriction?.Id ?? 0,
                     RestrictionNumber = supplyReceipt.DailyRestriction?.RestrictionNumber ?? string.Empty,
                     RestrictionDate = supplyReceipt.DailyRestriction?.RestrictionDate ?? DateTime.MinValue,
-                    AccountingGuidanceName = supplyReceipt.DailyRestriction?.AccountingGuidance.ToString(),
+                    AccountingGuidanceName = supplyReceipt.DailyRestriction?.AccountingGuidance.GetArabicValue(),
                     Amount = supplyReceipt.Amount,
                     From = supplyReceipt.Treasury?.Name ?? "",
                     To = supplyReceipt.Account?.NameAR ?? ""

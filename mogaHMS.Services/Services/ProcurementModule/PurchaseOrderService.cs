@@ -15,30 +15,34 @@ namespace mogaHMS.Services.Services.ProcurementModule
     {
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
-        public async Task<ApiResponse<PurchaseOrderResponse>> CreateAsync(PurchaseOrderRequest request, CancellationToken cancellationToken = default)
+        public async Task<ApiResponse<PurchaseOrderResponse>> CreateAsync( PurchaseOrderRequest request, CancellationToken cancellationToken = default)
         {
             try
             {
-                var supplierExists = await _unitOfWork.Repository<Supplier>()
-                    .AnyAsync(x => x.Id == request.SupplierId, cancellationToken);
+                var supplier = await _unitOfWork.Repository<Supplier>()
+                    .Query(x => x.Id == request.SupplierId)
+                    .Select(x => new { x.Id, x.Name })
+                    .FirstOrDefaultAsync(cancellationToken);
 
-                if (!supplierExists)
+                if (supplier == null)
                     return ApiResponse<PurchaseOrderResponse>.Failure(AppErrors.NotFound);
 
-                var purchaseRequestExists = await _unitOfWork.Repository<PurchaseRequest>()
-                    .AnyAsync(x => x.Id == request.PurchaseRequestId, cancellationToken);
+                var purchaseRequest = await _unitOfWork.Repository<PurchaseRequest>()
+                    .Query(x => x.Id == request.PurchaseRequestId)
+                    .Select(x => new { x.Id, x.RequestNumber })
+                    .FirstOrDefaultAsync(cancellationToken);
 
-                if (!purchaseRequestExists)
+                if (purchaseRequest == null)
                     return ApiResponse<PurchaseOrderResponse>.Failure(AppErrors.NotFound);
 
                 var order = new PurchaseOrder
                 {
                     OrderNumber = await GenerateOrderNumber(cancellationToken),
                     OrderDate = request.OrderDate,
-                    SupplierId = request.SupplierId,
-                    Description = request.Description,
-                    PurchaseRequestId = request.PurchaseRequestId,
+                    SupplierId = supplier.Id,
+                    PurchaseRequestId = purchaseRequest.Id,
                     ReferenceNumber = request.ReferenceNumber,
+                    Description = request.Description,
 
                     Items = request.Items.Select(i => new PurchaseOrderItem
                     {
@@ -46,32 +50,51 @@ namespace mogaHMS.Services.Services.ProcurementModule
                         RequestedQuantity = i.RequestedQuantity,
                         Quantity = i.Quantity,
                         UnitPrice = i.UnitPrice
-                    }).ToList(),
-                };
-
-                await _unitOfWork.Repository<PurchaseOrder>().AddAsync(order, cancellationToken);
-                await _unitOfWork.CompleteAsync(cancellationToken);
-                var response = new PurchaseOrderResponse
-                {
-                    Id = order.Id,
-                    OrderNumber = order.OrderNumber,
-                    ReferenceNumber = order.ReferenceNumber,
-                    OrderDate = order.OrderDate,
-                    SupplierId = order.SupplierId,
-                    SupplierName = order?.Supplier?.Name,
-                    Items = order.Items.Select(i => new PurchaseOrderItemResponse
-                    {
-                        ItemId = i.ItemId,
-                        Quantity = i.Quantity,
-                        UnitPrice= i.UnitPrice,
-                        TotalPrice = i.UnitPrice * i.Quantity,
                     }).ToList()
                 };
-                return ApiResponse<PurchaseOrderResponse>.Success(AppErrors.AddSuccess , response);
+
+                await _unitOfWork.Repository<PurchaseOrder>()
+                    .AddAsync(order, cancellationToken);
+
+                await _unitOfWork.CompleteAsync(cancellationToken);
+
+                var response = await _unitOfWork.Repository<PurchaseOrder>()
+                    .Query(x => x.Id == order.Id)
+                    .Select(x => new PurchaseOrderResponse
+                    {
+                        Id = x.Id,
+                        OrderNumber = x.OrderNumber,
+                        ReferenceNumber = x.ReferenceNumber,
+                        OrderDate = x.OrderDate,
+                        Description = x.Description,
+                        Status = x.Status.ToString(),
+
+                        SupplierId = x.SupplierId,
+                        SupplierName = x.Supplier.Name,
+
+                        PurchaseRequestId = x.PurchaseRequestId,
+                        PurchaseRequestNumber = x.PurchaseRequest.RequestNumber,
+
+                        Items = x.Items.Select(i => new PurchaseOrderItemResponse
+                        {
+                            ItemId = i.ItemId,
+                            ItemName = i.Item.Name,
+                            RequestedQuantity = i.RequestedQuantity,
+                            Quantity = i.Quantity,
+                            UnitPrice = i.UnitPrice,
+                            TotalPrice = i.Quantity * i.UnitPrice,
+                            HasExpiryDate = i.Item.HasExpiryDate
+                        }).ToList()
+                    })
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                return ApiResponse<PurchaseOrderResponse>
+                    .Success(AppErrors.AddSuccess, response);
             }
             catch (Exception)
             {
-                return ApiResponse<PurchaseOrderResponse>.Failure(AppErrors.TransactionFailed);
+                return ApiResponse<PurchaseOrderResponse>
+                    .Failure(AppErrors.TransactionFailed);
             }
         }
 

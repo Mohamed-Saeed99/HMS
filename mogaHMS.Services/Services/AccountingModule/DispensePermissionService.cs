@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using mogaHMS.Domain.Contracts.AccountingModule.DailyRestriction;
 using mogaHMS.Domain.Contracts.AccountingModule.DispensePermission;
+using mogaHMS.Domain.Extensions;
 using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Services.Specifications;
 using System;
@@ -549,7 +550,7 @@ namespace mogaHMS.Services.Services.AccountingModule
                         Id = permission.DailyRestriction.Id,
                         RestrictionNumber = permission.DailyRestriction.RestrictionNumber,
                         RestrictionDate = permission.DailyRestriction.RestrictionDate,
-                        AccountingGuidanceName = permission.DailyRestriction.AccountingGuidance.ToString(),
+                        AccountingGuidanceName = permission.DailyRestriction.AccountingGuidance.GetArabicValue(),
                         Amount = permission.Amount,
                         From = permission.Account?.NameAR,
                         To = permission.Treasury?.Name

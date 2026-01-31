@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using mogaHMS.Domain.Contracts.AccountingModule.DailyRestriction;
 using mogaHMS.Domain.Contracts.AccountingModule.DebitNotice;
+using mogaHMS.Domain.Extensions;
 using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Domain.Interfaces.AccountingModule;
 using mogaHMS.Domain.Interfaces.Notifications;
@@ -379,7 +380,7 @@ namespace mogaHMS.Services.Services.AccountingModule
                         Id = debitNotice.DailyRestriction.Id,
                         RestrictionNumber = debitNotice.DailyRestriction.RestrictionNumber,
                         RestrictionDate = debitNotice.DailyRestriction.RestrictionDate,
-                        AccountingGuidanceName = debitNotice.DailyRestriction.AccountingGuidance.ToString(),
+                        AccountingGuidanceName = debitNotice.DailyRestriction.AccountingGuidance.GetArabicValue(),
                         From = debitNotice.Bank?.Name ?? string.Empty,
                         To = debitNotice.Account?.NameAR ?? string.Empty,
                         Amount = debitNotice.Amount

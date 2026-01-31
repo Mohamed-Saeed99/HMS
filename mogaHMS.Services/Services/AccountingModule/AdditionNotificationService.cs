@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using mogaHMS.Domain.Contracts.AccountingModule.AdditionNotice;
 using mogaHMS.Domain.Contracts.AccountingModule.DailyRestriction;
+using mogaHMS.Domain.Extensions;
 using mogaHMS.Domain.Interfaces.AccountingGuidance;
 using mogaHMS.Domain.Interfaces.AccountingModule;
 using mogaHMS.Domain.Interfaces.Notifications;
@@ -304,7 +305,7 @@ namespace mogaHMS.Services.Services.AccountingModule
                         Id = notification.DailyRestriction.Id,
                         RestrictionNumber = notification.DailyRestriction.RestrictionNumber,
                         RestrictionDate = notification.DailyRestriction.RestrictionDate,
-                        AccountingGuidanceName = notification.DailyRestriction.AccountingGuidance.ToString(),
+                        AccountingGuidanceName = notification.DailyRestriction.AccountingGuidance.GetArabicValue(),
                         From = notification.Bank?.Name ?? string.Empty,
                         To = notification.Account?.NameAR ?? string.Empty,
                         Amount = notification.Amount

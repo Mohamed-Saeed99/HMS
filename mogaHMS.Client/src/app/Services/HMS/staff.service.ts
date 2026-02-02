@@ -11,6 +11,7 @@ import { GeneralSelectorModel } from '../../Models/Generics/GeneralSelectorModel
 import { EmployeeAdvanceModel } from '../../Models/HMS/Staff/EmployeeAdvanceModel';
 import { EmployeeSalarySummaryModel } from '../../Models/HMS/Staff/EmployeeSalarySummaryModel';
 import { ErrorResponseModel } from '../../Models/Generics/ErrorResponseModel';
+import { catchError, Observable, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -22,25 +23,29 @@ export class StaffService {
     return this.http.get<any>(`${this.baseUrl}Staff`);
   }
   getAllStaff(
-    page: number,
-    size: number,
-    search?: string,
+    pagingFilter: PagingFilterModel,
     status?: string,
     fromDate?: string,
     toDate?: string,
-    filterList: any[] = []
   ) {
-    let params = new HttpParams()
-      .set('CurrentPage', page.toString())
-      .set('PageSize', size.toString());
+    const url = `${this.baseUrl}Staff`;
 
-    if (search) params = params.set('SearchText', search);
-    if (status) params = params.set('Status', status);
-    if (fromDate) params = params.set('FromDate', fromDate);
-    if (toDate) params = params.set('ToDate', toDate);
-    params = params.set('FilterList', JSON.stringify(filterList));
-    return this.http.get<any>(`${this.baseUrl}Staff`, { params });
+    let params: any = {
+      PageNumber: pagingFilter.currentPage.toString(),
+      PageSize: pagingFilter.pageSize.toString(),
+      SearchText: pagingFilter.searchText || '',
+      FilterList: JSON.stringify(pagingFilter.filterList || []),
+    };
+
+    if (status) params.Status = status;
+    if (fromDate) params.FromDate = fromDate;
+    if (toDate) params.ToDate = toDate;
+
+    console.log('Calling API URL:', url, params);
+
+    return this.http.get<any>(url, { params });
   }
+
   getCounts() {
     let params = new HttpParams()
       .set('CurrentPage', '1')
@@ -61,7 +66,7 @@ export class StaffService {
             filterItems: ['string'],
             displayOrder: 0,
           },
-        ])
+        ]),
       );
 
     return this.http.get<any>(`${this.baseUrl}Staff/counts`, { params });
@@ -78,35 +83,78 @@ export class StaffService {
   deleteStaff(id: number) {
     return this.http.delete<any>(`${this.baseUrl}Staff/${id}`);
   }
-  // ===========================================================================
-  getDoctors(paging: PagingFilterModel) {
-    const params = {
-      CurrentPage: paging.currentPage,
-      PageSize: paging.pageSize,
-      SearchText: paging.searchText || '',
-    };
 
-    return this.http.get<PagedResponseModel<any>>(
-      `${this.baseUrl}Doctors/all`,
-      { params }
+  updateInActiveStaffStatus(id: number, status: string) {
+    return this.http.put<any>(`${this.baseUrl}Staff/inActive/${id}`, {
+      status,
+    });
+  }
+
+  updateOnLeaveStaffStatus(id: number, status: string) {
+    return this.http.put<any>(`${this.baseUrl}Staff/onLeave/${id}`, { status });
+  }
+
+  updateSuspendedStaffStatus(id: number, status: string) {
+    return this.http.put<any>(`${this.baseUrl}Staff/suspended/${id}`, {
+      status,
+    });
+  }
+  updateActiveStaffStatus(id: number, status: string) {
+    return this.http.put<any>(`${this.baseUrl}Staff/active/${id}`, { status });
+  }
+
+  //
+  getAllUsers() {
+    return this.http.get<any>(`${this.baseUrl}Staff/users`);
+  }
+
+  getUserFeatures(userId: string) {
+    return this.http.get<string[]>(
+      `${this.baseUrl}Staff/users/${userId}/features`,
+    );
+  }
+
+  addFeatures(userId: string, features: string[]) {
+    return this.http.put(
+      `${this.baseUrl}Staff/users/${userId}/features`,
+      features,
+    );
+  }
+
+  // ===========================================================================
+  getDoctors(
+    searchTerm: string,
+    pageNumber: number,
+    pageSize: number,
+    sortBy = 'Id',
+    sortDescending = 'true',
+  ) {
+    return this.http.get(
+      this.baseUrl +
+        `doctors?PageNumber=${pageNumber}&PageSize=${pageSize}&SortBy=${sortBy}&SortDescending=${sortDescending}&SearchTerm=${searchTerm}`,
     );
   }
 
   getDoctorById(id: any) {
-    return this.http.get<any>(`${this.baseUrl}Doctors/${id}`);
+    return this.http.get<any>(`${this.baseUrl}doctors/${id}`);
   }
   postDoctor(doctor: any) {
-    return this.http.post<any>(`${this.baseUrl}Doctors`, doctor);
+    return this.http.post<any>(`${this.baseUrl}doctors`, doctor);
   }
   putDoctor(doctor: any, id: number) {
-    return this.http.put<any>(`${this.baseUrl}Doctors/${id}`, doctor);
+    return this.http.put<any>(`${this.baseUrl}doctors/${id}`, doctor);
   }
   deleteDoctor(id: number) {
-    return this.http.delete<any>(`${this.baseUrl}Doctors/${id}`);
+    return this.http.delete<any>(`${this.baseUrl}doctors/${id}`);
   }
   getDoctorsCount() {
     return this.http.get<PagedResponseModel<any>>(
-      `${this.baseUrl}Doctors/counts`
+      `${this.baseUrl}doctors/counts`,
+    );
+  }
+  getFinancialSummaryForDoctor(doctorId: number, from: any, to: any) {
+    return this.http.get<any>(
+      `${this.baseUrl}doctors/${doctorId}/financial-summary?from=${from}&to=${to}`,
     );
   }
   // ===========================================================================
@@ -114,7 +162,7 @@ export class StaffService {
     searchText: string,
     currentPage: number,
     pageSize: number,
-    filterList: any[] = []
+    filterList: any[] = [],
   ) {
     let params = new HttpParams()
       .set('SearchText', searchText.toString())
@@ -137,18 +185,20 @@ export class StaffService {
   }
   //
   getJobTitles(
-    searchText: string,
-    currentPage: number,
-    pageSize: number,
-    filterList: any[] = []
+    searchText: string = '',
+    currentPage: number = 1,
+    pageSize: number = 10,
+    filterList: any[] = [],
   ) {
-    let params = new HttpParams()
-      .set('SearchText', searchText.toString())
-      .set('CurrentPage', currentPage.toString())
-      .set('PageSize', pageSize.toString())
-      .set('FilterList', JSON.stringify(filterList));
+    const params = new HttpParams()
+      .set('searchTerm', searchText ?? '')
+      .set('currentPage', currentPage.toString())
+      .set('pageSize', pageSize.toString())
+      .set('filterList', JSON.stringify(filterList || []));
+
     return this.http.get<any>(`${this.baseUrl}JobTitles`, { params });
   }
+
   getJobTitleById(id: number) {
     return this.http.get<any>(`${this.baseUrl}JobTitles/${id}`);
   }
@@ -163,18 +213,20 @@ export class StaffService {
   }
   //
   getJobLevels(
-    searchText: string,
-    currentPage: number,
-    pageSize: number,
-    filterList: any[] = []
+    searchText: string = '',
+    currentPage: number = 1,
+    pageSize: number = 10,
+    filterList: any[] = [],
   ) {
-    let params = new HttpParams()
-      .set('SearchText', searchText.toString())
-      .set('CurrentPage', currentPage.toString())
-      .set('PageSize', pageSize.toString())
-      .set('FilterList', JSON.stringify(filterList));
+    const params = new HttpParams()
+      .set('searchTerm', searchText ?? '')
+      .set('currentPage', currentPage.toString())
+      .set('pageSize', pageSize.toString())
+      .set('filterList', JSON.stringify(filterList || []));
+
     return this.http.get<any>(`${this.baseUrl}JobLevels`, { params });
   }
+
   getJobLevelById(id: number) {
     return this.http.get<any>(`${this.baseUrl}JobLevels/${id}`);
   }
@@ -192,41 +244,60 @@ export class StaffService {
     searchText: string = '',
     currentPage: number = 1,
     pageSize: number = 10,
-    filterList: any[] = []
+    filterList: any[] = [],
   ) {
     let params = new HttpParams()
-      .set('SearchText', (searchText ?? '').toString())
-      .set('CurrentPage', currentPage.toString())
-      .set('PageSize', pageSize.toString())
-      .set('FilterList', JSON.stringify(filterList));
+      .set('searchTerm', searchText ?? '')
+      .set('currentPage', currentPage.toString())
+      .set('pageSize', pageSize.toString())
+      .set('filterList', JSON.stringify(filterList || []));
 
-    return this.http.get<any>(`${this.baseUrl}JobDepartment`, { params });
+    return this.http.get<any>(`${this.baseUrl}JobDepartments`, { params });
   }
 
   getJobDepartmentById(id: number) {
-    return this.http.get<any>(`${this.baseUrl}JobDepartment/${id}`);
+    return this.http.get<any>(`${this.baseUrl}JobDepartments/${id}`);
   }
   addJobDepartment(jobDepartment: any) {
-    return this.http.post<any>(`${this.baseUrl}JobDepartment`, jobDepartment);
+    return this.http.post<any>(`${this.baseUrl}JobDepartments`, jobDepartment);
   }
   updateJobDeprtment(id: number, jobDepartment: any) {
     return this.http.put<any>(
-      `${this.baseUrl}JobDepartment/${id}`,
-      jobDepartment
+      `${this.baseUrl}JobDepartments/${id}`,
+      jobDepartment,
     );
   }
   deleteJobDepartment(id: number) {
-    return this.http.delete<any>(`${this.baseUrl}JobDepartment/${id}`);
+    return this.http.delete<any>(`${this.baseUrl}JobDepartments/${id}`);
   }
 
   // ================================= Penalty ==========================================
+
+  getAllPenalties(
+    searchText: string = '',
+    pageNumber: number = 1,
+    pageSize: number = 10,
+    filterList: any[] = [],
+  ) {
+    const url = `${this.baseUrl}Punishment`;
+
+    let params = new HttpParams()
+      .set('SearchText', searchText || '')
+      .set('PageNumber', pageNumber.toString())
+      .set('PageSize', pageSize.toString())
+      .set('FilterList', JSON.stringify(filterList));
+
+    console.log('Calling API URL:', url, params.toString());
+
+    return this.http.get<any>(url, { params });
+  }
 
   GetPenaltiesByEmployeeId(employeeId, model: PagingFilterModel) {
     return this.http.post<PagedResponseModel<EmployeePenaltyModel[]>>(
       this.baseUrl +
         'Penalty/GetPenaltiesByEmployeeId?EmployeeId=' +
         employeeId,
-      model
+      model,
     );
   }
 
@@ -234,76 +305,82 @@ export class StaffService {
     return this.http.get<EmployeeContractModel>(
       this.baseUrl +
         'Penalty/GetEmployeeContractDetails?EmployeeId=' +
-        EmployeeId
+        EmployeeId,
     );
   }
 
-  AddNewEmployeePenalty(employeeId: number, model: EmployeePenaltyModel) {
-    return this.http.post<any>(
-      this.baseUrl + 'Penalty/AddNewEmployeePenalty?EmployeeId=' + employeeId,
-      model
-    );
+  // AddNewEmployeePenalty(employeeId: number, model: EmployeePenaltyModel) {
+  //   return this.http.post<any>(
+  //     this.baseUrl + 'Penalty/AddNewEmployeePenalty?EmployeeId=' + employeeId,
+  //     model
+  //   );
+  // }
+  AddNewEmployeePenalty(employeeId: number, model: any) {
+    return this.http.post<any>(this.baseUrl + 'Punishment', model);
   }
 
-  EditEmployeePenalty(employeeId: number, model: EmployeePenaltyModel) {
-    return this.http.post<any>(
-      this.baseUrl + 'Penalty/EditEmployeePenalty?EmployeeId=' + employeeId,
-      model
-    );
+  EditEmployeePenalty(penaltyId: number, model: any) {
+    return this.http.put(`${this.baseUrl}Punishment/${penaltyId}`, model);
   }
 
   GetPenaltyTypesSelector() {
     return this.http.get<FormDropdownModel[]>(
-      this.baseUrl + 'Penalty/GetPenaltyTypesSelector'
+      this.baseUrl + 'Penalty/GetPenaltyTypesSelector',
     );
   }
 
   GetActiveEmployeesSelector() {
     return this.http.get<FormDropdownModel[]>(
-      this.baseUrl + 'Penalty/GetActiveEmployeesSelector'
+      this.baseUrl + 'Penalty/GetActiveEmployeesSelector',
     );
   }
 
   DeleteEmployeePenalty(PenaltyId: number) {
-    return this.http.get<any>(
-      this.baseUrl + 'Penalty/DeleteEmployeePenalty?PenaltyId=' + PenaltyId
-    );
+    return this.http.delete<any>(`${this.baseUrl}Punishment/${PenaltyId}`);
   }
 
   // ================================= Vacation ==========================================
+  getAllEmployeeVacations(
+    model: any,
+  ): Observable<PagedResponseModel<EmployeeVacationModel[]>> {
+    return this.http.post<PagedResponseModel<EmployeeVacationModel[]>>(
+      `${this.baseUrl}Vacation/GetAllEmployeeVacationsData`,
+      model,
+    );
+  }
 
   GetVacationsByEmployeeId(employeeId, model: PagingFilterModel) {
-    return this.http.post<PagedResponseModel<EmployeeVacationModel[]>>(
+    return this.http.post<any>(
       this.baseUrl +
         'Vacation/GetVacationsByEmployeeId?EmployeeId=' +
         employeeId,
-      model
+      model,
     );
   }
 
   AddNewEmployeeVacation(employeeId: number, model: EmployeeVacationModel) {
     return this.http.post<any>(
       this.baseUrl + 'Vacation/AddNewEmployeeVacation?EmployeeId=' + employeeId,
-      model
+      model,
     );
   }
 
   EditEmployeeVacation(employeeId: number, model: EmployeeVacationModel) {
     return this.http.post<any>(
       this.baseUrl + 'Vacation/EditEmployeeVacation?EmployeeId=' + employeeId,
-      model
+      model,
     );
   }
 
   GetVacationTypesSelector() {
     return this.http.get<GeneralSelectorModel[]>(
-      this.baseUrl + 'Vacation/GetVacationTypesSelector'
+      this.baseUrl + 'Vacation/GetVacationTypes',
     );
   }
 
   DeleteVacation(VacationId: number) {
     return this.http.get<any>(
-      this.baseUrl + 'Vacation/DeleteVacation?VacationId=' + VacationId
+      this.baseUrl + 'Vacation/DeleteVacation?VacationId=' + VacationId,
     );
   }
 
@@ -314,7 +391,7 @@ export class StaffService {
       this.baseUrl +
         'EmployeeAdvances/GetAdvancesByEmployeeId?EmployeeId=' +
         employeeId,
-      model
+      model,
     );
   }
 
@@ -323,7 +400,7 @@ export class StaffService {
       this.baseUrl +
         'EmployeeAdvances/AddNewEmployeeAdvance?EmployeeId=' +
         employeeId,
-      model
+      model,
     );
   }
 
@@ -332,7 +409,7 @@ export class StaffService {
       this.baseUrl +
         'EmployeeAdvances/EditEmployeeAdvance?EmployeeId=' +
         employeeId,
-      model
+      model,
     );
   }
 
@@ -340,30 +417,30 @@ export class StaffService {
     return this.http.get<any>(
       this.baseUrl +
         'EmployeeAdvances/DeleteEmployeeAdvance?EmployeeAdvanceId=' +
-        employeeAdvanceId
+        employeeAdvanceId,
     );
   }
 
   ApproveEmployeeAdvance(
     employeeAdvanceId: number,
-    isApproved: boolean = true
+    isApproved: boolean = true,
   ) {
     return this.http.get<any>(
       this.baseUrl +
-        `EmployeeAdvances/ApproveEmployeeAdvance?EmployeeAdvanceId=${employeeAdvanceId}&IsApproved=${isApproved}`
+        `EmployeeAdvances/ApproveEmployeeAdvance?EmployeeAdvanceId=${employeeAdvanceId}&IsApproved=${isApproved}`,
     );
   }
 
   GetAdvanceTypesSelector() {
     return this.http.get<FormDropdownModel[]>(
-      this.baseUrl + 'EmployeeAdvances/GetAdvanceTypesSelector'
+      this.baseUrl + 'EmployeeAdvances/GetAdvanceTypesSelector',
     );
   }
 
   GetEmployeeSalarySummary(
     year: number,
     month: number,
-    model: PagingFilterModel
+    model: PagingFilterModel,
   ) {
     year = year ?? new Date().getFullYear();
     month = month ?? new Date().getMonth() + 1;
@@ -373,31 +450,138 @@ export class StaffService {
         year +
         '&Month=' +
         month,
-      model
+      model,
     );
   }
 
   // ================================= Attendance ==========================================
 
-  AddAttendaceSalaries(Model: any) {
-    return this.http.post<any>(
-      this.baseUrl + 'Attendance/AddAttendaceSalaries',
-      Model
+  // AddAttendaceSalaries(Model: any) {
+  //   return this.http.post<any>(
+  //     this.baseUrl + 'Attendance/AddAttendaceSalaries',
+  //     Model
+  //   );
+  // }
+
+  // GetAllAttendanceSalaries(filter: PagingFilterModel) {
+  //   return this.http.post<any>(
+  //     this.baseUrl + 'Attendance/GetAllAttendanceSalaries',
+  //     filter
+  //   );
+  // }
+  importCsv(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http
+      .post(`${this.baseUrl}Attendance/import-csv`, formData)
+      .pipe(
+        catchError((err) => {
+          console.error('Error importing CSV', err);
+          return of({ message: 'حدث خطأ أثناء استيراد CSV' });
+        }),
+      );
+  }
+
+  importExcel(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http
+      .post(`${this.baseUrl}Attendance/import-excel`, formData)
+      .pipe(
+        catchError((err) => {
+          console.error('Error importing Excel', err);
+          return of({ message: 'حدث خطأ أثناء استيراد Excel' });
+        }),
+      );
+  }
+  getAttendance(params: any = {}): Observable<any> {
+    return this.http.get(`${this.baseUrl}Attendance`, { params }).pipe(
+      catchError((err) => {
+        console.error('Error fetching attendance', err);
+        return of({ result: [] });
+      }),
     );
   }
 
-  GetAllAttendanceSalaries(filter: PagingFilterModel) {
-    return this.http.post<any>(
-      this.baseUrl + 'Attendance/GetAllAttendanceSalaries',
-      filter
+  getAttendanceById(id: number): Observable<any> {
+    return this.http.get(`${this.baseUrl}Attendance/${id}`).pipe(
+      catchError((err) => {
+        console.error(`Error fetching attendance ${id}`, err);
+        return of({ message: 'حدث خطأ أثناء جلب الحضور' });
+      }),
     );
   }
+
+  addAttendance(data: any): Observable<any> {
+    return this.http.post(`${this.baseUrl}Attendance`, data).pipe(
+      catchError((err) => {
+        console.error('Error adding attendance', err);
+        return of({ message: 'حدث خطأ أثناء إضافة الحضور' });
+      }),
+    );
+  }
+
+  updateAttendance(id: number, data: any): Observable<any> {
+    return this.http.put(`${this.baseUrl}Attendance/${id}`, data).pipe(
+      catchError((err) => {
+        console.error(`Error updating attendance ${id}`, err);
+        return of({ message: 'حدث خطأ أثناء تعديل الحضور' });
+      }),
+    );
+  }
+
+  deleteAttendance(id: number): Observable<any> {
+    const url = `${this.baseUrl}Attendance/${id}`;
+    return this.http.delete<any>(url).pipe(
+      catchError((err) => {
+        console.error(`Error deleting attendance with ID ${id}`, err);
+        return of({ message: 'حدث خطأ أثناء حذف الحضور' });
+      }),
+    );
+  }
+
+  approveAttendance(data: any): Observable<any> {
+    return this.http.put(`${this.baseUrl}Attendance/approve`, data).pipe(
+      catchError((err) => {
+        console.error('Error approving attendance', err);
+        return of({ message: 'حدث خطأ أثناء اعتماد الحضور' });
+      }),
+    );
+  }
+
+  // رفع ملف Excel وعرض الـ Preview
+  previewExcel(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('File', file);
+
+    return this.http
+      .post(`${this.baseUrl}Attendance/preview-excel`, formData)
+      .pipe(
+        catchError((err) => {
+          console.error('Error previewing Excel', err);
+          return of({ result: [], message: 'حدث خطأ أثناء عرض المعاينة' });
+        }),
+      );
+  }
+
+  // حفظ البيانات بعد المعاينة
+  saveImportedAttendances(attendances: any[]): Observable<any> {
+    return this.http
+      .post(`${this.baseUrl}Attendance/save-imported`, attendances)
+      .pipe(
+        catchError((err) => {
+          console.error('Error saving imported attendances', err);
+          return of({ message: 'حدث خطأ أثناء حفظ بيانات الحضور' });
+        }),
+      );
+  }
+
   // ================================= Branches ============================================
 
   GetBranches(filter: PagingFilterModel) {
     return this.http.post<any>(
       this.baseUrl + 'Branches/GetAllBranches',
-      filter
+      filter,
     );
   }
 
@@ -405,21 +589,21 @@ export class StaffService {
 
   CalculateStaffSalaries(Date: any) {
     return this.http.get<any>(
-      this.baseUrl + 'StaffSalaries/CalculateStaffSalaries?Date=' + Date
+      this.baseUrl + 'StaffSalaries/CalculateStaffSalaries?Date=' + Date,
     );
   }
 
   AddStaffSalaries(Salaries: any) {
     return this.http.post<ErrorResponseModel<any>>(
       this.baseUrl + 'StaffSalaries/AddStaffSalaries',
-      Salaries
+      Salaries,
     );
   }
 
   GetAllStaffSalaries(filter: PagingFilterModel) {
     return this.http.post<any>(
       this.baseUrl + 'StaffSalaries/GetAllStaffSalaries',
-      filter
+      filter,
     );
   }
 }

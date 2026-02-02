@@ -1,0 +1,18 @@
+﻿using mogaHMS.Domain.Entities;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace mogaHMS.Domain.Contracts.Settings
+{
+    public class RoomRequest
+    {
+        public int Number { get; set; }
+        public RoomType Type { get; set; }
+        public RoomStatus Status { get; set; }
+        public decimal DailyPrice { get; set; }
+        public int WardId { get; set; }
+    }
+}

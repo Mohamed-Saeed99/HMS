@@ -11,8 +11,7 @@ public class MedicalServiceSpecification : BaseSpecification<MedicalService>
         if (!string.IsNullOrWhiteSpace(request.SearchTerm))
         {
             AddCriteria(ms =>
-                ms.Name.Contains(request.SearchTerm) ||
-                ms.Type.Contains(request.SearchTerm));
+                ms.Name.Contains(request.SearchTerm));
         }
 
         ApplyOrderBy(ms => ms.Name);

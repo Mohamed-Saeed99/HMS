@@ -1,0 +1,24 @@
+#fin-tree {
+  min-height: 100vh;
+}
+.rotate-90 {
+  transform: rotate(90deg);
+}
+.search-wrapper {
+  max-width: 1800px !important;
+}
+.account {
+  background-color: whitesmoke;
+  color: var(--text-color-2);
+  border-radius: 16px !important;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  margin: 10px 0;
+  cursor: pointer;
+}
+.btn-outline-danger,
+.btn-outline-success {
+  border-radius: 16px !important;
+}

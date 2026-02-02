@@ -72,6 +72,7 @@ export class FiltersComponent {
     this.selectedDate = null;
     this.selectedName = this.filterPlaceholder;
     this.filterChanged.emit(this.SelectedFilter);
+
   }
 
   calculateDifference() {

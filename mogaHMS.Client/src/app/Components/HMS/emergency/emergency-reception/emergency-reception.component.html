@@ -1,348 +1,551 @@
-<main id="emergency-reception" @fadeIn>
+<main id="list-emergency" @fadeIn>
+  <p-toast position="top-left"></p-toast>
   <div class="container-fluid">
-    <app-breadcrumb [TitleList]="TitleList"></app-breadcrumb>
-    <form
-      [formGroup]="emergencyForm"
-      class="form p-2"
-      (ngSubmit)="submitForm()"
-    >
-      <p-toast position="top-left"></p-toast>
-      <h4>🏥بيانات الاستقبال</h4>
-      <div class="row">
-        <div class="col-lg-3 mb-3">
-          <div class="mt-3">
-            <label for="name" class="form-label"
-              >إسم المريض<span class="text-danger">*</span></label
-            >
-            <input
-              id="name"
-              formControlName="patientName"
-              placeholder="أدخل إسم المريض"
-              class="form-control shadow-none"
-            />
-            <div
-              *ngIf="
-                emergencyForm.get('patientName')?.invalid &&
-                emergencyForm.get('patientName')?.touched
-              "
-              class="text-danger"
-            >
-              اسم المريض مطلوب
-            </div>
-          </div>
-        </div>
-        <div class="col-lg-3 mb-3">
-          <div class="mt-3">
-            <label for="name" class="form-label"
-              >النوع<span class="text-danger">*</span></label
-            >
-            <!-- <input id="name" formControlName="gender" placeholder="أدخل إسم المريض" class="form-control shadow-none" /> -->
-            <select
-              id="name"
-              formControlName="gender"
-              class="form-select shadow-none"
-              placeholder="أدخل إسم المريض"
-              class="form-control shadow-none"
-            >
-              <option value="" disabled selected>اختر النوع</option>
-              <option value="Male">ذكر</option>
-              <option value="Female">أنثى</option>
-            </select>
-            <div
-              *ngIf="
-                emergencyForm.get('gender')?.invalid &&
-                emergencyForm.get('gender')?.touched
-              "
-              class="text-danger"
-            >
-              النوع مطلوب
-            </div>
-          </div>
-        </div>
-        <div class="col-lg-3 mb-3">
-          <div class="mt-3">
-            <label for="patientPhone" class="form-label"
-              >رقم هاتف المريض<span class="text-danger">*</span></label
-            >
-            <input
-              id="patientPhone"
-              formControlName="patientPhone"
-              placeholder="أدخل رقم هاتف المريض"
-              class="form-control shadow-none"
-            />
-            <div
-              *ngIf="
-                emergencyForm.get('patientPhone')?.invalid &&
-                emergencyForm.get('patientPhone')?.touched
-              "
-              class="text-danger"
-            >
-              <ng-container
-                *ngIf="emergencyForm.get('patientPhone')?.errors?.['required']"
-                >رقم الهاتف مطلوب</ng-container
-              >
-              <ng-container
-                *ngIf="emergencyForm.get('patientPhone')?.errors?.['pattern']"
-                >رقم الهاتف غير صحيح</ng-container
-              >
-            </div>
-          </div>
-        </div>
-        <div class="col-lg-3 mb-3">
-          <div class="mt-3">
-            <label for="triageLevel" class="form-label"
-              >درجة الخطورة<span class="text-danger">*</span></label
-            >
-            <select
-              id="triageLevel"
-              formControlName="emergencyLevel"
-              class="form-select shadow-none triage-select"
-            >
-              <option value="" disabled selected>اختر درجة الخطورة</option>
-              <option value="حرجة">حرجة</option>
-              <option value="متوسطة">متوسطة</option>
-              <option value="خفيفة">خفيفة</option>
-            </select>
-            <div
-              *ngIf="
-                emergencyForm.get('emergencyLevel')?.invalid &&
-                emergencyForm.get('emergencyLevel')?.touched
-              "
-              class="text-danger"
-            >
-              درجة الخطورة مطلوبة
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="row mt-3">
-        <div class="col-lg-4 mb-3">
-          <label for="companion-name" class="form-label"
-            >إسم المرافق<span class="text-danger">*</span></label
-          >
-          <input
-            id="companion-name"
-            formControlName="companionName"
-            placeholder="أدخل إسم المرافق"
-            class="form-control shadow-none"
-          />
-          <div
-            *ngIf="
-              emergencyForm.get('companionName')?.invalid &&
-              emergencyForm.get('companionName')?.touched
-            "
-            class="text-danger"
-          >
-            اسم المرافق مطلوب
-          </div>
-        </div>
-        <div class="col-lg-4 mb-3">
-          <label for="companion-id" class="form-label"
-            >الرقم القومي للمرافق<span class="text-danger">*</span></label
-          >
-          <input
-            id="companion-id"
-            formControlName="companionNationalId"
-            placeholder="أدخل الرقم القومي للمرافق"
-            class="form-control shadow-none"
-          />
-          <div
-            *ngIf="
-              emergencyForm.get('companionNationalId')?.invalid &&
-              emergencyForm.get('companionNationalId')?.touched
-            "
-            class="text-danger"
-          >
-            <ng-container
-              *ngIf="emergencyForm.get('companionNationalId')?.errors?.['required']"
-              >الرقم القومي للمرافق مطلوب</ng-container
-            >
-            <ng-container
-              *ngIf="emergencyForm.get('companionNationalId')?.errors?.['pattern']"
-              >الرقم القومي يجب أن يكون 14 رقمًا</ng-container
-            >
-          </div>
-        </div>
-        <div class="col-lg-4 mb-3">
-          <label for="companion-phone" class="form-label"
-            >رقم هاتف المرافق<span class="text-danger">*</span></label
-          >
-          <input
-            id="companion-phone"
-            formControlName="companionPhone"
-            placeholder="أدخل رقم هاتف المرافق"
-            class="form-control shadow-none"
-          />
-          <div
-            *ngIf="
-              emergencyForm.get('companionPhone')?.invalid &&
-              emergencyForm.get('companionPhone')?.touched
-            "
-            class="text-danger"
-          >
-            <ng-container
-              *ngIf="emergencyForm.get('companionPhone')?.errors?.['required']"
-              >رقم الهاتف مطلوب</ng-container
-            >
-            <ng-container
-              *ngIf="emergencyForm.get('companionPhone')?.errors?.['pattern']"
-              >رقم الهاتف غير صحيح</ng-container
-            >
-          </div>
-        </div>
-      </div>
-      <div class="mt-3">
-        <label class="form-label">ملاحظات</label>
-        <textarea
-          formControlName="notes"
-          rows="3"
-          class="form-control shadow-none"
-        ></textarea>
-      </div>
-      <hr />
-      <div
-        class="card-header border-bottom bg-gray d-flex align-items-center justify-content-between hh-50 px-3"
-      >
-        <h5 class="mb-0 fw-bold">
-          <span>📋بيانات إضافية</span>
-        </h5>
-        <button type="button" class="btn-blue" (click)="additionalData()">
-          {{ showAdditionalInfo ? "إخفاء" : "إظهار" }}
-        </button>
-      </div>
-      <div class="row mb-3" *ngIf="showAdditionalInfo">
-        <div class="col-lg-4">
-          <label for="insuranceCompanyId" class="form-label"
-            >شركة التأمين</label
-          >
-          <select
-            id="insuranceCompanyId"
-            class="form-select shadow-none"
-            formControlName="insuranceCompanyId"
-          >
-            <option selected disabled value="">اختر شركة التأمين</option>
-            <option
-              *ngFor="let insuranceCompany of insuranceCompanies"
-              [value]="insuranceCompany.id"
-            >
-              {{ insuranceCompany.name }}
-            </option>
-          </select>
-        </div>
-        <div class="col-lg-4">
-          <label for="insuranceCategoryId" class="form-label"
-            >فئة التأمين</label
-          >
-          <select
-            id="insuranceCategoryId"
-            class="form-select shadow-none"
-            formControlName="insuranceCategoryId"
-          >
-            <option selected disabled value="">اختر فئة التأمين</option>
-            <option
-              *ngFor="let insuranceCategory of insuranceCompanies"
-              [value]="insuranceCategory.id"
-            >
-              {{ insuranceCategory.name }}
-            </option>
-          </select>
-          <div
-            *ngIf="
-              emergencyForm.get('insuranceCategoryId')?.invalid &&
-              emergencyForm.get('insuranceCategoryId')?.touched
-            "
-            class="text-danger"
-          >
-            فئة التأمين مطلوبة
-          </div>
-        </div>
-        <div class="col-lg-4">
-          <label for="insuranceNumber" class="form-label">رقم التأمين</label>
-          <input
-            type="text"
-            id="insuranceNumber"
-            class="form-control shadow-none"
-            formControlName="insuranceNumber"
-            placeholder="أدخل رقم التأمين"
-            pattern="[0-9]*"
-          />
-        </div>
-
-        <div class="col-lg-4 mt-3">
-          <label class="form-label">تم تحويله؟</label>
-          <div class="form-check">
-            <input
-              type="radio"
-              id="referredYes"
-              class="form-check-input shadow-none"
-              formControlName="referred"
-              value="yes"
-            />
-            <label for="referredYes" class="form-check-label">نعم</label>
-          </div>
-          <div class="form-check">
-            <input
-              type="radio"
-              id="referredNo"
-              class="form-check-input shadow-none"
-              formControlName="referred"
-              value="no"
-            />
-            <label for="referredNo" class="form-check-label">لا</label>
-          </div>
-        </div>
+    <div class="row mt-4 mb-3">
+      <div class="col-lg-2 res" *ngFor="let status of emergencyStatus">
         <div
-          class="col-lg-4 mt-3"
-          *ngIf="emergencyForm.get('referred')?.value === 'yes'"
+          class="card text-white p-3 text-center"
+          [ngStyle]="{ 'background-image': status.color }"
+          style="cursor: pointer"
         >
-          <label for="referredClinic" class="form-label"
-            >العيادة المحول منها</label
+          <h4>{{ status.name }}</h4>
+          <p class="mt-0">{{ status.count }}</p>
+
+          <div
+            class="percentage d-flex align-items-center justify-content-center gap-1"
           >
-          <select
-            [disabled]="!emergencyForm.get('referred')?.value"
-            id="referredClinic"
-            class="form-select shadow-none"
-            formControlName="referredClinic"
-          >
-            <option selected disabled value="">اختر العيادة</option>
-            <option value="عيادة العظام">عيادة العظام</option>
-            <option value="عيادة الباطنة">عيادة الباطنة</option>
-          </select>
-        </div>
-        <!-- <div class="col-lg-4 mt-3">
-          <label class="form-label">حاصل على تطعيم؟</label>
-          <div class="form-check">
-            <input type="radio" id="vaccinatedYes" class="form-check-input shadow-none" formControlName="vaccinated" value="yes">
-            <label for="vaccinatedYes" class="form-check-label">نعم</label>
+            <p class="m-0">—</p>
           </div>
-          <div class="form-check">
-            <input type="radio" id="vaccinatedNo" class="form-check-input shadow-none" formControlName="vaccinated" value="no">
-            <label for="vaccinatedNo" class="form-check-label">لا</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card border radius-10 overflow-hidden shadow-sm">
+      <div
+        class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+      >
+        <div class="col-md-8 mb-2">
+          <div class="d-flex align-items-center gap-2 btn-parent">
+            <button
+              class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+              routerLink="/hms/emergency/add-emergency"
+            >
+              <i class="fas fa-plus-circle"></i>
+              <span>إضافة حجز</span>
+            </button>
+            <button
+              class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+              (click)="isFilter = !isFilter"
+              [attr.aria-expanded]="!isFilter"
+            >
+              <i class="uil uil-filter"></i>
+              <span class="navbar-brand m-0"
+                >{{ isFilter ? "عرض" : "اخفاء" }} الفلاتر</span
+              >
+            </button>
+          </div>
+        </div>
+        <!-- <div class="col-md-4 mb-2" *ngIf="total > 0">
+          <app-pagination
+            (pageChanged)="onPageChange($event)"
+            [currentPage]="pagingFilterModel.currentPage"
+            [pageSize]="pagingFilterModel.pageSize"
+            [totalCount]="total"
+          ></app-pagination>
+        </div> -->
+        <!-- <div
+          class="col-md-12 mt-3"
+          #collapse="ngbCollapse"
+          [(ngbCollapse)]="isFilter"
+        >
+          <div class="d-flex align-items-center">
+            <ng-container>
+              <app-filters
+                [filterData]="AppointmentTypes"
+                [filterPlaceholder]="'النوع'"
+                [searchPlaceholder]="'أدخل إسم المريض أو رقم الهاتف ...'"
+                [categoryName]="'Type'"
+                (filterChanged)="filterChecked($event)"
+              ></app-filters>
+            </ng-container>
           </div>
         </div> -->
-        <div class="col-lg-4 mt-3">
-          <label for="paymentMethod" class="form-label">وسيلة الدفع</label>
-          <select
-            id="paymentMethod"
-            class="form-select shadow-none"
-            formControlName="paymentMethod"
+      </div>
+      <div class="p-3 bg-white">
+        <div class="table-responsive shadow-sm radius-10">
+          <table
+            class="table table-card-table table-borderless table-hover bg-transparent m-0"
           >
-            <option selected disabled value="">اختر وسيلة الدفع</option>
-            <option value="نقدي">نقدي</option>
-            <option value="تحويل لحظي">تحويل لحظي</option>
-          </select>
+            <thead>
+              <tr>
+                <th>رقم الحالة</th>
+                <th>اسم المريض</th>
+                <th>وقت الوصول</th>
+                <th>اسم الطبيب</th>
+                <th>درجة الخطورة</th>
+                <th>حالة الطوارئ</th>
+              </tr>
+            </thead>
+
+            <tbody *ngIf="activeEmergencies">
+              <tr
+                *ngFor="let emergency of activeEmergencies"
+                (click)="openEmergencyDetails(emergency.id)"
+              >
+                <td class="fw-bold">
+                  {{ emergency.encounterCode }}
+                </td>
+
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="avatar-circle">
+                      {{ emergency.patientName?.charAt(0) }}
+                    </div>
+                    <span class="fw-bold">{{ emergency.patientName }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  {{ emergency.arrivalTime | date: "shortTime" }}
+                </td>
+
+                <td>
+                  {{ emergency.doctorName || "غير محدد" }}
+                </td>
+
+                <td>
+                  <span
+                    class="badge fw-bold"
+                    [ngClass]="getSeverityClass(emergency.severity)"
+                  >
+                    {{ getSeverityText(emergency.severity) }}
+                  </span>
+                </td>
+
+                <td>
+                  <span
+                    class="badge"
+                    [ngClass]="getStatusBadgeClass(emergency.status)"
+                  >
+                    {{ getStatusText(emergency.status) }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+            <tbody *ngIf="activeEmergencies?.length == 0">
+              <tr>
+                <td colspan="6" class="text-center">
+                  لا يوجد حالات طوارئ حاليًا
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div
+          class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+        >
+          <div class="col-md-8 mb-2"></div>
+          <div class="col-md-4 mb-2" *ngIf="total > 0">
+            <app-pagination
+              (pageChanged)="onPageChange($event)"
+              [currentPage]="pagingFilterModel.currentPage"
+              [pageSize]="pagingFilterModel.pageSize"
+              [totalCount]="total"
+            ></app-pagination>
+          </div>
         </div>
       </div>
-      <div class="row justify-content-center gap-2">
-        <button
-          [disabled]="emergencyForm.invalid"
-          class="btn-blue col-2"
-          type="submit"
-        >
-          حفظ البيانات
-        </button>
-        <button type="reset" class="btn-outline-blue col-2">إلغاء</button>
-      </div>
-    </form>
+    </div>
   </div>
 </main>
+
+<div
+  class="modal fade"
+  id="emergencyDetailsModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <!-- Header -->
+      <div class="modal-header justify-content-between">
+        <h5 class="modal-title">🚑 تفاصيل حالة الطوارئ</h5>
+        <span
+          class="badge fw-bold"
+          [ngClass]="getSeverityClass(emergencyDetails?.severity)"
+        >
+          {{ getSeverityText(emergencyDetails?.severity) }}
+        </span>
+      </div>
+
+      <div class="modal-body p-4">
+        <h4 class="mb-3">👤 بيانات المريض</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>الاسم:</strong> {{ emergencyDetails?.patientName || "---" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>الرقم الطبي:</strong>
+            {{ emergencyDetails?.patientId || "---" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>رقم الحالة:</strong>
+            {{ emergencyDetails?.encounterCode || "---" }}
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>وقت الوصول:</strong>
+            {{ emergencyDetails?.arrivalTime | date: "yyyy-MM-dd / h:mm a" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>الحالة:</strong>
+            {{ getStatusText(emergencyDetails?.status) }}
+          </div>
+          <div class="col-lg-4">
+            <strong>الطبيب:</strong>
+            {{ emergencyDetails?.doctorName || "غير محدد" }}
+          </div>
+        </div>
+
+        <hr />
+
+        <h4 class="mb-3">📝 تفاصيل الحالة</h4>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>الشكوى:</strong>
+            {{ emergencyDetails?.chiefComplaint || "---" }}
+          </div>
+          <div class="col-lg-6">
+            <strong>درجة الخطورة:</strong>
+            <span
+              class="badge"
+              [ngClass]="getSeverityClass(emergencyDetails?.severity)"
+            >
+              {{ getSeverityText(emergencyDetails?.severity) }}
+            </span>
+          </div>
+        </div>
+
+        <hr />
+
+        <h4 class="mb-3">🩺 بيانات الفرز (Triage)</h4>
+        <div class="row mb-3">
+          <div class="col-lg-3">
+            <strong>ضغط الدم:</strong>
+            {{ emergencyDetails?.bloodPressure || "---" }}
+          </div>
+          <div class="col-lg-3">
+            <strong>النبض:</strong> {{ emergencyDetails?.heartRate || "---" }}
+          </div>
+          <div class="col-lg-3">
+            <strong>التنفس:</strong>
+            {{ emergencyDetails?.respiratoryRate || "---" }}
+          </div>
+          <div class="col-lg-3">
+            <strong>الحرارة:</strong>
+            {{ emergencyDetails?.temperature || "---" }}
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-lg-3">
+            <strong>O₂:</strong>
+            {{ emergencyDetails?.oxygenSaturation || "---" }}
+          </div>
+          <div class="col-lg-3">
+            <strong>الألم:</strong> {{ emergencyDetails?.painScore || "---" }}
+          </div>
+          <div class="col-lg-6">
+            <strong>الحساسية:</strong>
+            {{ emergencyDetails?.allergies || "---" }}
+          </div>
+        </div>
+
+        <hr />
+
+        <h4 class="mb-3">👥 بيانات المرافق</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>الاسم:</strong>
+            {{ emergencyDetails?.companionName || "---" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>الهوية:</strong>
+            {{ emergencyDetails?.companionNationalId || "---" }}
+          </div>
+          <div class="col-lg-4">
+            <strong>الهاتف:</strong>
+            {{ emergencyDetails?.companionPhone || "---" }}
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer row justify-content-center gap-0">
+        <div class="col-lg-3" *ngIf="!emergencyDetails?.bloodPressure">
+          <button
+            class="btn btn-outline-danger col-12"
+            data-bs-toggle="modal"
+            data-bs-target="#triageModal"
+            data-bs-dismiss="modal"
+          >
+            اضافة الفرز
+          </button>
+        </div>
+        <div class="col-lg-3" *ngIf="!emergencyDetails?.doctorName">
+          <button
+            class="btn btn-outline-primary col-12"
+            data-bs-toggle="modal"
+            data-bs-target="#assignDoctorModal"
+            data-bs-dismiss="modal"
+          >
+            تعيين طبيب
+          </button>
+        </div>
+        <div class="col-lg-3">
+          <button
+            class="btn btn-outline-success col-12"
+            data-bs-toggle="modal"
+            data-bs-target="#updateStatusModal"
+            data-bs-dismiss="modal"
+          >
+            تحديث الحالة
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="assignDoctorModal"
+  tabindex="-1"
+  aria-labelledby="assignDoctorModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="assignDoctorModalLabel">تعيين طبيب</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <form
+          [formGroup]="assignDoctorForm"
+          class="form p-2"
+          (ngSubmit)="assignDoctor()"
+        >
+          <div class="form-group">
+            <label class="form-label">اختر الطبيب</label>
+            <select class="form-select" formControlName="doctorId">
+              <option [value]="null" disabled>اختر الطبيب</option>
+              <option *ngFor="let d of doctors" [value]="d.id">
+                {{ d.fullName }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer row justify-content-center">
+        <div class="col-lg-4" (click)="assignDoctor()">
+          <button class="btn-blue col-12">تعيين</button>
+        </div>
+        <div class="col-lg-4">
+          <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="triageModal"
+  tabindex="-1"
+  aria-labelledby="triageModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="triageModalLabel">اضافة الفرز</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <form
+          [formGroup]="triageForm"
+          class="form p-3"
+          (ngSubmit)="addTriage()"
+        >
+          <div class="form-group mb-3">
+            <label class="form-label">درجة الخطورة</label>
+            <select class="form-select" formControlName="severity">
+              <option value="" disabled selected>اختر درجة الخطورة</option>
+              <option value="Level1_Resuscitation">إنعاش فوري</option>
+              <option value="Level2_Emergent">طارئ جدًا</option>
+              <option value="Level3_Urgent">طارئ</option>
+              <option value="Level4_LessUrgent">أقل طوارئ</option>
+              <option value="Level5_NonUrgent">غير طارئ</option>
+            </select>
+          </div>
+
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label">ضغط الدم</label>
+              <input
+                type="text"
+                class="form-control"
+                placeholder="120/80"
+                formControlName="bloodPressure"
+              />
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label">معدل النبض (bpm)</label>
+              <input
+                type="number"
+                class="form-control"
+                placeholder="72"
+                formControlName="heartRate"
+              />
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label">معدل التنفس</label>
+              <input
+                type="number"
+                class="form-control"
+                placeholder="16"
+                formControlName="respiratoryRate"
+              />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label class="form-label">درجة الحرارة (°C)</label>
+              <input
+                type="number"
+                step="0.1"
+                class="form-control"
+                placeholder="36.5"
+                formControlName="temperature"
+              />
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label">تشبع الأكسجين (%)</label>
+              <input
+                type="number"
+                class="form-control"
+                placeholder="98"
+                formControlName="oxygenSaturation"
+              />
+            </div>
+
+            <div class="col-md-4 mb-3">
+              <label class="form-label">درجة الألم (0 – 10)</label>
+              <input
+                type="number"
+                min="0"
+                max="10"
+                class="form-control"
+                placeholder="5"
+                formControlName="painScore"
+              />
+            </div>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="form-label">الحساسية (إن وجدت)</label>
+            <textarea
+              class="form-control"
+              rows="2"
+              placeholder="لا يوجد / بنسلين / ..."
+              formControlName="allergies"
+            ></textarea>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer row justify-content-center">
+        <div class="col-lg-4" (click)="addTriage()">
+          <button class="btn-blue col-12">حفظ</button>
+        </div>
+        <div class="col-lg-4">
+          <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="updateStatusModal"
+  tabindex="-1"
+  aria-labelledby="updateStatusModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="updateStatusModalLabel">تحديث الحالة</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <div class="modal-body">
+        <form
+          [formGroup]="updateStatusForm"
+          class="form p-2"
+          (ngSubmit)="updateStatus()"
+        >
+          <div class="form-group">
+            <label class="form-label">اختر الحالة</label>
+            <select class="form-select" formControlName="status">
+              <option [ngValue]="null" disabled>اختر الحالة</option>
+
+              <option
+                *ngFor="let status of emergencyStatuses"
+                [value]="status.value"
+              >
+                {{ status.text }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer row justify-content-center">
+        <div class="col-lg-4" (click)="updateStatus()">
+          <button class="btn-blue col-12">تحديث</button>
+        </div>
+        <div class="col-lg-4">
+          <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -8,18 +8,52 @@ namespace mogaHMS.Services.Specifications
 {
     public class RadiologyOrderSpecification : BaseSpecification<RadiologyOrder>
     {
-        public RadiologyOrderSpecification(int encounterId)
-            : base(o => o.EncounterId == encounterId && !o.IsDeleted)
+        public RadiologyOrderSpecification(int id)
+            : base(x => x.Id == id && !x.IsDeleted)
         {
-            AddInclude(o => o.Items);
-            AddInclude("Items.RadiologyTest");
+            AddIncludes();
         }
 
-        public RadiologyOrderSpecification(int id, bool byId)
-            : base(o => o.Id == id && !o.IsDeleted)
+        public RadiologyOrderSpecification(SearchRequest request): base(a => !a.IsDeleted)
         {
-            AddInclude(o => o.Items);
-            AddInclude("Items.RadiologyTest");
+            if (!string.IsNullOrWhiteSpace(request.SearchTerm))
+            {
+                AddCriteria(a =>
+                    a.Patient.FullName.Contains(request.SearchTerm) ||
+                    (a.Patient.Phone != null && a.Patient.Phone.Contains(request.SearchTerm))
+                );
+            }
+
+            ApplyOrderByDescending(a => a.AppointmentDate);
+            ApplyPagination((request.PageNumber - 1) * request.PageSize, request.PageSize);
+
+            AddIncludes();
+            ApplyOrderByDescending(x => x.CreatedOn);
+        }
+
+        public class RadiologyOrderWithServicesSpecification: BaseSpecification<RadiologyOrder>
+        {
+            public RadiologyOrderWithServicesSpecification(int orderId)
+                : base(o => o.Id == orderId)
+            {
+                AddInclude(o => o.Patient);
+                AddInclude(o => o.MedicalServiceDetails);
+                AddInclude("MedicalServiceDetails.MedicalService");
+            }
+        }
+
+        private void AddIncludes()
+        {
+            AddInclude(x => x.Encounter);
+            AddInclude(x => x.Patient);
+            AddInclude(x => x.AssignedTechnician);
+
+            AddInclude(x => x.MedicalServiceDetails);
+            AddInclude("MedicalServiceDetails.MedicalService");
+
+            AddInclude(x => x.Results);
+            AddInclude("Results.Attachments");
+            AddInclude("Results.MedicalServiceDetail.MedicalService");
         }
     }
 

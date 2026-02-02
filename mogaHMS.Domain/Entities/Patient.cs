@@ -33,6 +33,11 @@ public class Patient : BaseEntity
     public ICollection<PatientMedicalHistory> MedicalHistories { get; set; } = new HashSet<PatientMedicalHistory>();
     public ICollection<Admission> Admissions { get; set; }
     public ICollection<Appointment> Appointments { get; set; }
+    public ICollection<EmergencyVisit> EmergencyVisits { get; set; }
+
+    public ICollection<LabOrder> LabOrders { get; set; }
+    public ICollection<RadiologyOrder> RadiologyOrders { get; set; }
+
     public ICollection<Encounter> Encounters { get; set; } = new HashSet<Encounter>();
     public DateTime? LastVisitDate { get; set; }
 }

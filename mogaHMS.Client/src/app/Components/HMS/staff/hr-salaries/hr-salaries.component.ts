@@ -1,21 +1,31 @@
-import { Component, ElementRef, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import * as XLSX from 'xlsx';
 import * as ExcelJS from 'exceljs';
 import * as FileSaver from 'file-saver';
 import { NgbOffcanvas } from '@ng-bootstrap/ng-bootstrap';
 import { StaffService } from '../../../../Services/HMS/staff.service';
 import { SharedService } from '../../../../Services/shared.service';
-import { FilterModel, PagingFilterModel } from '../../../../Models/Generics/PagingFilterModel';
+import {
+  FilterModel,
+  PagingFilterModel,
+} from '../../../../Models/Generics/PagingFilterModel';
 declare var bootstrap: any;
 
 @Component({
   selector: 'app-hr-salaries',
   templateUrl: './hr-salaries.component.html',
-  styleUrl: './hr-salaries.component.css'
+  styleUrl: './hr-salaries.component.css',
 })
 export class HrSalariesComponent implements OnInit {
   @ViewChild('fileInput') fileInput: ElementRef;
-  @ViewChild('SalarySidePanel', { static: true }) SalarySidePanel!: TemplateRef<any>;
+  @ViewChild('SalarySidePanel', { static: true })
+  SalarySidePanel!: TemplateRef<any>;
   @ViewChild('PrintSalaries', { static: false }) PrintSalaries: ElementRef;
   TitleList = ['الإدارة المالية', 'رواتب الموظفين'];
   data: any[] = [];
@@ -29,8 +39,8 @@ export class HrSalariesComponent implements OnInit {
     filterList: [],
     currentPage: 1,
     pageSize: 16,
-    searchText: ''
-  }
+    searchText: '',
+  };
   TotalSalaries = {
     basicSalary: 0,
     secondShift: 0,
@@ -46,10 +56,14 @@ export class HrSalariesComponent implements OnInit {
     loans: 0,
     vacation: 0,
     totalDays: 0,
-    due: 0
+    due: 0,
   };
 
-  constructor(private offcanvasService: NgbOffcanvas, private staffService: StaffService, private sharedService: SharedService) { }
+  constructor(
+    private offcanvasService: NgbOffcanvas,
+    private staffService: StaffService,
+    private sharedService: SharedService
+  ) {}
 
   ngOnInit(): void {
     const today = new Date();
@@ -58,14 +72,19 @@ export class HrSalariesComponent implements OnInit {
   }
 
   GetAllStaffSalaries() {
-    this.staffService.GetAllStaffSalaries(this.pagingFilterModel).subscribe(data => {
-      this.AllSalariesData = data.results;
-      this.total = data.totalCount;
-    })
+    this.staffService
+      .GetAllStaffSalaries(this.pagingFilterModel)
+      .subscribe((data) => {
+        this.AllSalariesData = data.results;
+        this.total = data.totalCount;
+      });
   }
 
   openNewSidePanel() {
-    this.offcanvasService.open(this.SalarySidePanel, { panelClass: 'add-new-panel', position: 'end' });
+    this.offcanvasService.open(this.SalarySidePanel, {
+      panelClass: 'add-new-panel',
+      position: 'end',
+    });
   }
 
   triggerFileInput(input: HTMLInputElement): void {
@@ -77,14 +96,15 @@ export class HrSalariesComponent implements OnInit {
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('رواتب الموظفين');
     worksheet.views = [{ rightToLeft: true }];
-    const headers = ['كود الموظف', 'الاسم', 'الاضافي', 'إجمالي الأيام']; const headerRow = worksheet.addRow(headers);
+    const headers = ['كود الموظف', 'الاسم', 'الاضافي', 'إجمالي الأيام'];
+    const headerRow = worksheet.addRow(headers);
     headerRow.eachCell((cell) => {
       cell.protection = { locked: true };
       cell.font = { bold: true };
       cell.fill = {
         type: 'pattern',
         pattern: 'solid',
-        fgColor: { argb: 'FFDDDDDD' }
+        fgColor: { argb: 'FFDDDDDD' },
       };
     });
 
@@ -95,27 +115,29 @@ export class HrSalariesComponent implements OnInit {
       }
     }
 
-    worksheet.protect('', {
-      selectLockedCells: true,
-      selectUnlockedCells: true,
-      formatCells: false,
-      formatColumns: true,
-      formatRows: false,
-      insertColumns: false,
-      insertRows: false,
-      deleteColumns: false,
-      deleteRows: true,
-      sort: false,
-      autoFilter: false,
-      pivotTables: false
-    }).then(() => {
-      workbook.xlsx.writeBuffer().then((buffer) => {
-        const blob = new Blob([buffer], {
-          type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    worksheet
+      .protect('', {
+        selectLockedCells: true,
+        selectUnlockedCells: true,
+        formatCells: false,
+        formatColumns: true,
+        formatRows: false,
+        insertColumns: false,
+        insertRows: false,
+        deleteColumns: false,
+        deleteRows: true,
+        sort: false,
+        autoFilter: false,
+        pivotTables: false,
+      })
+      .then(() => {
+        workbook.xlsx.writeBuffer().then((buffer) => {
+          const blob = new Blob([buffer], {
+            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          });
+          FileSaver.saveAs(blob, 'رواتب_الموظفين.xlsx');
         });
-        FileSaver.saveAs(blob, 'رواتب_الموظفين.xlsx');
       });
-    });
   }
 
   onFileUpload(event: any) {
@@ -128,17 +150,20 @@ export class HrSalariesComponent implements OnInit {
     if (extension === 'csv') {
       reader.onload = (e: any) => {
         const csv = e.target.result;
-        const lines = csv.split('\n').map(line => line.trim()).filter(line => line);
-        const allRows = lines.map(line => line.split(','));
+        const lines = csv
+          .split('\n')
+          .map((line) => line.trim())
+          .filter((line) => line);
+        const allRows = lines.map((line) => line.split(','));
 
-        let headerRowIndex = allRows.findIndex(row =>
-          row.some(cell =>
-            typeof cell === 'string' &&
-            (cell.includes('كود الموظف') ||
-              cell.includes('الاسم') ||
-              cell.includes('الاضافي') ||
-              cell.includes('إجمالي الأيام')
-            )
+        let headerRowIndex = allRows.findIndex((row) =>
+          row.some(
+            (cell) =>
+              typeof cell === 'string' &&
+              (cell.includes('كود الموظف') ||
+                cell.includes('الاسم') ||
+                cell.includes('الاضافي') ||
+                cell.includes('إجمالي الأيام'))
           )
         );
         if (headerRowIndex === -1) headerRowIndex = 0;
@@ -152,7 +177,7 @@ export class HrSalariesComponent implements OnInit {
           return true;
         });
         this.headers.push('التاريخ');
-        this.data = allRows.slice(headerRowIndex + 1).map(row => {
+        this.data = allRows.slice(headerRowIndex + 1).map((row) => {
           const obj: any = {};
           this.headers.forEach((header, index) => {
             obj[header] = row[index]?.trim() ?? '';
@@ -162,9 +187,7 @@ export class HrSalariesComponent implements OnInit {
       };
       reader.readAsText(file);
       this.openNewSidePanel();
-    }
-
-    else if (extension === 'xlsx' || extension === 'xls') {
+    } else if (extension === 'xlsx' || extension === 'xls') {
       reader.onload = (e: any) => {
         const binary = new Uint8Array(e.target.result);
         const workbook = XLSX.read(binary, { type: 'array' });
@@ -176,16 +199,16 @@ export class HrSalariesComponent implements OnInit {
           defval: '',
         });
 
-        const rows = rawData.filter(row => row.some(cell => cell !== ''));
+        const rows = rawData.filter((row) => row.some((cell) => cell !== ''));
 
-        let headerRowIndex = rows.findIndex(row =>
-          row.some(cell =>
-            typeof cell === 'string' &&
-            (cell.includes('كود الموظف') ||
-              cell.includes('الاسم') ||
-              cell.includes('الاضافي') ||
-              cell.includes('إجمالي الأيام')
-            )
+        let headerRowIndex = rows.findIndex((row) =>
+          row.some(
+            (cell) =>
+              typeof cell === 'string' &&
+              (cell.includes('كود الموظف') ||
+                cell.includes('الاسم') ||
+                cell.includes('الاضافي') ||
+                cell.includes('إجمالي الأيام'))
           )
         );
         if (headerRowIndex === -1) headerRowIndex = 0;
@@ -199,7 +222,7 @@ export class HrSalariesComponent implements OnInit {
           return true;
         });
         this.headers.push('التاريخ');
-        this.data = rows.slice(headerRowIndex + 1).map(row => {
+        this.data = rows.slice(headerRowIndex + 1).map((row) => {
           const obj: any = {};
           this.headers.forEach((header: string, index: number) => {
             obj[header] = row[index] ?? '';
@@ -209,33 +232,39 @@ export class HrSalariesComponent implements OnInit {
       };
       reader.readAsArrayBuffer(file);
       this.openNewSidePanel();
-    }
-
-    else {
+    } else {
       alert('صيغة غير مدعومة. الرجاء اختيار ملف بصيغة CSV أو XLSX.');
     }
   }
 
   SaveStaffSalaryFile() {
-    const mappedData = this.data.map(row => this.mapArabicToEnglish(row));
+    const mappedData = this.data.map((row) => this.mapArabicToEnglish(row));
     if (mappedData.length == 0) {
       alert('برجاء إدخال ملف يحتوي على بيانات');
       return;
     }
 
-    if (mappedData.some(item => item.staffId == null || item.staffName == null || item.overtime == null || item.totalDays == null)) {
+    if (
+      mappedData.some(
+        (item) =>
+          item.staffId == null ||
+          item.staffName == null ||
+          item.overtime == null ||
+          item.totalDays == null
+      )
+    ) {
       alert('برجاء إدخال ملف صالح ,قم بتحميل القالب وملئه ببيانات صالحة');
       return;
     }
 
-    if (mappedData.some(item => item.date == '')) {
+    if (mappedData.some((item) => item.date == '')) {
       alert('برجاء إدخال التاريخ لكل صف');
       return;
     }
 
-    this.staffService.CalculateStaffSalaries(mappedData).subscribe(data => {
+    this.staffService.CalculateStaffSalaries(mappedData).subscribe((data) => {
       this.SalariesData = data;
-      this.SalariesData.forEach(item => {
+      this.SalariesData.forEach((item) => {
         this.TotalSalaries.basicSalary += item.basicSalary;
         this.TotalSalaries.secondShift += item.secondShift;
         this.TotalSalaries.overtime += item.overtime;
@@ -263,17 +292,21 @@ export class HrSalariesComponent implements OnInit {
       return;
     }
 
-    this.sharedService.generatePdf(this.PrintSalaries.nativeElement, 'رواتب_الموظفين', 'landscape');
+    this.sharedService.generatePdf(
+      this.PrintSalaries.nativeElement,
+      'رواتب_الموظفين',
+      'landscape'
+    );
   }
 
   mapArabicToEnglish(row: any): any {
     return {
       id: 0,
-      staffId: row["كود الموظف"],
-      staffName: row["الاسم"],
-      overtime: row["الاضافي"],
-      totalDays: row["إجمالي الأيام"],
-      date: row["التاريخ"]
+      staffId: row['كود الموظف'],
+      staffName: row['الاسم'],
+      overtime: row['الاضافي'],
+      totalDays: row['إجمالي الأيام'],
+      date: row['التاريخ'],
     };
   }
 
@@ -295,7 +328,7 @@ export class HrSalariesComponent implements OnInit {
       modal.hide();
       modal.dispose();
     }
-    document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+    document.querySelectorAll('.modal-backdrop').forEach((b) => b.remove());
     document.body.classList.remove('modal-open');
     document.body.style.overflow = '';
     document.body.style.paddingRight = '';
@@ -308,23 +341,21 @@ export class HrSalariesComponent implements OnInit {
     }
 
     const fullDate = `${this.monthValue}-01`;
-    this.staffService.CalculateStaffSalaries(fullDate).subscribe(data => {
-      debugger;
+    this.staffService.CalculateStaffSalaries(fullDate).subscribe((data) => {
       this.SalariesData = data.results;
       if (!this.SalariesData || this.SalariesData?.length == 0)
-        alert('تم حفظ المرتبات لهذا الشهر برجاء التحقق من الجدول')
-      else
-        this.openNewSidePanel();
+        alert('تم حفظ المرتبات لهذا الشهر برجاء التحقق من الجدول');
+      else this.openNewSidePanel();
       this.CloseModal();
     });
   }
 
   SaveStaffSalaries() {
-    this.staffService.AddStaffSalaries(this.SalariesData).subscribe(data => {
+    this.staffService.AddStaffSalaries(this.SalariesData).subscribe((data) => {
       if (data.isSuccess) {
         this.offcanvasService.dismiss();
         this.GetAllStaffSalaries();
       }
-    })
+    });
   }
 }

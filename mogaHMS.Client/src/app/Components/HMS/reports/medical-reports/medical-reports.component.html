@@ -1,0 +1,1146 @@
+<div
+  class="col-12 d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center border-bottom"
+>
+  <h4 class="fw-bold pb-2">
+    <i class="fa-solid text-blue section-title {{ sectionIcon }} mx-2"></i>
+    {{ sectionTitle }}
+  </h4>
+  <button class="btn-red" (click)="openHospitalIntelligence()">
+    <span>التحليل الذكي للمستشفى</span>
+  </button>
+</div>
+
+<div class="row res">
+  <div class="col-lg-4 col-md-6 mt-3" *ngFor="let report of reports">
+    <a
+      (click)="openReport(report)"
+      data-bs-toggle="modal"
+      [attr.data-bs-target]="report.modal"
+      class="card text-decoration-none"
+    >
+      <div class="card-body">
+        <i class="fa-solid {{ report.icon }} fa-2x mb-2"></i>
+        <h5 class="card-title">{{ report.title }}</h5>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- ================================================================================================================================================================ -->
+<div
+  class="modal fade"
+  id="medicalServicesFilterModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold">
+          <i class="fa-solid fa-filter text-primary mx-2"></i>
+          تقرير الخدمات الطبية المقدمة
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="medicalServiceFilterForm">
+          <div class="mb-3">
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">القسم</label>
+            <select class="form-select" formControlName="departmentId">
+              <option value="">الكل</option>
+              <option *ngFor="let d of departments" [value]="d.id">
+                {{ d.name }}
+              </option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">نوع الخدمة</label>
+            <select class="form-select" formControlName="serviceType">
+              <option selected value="">الكل</option>
+              <option value="Inpatient">إقامة</option>
+              <option value="Outpatient">عيادات خارجية</option>
+              <option value="Emergency">طوارئ</option>
+              <option value="Radiology">أشعة</option>
+              <option value="Lab">تحاليل</option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          [disabled]="medicalServiceFilterForm.invalid"
+          (click)="applyMedicalServiceFilter()"
+          data-bs-dismiss="modal"
+        >
+          <i class="fa fa-eye me-2"></i> عرض التقرير
+        </button>
+
+        <button
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetForm(medicalServiceFilterForm)"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="medicalServicesReportModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold">تقرير الخدمات الطبية المقدمة</h5>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="medicalServicesReport?.length; else noData">
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>الخدمة</th>
+                  <th>القسم</th>
+                  <th>النوع</th>
+                  <th>عدد المرات</th>
+                  <th>إجمالي الإيراد</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let s of medicalServicesReport">
+                  <td>{{ s.medicalServiceName }}</td>
+                  <td>{{ s.departmentName }}</td>
+                  <td>{{ s.serviceType }}</td>
+                  <td>{{ s.totalCount }}</td>
+                  <td>{{ s.totalRevenue | number }}</td>
+                </tr>
+
+                <tr class="table-info fw-bold">
+                  <td colspan="2">الإجمالي</td>
+                  <td>{{ getTotalCount() }}</td>
+                  <td>{{ getTotalRevenue() | number }}</td>
+                  <td>-</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <div class="text-center text-muted py-4">
+            <i class="fa-solid fa-circle-exclamation fa-2x"></i>
+            <p>لا توجد بيانات</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+
+        <button class="btn btn-danger" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================================================================================================================ -->
+<div
+  class="modal fade"
+  id="departmentServicesFilterModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold">
+          <i class="fa-solid fa-filter text-primary mx-2"></i>
+          تقرير الخدمات حسب القسم
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="departmentServicesFilterForm">
+          <div class="mb-3">
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">نوع الخدمة</label>
+            <select class="form-select" formControlName="seviceScope">
+              <option selected value="">الكل</option>
+              <option value="Inpatient">إقامة</option>
+              <option value="Outpatient">عيادات خارجية</option>
+              <option value="Emergency">طوارئ</option>
+              <option value="Radiology">أشعة</option>
+              <option value="Lab">تحاليل</option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          [disabled]="departmentServicesFilterForm.invalid"
+          (click)="applyDepartmentServicesFilter()"
+          data-bs-dismiss="modal"
+        >
+          <i class="fa fa-eye me-2"></i> عرض التقرير
+        </button>
+
+        <button
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetForm(departmentServicesFilterForm)"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="departmentServicesReportModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold">تقرير الخدمات حسب القسم</h5>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="departmentServicesReport?.length; else noData">
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>القسم</th>
+                  <th>عدد الخدمات المقدمة</th>
+                  <th>إجمالي الإيراد</th>
+                  <th>المصروفات</th>
+                  <th>صافي الإيراد</th>
+                  <th>نسبة الربح</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let d of departmentServicesReport">
+                  <td>{{ d.departmentName }}</td>
+
+                  <td>{{ d.totalServicesCount }}</td>
+
+                  <td>{{ d.totalRevenue | number: "1.0-0" }} ج.م</td>
+
+                  <td>{{ d.totalExpenses | number: "1.0-0" }} ج.م</td>
+
+                  <td class="fw-bold text-success">
+                    {{ d.netRevenue | number: "1.0-0" }} ج.م
+                  </td>
+
+                  <td>
+                    <span
+                      class="badge"
+                      [ngClass]="{
+                        'bg-success': d.profitPercentage >= 90,
+                        'bg-warning text-dark':
+                          d.profitPercentage < 90 && d.profitPercentage >= 70,
+                        'bg-danger': d.profitPercentage < 70,
+                      }"
+                    >
+                      {{ d.profitPercentage | number: "1.0-2" }}%
+                    </span>
+                  </td>
+                </tr>
+
+                <!-- الإجمالي -->
+                <tr class="table-info fw-bold">
+                  <td>الإجمالي</td>
+
+                  <td>{{ getTotalServicesCount() }}</td>
+
+                  <td>
+                    {{ getTotalRevenueForDepartments() | number: "1.2-2" }} ج.م
+                  </td>
+
+                  <td>{{ getTotalExpenses() | number: "1.2-2" }} ج.م</td>
+
+                  <td>{{ getTotalNetRevenue() | number: "1.2-2" }} ج.م</td>
+
+                  <td>-</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <div class="text-center text-muted py-4">
+            <i class="fa-solid fa-circle-exclamation fa-2x"></i>
+            <p>لا توجد بيانات</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+
+        <button class="btn btn-danger" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ================================================================================================================================================================ -->
+<div
+  class="modal fade"
+  id="newReturningPatientsFilterModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold">
+          <i class="fa-solid fa-filter text-primary mx-2"></i>
+          تقرير المرضى الجدد والمترددين
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="newReturningPatientsFilterForm">
+          <div class="mb-3">
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">نوع الزيارة</label>
+            <select class="form-select" formControlName="encounterType">
+              <option value="">الكل</option>
+              <option value="Outpatient">عيادات خارجية</option>
+              <option value="Inpatient">إقامة</option>
+              <option value="Emergency">طوارئ</option>
+              <option value="Diagnostic">تشخيصية</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">الطبيب</label>
+            <select class="form-select" formControlName="doctorId">
+              <option value="">الكل</option>
+              <option *ngFor="let d of doctors" [value]="d.id">
+                {{ d.fullName }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          (click)="applyNewReturningPatientsFilter()"
+          [disabled]="newReturningPatientsFilterForm.invalid"
+          data-bs-dismiss="modal"
+        >
+          <i class="fa fa-eye me-2"></i> عرض التقرير
+        </button>
+
+        <button class="btn btn-danger" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="newReturningPatientsReportModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold">تقرير المرضى الجدد والمترددين</h5>
+      </div>
+
+      <div class="modal-body" *ngIf="newReturningPatientsReport">
+        <div class="row text-center mt-4">
+          <div class="col-md-12 mb-4">
+            <div class="card">
+              <div class="card-body">
+                <div [chart]="patientsChart"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة
+        </button>
+        <button class="btn btn-danger" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ================================================================================================================================================================ -->
+<div class="modal fade" id="trendsFilterModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="fw-bold">
+          <i class="fa-solid fa-chart-line text-primary mx-2"></i>
+          تقرير التريند
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="trendsFilterForm">
+          <div class="mb-3">
+            <label>من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+          </div>
+
+          <div class="mb-3">
+            <label>الفترة</label>
+            <select class="form-select" formControlName="period">
+              <option value="Daily">يومي</option>
+              <option value="Weekly">أسبوعي</option>
+              <option value="Monthly">شهري</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label>القسم</label>
+            <select class="form-select" formControlName="departmentId">
+              <option value="">الكل</option>
+              <option *ngFor="let d of departments" [value]="d.id">
+                {{ d.name }}
+              </option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label>الطبيب</label>
+            <select class="form-select" formControlName="doctorId">
+              <option value="">الكل</option>
+              <option *ngFor="let d of doctors" [value]="d.id">
+                {{ d.fullName }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          (click)="applyTrendsFilter()"
+          [disabled]="trendsFilterForm.invalid"
+          data-bs-dismiss="modal"
+        >
+          عرض التقرير
+        </button>
+        <button class="btn btn-danger" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="trendsReportModal" tabindex="-1" aria-hidden="true">
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <!-- Header -->
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold">
+          <i class="fa-solid fa-chart-line text-primary mx-2"></i>
+          تقرير التريند (اتجاه الأداء)
+        </h5>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body" *ngIf="trendsReport">
+        <!-- ================= KPIs ================= -->
+        <div class="row text-center mb-4">
+          <div class="col-md-2 mb-3">
+            <div class="card shadow-sm border-success">
+              <div class="card-body">
+                <small class="text-muted">إجمالي الإيراد</small>
+                <h4 class="text-center text-success fw-bold">
+                  {{ trendsReport.summary.totalRevenue | number }} ج.م
+                </h4>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-2 mb-3">
+            <div class="card shadow-sm border-primary">
+              <div class="card-body">
+                <small class="text-muted">إجمالي الخدمات</small>
+                <h4 class="text-center fw-bold">
+                  {{ trendsReport.summary.totalServices }}
+                </h4>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-2 mb-3">
+            <div class="card shadow-sm border-warning">
+              <div class="card-body">
+                <small class="text-muted">إجمالي المرضى</small>
+                <h4 class="text-center fw-bold">
+                  {{ trendsReport.summary.totalPatients }}
+                </h4>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-2 mb-3">
+            <div class="card shadow-sm border-info">
+              <div class="card-body">
+                <small class="text-muted">أعلى يوم إيراد</small>
+                <h4 class="text-center fw-bold">
+                  {{ trendsReport.summary.peakDay | date: "yyyy-MM-dd" }}
+                </h4>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-2 mb-3">
+            <div class="card shadow-sm border-info">
+              <div class="card-body">
+                <small class="text-muted">أعلى قيمة إيراد</small>
+                <h4 class="text-center mb-0 fw-bold">
+                  {{ trendsReport.summary.peakDayRevenue }}
+                  ج.م
+                </h4>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= Charts ================= -->
+        <div class="row mb-4">
+          <div class="col-md-12 mb-4">
+            <div class="card shadow-sm">
+              <div class="card-header fw-bold">📈 اتجاه الإيرادات</div>
+              <div class="card-body">
+                <div [chart]="revenueTrendChart"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-12">
+            <div class="card shadow-sm">
+              <div class="card-header fw-bold">📊 حركة الخدمات والمرضى</div>
+              <div class="card-body">
+                <div [chart]="activityTrendChart"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= Data Table ================= -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header fw-bold">📋 تفاصيل التريند</div>
+          <div class="card-body table-responsive">
+            <table class="table table-bordered">
+              <thead class="table-light">
+                <tr>
+                  <th>الفترة</th>
+                  <th>عدد الخدمات</th>
+                  <th>عدد المرضى</th>
+                  <th>إجمالي الإيراد</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let d of trendsReport.data">
+                  <td>{{ d.periodLabel }}</td>
+                  <td>{{ d.servicesCount }}</td>
+                  <td>{{ d.patientsCount }}</td>
+                  <td>{{ d.totalRevenue | number }} ج.م</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ================= AI Insights ================= -->
+        <div class="card shadow-sm">
+          <div class="card-header fw-bold">🤖 تحليلات ذكية</div>
+          <div class="card-body">
+            <div
+              *ngFor="let i of trendsReport.insights"
+              class="alert mb-2"
+              [ngClass]="{
+                'alert-success': i.type === 'Positive',
+                'alert-warning': i.type === 'Warning',
+                'alert-info': i.type === 'Info',
+              }"
+            >
+              {{ i.message }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i>
+          طباعة التقرير
+        </button>
+        <button class="btn btn-danger" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ================================================================================================================================================================ -->
+<div class="modal fade" id="performanceFilterModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="fw-bold">
+          <i class="fa-solid fa-gauge-high text-primary mx-2"></i>
+          تقرير الأداء
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="performanceFilterForm">
+          <div class="mb-3">
+            <label>من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+          </div>
+
+          <div class="mb-3">
+            <label>نوع التقرير</label>
+            <select class="form-select" formControlName="target">
+              <option value="Department">قسم</option>
+              <option value="Doctor">طبيب</option>
+            </select>
+          </div>
+
+          <div
+            class="mb-3"
+            *ngIf="performanceFilterForm.value.target === 'Department'"
+          >
+            <label>القسم</label>
+            <select class="form-select" formControlName="departmentId">
+              <option value="">اختر</option>
+              <option *ngFor="let d of departments" [value]="d.id">
+                {{ d.name }}
+              </option>
+            </select>
+          </div>
+
+          <div
+            class="mb-3"
+            *ngIf="performanceFilterForm.value.target === 'Doctor'"
+          >
+            <label>الطبيب</label>
+            <select class="form-select" formControlName="doctorId">
+              <option value="">اختر</option>
+              <option *ngFor="let d of doctors" [value]="d.id">
+                {{ d.fullName }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          (click)="applyPerformanceFilter()"
+          [disabled]="performanceFilterForm.invalid"
+          data-bs-dismiss="modal"
+        >
+          عرض التقرير
+        </button>
+        <button class="btn btn-danger" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="performanceReportModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="fw-bold">تقرير الأداء</h5>
+      </div>
+
+      <div class="modal-body" *ngIf="performanceReport">
+        <!-- ===== Table ===== -->
+        <div class="table-responsive mb-4">
+          <table class="table table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>الاسم</th>
+                <th>عدد الخدمات</th>
+                <th>عدد المرضى</th>
+                <th>إجمالي الإيراد</th>
+                <th>إيراد / خدمة</th>
+                <th>إيراد / مريض</th>
+                <th>المستوى</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let i of performanceReport.items">
+                <td>{{ i.name }}</td>
+                <td>{{ i.totalServices }}</td>
+                <td>{{ i.totalPatients }}</td>
+                <td>{{ i.totalRevenue | number }} ج.م</td>
+                <td>{{ i.revenuePerService | number: "1.0-0" }}</td>
+                <td>{{ i.revenuePerPatient | number: "1.0-0" }}</td>
+                <td>
+                  <span
+                    class="badge d-inline-flex align-items-center gap-1"
+                    [ngClass]="{
+                      'bg-success': i.level === 'High',
+                      'bg-warning text-dark': i.level === 'Medium',
+                      'bg-danger': i.level === 'Low',
+                    }"
+                  >
+                    <i
+                      class="fa-solid"
+                      [ngClass]="{
+                        'fa-arrow-up': i.level === 'High',
+                        'fa-minus': i.level === 'Medium',
+                        'fa-arrow-down': i.level === 'Low',
+                      }"
+                    ></i>
+
+                    {{ getPerformanceLevelArabic(i.level) }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ===== AI Insights ===== -->
+        <div class="card shadow-sm">
+          <div class="card-header fw-bold">🤖 تحليلات ذكية</div>
+          <div class="card-body">
+            <div
+              *ngFor="let ins of performanceReport.insights"
+              class="alert"
+              [ngClass]="{
+                'alert-info': ins.level === 'Info',
+                'alert-success': ins.level === 'Positive',
+                'alert-warning': ins.level === 'Warning',
+              }"
+            >
+              <strong>{{ ins.title }}:</strong>
+              {{ ins.description }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة
+        </button>
+        <button class="btn btn-danger" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ================================================================================================================================================================ -->
+<div class="modal fade" id="executiveFilterModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="fw-bold">
+          <i class="fa-solid fa-gauge-high text-primary mx-2"></i>
+          التقرير التنفيذي
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="executiveForm">
+          <div class="mb-3">
+            <label>من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          (click)="applyExecutiveReportFilter()"
+          [disabled]="executiveForm.invalid"
+          data-bs-dismiss="modal"
+        >
+          عرض التقرير
+        </button>
+        <button class="btn btn-danger" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="executiveReportModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <!-- Header -->
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold">
+          <i class="fa-solid fa-chart-pie text-primary mx-2"></i>
+          التقرير التنفيذي
+        </h5>
+      </div>
+
+      <!-- Body -->
+      <div class="modal-body">
+        <!-- Overview Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-md-2" *ngFor="let card of executiveOverviewCards">
+            <div class="card text-center shadow-sm h-100">
+              <div class="card-body">
+                <i
+                  class="fa-solid {{ card.icon }} fa-2x mb-2"
+                  [ngClass]="card.color"
+                ></i>
+                <h6 class="fw-bold text-start">{{ card.title }}</h6>
+                <h5 class="fw-bold text-start">{{ card.value | number }}</h5>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance Status -->
+        <div class="alert alert-info text-center fw-bold mb-4">
+          الحالة العامة للأداء:
+          <span class="text-primary">
+            {{ executiveReport?.overview?.performanceStatus }}
+          </span>
+        </div>
+
+        <!-- Insights -->
+        <div *ngIf="executiveReport?.insights?.length">
+          <h5 class="fw-bold mb-3">
+            <i class="fa-solid fa-lightbulb text-warning mx-2"></i>
+            ملاحظات تحليلية
+          </h5>
+
+          <div
+            class="alert"
+            *ngFor="let i of executiveReport.insights"
+            [ngClass]="getInsightClass(i.level)"
+          >
+            <strong>{{ i.title }}</strong>
+            <p class="mb-0">{{ i.message }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button class="btn btn-danger" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!--  -->
+<div
+  class="modal fade"
+  id="hospitalIntelligenceModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold">
+          <i class="fa-solid fa-brain text-dark mx-2"></i>
+          التحليل الذكي للمستشفى
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div class="row g-3 mb-4">
+          <div class="col-md-3">
+            <div class="card text-center shadow-sm h-100">
+              <div class="card-body">
+                <i class="fa-solid fa-coins fa-2x text-success mb-2"></i>
+                <h6 class="fw-bold text-start">الحالة المالية</h6>
+                <h5 class="fw-bold text-start">
+                  {{ intelligenceData?.healthScore?.financial }}%
+                </h5>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card text-center shadow-sm h-100">
+              <div class="card-body">
+                <i class="fa-solid fa-gears fa-2x text-primary mb-2"></i>
+                <h6 class="fw-bold text-start">الكفاءة التشغيلية</h6>
+                <h5 class="fw-bold text-start">
+                  {{ intelligenceData?.healthScore?.operational }}%
+                </h5>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div class="card text-center shadow-sm h-100">
+              <div class="card-body">
+                <i
+                  class="fa-solid fa-face-smile fa-2x mb-2"
+                  [ngClass]="{
+                    'text-danger':
+                      intelligenceData?.healthScore?.patientExperience < 40,
+                    'text-warning':
+                      intelligenceData?.healthScore?.patientExperience >= 40 &&
+                      intelligenceData?.healthScore?.patientExperience < 70,
+                    'text-success':
+                      intelligenceData?.healthScore?.patientExperience >= 70,
+                  }"
+                ></i>
+                <h6 class="fw-bold text-start">تجربة المرضى</h6>
+                <h5 class="fw-bold text-start">
+                  {{ intelligenceData?.healthScore?.patientExperience }}%
+                </h5>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-3">
+            <div
+              class="card text-center shadow-sm h-100 border-2"
+              [ngClass]="{
+                'border-success':
+                  intelligenceData?.healthScore?.overallLevel === 'Excellent',
+                'border-primary':
+                  intelligenceData?.healthScore?.overallLevel === 'Good',
+                'border-warning':
+                  intelligenceData?.healthScore?.overallLevel === 'Weak',
+                'border-danger':
+                  intelligenceData?.healthScore?.overallLevel === 'Critical',
+              }"
+            >
+              <div class="card-body">
+                <i class="fa-solid fa-gauge-high fa-2x mb-2"></i>
+                <h6 class="fw-bold text-start">التقييم العام</h6>
+                <h5 class="fw-bold text-start">
+                  {{ intelligenceData?.healthScore?.overall }}%
+                  <span class="text-muted fs-6">
+                    ({{ intelligenceData?.healthScore?.overallLevel }})
+                  </span>
+                </h5>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="intelligenceData?.insights?.length" class="mb-4">
+          <h5 class="fw-bold mb-3">
+            <i class="fa-solid fa-brain text-success mx-2"></i>
+            رؤى تحليلية
+          </h5>
+
+          <div
+            class="alert"
+            *ngFor="let insight of intelligenceData.insights"
+            [ngClass]="{
+              'alert-success': insight.type === 'Positive',
+              'alert-warning': insight.type === 'Warning',
+              'alert-danger': insight.type === 'Negative',
+            }"
+          >
+            <strong>{{ insight.title }}</strong>
+
+            <p class="mb-1">
+              {{ insight.description }}
+            </p>
+
+            <small class="fst-italic d-block">
+              {{ insight.interpretation }}
+            </small>
+          </div>
+        </div>
+
+        <div *ngIf="intelligenceData?.issues?.length" class="mb-4">
+          <h5 class="fw-bold mb-3">
+            <i class="fa-solid fa-triangle-exclamation text-danger mx-2"></i>
+            المشاكل المكتشفة
+          </h5>
+
+          <div
+            class="alert"
+            *ngFor="let issue of intelligenceData.issues"
+            [ngClass]="{
+              'alert-warning': issue.severity === 'Warning',
+              'alert-danger': issue.severity === 'Negative',
+              'alert-success': issue.severity === 'Positive',
+            }"
+          >
+            <strong>{{ issue.title }}</strong>
+            <p class="mb-1">{{ issue.description }}</p>
+            <small class="text-muted">
+              السبب المحتمل: {{ issue.rootCause }} | الخطورة: {{ issue.risk }} |
+              الأولوية: #{{ issue.priority }}
+            </small>
+          </div>
+        </div>
+
+        <div *ngIf="intelligenceData?.recommendations?.length" class="mb-4">
+          <h5 class="fw-bold mb-3">
+            <i class="fa-solid fa-lightbulb text-warning mx-2"></i>
+            توصيات ذكية
+          </h5>
+
+          <ul class="list-group">
+            <li
+              class="list-group-item"
+              *ngFor="let rec of intelligenceData.recommendations"
+            >
+              <strong>{{ rec.title }}</strong>
+              <p class="mb-1">{{ rec.action }}</p>
+              <small class="text-success">
+                الأثر المتوقع: {{ rec.expectedImpact }}
+              </small>
+            </li>
+          </ul>
+        </div>
+
+        <div *ngIf="intelligenceData?.predictions?.length" class="mb-4">
+          <h5 class="fw-bold mb-3">
+            <i class="fa-solid fa-crystal-ball text-purple mx-2"></i>
+            توقعات مستقبلية
+          </h5>
+
+          <div
+            class="alert alert-warning"
+            *ngFor="let p of intelligenceData.predictions"
+          >
+            <strong>{{ p.title }}</strong>
+            <p class="mb-1">{{ p.scenario }}</p>
+            <small> {{ p.expectedOutcome }} | مستوى الخطر: {{ p.risk }} </small>
+          </div>
+        </div>
+
+        <div class="alert alert-dark text-center fw-bold">
+          🧾 ملخص الإدارة:
+          <span class="text-dark">
+            {{ intelligenceData?.executiveSummary }}
+          </span>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-outline-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التحليل
+        </button>
+        <button class="btn btn-danger" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>

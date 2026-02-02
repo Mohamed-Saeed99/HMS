@@ -1,0 +1,1026 @@
+<div class="col-12">
+  <h4 class="fw-bold border-bottom pb-2">
+    <i class="fa-solid text-blue fa-truck mx-2"></i> تقارير المشتريات والموردين
+  </h4>
+</div>
+
+<div class="row">
+  <div
+    class="col-lg-4 mt-3"
+    *ngFor="
+      let report of [
+        {
+          key: 'purchaseFilterModal',
+          modal: '#purchaseFilterModal',
+          icon: 'fa-truck',
+          title: 'المشتريات',
+        },
+        {
+          key: 'openPurchaseOrdersFilterModal',
+          modal: '#openPurchaseOrdersFilterModal',
+          icon: 'fa-clipboard-list',
+          title: 'أوامر الشراء المفتوحة',
+        },
+        {
+          key: 'activeSuppliersFilterModal',
+          modal: '#activeSuppliersFilterModal',
+          icon: 'fa-handshake',
+          title: 'الموردين النشطين',
+        },
+        {
+          key: 'unpaidInvoicesModal',
+          modal: '#unpaidReceiptsFilterModal',
+          icon: 'fa-file-invoice',
+          title: 'فواتير الموردين غير المسددة',
+        },
+        {
+          key: 'supplierPerformanceFilterModal',
+          modal: '#supplierPerformanceFilterModal',
+          icon: 'fa-chart-bar',
+          title: 'أداء الموردين',
+        },
+      ]
+    "
+  >
+    <a
+      (click)="openReport(report)"
+      data-bs-toggle="modal"
+      [attr.data-bs-target]="report.modal"
+      class="card text-decoration-none"
+    >
+      <div class="card-body">
+        <i class="fa-solid {{ report.icon }} fa-2x mb-2"></i>
+        <h5 class="card-title">{{ report.title }}</h5>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- ======================================================== تقرير المشتريات ================================================================== -->
+
+<div
+  class="modal fade"
+  id="purchaseFilterModal"
+  tabindex="-1"
+  aria-labelledby="purchaseFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="purchaseFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i>
+          تقرير المشتريات
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="purchaseFilterForm">
+          <div>
+            <div class="mb-3">
+              <label class="form-label">من تاريخ</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="fromDate"
+              />
+              <div
+                *ngIf="
+                  purchaseFilterForm.get('fromDate')?.invalid &&
+                  purchaseFilterForm.get('fromDate')?.touched
+                "
+                class="text-danger small"
+              >
+                مطلوب
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">إلى تاريخ</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="toDate"
+              />
+              <div
+                *ngIf="
+                  purchaseFilterForm.get('toDate')?.invalid &&
+                  purchaseFilterForm.get('toDate')?.touched
+                "
+                class="text-danger small"
+              >
+                مطلوب
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">المورد</label>
+              <select class="form-select" formControlName="supplierId">
+                <option value="">الكل</option>
+                <option *ngFor="let s of suppliers" [value]="s.id">
+                  {{ s.name }}
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">المخزن</label>
+              <select class="form-select" formControlName="storeId">
+                <option value="">الكل</option>
+                <option *ngFor="let store of stores" [value]="store.id">
+                  {{ store.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="purchaseFilterForm.invalid"
+          (click)="applyPurchaseFilter()"
+          data-bs-dismiss="modal"
+        >
+          <i class="fa fa-eye me-2"></i>
+          عرض النتائج
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetPurchaseFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="purchaseReportModal"
+  tabindex="-1"
+  aria-labelledby="purchaseReportModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="purchaseReportModalLabel">
+          تقرير المشتريات
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div
+          id="printPurchaseSection"
+          *ngIf="filteredPermissions?.length; else noData"
+        >
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle text-center">
+              <thead class="table-light">
+                <tr>
+                  <th>رقم الإذن</th>
+                  <th>تاريخ الإذن</th>
+                  <th>رقم أمر الشراء</th>
+                  <th>اسم المورد</th>
+                  <th>اسم المخزن</th>
+                  <th>إجمالي السعر</th>
+                  <th>تفاصيل</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container
+                  *ngFor="let p of filteredPermissions; let i = index"
+                >
+                  <tr>
+                    <td>{{ p.permissionNumber }}</td>
+                    <td>{{ p.permissionDate | date: "yyyy-MM-dd" }}</td>
+                    <td>{{ p.purchaseOrderNumber || "-" }}</td>
+                    <td>{{ p.targetName || "-" }}</td>
+                    <td>{{ p.storeName }}</td>
+                    <td>
+                      {{ getTotalPriceForItems(p) | number: "1.2-2" }} جنيه
+                    </td>
+                    <td>
+                      <button
+                        class="btn btn-sm btn-outline-primary"
+                        (click)="toggleDetails(i)"
+                      >
+                        <i
+                          class="fa"
+                          [ngClass]="{
+                            'fa-chevron-down': expandedIndex !== i,
+                            'fa-chevron-up': expandedIndex === i,
+                          }"
+                        ></i>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <tr *ngIf="expandedIndex === i">
+                    <td colspan="9" class="p-0 border-0">
+                      <div
+                        class="details-container"
+                        [class.expanded]="expandedIndex === i"
+                      >
+                        <div class="table-responsive p-2">
+                          <table class="table table-sm table-striped mb-0">
+                            <thead class="table-secondary">
+                              <tr>
+                                <th>اسم الصنف</th>
+                                <th>الوحدة</th>
+                                <th>الكمية</th>
+                                <th>سعر الوحدة</th>
+                                <th>الإجمالي</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let item of p.items">
+                                <td>{{ item.itemName }}</td>
+                                <td>{{ item.unit }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>
+                                  {{ item.unitPrice | number: "1.2-2" }} جنيه
+                                </td>
+                                <td>
+                                  {{ item.totalPrice | number: "1.2-2" }} جنيه
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-container>
+                <tr class="table-info fw-bold">
+                  <td colspan="5">إجمالي كلي</td>
+                  <td colspan="2">
+                    {{ getfilteredPermissionsGrandTotal() | number: "1.2-2" }}
+                    جنيه
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x"></i>
+            <p>لا توجد بيانات حالياً</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetPurchaseFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================== تقرير المشتريات ================================================================== -->
+
+<!-- ================================================== تقرير أوامر الشراء المفتوحة ============================================================ -->
+
+<div
+  class="modal fade"
+  id="openPurchaseOrdersFilterModal"
+  tabindex="-1"
+  aria-labelledby="openPurchaseOrdersFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="openPurchaseOrdersFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i> أوامر الشراء
+          المفتوحة
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="openPurchaseOrdersFilterForm">
+          <div>
+            <div class="mb-3">
+              <label class="form-label">من تاريخ</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="fromDate"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">إلى تاريخ</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="toDate"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">المورد</label>
+              <select class="form-select" formControlName="supplierId">
+                <option value="">الكل</option>
+                <option *ngFor="let s of suppliers" [value]="s.id">
+                  {{ s.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="openPurchaseOrdersFilterForm.invalid"
+          (click)="applyOpenPurchaseOrdersFilter()"
+          data-bs-dismiss="modal"
+        >
+          <i class="fa fa-eye me-2"></i>
+          عرض النتائج
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetOpenPurchaseOrdersFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="openPurchaseOrdersModal"
+  tabindex="-1"
+  aria-labelledby="openPurchaseOrdersModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="openPurchaseOrdersModalLabel">
+          أوامر الشراء المفتوحة
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div
+          id="printOpenPurchaseOrders"
+          *ngIf="filteredOrders?.length; else noData"
+        >
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle text-center">
+              <thead class="table-light">
+                <tr>
+                  <th>رقم الأمر</th>
+                  <th>تاريخ الأمر</th>
+                  <th>رقم طلب الشراء</th>
+                  <th>اسم المورد</th>
+                  <th>عدد الأصناف</th>
+                  <th>إجمالي السعر</th>
+                  <th>تفاصيل</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container
+                  *ngFor="let order of filteredOrders; let i = index"
+                >
+                  <tr>
+                    <td>{{ order.orderNumber }}</td>
+                    <td>{{ order.orderDate | date: "yyyy-MM-dd" }}</td>
+                    <td>{{ order.purchaseRequestNumber || "-" }}</td>
+                    <td>{{ order.supplierName }}</td>
+                    <td>{{ order.items?.length }}</td>
+                    <td>{{ getOrderTotal(order) | number: "1.2-2" }} جنيه</td>
+                    <td>
+                      <button
+                        class="btn btn-sm btn-outline-primary"
+                        (click)="toggleDetails(i)"
+                      >
+                        <i
+                          class="fa"
+                          [ngClass]="{
+                            'fa-chevron-down': expandedIndex !== i,
+                            'fa-chevron-up': expandedIndex === i,
+                          }"
+                        ></i>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td colspan="7" class="p-0 border-0">
+                      <div
+                        class="details-container"
+                        [class.expanded]="expandedIndex === i"
+                      >
+                        <div class="table-responsive p-2">
+                          <table class="table table-sm table-striped mb-0">
+                            <thead class="table-secondary">
+                              <tr>
+                                <th>الصنف</th>
+                                <th>الكمية المطلوبة</th>
+                                <th>سعر الوحدة</th>
+                                <th>الإجمالي</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let item of order.items">
+                                <td>{{ item.itemName }}</td>
+                                <td>{{ item.requestedQuantity }}</td>
+                                <td>
+                                  {{ item.unitPrice | number: "1.2-2" }}
+                                  جنيه
+                                </td>
+                                <td>
+                                  {{
+                                    item.unitPrice * item.requestedQuantity
+                                      | number: "1.2-2"
+                                  }}
+                                  جنيه
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-container>
+
+                <!-- الصف الإجمالي -->
+                <tr class="table-info fw-bold">
+                  <td colspan="5">الإجمالي الكلي</td>
+                  <td colspan="2">
+                    {{ getfilteredOrdersGrandTotal() | number: "1.2-2" }}
+                    جنيه
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x mb-2"></i>
+            <p>لا توجد نتائج مطابقة للفلاتر المحددة</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetOpenPurchaseOrdersFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================== تقرير أوامر الشراء المفتوحة ============================================================ -->
+
+<!-- =================================================== تقرير الموردين النشطين ================================================================= -->
+
+<div
+  class="modal fade"
+  id="activeSuppliersFilterModal"
+  tabindex="-1"
+  aria-labelledby="activeSuppliersFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="activeSuppliersFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i> الموردين النشطين
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="activeSuppliersForm">
+          <div>
+            <div class="mb-3">
+              <label class="form-label">من تاريخ</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="fromDate"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">إلى تاريخ</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="toDate"
+              />
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="activeSuppliersForm.invalid"
+          (click)="applyActiveSuppliersFilter()"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#activeSuppliersModal"
+        >
+          <i class="fa fa-eye me-2"></i>
+          عرض النتائج
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetActiveSuppliersFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="activeSuppliersModal"
+  tabindex="-1"
+  aria-labelledby="activeSuppliersModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="activeSuppliersModalLabel">
+          تقرير الموردين النشطين
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div id="printActiveSuppliers" *ngIf="activeSuppliersData; else noData">
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle text-center">
+              <thead class="table-light">
+                <tr>
+                  <!-- <th>كود المورد</th> -->
+                  <th>اسم المورد</th>
+                  <th>عدد أوامر الشراء</th>
+                  <th>عدد أذون الاستلام</th>
+                  <th>آخر تعامل</th>
+                  <th>إجمالي المشتريات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let s of activeSuppliersData?.activeSuppliers">
+                  <!-- <td>{{ s.accountCode }}</td> -->
+                  <td>{{ s.supplierName }}</td>
+                  <td>{{ s.totalOrders }}</td>
+                  <td>{{ s.totalReceipts }}</td>
+                  <td>
+                    {{ s.lastTransactionDate | date: "yyyy-MM-dd" }}
+                  </td>
+                  <td>{{ s.totalPurchaseValue | number: "1.2-2" }} جنيه</td>
+                </tr>
+
+                <tr class="table-info fw-bold">
+                  <td colspan="4">الإجمالي الكلي</td>
+                  <td colspan="1">
+                    {{ activeSuppliersData?.totalValue | number: "1.2-2" }}
+                    جنيه
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <p class="text-center text-muted my-3">
+            لا توجد بيانات مطابقة للفترة المحددة
+          </p>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetActiveSuppliersFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================================================== تقرير الموردين النشطين ================================================================= -->
+
+<!-- =================================================== تقرير الفواتير الغير مسددة ================================================================= -->
+
+<div
+  class="modal fade"
+  id="unpaidReceiptsFilterModal"
+  tabindex="-1"
+  aria-labelledby="unpaidReceiptsFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="unpaidReceiptsFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i> تقرير فواتير
+          الموردين غير المدفوعة
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="unpaidReceiptsFilterForm">
+          <div>
+            <div class="mb-3">
+              <label class="form-label">من تاريخ</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="fromDate"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">إلى تاريخ</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="toDate"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">المورد</label>
+              <select class="form-select" formControlName="supplierId">
+                <option value="">الكل</option>
+                <option *ngFor="let s of suppliers" [value]="s.id">
+                  {{ s.name }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="unpaidReceiptsFilterForm.invalid"
+          (click)="applyUnpaidReceiptsFilter()"
+          data-bs-dismiss="modal"
+        >
+          <i class="fa fa-eye me-2"></i> عرض النتائج
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetUnpaidReceiptsFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="unpaidReceiptsModal"
+  tabindex="-1"
+  aria-labelledby="unpaidReceiptsModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="unpaidReceiptsModalLabel">
+          فواتير الموردين غير المسددة
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="filteredReceipts?.length; else noData">
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle text-center">
+              <thead class="table-light">
+                <tr>
+                  <th>رقم الإذن</th>
+                  <th>تاريخ الإذن</th>
+                  <th>المورد</th>
+                  <th>المخزن</th>
+                  <th>إجمالي السعر</th>
+                  <th>السعر المدفوع</th>
+                  <th>السعر المتبقي</th>
+                  <th>تفاصيل</th>
+                </tr>
+              </thead>
+              <tbody>
+                <ng-container
+                  *ngFor="let receipt of filteredReceipts; let i = index"
+                >
+                  <tr>
+                    <td>{{ receipt.permissionNumber }}</td>
+                    <td>{{ receipt.permissionDate | date: "yyyy-MM-dd" }}</td>
+                    <td>{{ receipt.targetName || "-" }}</td>
+                    <td>{{ receipt.storeName }}</td>
+                    <td class="text-info">
+                      {{ receipt.totalAmount | number: "1.2-2" }} جنيه
+                    </td>
+                    <td class="text-success">
+                      {{ receipt.paidAmount | number: "1.2-2" }} جنيه
+                    </td>
+                    <td class="text-warning">
+                      {{ receipt.remainingAmount | number: "1.2-2" }} جنيه
+                    </td>
+                    <td>
+                      <button
+                        class="btn btn-sm btn-outline-primary"
+                        (click)="toggleDetails(i)"
+                      >
+                        <i
+                          class="fa"
+                          [ngClass]="{
+                            'fa-chevron-down': expandedIndex !== i,
+                            'fa-chevron-up': expandedIndex === i,
+                          }"
+                        ></i>
+                      </button>
+                    </td>
+                  </tr>
+
+                  <!-- تفاصيل الأصناف -->
+                  <tr *ngIf="expandedIndex === i">
+                    <td colspan="7" class="p-0 border-0">
+                      <div
+                        class="details-container"
+                        [class.expanded]="expandedIndex === i"
+                      >
+                        <div class="table-responsive p-2">
+                          <table class="table table-sm table-striped mb-0">
+                            <thead class="table-secondary">
+                              <tr>
+                                <th>الصنف</th>
+                                <th>الكمية</th>
+                                <th>سعر الوحدة</th>
+                                <th>الإجمالي</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr *ngFor="let item of receipt.items">
+                                <td>{{ item.itemName }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>
+                                  {{ item.unitPrice | number: "1.2-2" }} جنيه
+                                </td>
+                                <td>
+                                  {{ item.totalPrice | number: "1.2-2" }} جنيه
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </ng-container>
+
+                <tr class="table-info fw-bold">
+                  <td colspan="6">الإجمالي الكلي</td>
+                  <td colspan="2">
+                    {{ getFilteredReceiptsGrandTotal() | number: "1.2-2" }}
+                    جنيه
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <p class="text-center text-muted my-3">
+            لا توجد أذون غير مدفوعة مطابقة للفلاتر
+          </p>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetUnpaidReceiptsFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================================================== تقرير الفواتير الغير مسددة ================================================================= -->
+
+<!-- =================================================== تقرير أداء الموردين ================================================================= -->
+
+<div
+  class="modal fade"
+  id="supplierPerformanceFilterModal"
+  tabindex="-1"
+  aria-labelledby="supplierPerformanceFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="supplierPerformanceFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i> أداء الموردين
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="supplierPerformanceForm">
+          <div>
+            <div class="mb-3">
+              <label class="form-label">من تاريخ</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="fromDate"
+              />
+            </div>
+            <div class="mb-3">
+              <label class="form-label">إلى تاريخ</label>
+              <input
+                type="date"
+                class="form-control"
+                formControlName="toDate"
+              />
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="supplierPerformanceForm.invalid"
+          (click)="applySupplierPerformanceFilter()"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#supplierPerformanceModal"
+        >
+          <i class="fa fa-eye me-2"></i>
+          عرض النتائج
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetSupplierPerformanceFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="supplierPerformanceModal"
+  tabindex="-1"
+  aria-labelledby="supplierPerformanceModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="supplierPerformanceModalLabel">
+          تقرير أداء الموردين
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div
+          id="printSupplierPerformance"
+          *ngIf="supplierPerformanceData; else noData"
+        >
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle text-center">
+              <thead class="table-light">
+                <tr>
+                  <th>اسم المورد</th>
+                  <th>عدد أوامر الشراء</th>
+                  <th>عدد أذون الاستلام</th>
+                  <th>إجمالي المشتريات</th>
+                  <th>متوسط قيمة الطلب</th>
+                  <th>نسبة التنفيذ</th>
+                  <th>آخر تعامل</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="
+                    let s of supplierPerformanceData?.suppliersPerformance
+                  "
+                >
+                  <td>{{ s.supplierName }}</td>
+                  <td>{{ s.totalOrders }}</td>
+                  <td>{{ s.totalReceipts }}</td>
+                  <td>{{ s.totalPurchaseValue | number: "1.2-2" }} جنيه</td>
+                  <td>{{ s.averageOrderValue | number: "1.2-2" }} جنيه</td>
+                  <td>{{ s.executionRate }}%</td>
+                  <td>
+                    {{ s.lastTransactionDate | date: "yyyy-MM-dd" }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <p class="text-center text-muted my-3">
+            لا توجد بيانات مطابقة للفترة المحددة
+          </p>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetSupplierPerformanceFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================================================== تقرير أداء الموردين ================================================================= -->

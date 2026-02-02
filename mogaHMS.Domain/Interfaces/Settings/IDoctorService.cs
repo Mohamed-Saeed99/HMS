@@ -20,8 +20,6 @@ namespace mogaHMS.Domain.Interfaces.Settings
             DoctorRequest request,
             CancellationToken cancellationToken = default);
 
-        //Task<ApiResponse<string>> DeleteAsync(
-        //    int id,
-        //    CancellationToken cancellationToken = default);
+        Task<ApiResponse<DoctorFinancialSummaryResponse>> GetDoctorFinancialSummaryAsync(int doctorId, DateTime? from = null, DateTime? to = null, CancellationToken cancellationToken = default);
     }
 }

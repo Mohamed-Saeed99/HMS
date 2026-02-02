@@ -76,7 +76,6 @@ public class MedicalServiceService : IMedicalService
             var exists = await _unitOfWork.Repository<MedicalService>()
                 .AnyAsync(x =>
                     x.Name == request.Name &&
-                    x.Type == request.Type &&
                     !x.IsDeleted,
                     cancellationToken);
 
@@ -87,7 +86,7 @@ public class MedicalServiceService : IMedicalService
             {
                 Name = request.Name,
                 Price = request.Price,
-                Type = request.Type,
+                Scope = request.Scope,
                 DepartmentId = request.DepartmentId
             };
 
@@ -123,63 +122,74 @@ public class MedicalServiceService : IMedicalService
 
 
 
-    public async Task<ApiResponse<string>> UpdateAsync(
-    int id,
-    MedicalServiceRequest request,
-    CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<string>> UpdateAsync(int id, MedicalServiceRequest request, CancellationToken cancellationToken = default)
     {
         await _unitOfWork.BeginTransactionAsync(cancellationToken);
 
         try
         {
-            var service = await _unitOfWork.Repository<MedicalService>()
-                .GetByIdAsync(id, cancellationToken);
+            var serviceRepo = _unitOfWork.Repository<MedicalService>();
+            var scheduleRepo = _unitOfWork.Repository<MedicalServiceSchedule>();
 
-            if (service == null || service.IsDeleted)
+            var service = await serviceRepo
+                .Query(s => s.Id == id)
+                .Include(s => s.Schedules)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (service == null)
                 return ApiResponse<string>.Failure(AppErrors.NotFound);
 
-            var exists = await _unitOfWork.Repository<MedicalService>()
-                .AnyAsync(x =>
-                    x.Id != id &&
-                    x.Name == request.Name &&
-                    x.Type == request.Type &&
-                    !x.IsDeleted,
-                    cancellationToken);
+            if (string.IsNullOrWhiteSpace(request.Name))
+                return ApiResponse<string>.Failure(
+                    AppErrors.InvalidInput,
+                    "اسم الخدمة مطلوب");
 
-            if (exists)
-                return ApiResponse<string>.Failure(AppErrors.AlreadyExists);
+            if (request.WeekDays.Any())
+            {
+                var hasDuplicates = request.WeekDays
+                    .GroupBy(d => d)
+                    .Any(g => g.Count() > 1);
 
-            service.Name = request.Name;
+                if (hasDuplicates)
+                    return ApiResponse<string>.Failure(
+                        AppErrors.InvalidInput,
+                        "لا يمكن تكرار نفس اليوم أكثر من مرة");
+            }
+
+            service.Name = request.Name.Trim();
             service.Price = request.Price;
-            service.Type = request.Type;
+            service.Scope = request.Scope;
             service.DepartmentId = request.DepartmentId;
 
-            _unitOfWork.Repository<MedicalService>().Update(service);
+            serviceRepo.Update(service);
 
-            var oldSchedules = await _unitOfWork.Repository<MedicalServiceSchedule>()
-                .Query(x => x.MedicalServiceId == id && !x.IsDeleted)
-                .ToListAsync(cancellationToken);
-
-            foreach (var s in oldSchedules)
-                s.IsDeleted = true;
-
-            if (request.WeekDays?.Any() == true)
+            if (service.Schedules.Any())
             {
-                var newSchedules = request.WeekDays.Select(day =>
-                    new MedicalServiceSchedule
-                    {
-                        MedicalServiceId = id,
-                        WeekDay = day
-                    }).ToList();
+                scheduleRepo.RemoveRange(service.Schedules);
+            }
 
-                await _unitOfWork.Repository<MedicalServiceSchedule>()
-                    .AddRangeAsync(newSchedules, cancellationToken);
+            await _unitOfWork.CompleteAsync(cancellationToken);
+
+            if (request.WeekDays.Any())
+            {
+                var newSchedules = request.WeekDays
+                    .Distinct()
+                    .Select(day => new MedicalServiceSchedule
+                    {
+                        MedicalServiceId = service.Id,
+                        WeekDay = day
+                    })
+                    .ToList();
+
+                await scheduleRepo.AddRangeAsync(newSchedules, cancellationToken);
             }
 
             await _unitOfWork.CompleteAsync(cancellationToken);
             await _unitOfWork.CommitTransactionAsync(cancellationToken);
 
-            return ApiResponse<string>.Success(AppErrors.Success);
+            return ApiResponse<string>.Success(
+                AppErrors.UpdateSuccess,
+                "تم تحديث الخدمة الطبية بنجاح");
         }
         catch
         {
@@ -216,8 +226,7 @@ public class MedicalServiceService : IMedicalService
             Id = service.Id,
             Name = service.Name,
             Price = service.Price ?? 0,
-            Type = service.Type,
-
+            Scope = service.Scope,
             DepartmentId = service.DepartmentId,
             DepartmentName = service.Department?.Name,
 

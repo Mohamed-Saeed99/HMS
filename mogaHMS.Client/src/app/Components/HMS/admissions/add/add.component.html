@@ -1,0 +1,390 @@
+<main id="add-reservation">
+  <div class="container-fluid">
+    <div class="card search-patient p-2 col-6 m-auto text-center">
+      <h5 class="text-center">بحث عن مريض موجود</h5>
+      <div class="col-8 m-auto mt-2">
+        <form [formGroup]="searchFrom" (submit)="searchPatientByPhone()">
+          <div class="input-group">
+            <input
+              type="search"
+              class="form-control shadow-none"
+              placeholder="ابحث برقم الهاتف لتعبئة البيانات تلقائيًا .."
+              maxlength="11"
+              formControlName="phone"
+            />
+            <span class="input-group-text">
+              <svg
+                width="16"
+                height="16"
+                fill="currentColor"
+                class="bi bi-search"
+                viewBox="0 0 16 16"
+              >
+                <path
+                  d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.415l-3.85-3.85a1.007 1.007 0 0 0-.115-.098zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"
+                />
+              </svg>
+            </span>
+          </div>
+        </form>
+      </div>
+    </div>
+    <form
+      [formGroup]="admissionForm"
+      class="form p-2"
+      (ngSubmit)="addAdmission()"
+    >
+      <h4>🏥 بيانات الاستقبال</h4>
+
+      <div class="row">
+        <!-- الاسم -->
+        <div class="col-lg-4 mb-3">
+          <label class="form-label"
+            >إسم المريض<span class="text-danger">*</span></label
+          >
+          <input
+            formControlName="patientName"
+            placeholder="أدخل إسم المريض"
+            class="form-control shadow-none"
+          />
+          <div
+            *ngIf="
+              admissionForm.get('patientName')?.invalid &&
+              admissionForm.get('patientName')?.touched
+            "
+            class="text-danger"
+          >
+            الاسم مطلوب وطوله على الأقل 3 حروف
+          </div>
+        </div>
+
+        <!-- الهاتف -->
+        <div class="col-lg-4 mb-3">
+          <label class="form-label"
+            >رقم هاتف المريض<span class="text-danger">*</span></label
+          >
+          <input
+            formControlName="patientPhone"
+            placeholder="أدخل رقم الهاتف"
+            class="form-control shadow-none"
+          />
+          <div
+            *ngIf="
+              admissionForm.get('patientPhone')?.invalid &&
+              admissionForm.get('patientPhone')?.touched
+            "
+            class="text-danger"
+          >
+            <ng-container
+              *ngIf="admissionForm.get('patientPhone')?.errors?.['required']"
+              >رقم الهاتف مطلوب</ng-container
+            >
+            <ng-container
+              *ngIf="admissionForm.get('patientPhone')?.errors?.['pattern']"
+              >رقم الهاتف يجب أن يكون 11 رقمًا</ng-container
+            >
+          </div>
+        </div>
+
+        <!-- النوع -->
+        <div class="col-lg-4 mb-3">
+          <label class="form-label"
+            >النوع<span class="text-danger">*</span></label
+          >
+          <select
+            formControlName="patientGender"
+            class="form-select shadow-none"
+          >
+            <option value="" disabled selected>اختر النوع</option>
+            <option [value]="0">ذكر</option>
+            <option [value]="1">أنثى</option>
+          </select>
+          <div
+            *ngIf="
+              admissionForm.get('patientGender')?.invalid &&
+              admissionForm.get('patientGender')?.touched
+            "
+            class="text-danger"
+          >
+            النوع مطلوب
+          </div>
+        </div>
+
+        <!-- تاريخ الميلاد -->
+        <div class="col-lg-4 mb-3">
+          <label class="form-label"
+            >تاريخ الميلاد<span class="text-danger">*</span></label
+          >
+          <input
+            type="date"
+            formControlName="patientBirthDate"
+            class="form-control shadow-none"
+          />
+          <div
+            *ngIf="
+              admissionForm.get('patientBirthDate')?.invalid &&
+              admissionForm.get('patientBirthDate')?.touched
+            "
+            class="text-danger"
+          >
+            تاريخ الميلاد مطلوب
+          </div>
+          <div
+            *ngIf="
+              admissionForm.get('patientBirthDate')?.hasError('minDate') &&
+              admissionForm.get('patientBirthDate')?.touched
+            "
+            class="text-danger"
+          >
+            تاريخ الميلاد يجب ألا يكون قبل عام 1920
+          </div>
+          <div
+            *ngIf="
+              admissionForm.get('patientBirthDate')?.hasError('maxDate') &&
+              admissionForm.get('patientBirthDate')?.touched
+            "
+            class="text-danger"
+          >
+            تاريخ الميلاد يجب أن يكون صحيح
+          </div>
+        </div>
+
+        <div class="col-lg-4 mb-3">
+          <label class="form-label"
+            >الرقم القومي<span class="text-danger">*</span></label
+          >
+          <input
+            formControlName="patientNationalId"
+            placeholder="أدخل الرقم القومي"
+            class="form-control shadow-none"
+          />
+          <div
+            *ngIf="
+              admissionForm.get('patientNationalId')?.invalid &&
+              admissionForm.get('patientNationalId')?.touched
+            "
+            class="text-danger"
+          >
+            <ng-container
+              *ngIf="admissionForm.get('patientNationalId')?.errors?.['required']"
+              >الرقم القومي مطلوب</ng-container
+            >
+            <ng-container
+              *ngIf="admissionForm.get('patientNationalId')?.errors?.['pattern']"
+              >الرقم القومي يجب أن يكون 14 رقمًا</ng-container
+            >
+          </div>
+        </div>
+
+        <!-- العنوان -->
+        <div class="col-lg-4 mb-3">
+          <label class="form-label"
+            >العنوان<span class="text-danger">*</span></label
+          >
+          <input
+            formControlName="patientAddress"
+            placeholder="أدخل العنوان"
+            class="form-control shadow-none"
+          />
+          <div
+            *ngIf="
+              admissionForm.get('patientAddress')?.invalid &&
+              admissionForm.get('patientAddress')?.touched
+            "
+            class="text-danger"
+          >
+            العنوان مطلوب
+          </div>
+        </div>
+      </div>
+      <h4 class="mt-4">🏥 بيانات الاقامة</h4>
+
+      <div class="row">
+        <!-- القسم -->
+        <div class="col-lg-4 mb-3">
+          <label class="form-label"
+            >القسم<span class="text-danger">*</span></label
+          >
+          <select
+            formControlName="departmentId"
+            class="form-select shadow-none"
+          >
+            <option value="" disabled selected>اختر القسم</option>
+            <option *ngFor="let dep of departments" [value]="dep.id">
+              {{ dep.name }}
+            </option>
+          </select>
+          <div
+            *ngIf="
+              admissionForm.get('departmentId')?.invalid &&
+              admissionForm.get('departmentId')?.touched
+            "
+            class="text-danger"
+          >
+            القسم مطلوب
+          </div>
+        </div>
+        <!-- الغرفة -->
+        <div class="col-lg-4">
+          <label for="roomType" class="form-label"
+            >نوع الغرفة<span class="text-danger">*</span></label
+          >
+          <select
+            id="roomType"
+            class="form-select shadow-none"
+            formControlName="roomType"
+            (change)="onRoomTypeChange()"
+          >
+            <option selected disabled value="">اختر النوع</option>
+            <option value="Shared">عادية</option>
+            <option value="Private">فندقية</option>
+          </select>
+          <div
+            *ngIf="
+              admissionForm.get('roomType')?.invalid &&
+              admissionForm.get('roomType')?.touched
+            "
+            class="text-danger"
+          >
+            نوع الغرفة مطلوب
+          </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+          <label class="form-label">الغرفة</label>
+          <select
+            formControlName="roomId"
+            class="form-select shadow-none"
+            (change)="onRoomChange()"
+          >
+            <option value="" disabled selected>اختر الغرفة</option>
+            <option *ngFor="let room of filteredRooms" [value]="room.id">
+              {{ room.number }}
+            </option>
+          </select>
+        </div>
+
+        <!-- السرير -->
+        <div class="col-lg-4 mb-3">
+          <label class="form-label">السرير</label>
+          <select formControlName="bedId" class="form-select shadow-none">
+            <option value="" disabled selected>اختر السرير</option>
+            <option *ngFor="let bed of filteratedBeds" [value]="bed.id">
+              {{ bed.number }}
+            </option>
+          </select>
+        </div>
+
+        <!-- نوع الدخول -->
+        <div class="col-lg-4 mb-3">
+          <label class="form-label">
+            نوع الدخول <span class="text-danger">*</span>
+          </label>
+
+          <select
+            formControlName="admissionType"
+            class="form-select shadow-none"
+          >
+            <option *ngFor="let type of admissionTypes" [value]="type.value">
+              {{ type.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-lg-4 mb-3">
+          <label class="form-label">
+            طريقة الدفع <span class="text-danger">*</span>
+          </label>
+
+          <select
+            formControlName="paymentMethod"
+            class="form-select shadow-none"
+          >
+            <option
+              *ngFor="let method of paymentMethods"
+              [value]="method.value"
+            >
+              {{ method.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="col-lg-4 mb-3">
+          <label class="form-label"> الحالة الصحية </label>
+
+          <select
+            formControlName="healthStatus"
+            class="form-select shadow-none"
+          >
+            <option *ngFor="let method of healthStatus" [value]="method.value">
+              {{ method.label }}
+            </option>
+          </select>
+        </div>
+        <div class="col-lg-12 text-center mt-3" *ngIf="selectedDailyPrice">
+          <h5>
+            تكلفة الإقامة باليوم : <span> {{ selectedDailyPrice }} جنيه</span>
+          </h5>
+        </div>
+      </div>
+
+      <!-- بيانات المرافق -->
+      <h4 class="mt-4">👨‍👩‍👧 بيانات المرافق</h4>
+      <div class="row">
+        <div class="col-lg-4 mb-3">
+          <label class="form-label">إسم المرافق</label>
+          <input
+            formControlName="companionName"
+            placeholder="أدخل إسم المرافق"
+            class="form-control shadow-none"
+          />
+        </div>
+        <div class="col-lg-4 mb-3">
+          <label class="form-label">الرقم القومي للمرافق</label>
+          <input
+            formControlName="companionNationalId"
+            placeholder="أدخل الرقم القومي للمرافق"
+            class="form-control shadow-none"
+          />
+        </div>
+        <div class="col-lg-4 mb-3">
+          <label class="form-label">رقم هاتف المرافق</label>
+          <input
+            formControlName="companionPhone"
+            placeholder="أدخل رقم هاتف المرافق"
+            class="form-control shadow-none"
+          />
+        </div>
+      </div>
+
+      <!-- ملاحظات -->
+      <div class="mb-3">
+        <label class="form-label">ملاحظات</label>
+        <textarea
+          formControlName="notes"
+          rows="3"
+          class="form-control shadow-none"
+        ></textarea>
+      </div>
+
+      <div class="row justify-content-center gap-2">
+        <button
+          [disabled]="admissionForm.invalid"
+          type="submit"
+          class="btn-blue col-2"
+        >
+          حفظ البيانات
+        </button>
+        <button
+          type="button"
+          class="btn-red col-2"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        >
+          خروج
+        </button>
+      </div>
+    </form>
+  </div>
+</main>
+
+<p-toast position="top-left"></p-toast>

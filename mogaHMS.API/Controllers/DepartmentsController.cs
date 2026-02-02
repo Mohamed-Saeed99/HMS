@@ -7,7 +7,7 @@ namespace mogaHMS.API.Controllers.Settings
 {
     [ApiController]
     [Route("api/departments")]
-    public class DepartmentsController : ControllerBase
+    public class DepartmentsController : SecureApiController
     {
         private readonly IDepartmentService _service;
 

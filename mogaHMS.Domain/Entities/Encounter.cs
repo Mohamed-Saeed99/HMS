@@ -11,12 +11,11 @@ public class Encounter : BaseEntity
 
     public DateTime StartDate { get; set; } = DateTime.UtcNow;
     public DateTime? EndDate { get; set; }
-    //public int? AppointmentId { get; set; }
-    //public int? AdmissionId { get; set; }
-    //public int? EmergencyVisitId { get; set; }
     public Appointment? Appointment { get; set; }
     public Admission? Admission { get; set; }
     public EmergencyVisit? EmergencyVisit { get; set; }
+    public ICollection<LabOrder> LabOrders { get; set; }= new HashSet<LabOrder>();
+    public ICollection<RadiologyOrder> RadiologyOrders { get; set; } = new HashSet<RadiologyOrder>();
     public Patient Patient { get; set; } = default!;
 }
 
@@ -25,7 +24,7 @@ public enum EncounterType
     Outpatient,
     Inpatient,
     Emergency,
-    Diagnostic    // تحاليل او أشعة
+    Diagnostic
 }
 
 public enum EncounterStatus

@@ -7,10 +7,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { ToastModule } from 'primeng/toast';
 import { PatientListComponent } from './patient-list/patient-list.component';
-import { PatientDetailComponent } from './patient-detail/patient-detail.component';
 import { PatientFormComponent } from './patient-form/patient-form.component';
-import { AppointmentsComponent } from './appointments/appointments.component';
-import { AffairsComponent } from './affairs/affairs.component';
 import { SharedModule } from '../../../Shared/shared.module';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 
@@ -18,10 +15,7 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 @NgModule({
   declarations: [
     PatientListComponent,
-    PatientDetailComponent,
     PatientFormComponent,
-    AppointmentsComponent,
-    AffairsComponent
   ],
   imports: [
     CommonModule,

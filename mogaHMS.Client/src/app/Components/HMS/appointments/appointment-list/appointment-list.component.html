@@ -1,23 +1,23 @@
 <main id="list-patients" @fadeIn>
   <p-toast position="top-left"></p-toast>
   <div class="container-fluid">
-    <app-breadcrumb [TitleList]="TitleList"></app-breadcrumb>
     <div class="row mt-4 mb-3">
-      <div class="col-lg-2" *ngFor="let status of patientServices">
+      <div class="col-lg-2 res" *ngFor="let status of appStatus">
         <div
           class="card text-white p-3 text-center"
-          (click)="ApplyCardFilter(status)"
           [ngStyle]="{ 'background-image': status.color }"
+          style="cursor: pointer"
         >
           <h4>{{ status.name }}</h4>
-          <p class="mt-0">{{ status.count }} مريض</p>
+          <p class="mt-0">{{ status.count }} حجز</p>
+
           <div
             class="percentage d-flex align-items-center justify-content-center gap-1"
           >
-            <p class="m-0">12%</p>
-            <i class="fa-regular fa-circle-arrow-up"></i>
+            <p class="m-0">—</p>
           </div>
-          <img [src]="status.img" alt="" class="vector" />
+
+          <img [src]="status.img" class="vector" alt="" />
         </div>
       </div>
     </div>
@@ -61,14 +61,14 @@
             </button>
           </div>
         </div>
-        <div class="col-md-4 mb-2" *ngIf="total > 0">
+        <!-- <div class="col-md-4 mb-2" *ngIf="total > 0">
           <app-pagination
             (pageChanged)="onPageChange($event)"
             [currentPage]="pagingFilterModel.currentPage"
             [pageSize]="pagingFilterModel.pageSize"
             [totalCount]="total"
           ></app-pagination>
-        </div>
+        </div> -->
         <div
           class="col-md-12 mt-3"
           #collapse="ngbCollapse"
@@ -77,7 +77,6 @@
           <div class="d-flex align-items-center">
             <ng-container>
               <app-filters
-                [filterData]="AppointmentTypes"
                 [filterPlaceholder]="'النوع'"
                 [searchPlaceholder]="'أدخل إسم المريض أو رقم الهاتف ...'"
                 [categoryName]="'Type'"
@@ -96,8 +95,9 @@
               <tr>
                 <th>رقم الحجز</th>
                 <th>الإسم</th>
-                <th>الخدمة الطبية</th>
+                <!-- <th>الخدمة الطبية</th> -->
                 <th>العيادة الطبية</th>
+                <th>اسم الدكتور</th>
                 <th>حالة الحجز</th>
               </tr>
             </thead>
@@ -111,7 +111,9 @@
                   data-bs-target="#bookingDetailsModal"
                   style="cursor: pointer; background-color: red !important"
                 >
-                  <td class="text-secondary">{{ appointment.id }}</td>
+                  <td class="text-secondary">
+                    {{ appointment.appointmentNumber }}
+                  </td>
                   <td>
                     <div
                       class="d-flex align-items-center gap-2 justify-content-start"
@@ -122,7 +124,7 @@
                       <span class="fw-bold">{{ appointment.patientName }}</span>
                     </div>
                   </td>
-                  <td>
+                  <!-- <td>
                     <p
                       class="text-white status-pill fw-bold"
                       *ngIf="appointment.type"
@@ -132,7 +134,7 @@
                     >
                       {{ appointment.type | medicalTypeToArabic }}
                     </p>
-                  </td>
+                  </td> -->
                   <td class="text-secondary fw-semibold">
                     <app-tag
                       [tags]="appointment.medicalServiceName"
@@ -141,8 +143,18 @@
                     ></app-tag>
                   </td>
 
-                  <td [ngStyle]="{ color: getStatusColor(appointment.status) }">
-                    {{ mapStatusToArabic(appointment.status) }}
+                  <td>{{ appointment.doctorName }}</td>
+
+                  <td>
+                    <p
+                      class="text-white status-pill ng-star-inserted"
+                      [ngStyle]="{
+                        backgroundColor: getStatusColor(appointment.status),
+                        width: 'fit-content',
+                      }"
+                    >
+                      {{ appointment.status }}
+                    </p>
                   </td>
                 </tr></ng-container
               >
@@ -200,18 +212,22 @@
           </div>
           <div class="col-lg-4">
             <strong class="strong">رقم الحجز:</strong>
-            <span class="span"> {{ selectedAppointment?.id || "---" }}</span>
+            <span class="span">
+              {{ selectedAppointment?.appointmentNumber || "---" }}</span
+            >
           </div>
           <div class="col-lg-4">
             <strong class="strong">تاريخ الحجز:</strong>
             <span class="span">
-              {{ selectedAppointment?.createdOn | date : "yyyy-MM-dd" }}</span
+              {{
+                selectedAppointment?.appointmentDate | date: "yyyy-MM-dd"
+              }}</span
             >
           </div>
           <div class="col-lg-4">
             <strong class="strong">الوقت:</strong>
             <span class="span">
-              {{ selectedAppointment?.createdOn | time12 }}</span
+              {{ selectedAppointment?.appointmentDate | time12 }}</span
             >
           </div>
           <div class="col-lg-4">
@@ -223,38 +239,12 @@
 
         <h4 class="mb-3">📝 تفاصيل الحجز</h4>
         <div class="row mb-3">
-          <div
-            class="col-lg-3"
-            *ngIf="selectedAppointment?.type == 'Emergency'"
-          >
-            <strong class="strong">نوع الحجز:</strong>
-            <span class="span"> {{ selectedAppointment?.type || "---" }}</span>
-          </div>
-          <div *ngIf="selectedAppointment?.type !== 'Emergency'" class="row">
-            <div class="col-lg-3">
-              <strong class="strong">نوع الحجز:</strong>
-              <span class="span">
-                {{ selectedAppointment?.type || "---" }}</span
-              >
-            </div>
-            <!-- <div class="col-lg-3">
-                            <strong class="strong">العيادة:</strong> <span class="span"> {{ item.medicalServiceName || '---' }}</span>
-                        </div> -->
-            <div class="col-lg-3">
-              <strong class="strong">الطبيب:</strong>
-              <span class="span">
-                {{ selectedAppointment?.doctorName || "---" }}</span
-              >
-            </div>
-            <div class="col-lg-3">
-              <strong class="strong">طريقة الحجز:</strong> عبر التطبيق
-            </div>
+          <div class="row">
             <div class="col-lg-12">
               <div class="p-3 bg-white">
                 <div class="table-responsive shadow-sm radius-10">
                   <table
                     class="table table-card-table table-borderless table-hover bg-transparent m-0"
-                    *ngIf="selectedAppointment?.type !== 'طوارئ'"
                   >
                     <thead>
                       <tr>
@@ -264,34 +254,38 @@
                         <th>التكلفة</th>
                       </tr>
                     </thead>
-                    <tbody>
-                      <tr
-                        *ngFor="
-                          let item of selectedAppointment?.medicalServices
-                        "
-                      >
-                        <td>
-                          {{ item.medicalServiceDate | date : "dd/MM/yyyy" }}
-                        </td>
-                        <td>{{ item.medicalServiceName }}</td>
 
-                        <!-- خلية واحدة: إذا النوع ضمن doctorTypes اعرض اسم الدكتور وإلا اعرض --- -->
+                    <tbody>
+                      <tr>
                         <td>
                           {{
-                            doctorTypes.includes(item.medicalServiceType)
-                              ? item.doctorName || "---"
-                              : "---"
+                            selectedAppointment?.appointmentDate
+                              | date: "dd/MM/yyyy"
                           }}
                         </td>
 
-                        <td>{{ item.medicalServicePrice }} جنيه</td>
+                        <td>
+                          {{ selectedAppointment?.medicalServiceName || "---" }}
+                        </td>
+
+                        <td>
+                          {{ selectedAppointment?.doctorName || "---" }}
+                        </td>
+
+                        <td>
+                          {{ selectedAppointment?.medicalServicePrice || 0 }}
+                          جنيه
+                        </td>
                       </tr>
 
-                      <tr *ngIf="selectedAppointment?.medicalServices?.length">
+                      <tr>
                         <td></td>
                         <td class="text-end fw-bold">إجمالي تكلفة الخدمة</td>
                         <td></td>
-                        <td class="fw-bold">{{ totalPrice }} جنيه</td>
+                        <td class="fw-bold">
+                          {{ selectedAppointment?.medicalServicePrice || 0 }}
+                          جنيه
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -303,45 +297,6 @@
 
         <hr />
 
-        <div class="row mb-3" *ngIf="selectedAppointment?.type === 'طوارئ'">
-          <h4 class="mb-3">👥 بيانات المرافق</h4>
-          <div class="col-lg-4">
-            <strong class="strong">اسم المرافق:</strong>
-            <span class="span">
-              {{ selectedAppointment?.companionName || "---" }}</span
-            >
-          </div>
-          <div class="col-lg-4">
-            <strong class="strong">رقم الهوية:</strong>
-            <span class="span">
-              {{ selectedAppointment?.companionNationalId || "---" }}</span
-            >
-          </div>
-          <div class="col-lg-4">
-            <strong class="strong">رقم الهاتف:</strong>
-            <span class="span">
-              {{ selectedAppointment?.companionPhone || "---" }}</span
-            >
-          </div>
-          <hr class="mt-3" />
-        </div>
-
-        <!-- <h4 class="mb-3">
-                    💶 بيانات الدفع</h4>
-                <div class="row mb-3">
-                    <div class="col-lg-4">
-                        <strong class="strong">طريقة الدفع:</strong> <span class="span"> {{ selectedAppointment?.paymentMethod || '---' }}</span>
-                    </div>
-                    <div class="col-lg-4">
-                        <strong class="strong">قيمة الكشف:</strong> <span class="span"> {{ selectedAppointment?.medicalServicePrice || '---' }} جنيه</span>
-                    </div>
-                    <div class="col-lg-4">
-                        <strong class="strong">تم الدفع:</strong> <span class="span"> {{ selectedAppointment?.isPaid ? 'نعم' : 'لا' }}</span>
-                    </div>
-                </div> -->
-
-        <!-- <hr> -->
-
         <h4 class="mb-3">📝 ملاحظات إضافية</h4>
         <p class="text-muted">
           <span class="span">
@@ -349,44 +304,64 @@
           >
         </p>
       </div>
-
-      <div class="modal-footer row">
-        <div class="col-2 m-0">
+      <div class="modal-footer row justify-content-center gap-2">
+        <div
+          class="col-2"
+          *ngIf="selectedAppointment?.status === 'قيد الانتظار'"
+        >
           <button
-            class="btn col-12 btn-outline-warning"
-            data-bs-target="#updateEmergencyModal"
-            data-bs-toggle="modal"
+            class="btn btn-outline-warning col-12"
+            (click)="checkInAppointment(selectedAppointment.id)"
           >
-            تحديث الحالة
+            تسجيل حضور
           </button>
         </div>
-        <div class="col-2 m-0">
+
+        <div
+          class="col-2"
+          *ngIf="selectedAppointment?.status === 'داخل العيادة'"
+        >
           <button
-            class="btn col-12 btn-outline-success"
-            routerLink="/hms/appointments/edit/{{ selectedAppointment?.id }}"
+            class="btn btn-success col-12"
+            (click)="completeAppointment(selectedAppointment.id)"
+          >
+            إكمال الحجز
+          </button>
+        </div>
+
+        <div
+          class="col-2"
+          *ngIf="
+            selectedAppointment?.status === 'قيد الانتظار' ||
+            selectedAppointment?.status === 'داخل العيادة'
+          "
+        >
+          <button
+            class="btn btn-outline-success col-12"
+            [routerLink]="['/hms/appointments/edit', selectedAppointment.id]"
           >
             تعديل الحجز
           </button>
         </div>
-        <div class="col-2 m-0">
+
+        <div
+          class="col-2"
+          *ngIf="selectedAppointment?.status == 'قيد الانتظار'"
+        >
           <button
-            class="btn col-12 btn-outline-primary"
+            class="btn btn-outline-danger col-12"
+            (click)="deleteAppointment(selectedAppointment.id)"
+          >
+            حذف الحجز
+          </button>
+        </div>
+
+        <div class="col-2">
+          <button
+            class="btn btn-outline-primary col-12"
             (click)="exportToPDF()"
           >
             تحويل إلى PDF
-          </button>
-        </div>
-        <div class="col-2 m-0">
-          <button class="btn col-12 btn-outline-warning">
-            تحويل إلى فاتورة
-          </button>
-        </div>
-        <div class="col-2 m-0">
-          <button
-            class="btn col-12 btn-outline-danger"
-            (click)="deleteAppointment(selectedAppointment?.id)"
-          >
-            حذف الحجز
           </button>
         </div>
       </div>
@@ -394,6 +369,382 @@
   </div>
 </div>
 
+<div class="d-none">
+  <div id="printablePDFContent" dir="rtl" class="container border rounded p-5">
+    <div class="d-flex justify-content-around align-items-center mb-2">
+      <img
+        src="assets/vendors/imgs/logo.png"
+        alt="logo"
+        style="height: 100px"
+      />
+      <div class="text-center">
+        <h5 class="fw-bold mb-1">
+          حجز رقم
+          <span class="text-primary"> {{ selectedAppointment?.id }}</span>
+        </h5>
+      </div>
+    </div>
+
+    <h5 class="fw-bold mb-2">بيانات المريض</h5>
+    <div class="row">
+      <div class="col-lg-6">
+        <p>
+          <strong>الاسم:</strong>
+          {{ selectedAppointment?.patientName || "---" }}
+        </p>
+        <p>
+          <strong>الرقم الطبي:</strong>
+          {{ selectedAppointment?.patientId || "---" }}
+        </p>
+        <p>
+          <strong>رقم الهاتف:</strong>
+          {{ selectedAppointment?.patientPhone || "---" }}
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <p>
+          <strong>التاريخ:</strong>
+          {{ selectedAppointment?.createdOn | date: "yyyy-MM-dd" }}
+        </p>
+        <p>
+          <strong>الوقت:</strong> {{ selectedAppointment?.createdOn | time12 }}
+        </p>
+        <p>
+          <strong>الحالة:</strong> {{ selectedAppointment?.status || "---" }}
+        </p>
+      </div>
+    </div>
+
+    <hr />
+
+    <h5 class="fw-bold mb-2">تفاصيل الحجز</h5>
+    <div class="row">
+      <div class="col-lg-6">
+        <p>
+          <strong>نوع الحجز:</strong> {{ selectedAppointment?.type || "---" }}
+        </p>
+        <p>
+          <strong>الطبيب:</strong>
+          {{ selectedAppointment?.doctorName || "---" }}
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <p><strong>طريقة الحجز:</strong> عبر التطبيق</p>
+      </div>
+    </div>
+
+    <div *ngIf="selectedAppointment?.medicalServices?.length">
+      <table class="border rounded">
+        <thead>
+          <tr>
+            <th>تاريخ الخدمة</th>
+            <th>نوع الخدمة</th>
+            <th>الدكتور</th>
+            <th>السعر</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of selectedAppointment?.medicalServices">
+            <td>{{ item.medicalServiceDate | date: "dd/MM/yyyy" }}</td>
+            <td>{{ item.medicalServiceName }}</td>
+            <td
+              *ngIf="
+                item.medicalServiceType == 'General' ||
+                item.medicalServiceType == 'Surgery' ||
+                item.medicalServiceType == 'Consultation'
+              "
+            >
+              {{ item.doctorName }}
+            </td>
+            <td
+              *ngIf="
+                item.medicalServiceType == 'Screening' ||
+                item.medicalServiceType == 'Radiology'
+              "
+            >
+              ---
+            </td>
+            <td>{{ item.medicalServicePrice }} جنيه</td>
+          </tr>
+          <tr>
+            <td colspan="3" class="fw-bold text-center">الإجمالي</td>
+            <td class="fw-bold">{{ totalPrice }} جنيه</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="selectedAppointment?.type === 'Emergency'">
+      <h5 class="fw-bold mb-2">بيانات المرافق</h5>
+      <div class="row">
+        <div class="col-lg-6">
+          <p>
+            <strong>الاسم:</strong>
+            {{ selectedAppointment?.companionName || "---" }}
+          </p>
+          <p>
+            <strong>الهوية:</strong>
+            {{ selectedAppointment?.companionNationalId || "---" }}
+          </p>
+        </div>
+        <div class="col-lg-6">
+          <p>
+            <strong>رقم الهاتف:</strong>
+            {{ selectedAppointment?.companionPhone || "---" }}
+          </p>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="selectedAppointment?.notes">
+      <hr />
+      <h5 class="fw-bold mb-2">📝 ملاحظات إضافية</h5>
+      <p>{{ selectedAppointment?.notes || "---" }}</p>
+    </div>
+
+    <div class="row mt-4">
+      <hr />
+      <div class="col-md-6"><strong>إسم المستخدم:</strong> {{ userName }}</div>
+      <div class="col-md-6 text-end"><strong>التاريخ:</strong> {{ today }}</div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="shiftReportModal"
+  tabindex="-1"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-between px-4">
+        <div class="d-flex align-items-center gap-3">
+          <img
+            src="assets/vendors/imgs/logo.png"
+            alt="logo"
+            style="height: 55px"
+          />
+          <div>
+            <h5 class="modal-title fw-bold mb-0">تقرير إيرادات الشيفت</h5>
+            <small class="text-muted"> ملخص الخدمات المنفذة خلال الشيفت </small>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-body px-4 py-3" dir="rtl">
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 60px">#</th>
+                <th>الخدمة الطبية</th>
+                <th style="width: 120px">العدد</th>
+                <th style="width: 140px">السعر</th>
+                <th style="width: 160px">الإجمالي</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let service of medicalServices; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td class="text-start fw-medium">
+                  {{ service.medicalServiceName }}
+
+                  <span
+                    *ngIf="service.isInsurance"
+                    class="badge bg-info ms-2"
+                    title="تابع لشركة تأمين"
+                  >
+                    تأمين
+                  </span>
+                </td>
+
+                <td>{{ service.count }}</td>
+                <td>
+                  <span *ngIf="service.isInsurance">
+                    {{ service.originalPrice | number: "1.2-2" }} ج.م
+                    <!-- <small class="text-muted d-block">
+                      السعر الأصلي {{ service.originalPrice }} ج.م
+                    </small> -->
+                  </span>
+
+                  <span *ngIf="!service.isInsurance">
+                    {{ service.price | number: "1.2-2" }} ج.م
+                  </span>
+                </td>
+
+                <td class="fw-bold text-primary">
+                  {{ service.totalPrice | number: "1.2-2" }} ج.م
+                </td>
+              </tr>
+
+              <tr *ngIf="medicalServices?.length === 0">
+                <td colspan="5" class="text-muted py-4">
+                  لا توجد خدمات مسجلة في هذا الشيفت
+                </td>
+              </tr>
+            </tbody>
+
+            <tfoot class="table-light">
+              <tr>
+                <td colspan="4" class="text-end fw-bold">
+                  إجمالي إيرادات الشيفت
+                </td>
+                <td class="fw-bold text-success fs-6">
+                  {{ totalAmountForShift | number: "1.2-2" }} ج.م
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+          الخدمات المميزة بعلامة "تأمين" تم تحصيل جزء منها فقط، والباقي محمّل
+          على شركة التأمين.
+        </div>
+      </div>
+
+      <div class="modal-footer row justify-content-center">
+        <div class="col-5">
+          <button
+            type="button"
+            class="btn col-12 btn-primary px-4"
+            (click)="printShiftReport()"
+          >
+            <i class="fa fa-print ms-1"></i>
+            طباعة التقرير
+          </button>
+        </div>
+
+        <div class="col-5">
+          <button
+            type="button"
+            class="btn col-12 btn-outline-secondary px-4"
+            data-bs-dismiss="modal"
+          >
+            إغلاق
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-none">
+  <div class="border rounded p-5" id="printableShiftModal">
+    <div class="d-flex justify-content-between lign-items-center gap-3 mb-4">
+      <img src="assets/vendors/imgs/logo.png" alt="logo" style="height: 90px" />
+      <h5 class="fw-bold mb-0">كشف إيرادات الشيفت</h5>
+    </div>
+
+    <table class="table table-bordered">
+      <thead class="table-light">
+        <tr>
+          <th>م</th>
+          <th>الخدمة</th>
+          <th>النوع</th>
+          <th>العدد</th>
+          <th>السعر الأصلي</th>
+          <th>حصة المريض</th>
+          <th>حصة التأمين</th>
+          <th>إجمالي المحصل</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let service of medicalServices; let i = index">
+          <td>{{ i + 1 }}</td>
+
+          <td class="text-start">
+            {{ service.medicalServiceName }}
+          </td>
+
+          <td>
+            <span
+              class="badge"
+              [ngClass]="service.isInsurance ? 'bg-success' : 'bg-secondary'"
+            >
+              {{ service.isInsurance ? "تأمين" : "نقدي" }}
+            </span>
+          </td>
+
+          <td>{{ service.count }}</td>
+
+          <td>{{ service.originalPrice | number: "1.2-2" }} ج.م</td>
+
+          <td>{{ service.totalPrice | number: "1.2-2" }} ج.م</td>
+
+          <td>{{ service.insuranceAmount | number: "1.2-2" }} ج.م</td>
+
+          <td class="fw-bold">
+            {{ service.totalPrice | number: "1.2-2" }} ج.م
+          </td>
+        </tr>
+      </tbody>
+
+      <tfoot>
+        <tr class="table-light">
+          <td colspan="7" class="text-start fw-bold">إجمالي إيرادات الشيفت</td>
+          <td class="fw-bold text-primary">
+            {{ totalAmountForShift | number: "1.2-2" }} ج.م
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <hr class="my-4" />
+
+    <div class="d-flex justify-content-between">
+      <span>
+        <strong>المستخدم</strong>
+        <span>&nbsp;:&nbsp;</span>
+        {{ userName }}
+      </span>
+      <span><strong>تاريخ الطباعة:</strong> {{ today }}</span>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="chooseShiftModal"
+  tabindex="-1"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content p-3">
+      <div class="modal-header">
+        <h5 class="modal-title">اختيار حركة الشيفت</h5>
+      </div>
+      <div class="modal-body">
+        <label for="shiftSelect" class="form-label">اختر حركة الشيفت</label>
+        <select
+          id="shiftSelect"
+          class="form-select shadow-none"
+          [(ngModel)]="selectedShiftId"
+        >
+          <option [ngValue]="null">اختر حركة الشيفت</option>
+          <option *ngFor="let shift of shifts" [ngValue]="shift.id">
+            {{ formatShiftLabel(shift) }}
+          </option>
+        </select>
+      </div>
+      <div class="text-center">
+        <button type="button" class="btn-blue" (click)="openShiftReport()">
+          عرض
+        </button>
+        <button type="button" class="btn-red mx-2" data-bs-dismiss="modal">
+          خروج
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--
 <div
   class="modal fade"
   id="updateEmergencyModal"
@@ -409,10 +760,8 @@
     role="document"
   >
     <div class="modal-content">
-      <!-- <img src="assets/vendors/imgs/pattern.png" alt="" class="img-fluid"> -->
       <div class="modal-header justify-content-between align-items-center">
         <h5 class="modal-title" id="updateEmergencyModalLabel">تحديث الحالة</h5>
-        <!-- <button type="button" class="btn btn-secondary" (click)="backToMainModal('updateEmergencyModal')">رجوع</button> -->
       </div>
       <div class="modal-body">
         <div *ngIf="selectedAppointment">
@@ -445,7 +794,6 @@
             ></textarea>
           </div>
 
-          <!-- <button type="submit" [disabled]="updateEmergencyForm.invalid" class="btn-blue">حفظ التحديث</button> -->
           <div class="d-flex justify-content-center">
             <button
               type="submit"
@@ -466,381 +814,4 @@
       </div>
     </div>
   </div>
-</div>
-
-<div
-  class="modal fade"
-  id="cashMovementModal"
-  tabindex="-1"
-  aria-labelledby="cashMovementLabel"
-  aria-hidden="true"
-  data-bs-backdrop="static"
-  data-bs-keyboard="false"
->
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header justify-content-between align-items-center">
-        <h5 class="modal-title" id="cashMovementLabel">كشف حركة الخزينة</h5>
-        <button
-          type="button"
-          class="btn btn-secondary"
-          (click)="backToMainModal('cashMovementModal')"
-        >
-          رجوع
-        </button>
-      </div>
-      <div class="modal-body">
-        <table class="table table-bordered text-center">
-          <thead class="table-light">
-            <tr>
-              <th>اليوم</th>
-              <th>العدد</th>
-              <th>السعر الإجمالي</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let item of cashMovementData">
-              <td>{{ item.day }}</td>
-              <td>{{ item.count }}</td>
-              <td>{{ item.total | currency : "EGP" }}</td>
-            </tr>
-            <tr class="fw-bold table-secondary">
-              <td>العيادات</td>
-              <td>{{ clinicCount }}</td>
-              <td>{{ clinicTotal | currency : "EGP" }}</td>
-            </tr>
-            <tr class="fw-bold table-dark text-white">
-              <td>الإجمالي</td>
-              <td>{{ totalCount }}</td>
-              <td>{{ totalAmount | currency : "EGP" }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div
-  id="printablePDFContent"
-  style="display: none"
-  dir="rtl"
-  class="container border rounded p-5"
->
-  <div class="d-flex justify-content-around align-items-center mb-2">
-    <img src="assets/vendors/imgs/logo.png" alt="logo" style="height: 100px" />
-    <div class="text-center">
-      <h5 class="fw-bold mb-1">
-        حجز رقم <span class="text-primary"> {{ selectedAppointment?.id }}</span>
-      </h5>
-    </div>
-  </div>
-
-  <h5 class="fw-bold mb-2">بيانات المريض</h5>
-  <div class="row">
-    <div class="col-lg-6">
-      <p>
-        <strong>الاسم:</strong> {{ selectedAppointment?.patientName || "---" }}
-      </p>
-      <p>
-        <strong>الرقم الطبي:</strong>
-        {{ selectedAppointment?.patientId || "---" }}
-      </p>
-      <p>
-        <strong>رقم الهاتف:</strong>
-        {{ selectedAppointment?.patientPhone || "---" }}
-      </p>
-    </div>
-    <div class="col-lg-6">
-      <p>
-        <strong>التاريخ:</strong>
-        {{ selectedAppointment?.createdOn | date : "yyyy-MM-dd" }}
-      </p>
-      <p>
-        <strong>الوقت:</strong> {{ selectedAppointment?.createdOn | time12 }}
-      </p>
-      <p><strong>الحالة:</strong> {{ selectedAppointment?.status || "---" }}</p>
-    </div>
-  </div>
-
-  <hr />
-
-  <h5 class="fw-bold mb-2">تفاصيل الحجز</h5>
-  <div class="row">
-    <div class="col-lg-6">
-      <p>
-        <strong>نوع الحجز:</strong> {{ selectedAppointment?.type || "---" }}
-      </p>
-      <p>
-        <strong>الطبيب:</strong> {{ selectedAppointment?.doctorName || "---" }}
-      </p>
-    </div>
-    <div class="col-lg-6">
-      <p><strong>طريقة الحجز:</strong> عبر التطبيق</p>
-    </div>
-  </div>
-
-  <div *ngIf="selectedAppointment?.medicalServices?.length">
-    <table class="border rounded">
-      <thead>
-        <tr>
-          <th>تاريخ الخدمة</th>
-          <th>نوع الخدمة</th>
-          <th>الدكتور</th>
-          <th>السعر</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let item of selectedAppointment?.medicalServices">
-          <td>{{ item.medicalServiceDate | date : "dd/MM/yyyy" }}</td>
-          <td>{{ item.medicalServiceName }}</td>
-          <td
-            *ngIf="
-              item.medicalServiceType == 'General' ||
-              item.medicalServiceType == 'Surgery' ||
-              item.medicalServiceType == 'Consultation'
-            "
-          >
-            {{ item.doctorName }}
-          </td>
-          <td
-            *ngIf="
-              item.medicalServiceType == 'Screening' ||
-              item.medicalServiceType == 'Radiology'
-            "
-          >
-            ---
-          </td>
-          <td>{{ item.medicalServicePrice }} جنيه</td>
-        </tr>
-        <tr>
-          <td colspan="3" class="fw-bold text-center">الإجمالي</td>
-          <td class="fw-bold">{{ totalPrice }} جنيه</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div *ngIf="selectedAppointment?.type === 'Emergency'">
-    <h5 class="fw-bold mb-2">بيانات المرافق</h5>
-    <div class="row">
-      <div class="col-lg-6">
-        <p>
-          <strong>الاسم:</strong>
-          {{ selectedAppointment?.companionName || "---" }}
-        </p>
-        <p>
-          <strong>الهوية:</strong>
-          {{ selectedAppointment?.companionNationalId || "---" }}
-        </p>
-      </div>
-      <div class="col-lg-6">
-        <p>
-          <strong>رقم الهاتف:</strong>
-          {{ selectedAppointment?.companionPhone || "---" }}
-        </p>
-      </div>
-    </div>
-  </div>
-  <div *ngIf="selectedAppointment?.notes">
-    <hr />
-    <h5 class="fw-bold mb-2">📝 ملاحظات إضافية</h5>
-    <p>{{ selectedAppointment?.notes || "---" }}</p>
-  </div>
-
-  <div class="row mt-4">
-    <hr />
-    <div class="col-md-6"><strong>إسم المستخدم:</strong> {{ userName }}</div>
-    <div class="col-md-6 text-end"><strong>التاريخ:</strong> {{ today }}</div>
-  </div>
-</div>
-
-<div
-  class="modal fade"
-  id="shiftReportModal"
-  tabindex="-1"
-  aria-labelledby="shiftReportModalLabel"
-  aria-hidden="true"
-  data-bs-backdrop="static"
-  data-bs-keyboard="false"
->
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content p-3">
-      <div class="modal-body">
-        <div dir="rtl" class="px-4 bg-white">
-          <div class="d-flex justify-content-evenly align-items-center">
-            <img
-              src="assets/vendors/imgs/logo.png"
-              alt="logo"
-              style="height: 100px"
-            />
-            <h5 class="fw-bold mb-1">كشف إيرادات الشيفت</h5>
-          </div>
-
-          <div class="row mt-3">
-            <div class="col-md-4 mb-2">
-              <strong>يوم:</strong> {{ shiftDay }}
-            </div>
-            <div class="col-md-4 mb-2">
-              <strong>التاريخ:</strong>
-              {{ closedAt | date : "dd/MM/yyyy - hh:mm a" }}
-            </div>
-            <div class="col-md-4 mb-2">
-              <strong>اسم الموظف:</strong> {{ userName }}
-            </div>
-          </div>
-
-          <table class="table table-bordered mt-3">
-            <thead>
-              <tr>
-                <th>م</th>
-                <th>نوع الخدمة</th>
-                <th>العدد</th>
-                <th>السعر</th>
-                <th>السعر الإجمالي</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let service of medicalServices; let i = index">
-                <td>{{ i + 1 }}</td>
-                <td>{{ service.medicalServiceName }}</td>
-                <td>{{ service.count }}</td>
-                <td>{{ service.price | number : "1.2-2" }} ج.م</td>
-                <td>{{ service.totalPrice | number : "1.2-2" }} ج.م</td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colspan="4" class="text-start">
-                  <strong>إجمالي الإيرادات:</strong>
-                </td>
-                <td>
-                  <strong
-                    >{{ totalAmountForShift | number : "1.2-2" }} ج.م</strong
-                  >
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-          <hr class="my-4" />
-          <div class="row text-center">
-            <div class="col-6">
-              <p><strong>المستخدم:</strong> {{ userName }}</p>
-            </div>
-            <div class="col-6">
-              <p><strong>التاريخ:</strong> {{ today }}</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer justify-content-between">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          إغلاق
-        </button>
-        <button
-          type="button"
-          class="btn btn-primary"
-          (click)="printShiftReport()"
-        >
-          طباعة PDF
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="border rounded p-5" id="printableShiftModal">
-  <div class="d-flex justify-content-evenly align-items-center">
-    <img src="assets/vendors/imgs/logo.png" alt="logo" style="height: 100px" />
-    <h5 class="fw-bold mb-1">كشف إيرادات الشيفت</h5>
-  </div>
-
-  <div class="row mt-3">
-    <div class="col-md-4 mb-2"><strong>يوم:</strong> {{ shiftDay }}</div>
-    <div class="col-md-4 mb-2">
-      <strong>التاريخ:</strong> {{ closedAt | date : "dd/MM/yyyy - hh:mm a" }}
-    </div>
-    <div class="col-md-4 mb-2"><strong>اسم الموظف:</strong> {{ userName }}</div>
-  </div>
-
-  <table class="table table-bordered mt-3">
-    <thead>
-      <tr>
-        <th>م</th>
-        <th>نوع الخدمة</th>
-        <th>العدد</th>
-        <th>السعر</th>
-        <th>السعر الإجمالي</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let service of medicalServices; let i = index">
-        <td>{{ i + 1 }}</td>
-        <td>{{ service.medicalServiceName }}</td>
-        <td>{{ service.count }}</td>
-        <td>{{ service.price | number : "1.2-2" }} ج.م</td>
-        <td>{{ service.totalPrice | number : "1.2-2" }} ج.م</td>
-      </tr>
-    </tbody>
-    <tfoot>
-      <tr>
-        <td colspan="4" class="text-start">
-          <strong>إجمالي الإيرادات:</strong>
-        </td>
-        <td>
-          <strong>{{ totalAmountForShift | number : "1.2-2" }} ج.م</strong>
-        </td>
-      </tr>
-    </tfoot>
-  </table>
-  <hr class="my-4" />
-  <div class="row text-center">
-    <div class="col-6">
-      <p><strong>المستخدم:</strong> {{ userName }}</p>
-    </div>
-    <div class="col-6">
-      <p><strong>التاريخ:</strong> {{ today }}</p>
-    </div>
-  </div>
-</div>
-
-<div
-  class="modal fade"
-  id="chooseShiftModal"
-  tabindex="-1"
-  aria-hidden="true"
-  data-bs-backdrop="static"
-  data-bs-keyboard="false"
->
-  <div class="modal-dialog modal-md modal-dialog-centered">
-    <div class="modal-content p-3">
-      <div class="modal-header">
-        <h5 class="modal-title">اختيار حركة الشيفت</h5>
-      </div>
-      <div class="modal-body">
-        <label for="shiftSelect" class="form-label">اختر حركة الشيفت</label>
-        <select
-          id="shiftSelect"
-          class="form-select"
-          [(ngModel)]="selectedShiftId"
-        >
-          <option [ngValue]="null">اختر حركة الشيفت</option>
-          <option *ngFor="let shift of shifts" [ngValue]="shift.id">
-            {{ getDayName(shift.closedAt) }} -
-            {{ shift.closedAt | date : "dd/MM/yyyy" }} - {{ shift.openedAt }} -
-            {{ shift.closedAt }} -
-            {{ shift.closedBy }}
-          </option>
-        </select>
-      </div>
-      <div class="text-center">
-        <button type="button" class="btn-blue" (click)="openShiftReport()">
-          عرض
-        </button>
-        <button type="button" class="btn-red mx-2" data-bs-dismiss="modal">
-          خروج
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
+</div> -->

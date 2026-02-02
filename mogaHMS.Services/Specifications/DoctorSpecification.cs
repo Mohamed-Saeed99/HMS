@@ -32,6 +32,7 @@ public class DoctorSpecification : BaseSpecification<Doctor>
         AddInclude(a => a.DoctorMedicalServices);
         AddInclude("DoctorMedicalServices.MedicalService");
         AddInclude(a => a.Schedules);
+        AddInclude(a => a.FinancialSetting);
         AddInclude(a => a.Appointments);
         AddInclude(a => a.Admissions);
         AddInclude(a => a.Department);

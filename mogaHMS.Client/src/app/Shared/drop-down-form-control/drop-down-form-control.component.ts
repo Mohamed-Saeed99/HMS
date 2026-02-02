@@ -95,10 +95,12 @@ export class DropDownFormControlComponent {
     this.selectedValue = option.value;
     this.filteredData = [];
     this.onChange(this.selectedValue);
+
     this.onTouched();
     this.selectedName = option.name;
     this.selectedCode = option.code;
     this.valueChanged.emit(option.value);
+    this.valueChanged.emit(this.selectedValue);
   }
 
   selectedItems: string[] = [];
@@ -132,7 +134,7 @@ export class DropDownFormControlComponent {
 }
 
 export class FormDropdownModel {
-  value: any;
+  value: number | any;
   name: any;
   isSelected?: boolean = false;
   color?: string | null;

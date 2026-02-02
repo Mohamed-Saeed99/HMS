@@ -23,6 +23,11 @@ namespace mogaHMS.Domain.Wrappers
         public static readonly ErrorModel TransactionFailed = new("لقد حدث خطأ", AppStatusCode.Failed);
         public static readonly ErrorModel NotFound = new("هذا العنصر غير موجود", AppStatusCode.NotFound);
         public static readonly ErrorModel AlreadyExists = new("هذا العنصر موجود بالفعل", AppStatusCode.Conflict);
+        public static readonly ErrorModel NoDataFound = new("لا يوجد بيانات", AppStatusCode.NotFound);
+        public static readonly ErrorModel UseDischargeEndpoint = new("استخدم الزر الخاص بخروج المريض", AppStatusCode.Failed);
+        public static readonly ErrorModel NoOpenShift = new("لا يوجد حجز مفتوح", AppStatusCode.Failed);
+        public static readonly ErrorModel DuplicateDoctor = new("هذا الطبيب مسجل مسبقاً", AppStatusCode.Conflict);
+        public static readonly ErrorModel DuplicateSupplier = new("هذا المورد مسجل مسبقاً", AppStatusCode.Conflict);
 
         // Validation Errors
         public static readonly ErrorModel InvalidInput = new("البيانات المدخلة غير صحيحة", AppStatusCode.Failed);
@@ -85,6 +90,8 @@ namespace mogaHMS.Domain.Wrappers
         public static readonly ErrorModel BedNotFound =
             new("السرير غير موجود", AppStatusCode.NotFound);
 
+        public static readonly ErrorModel PatientAlreadyInEmergency =
+            new("المريض موجود بالفعل في الطوارئ", AppStatusCode.NotFound);
     }
 
 }

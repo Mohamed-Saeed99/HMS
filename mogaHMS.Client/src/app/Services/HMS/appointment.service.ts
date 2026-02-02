@@ -9,46 +9,80 @@ import { PagedResponseModel } from '../../Models/Generics/PagedResponseModel';
 import { ErrorResponseModel } from '../../Models/Generics/ErrorResponseModel';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AppointmentService {
   baseUrl = environment.baseUrl;
   constructor(private http: HttpClient) { }
 
-  getAllAppointments(pagingFilter: PagingFilterModel): Observable<PagedResponseModel<any>> {
-    const params = new HttpParams({ fromObject: pagingFilter as any });
-    return this.http.get<PagedResponseModel<any>>(`${this.baseUrl}Appointments`, { params });
+  getAllAppointments(
+    searchTerm: string,
+    pageNumber: number,
+    pageSize: number,
+    sortBy = 'Id',
+    sortDescending = 'true'
+  ) {
+    return this.http.get(
+      this.baseUrl +
+      `appointments?PageNumber=${pageNumber}&PageSize=${pageSize}&SortBy=${sortBy}&SortDescending=${sortDescending}&SearchTerm=${searchTerm}`
+    );
   }
 
-
-  getAppointmentById(id: number): Observable<ErrorResponseModel<Patients>> {
-    return this.http.get<ErrorResponseModel<Patients>>(`${this.baseUrl}Appointments/${id}`);
+  getAppointmentById(id: number): Observable<any> {
+    return this.http.get<any>(`${this.baseUrl}appointments/${id}`);
   }
 
   createAppointment(appointment: any): Observable<ErrorResponseModel<string>> {
-    return this.http.post<ErrorResponseModel<string>>(`${this.baseUrl}Appointments`, appointment);
+    return this.http.post<ErrorResponseModel<string>>(
+      `${this.baseUrl}Appointments`,
+      appointment
+    );
   }
-  editAppointment(id: number, appointment: any): Observable<ErrorResponseModel<string>> {
-    return this.http.put<ErrorResponseModel<string>>(`${this.baseUrl}Appointments/${id}`, appointment);
+  editAppointment(
+    id: number,
+    appointment: any
+  ): Observable<ErrorResponseModel<string>> {
+    return this.http.put<ErrorResponseModel<string>>(
+      `${this.baseUrl}appointments?id=${id}`,
+      appointment
+    );
+  }
+  checkInAppointment(id: number) {
+    return this.http.post<ErrorResponseModel<string>>(
+      `${this.baseUrl}appointments/${id}/check-in`,
+      null,
+      { responseType: 'json' }
+    );
+  }
+  cmpleteAppointment(id: number) {
+    return this.http.post<ErrorResponseModel<string>>(
+      `${this.baseUrl}appointments/${id}/complete`,
+      null,
+      { responseType: 'json' }
+    );
   }
   deleteAppointment(id: number): Observable<ErrorResponseModel<string>> {
-    return this.http.delete<ErrorResponseModel<string>>(`${this.baseUrl}Appointments?id=${id}`);
-  }
-  getAllShifts() {
-    return this.http.get(`${this.baseUrl}Appointments/all-shifts`);
-  }
-  getShiftById(id: number) {
-    return this.http.get(`${this.baseUrl}Appointments/shift/${id}`);
-  }
-  closeShift() {
-    return this.http.post<any>(`${this.baseUrl}Appointments/close-shift`, {});
-  }
-  updateEmergency(id: number, updateEmergencyForm: FormGroup): Observable<ErrorResponseModel<string>> {
-    return this.http.put<ErrorResponseModel<string>>(`${this.baseUrl}Appointments/emergency/${id}`, updateEmergencyForm.value);
+    return this.http.post<ErrorResponseModel<string>>(
+      `${this.baseUrl}appointments/${id}/cancel`,
+      null,
+      { responseType: 'json' }
+    );
   }
 
-  getCounts(pagingFilter: PagingFilterModel): Observable<any> {
-    return this.http.post<PagedResponseModel<any>>(`${this.baseUrl}Appointments/GetAppointmentsCounts`, pagingFilter);
+  getAllShifts() {
+    return this.http.get(`${this.baseUrl}appointments/all-shifts`);
+  }
+  getShiftById(id: number) {
+    return this.http.get(`${this.baseUrl}appointments/shift-${id}`);
+  }
+  closeShift() {
+    return this.http.post<any>(`${this.baseUrl}appointments/close-shift`, {});
+  }
+
+  getCounts(): Observable<any> {
+    return this.http.get<PagedResponseModel<any>>(
+      `${this.baseUrl}appointments/summary`
+    );
   }
   //
   getClinics() {
@@ -59,37 +93,50 @@ export class AppointmentService {
     currentPage: number = 1,
     pageSize: number = 16,
     searchText: string = '',
-    filterList: any = {
-
-    }
+    filterList: any[] = []
   ) {
-    const params = new HttpParams()
-      .set('CurrentPage', currentPage.toString())
-      .set('PageSize', pageSize.toString())
-      .set('SearchText', searchText)
-      .set('FilterList', JSON.stringify(filterList));
+    const url = `${this.baseUrl}medical-services`;
 
-    return this.http.get<any>(`${this.baseUrl}MedicalService`, { params });
+    const params = {
+      PageNumber: currentPage.toString(),
+      PageSize: pageSize.toString(),
+      SearchTerm: searchText || '',
+      FilterList: JSON.stringify(filterList)
+    };
+    return this.http.get<any>(url, { params });
   }
 
+
+
   GetMedicalService(pagingFilter: PagingFilterModel) {
-    return this.http.post<any>(`${this.baseUrl}MedicalService/GetMedicalService`, pagingFilter);
+    return this.http.post<any>(`${this.baseUrl}medical-services`, pagingFilter);
   }
 
   GetRadiologyBodyTypes() {
-    return this.http.get<any>(`${this.baseUrl}MedicalService/GetRadiologyBodyTypes`);
+    return this.http.get<any>(
+      `${this.baseUrl}MedicalService/GetRadiologyBodyTypes`
+    );
   }
 
   addService(service: any) {
-    return this.http.post<any>(`${this.baseUrl}MedicalService`, service);
+    return this.http.post<any>(`${this.baseUrl}medical-services`, service);
   }
 
   CreateRadiologyBodyType(service: any) {
-    return this.http.post<any>(`${this.baseUrl}MedicalService/CreateRadiologyBodyType`, service);
+    return this.http.post<any>(
+      `${this.baseUrl}MedicalService/CreateRadiologyBodyType`,
+      service
+    );
   }
 
   editService(id: number, service: any) {
-    return this.http.put<any>(`${this.baseUrl}MedicalService/${id}`, service);
+    return this.http.put<any>(`${this.baseUrl}medical-services/${id}`, service);
+  }
+  DeleteService(id: number, service: any) {
+    return this.http.delete<any>(
+      `${this.baseUrl}medical-services/${id}`,
+      service
+    );
   }
   //
   getWards() {

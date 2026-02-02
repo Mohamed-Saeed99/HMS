@@ -13,13 +13,17 @@ namespace mogaHMS.Domain.Contracts.Appointments
         public Gender Gender { get; set; }
 
         public AppointmentType AppointmentType { get; set; }
+        public DateTime AppointmentDate { get; set; }
 
         public int? DoctorId { get; set; }
 
         public PaymentMethodType? PaymentMethod { get; set; }
 
         public List<int> MedicalServiceIds { get; set; } = new();
+        public bool IsInsurance { get; set; }
+
         public int? InsuranceCompanyId { get; set; }
+        public int? InsurancePlanId { get; set; }
         public int? InsuranceCategoryId { get; set; }
         public string? InsuranceNumber { get; set; }
 
@@ -27,10 +31,23 @@ namespace mogaHMS.Domain.Contracts.Appointments
         public string? Notes { get; set; }
     }
 
-    public class MedicalServiceModel
+    public class UpdateAppointmentRequest
     {
+
+        public string PatientName { get; set; } = null!;
+        public string PatientPhone { get; set; } = null!;
+        public Gender Gender { get; set; }
+
+        public int? InsuranceCompanyId { get; set; }
+        public int? InsuranceCategoryId { get; set; }
+        public string? InsuranceNumber { get; set; }
+
         public DateTime AppointmentDate { get; set; }
-        public List<int> MedicalServiceIds { get; set; }
-        public string AppointmentType { get; set; }
+        public int DoctorId { get; set; }
+        public AppointmentType AppointmentType { get; set; }
+        public PaymentMethodType PaymentMethod { get; set; }
+
+        public List<int> MedicalServiceIds { get; set; } = new();
     }
+
 }

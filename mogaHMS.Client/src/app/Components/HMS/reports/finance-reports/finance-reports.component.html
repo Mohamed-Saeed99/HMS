@@ -1,0 +1,2195 @@
+<div class="col-12">
+  <h4 class="fw-bold border-bottom pb-2">
+    <i class="fa-solid text-blue fa-coins mx-2"></i> التقارير المالية
+  </h4>
+</div>
+
+<div class="row">
+  <div
+    class="col-lg-4 mt-3"
+    *ngFor="
+      let report of [
+        {
+          key: 'generalLedger',
+          modal: '#generalLedgerModal',
+          icon: 'fa-book',
+          title: 'دفتر الأستاذ العام'
+        },
+        {
+          key: 'assistantLedger',
+          modal: '#assistantLedgerModal',
+          icon: 'fa-book',
+          title: 'دفتر الأستاذ المساعد'
+        },
+        {
+          key: 'dailyEntries',
+          modal: '#dailyEntriesFilterModal',
+          icon: 'fa-pen-nib',
+          title: 'قيود اليومية'
+        },
+        {
+          key: 'auditBalance',
+          modal: '#trialBalanceFilterModal',
+          icon: 'fa-scale-balanced',
+          title: 'ميزان المراجعة'
+        },
+        {
+          key: 'balanceSheet',
+          modal: '#balanceSheetFilterModal',
+          icon: 'fa-scale-balanced',
+          title: 'الميزانية العمومية'
+        },
+        {
+          key: 'analysis',
+          modal: '#financialAnalysisFilterModal',
+          icon: 'fa-chart-pie',
+          title: 'التحليل المالي'
+        },
+        {
+          key: 'incomeStatement',
+          modal: '#incomeStatementFilterModal',
+          icon: 'fa-chart-line',
+          title: 'قائمة الدخل'
+        }
+      ]
+    "
+  >
+    <a
+      (click)="openReport(report)"
+      data-bs-toggle="modal"
+      [attr.data-bs-target]="report.modal"
+      class="card text-decoration-none"
+    >
+      <div class="card-body">
+        <i class="fa-solid {{ report.icon }} fa-2x mb-2"></i>
+        <h5 class="card-title">{{ report.title }}</h5>
+      </div>
+    </a>
+  </div>
+</div>
+
+<!-- ============================================================ تقرير الأستاذ ========================================================================= -->
+
+<div
+  class="modal fade"
+  id="generalLedgerModal"
+  tabindex="-1"
+  aria-labelledby="generalLedgerModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="generalLedgerModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i>
+          تقرير دفتر الأستاذ العام
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="generalLedgerFilterForm">
+          <div class="mb-3">
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+            <div
+              *ngIf="
+                generalLedgerFilterForm.get('fromDate')?.invalid &&
+                generalLedgerFilterForm.get('fromDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+            <div
+              *ngIf="
+                generalLedgerFilterForm.get('toDate')?.invalid &&
+                generalLedgerFilterForm.get('toDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">الحساب</label>
+            <ng-select
+              [items]="accountForGeneralLedger"
+              formControlName="accountId"
+              placeholder="اختر الحساب"
+              bindLabel="nameAR"
+              bindValue="id"
+            ></ng-select>
+            <div
+              *ngIf="
+                generalLedgerFilterForm.get('accountId')?.invalid &&
+                generalLedgerFilterForm.get('accountId')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="generalLedgerFilterForm.invalid"
+          (click)="applyGeneralLedgerFilter()"
+          data-bs-dismiss="modal"
+        >
+          <i class="fa-solid fa-eye mx-2"></i>
+          عرض التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetGeneralLedgerFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="assistantLedgerModal"
+  tabindex="-1"
+  aria-labelledby="assistantLedgerModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="assistantLedgerModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i>
+          تقرير دفتر الأستاذ المساعد
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="assistantLedgerFilterForm">
+          <div class="mb-3">
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+            <div
+              *ngIf="
+                assistantLedgerFilterForm.get('fromDate')?.invalid &&
+                assistantLedgerFilterForm.get('fromDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+            <div
+              *ngIf="
+                assistantLedgerFilterForm.get('toDate')?.invalid &&
+                assistantLedgerFilterForm.get('toDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">الحساب</label>
+            <ng-select
+              [items]="accountForAssistantLedger"
+              formControlName="accountId"
+              placeholder="اختر الحساب"
+              bindLabel="nameAR"
+              bindValue="id"
+            ></ng-select>
+            <div
+              *ngIf="
+                assistantLedgerFilterForm.get('accountId')?.invalid &&
+                assistantLedgerFilterForm.get('accountId')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="assistantLedgerFilterForm.invalid"
+          (click)="applyAssistantLedgerFilter()"
+          data-bs-dismiss="modal"
+        >
+          <i class="fa-solid fa-eye mx-2"></i>
+          عرض التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetAssistantLedgerFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="ledgerReportModal"
+  tabindex="-1"
+  aria-labelledby="ledgerReportModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="ledgerReportModalLabel">
+          🧾 تقرير الأستاذ {{ isGeneralLedger ? "عام" : "مساعد" }} لحساب
+          {{ accountName }}
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="generalLedgerData?.length > 0; else loadingOrEmpty">
+          <div id="printLedgerReport">
+            <table
+              class="table table-bordered text-center align-middle"
+              style="font-size: 0.9rem"
+            >
+              <thead class="table-light">
+                <tr>
+                  <th>رقم القيد</th>
+                  <th>تاريخ القيد</th>
+                  <th>اسم الحساب</th>
+                  <th>البيان</th>
+                  <th>مدين</th>
+                  <th>دائن</th>
+                  <th>الرصيد</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let entry of generalLedgerData"
+                  [ngClass]="{
+                    'table-success': entry.debits > 0,
+                    'table-danger': entry.credits > 0
+                  }"
+                >
+                  <td>
+                    {{
+                      entry.dailyRestrictionNumber &&
+                      entry.dailyRestrictionNumber !== "-"
+                        ? entry.dailyRestrictionNumber
+                        : "-"
+                    }}
+                  </td>
+                  <td class="fw-bold">
+                    {{ entry.dailyRestrictionDate | date : "yyyy-MM-dd" }}
+                  </td>
+                  <td>{{ getCounterpartyAccount(entry) }}</td>
+                  <td>{{ entry.description || "—" }}</td>
+                  <td
+                    [ngClass]="entry.debits > 0 ? 'text-success fw-bold' : ''"
+                  >
+                    {{ entry.debits | number : "1.2-2" }}
+                  </td>
+                  <td
+                    [ngClass]="entry.credits > 0 ? 'text-danger fw-bold' : ''"
+                  >
+                    {{ entry.credits | number : "1.2-2" }}
+                  </td>
+                  <td class="fw-bold">
+                    {{ entry.balance | number : "1.2-2" }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="alert alert-info mt-4 text-center">
+              <strong>📊 الرصيد النهائي:</strong>
+              {{
+                generalLedgerData[generalLedgerData.length - 1]?.balance
+                  | number : "1.2-2"
+              }}
+              جنيه
+            </div>
+          </div>
+        </div>
+
+        <ng-template #loadingOrEmpty>
+          <div class="text-center text-muted py-5">
+            <i class="fa fa-spinner fa-spin fa-2x mb-3"></i><br />
+            جاري تحميل بيانات التقرير...
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetAssistantLedgerFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="BigLedgerReportModal"
+  tabindex="-1"
+  aria-labelledby="BigLedgerReportModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="BigLedgerReportModalLabel">
+          🧾 تقرير الأستاذ العام لحساب
+          <span class="text-primary">{{ accountName }}</span>
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="generalLedgerData?.length > 0; else loadingOrEmpty">
+          <div id="printLedgerReport">
+            <table
+              class="table table-bordered text-center align-middle"
+              style="font-size: 0.9rem"
+            >
+              <thead class="table-light">
+                <tr>
+                  <th>اسم الحساب</th>
+                  <th>مدين</th>
+                  <th>دائن</th>
+                  <th>الرصيد</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr
+                  *ngFor="let entry of generalLedgerData; let i = index"
+                  [ngClass]="{
+                    'table-secondary fw-bold': i === 0,
+                    'table-success': i !== 0 && entry.debits > 0,
+                    'table-danger': i !== 0 && entry.credits > 0
+                  }"
+                >
+                  <td>{{ entry.description || "—" }}</td>
+                  <td
+                    [ngClass]="entry.debits > 0 ? 'text-success fw-bold' : ''"
+                  >
+                    {{ entry.debits | number : "1.2-2" }}
+                  </td>
+                  <td
+                    [ngClass]="entry.credits > 0 ? 'text-danger fw-bold' : ''"
+                  >
+                    {{ entry.credits | number : "1.2-2" }}
+                  </td>
+                  <td class="fw-bold">
+                    {{ entry.balance | number : "1.2-2" }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div
+              *ngIf="generalLedgerData.length > 1"
+              class="alert alert-info mt-4 text-center"
+            >
+              <strong>📊 الرصيد النهائي:</strong>
+              {{ totalGeneralBalance | number : "1.2-2" }}
+              جنيه
+            </div>
+          </div>
+        </div>
+
+        <ng-template #loadingOrEmpty>
+          <div class="text-center text-muted py-5">
+            <i class="fa fa-spinner fa-spin fa-2x mb-3"></i><br />
+            جاري تحميل بيانات التقرير...
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetGeneralLedgerFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ تقرير الأستاذ ========================================================================= -->
+
+<!-- ======================================================== تقرير أعمار الديون ===================================================================== -->
+
+<div
+  class="modal fade"
+  id="agingInvoicesFilterModal"
+  tabindex="-1"
+  aria-labelledby="agingInvoicesFilterModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-md modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="agingInvoicesFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i> تقرير أعمار
+          الديون
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="filterAgingForm">
+          <div class="mb-3">
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">العميل</label>
+            <select class="form-select" formControlName="customerId">
+              <option selected disabled [value]="null">اختر العميل</option>
+              <option value="">الكل</option>
+              <option *ngFor="let c of customers" [ngValue]="c.id">
+                {{ c.name }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          [disabled]="filterAgingForm.invalid"
+          (click)="calculateAgingReport()"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#agingInvoicesReportModal"
+        >
+          <i class="fa-solid fa-eye mx-2"></i>عرض التقرير
+        </button>
+        <button
+          class="btn btn-danger mx-2"
+          data-bs-dismiss="modal"
+          (click)="resetAgingFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="agingInvoicesReportModal"
+  tabindex="-1"
+  aria-labelledby="agingInvoicesReportModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered odal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h4 class="modal-title">
+          <i class="fa-solid fa-clock-rotate-left mx-2 text-primary"></i> تقرير
+          أعمار الديون
+        </h4>
+      </div>
+      <div class="modal-body">
+        <div class="container-fluid" id="printAging">
+          <div id="reportAging" *ngIf="agingReport?.length; else noData">
+            <div class="table-responsive">
+              <table class="table table-bordered text-center align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>العميل</th>
+                    <th>0 - 30 يوم</th>
+                    <th>30 - 60 يوم</th>
+                    <th>60 - 90 يوم</th>
+                    <th>أكثر من 90 يوم</th>
+                    <th>الإجمالي</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let row of agingReport">
+                    <td>{{ row.customerName }}</td>
+                    <td>{{ row.range0To30 | number : "1.2-2" }}</td>
+                    <td>{{ row.range30To60 | number : "1.2-2" }}</td>
+                    <td>{{ row.range60To90 | number : "1.2-2" }}</td>
+                    <td>{{ row.rangeOver90 | number : "1.2-2" }}</td>
+                    <td class="fw-bold">{{ row.total | number : "1.2-2" }}</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td>إجمالي</td>
+                    <td>{{ totals.r0 | number : "1.2-2" }}</td>
+                    <td>{{ totals.r1 | number : "1.2-2" }}</td>
+                    <td>{{ totals.r2 | number : "1.2-2" }}</td>
+                    <td>{{ totals.r3 | number : "1.2-2" }}</td>
+                    <td class="fw-bold">
+                      {{ totals.total | number : "1.2-2" }}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x mb-2"></i>
+            <p>لا توجد نتائج مطابقة للفلاتر المحددة</p>
+          </div>
+        </ng-template>
+
+        <div class="modal-footer justify-content-center">
+          <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+            <i class="fa fa-print me-2"></i> طباعة التقرير
+          </button>
+          <button
+            type="button"
+            class="btn btn-danger"
+            data-bs-dismiss="modal"
+            (click)="resetAgingFilter()"
+          >
+            إغلاق
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================================================== تقرير أعمار الديون ===================================================================== -->
+
+<!-- ==================================================== تقرير الفواتير المستحقة ==================================================================== -->
+
+<div
+  class="modal fade"
+  id="dueInvoicesModal"
+  tabindex="-1"
+  aria-labelledby="dueInvoicesModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="dueInvoicesModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i>
+          الفواتير المستحقة
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="filterInvoiceForm">
+          <div class="mb-3">
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">العميل</label>
+            <select class="form-select" formControlName="customerId">
+              <option selected value="">الكل</option>
+              <option *ngFor="let c of customers" [value]="c.id">
+                {{ c.name }}
+              </option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">نوع الإيراد</label>
+            <select class="form-select" formControlName="revenueTypeId">
+              <option selected value="">الكل</option>
+              <option *ngFor="let r of allRevenueTypes" [value]="r.id">
+                {{ r.nameAR }}
+              </option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">حالة الدفع</label>
+            <select class="form-select" formControlName="paymentStatus">
+              <option selected value="">الكل</option>
+              <option value="Pending">غير مدفوعة</option>
+              <option value="PartiallyPaid">مدفوعة جزئيًا</option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          (click)="filterDueInvoices()"
+          class="btn btn-primary"
+          [disabled]="filterInvoiceForm.invalid"
+          data-bs-toggle="modal"
+          data-bs-target="#dueInvoicesReportModal"
+        >
+          <i class="fa-solid fa-eye mx-2"></i>عرض التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetInvoiceFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="dueInvoicesReportModal"
+  tabindex="-1"
+  aria-labelledby="dueInvoicesReportModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold" id="dueInvoicesReportModalLabel">
+          📋 تقرير الفواتير المستحقة
+        </h5>
+      </div>
+
+      <div class="modal-body" dir="rtl">
+        <div class="container-fluid" id="printDueInvoicesReport">
+          <div *ngIf="filteredInvoices?.length; else noDueInvoices">
+            <div class="table-responsive">
+              <table class="table table-bordered text-center align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>رقم الفاتورة</th>
+                    <th>تاريخ الفاتورة</th>
+                    <th>العميل</th>
+                    <th>نوع الإيراد</th>
+                    <th>الإجمالي</th>
+                    <th>المدفوع</th>
+                    <th>المتبقي</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    *ngFor="let inv of filteredInvoices"
+                    [ngClass]="{ 'table-danger': inv.remainingAmount > 0 }"
+                  >
+                    <td>{{ inv.invoiceNumber }}</td>
+                    <td>{{ inv.invoiceDate | date : "yyyy-MM-dd" }}</td>
+                    <td>{{ inv.customerName }}</td>
+                    <td>{{ inv.revenueTypeName }}</td>
+                    <td>{{ inv.totalWithTax | number : "1.2-2" }}</td>
+                    <td>{{ inv.paidAmount | number : "1.2-2" }}</td>
+                    <td>{{ inv.remainingAmount | number : "1.2-2" }}</td>
+                    <td>{{ getPaymentStatus(inv) }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <ng-template #noDueInvoices>
+            <div class="text-center text-muted py-4">
+              <i class="fa fa-circle-exclamation fa-2x mb-2"></i>
+              <p>لا توجد نتائج مطابقة للفلاتر المحددة</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetInvoiceFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================================================== تقرير الفواتير المستحقة ==================================================================== -->
+
+<!-- ========================================================= تقرير الضرائب ========================================================================== -->
+
+<div
+  class="modal fade"
+  id="taxReportFilterModal"
+  tabindex="-1"
+  aria-labelledby="taxReportFilterModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-md modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="taxReportFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i> تقرير الضرائب
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="filterTaxForm">
+          <div class="mb-3">
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="toDate"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">العميل</label>
+            <select class="form-select" formControlName="customerId">
+              <option value="">الكل</option>
+              <option *ngFor="let c of customers" [ngValue]="c.id">
+                {{ c.name }}
+              </option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">نوع الإيراد</label>
+            <select class="form-select" formControlName="revenueTypeId">
+              <option value="">الكل</option>
+              <option *ngFor="let t of allRevenueTypes" [ngValue]="t.id">
+                {{ t.nameAR }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          [disabled]="filterTaxForm.invalid"
+          (click)="calculateTaxReport()"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#taxReportModal"
+        >
+          <i class="fa-solid fa-eye mx-2"></i>عرض التقرير
+        </button>
+        <button
+          class="btn btn-danger mx-2"
+          data-bs-dismiss="modal"
+          (click)="resetTaxFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="taxReportModal"
+  tabindex="-1"
+  aria-labelledby="taxReportModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h4 class="modal-title" id="taxReportModalLabel">
+          <i class="fa-solid fa-file-invoice-dollar mx-2 text-primary"></i>
+          تقرير الضرائب
+        </h4>
+      </div>
+
+      <div class="modal-body">
+        <div id="printTaxSection" *ngIf="taxReport?.length; else noTaxData">
+          <div class="table-responsive">
+            <table class="table table-bordered text-center align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>رقم الفاتورة</th>
+                  <th>التاريخ</th>
+                  <th>العميل</th>
+                  <th>صافي الفاتورة</th>
+                  <th>الضرائب</th>
+                  <th>الإجمالي بعد الضرائب</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let inv of taxReport">
+                  <td>{{ inv.invoiceNumber }}</td>
+                  <td>{{ inv.invoiceDate | date : "yyyy-MM-dd" }}</td>
+                  <td>{{ inv.customerName }}</td>
+                  <td>{{ inv.subtotal | number : "1.2-2" }} جنيه</td>
+
+                  <td class="text-start">
+                    <div
+                      *ngFor="let t of inv.taxDetails"
+                      class="d-flex align-items-center justify-content-start gap-2"
+                    >
+                      <span>
+                        <i
+                          class="fa-solid"
+                          [ngClass]="
+                            t.isWithholding
+                              ? 'fa-square-minus text-danger'
+                              : 'fa-square-plus text-success'
+                          "
+                        ></i>
+                        {{ t.name }}
+                      </span>
+                      <span
+                        >{{ t.sign
+                        }}{{ t.amount | number : "1.2-2" }} جنيه</span
+                      >
+                    </div>
+                  </td>
+
+                  <td class="fw-bold">
+                    {{ inv.totalAfterAllTaxes | number : "1.2-2" }} جنيه
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-responsive mt-4">
+            <table class="table table-bordered text-center align-middle">
+              <thead class="table-primary">
+                <tr>
+                  <th colspan="2">إجمالي كل نوع ضريبة</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let tax of taxSummary.globalTaxTotals">
+                  <td>{{ tax.name }}</td>
+                  <td>{{ tax.amount | number : "1.2-2" }} جنيه</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-responsive mt-4">
+            <table class="table table-bordered text-center align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>البند</th>
+                  <th>القيمة</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>إجمالي صافي الفواتير</td>
+                  <td>{{ taxSummary.totalNet | number : "1.2-2" }} جنيه</td>
+                </tr>
+                <tr>
+                  <td>إجمالي الضرائب المضافة</td>
+                  <td class="text-success fw-semibold">
+                    +{{ taxSummary.totalTaxAdded | number : "1.2-2" }} جنيه
+                  </td>
+                </tr>
+                <tr>
+                  <td>إجمالي ضرائب الخصم</td>
+                  <td class="text-danger fw-semibold">
+                    -{{ taxSummary.totalWithholding | number : "1.2-2" }} جنيه
+                  </td>
+                </tr>
+                <tr class="table-primary fw-bold">
+                  <td>الصافي بعد كل الضرائب</td>
+                  <td>
+                    {{ taxSummary.netAfterWithholding | number : "1.2-2" }} جنيه
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <ng-template #noTaxData>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x mb-2"></i>
+            <p>لا توجد نتائج مطابقة للفلاتر المحددة</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetTaxFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= تقرير الضرائب ========================================================================== -->
+
+<!-- ========================================================= تقرير قيود اليومية ===================================================================== -->
+
+<div
+  class="modal fade"
+  id="dailyEntriesFilterModal"
+  tabindex="-1"
+  aria-labelledby="dailyEntriesFilterModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h4 class="modal-title" id="dailyEntriesFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i> تقرير قيود
+          اليومية
+        </h4>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="filterEntriesForm" class="row p-0">
+          <div class="col-md-4 mt-3">
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+              required
+            />
+            <div
+              *ngIf="
+                filterEntriesForm.get('fromDate')?.invalid &&
+                filterEntriesForm.get('fromDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+          <div class="col-md-4 mt-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="toDate"
+              required
+            />
+            <div
+              *ngIf="
+                filterEntriesForm.get('toDate')?.invalid &&
+                filterEntriesForm.get('toDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+
+          <div class="col-md-4 mt-3">
+            <label class="form-label">التوجيه المحاسبي</label>
+            <select class="form-select" formControlName="accountingGuidance">
+              <option selected disabled value="">اختر التوجيه المحاسبي</option>
+              <option value="">الكل</option>
+              <option value="Treasury">الخزينة</option>
+              <option value="Banks">البنك</option>
+              <option value="Stores">المخازن</option>
+              <option value="Accrual">الاستحقاق</option>
+              <option value="Revenues">الإيرادات</option>
+              <option value="OpeningEntry">قيد افتتاحي</option>
+              <option value="ClosingEntry">قيد إقفال</option>
+            </select>
+          </div>
+
+          <div class="col-md-4 mt-3">
+            <label class="form-label">نوع القيد</label>
+            <select class="form-select" formControlName="restrictionType">
+              <option selected disabled value="">اختر نوع القيد</option>
+              <option value="">الكل</option>
+              <option value="CompoundEntry">قيد مركب</option>
+              <option value="DoubleEntry">قيد مزدوج</option>
+            </select>
+          </div>
+
+          <div class="col-md-4 mt-3">
+            <label class="form-label">مركز التكلفة</label>
+            <select class="form-select" formControlName="costCenterId">
+              <option selected disabled value="">اختر مركز التكلفة</option>
+              <option value="">الكل</option>
+              <option *ngFor="let c of costCenters" [value]="c.id">
+                {{ c.nameAR }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-4 mt-3">
+            <label class="form-label">الحساب</label>
+            <select class="form-select" formControlName="accountId">
+              <option selected disabled value="">اختر الحساب</option>
+              <option value="">الكل</option>
+              <option *ngFor="let acc of accounts" [value]="acc.id">
+                {{ acc.nameAR }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          [disabled]="filterEntriesForm.invalid"
+          (click)="applyEntriesFilter()"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#dailyEntriesReportModal"
+        >
+          <i class="fa-solid fa-eye mx-2"></i>عرض التقرير
+        </button>
+        <button
+          class="btn btn-danger mx-2"
+          data-bs-dismiss="modal"
+          (click)="resetEntriesFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="dailyEntriesReportModal"
+  tabindex="-1"
+  aria-labelledby="dailyEntriesReportModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h4 class="modal-title" id="dailyEntriesReportModalLabel">
+          <i class="fa-solid fa-book mx-2 text-primary"></i>تقرير قيود اليومية
+        </h4>
+      </div>
+
+      <div class="modal-body">
+        <div
+          *ngIf="filteredEntries?.length; else noData"
+          id="printDailyEntries"
+        >
+          <table class="table table-bordered align-middle text-center">
+            <thead class="table-light">
+              <tr>
+                <th>رقم القيد</th>
+                <th>التاريخ</th>
+                <th>الوصف</th>
+                <th>الحساب</th>
+                <th>مدين</th>
+                <th>دائن</th>
+                <th>مركز التكلفة</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let entry of filteredEntries">
+                <tr
+                  *ngFor="let d of entry.details"
+                  [ngClass]="{
+                    'compound-entry': d.restrictionType === 'CompoundEntry',
+                    'normal-entry': d.restrictionType === 'DoubleEntry'
+                  }"
+                  [attr.title]="
+                    d.restrictionType == 'CompoundEntry'
+                      ? 'هذا القيد مركب'
+                      : null
+                  "
+                >
+                  <td>{{ entry.restrictionNumber }}</td>
+                  <td>{{ entry.restrictionDate | date : "yyyy-MM-dd" }}</td>
+                  <td>{{ entry.description }}</td>
+                  <td>{{ d.accountName }}</td>
+                  <td class="text-success">{{ d.debit | number : "1.2-2" }}</td>
+                  <td class="text-danger">{{ d.credit | number : "1.2-2" }}</td>
+                  <td>{{ d.costCenterName }}</td>
+                </tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #noData>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x mb-2"></i>
+            <p>لا توجد نتائج مطابقة للفلاتر المحددة</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetEntriesFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= تقرير قيود اليومية ===================================================================== -->
+
+<!-- ========================================================= تقرير ميزان المراجعة ===================================================================== -->
+
+<div
+  class="modal fade"
+  id="trialBalanceFilterModal"
+  tabindex="-1"
+  aria-labelledby="trialBalanceFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="trialBalanceFilterModalLabel">
+          <i class="fa-solid fa-book mx-2 text-primary"></i>
+          تقرير ميزان المراجعة
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="trialBalanceForm">
+          <div class="mb-3">
+            <label class="form-label">من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+            />
+            <div
+              *ngIf="
+                trialBalanceForm.get('fromDate')?.invalid &&
+                trialBalanceForm.get('fromDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">إلى تاريخ</label>
+            <input type="date" class="form-control" formControlName="toDate" />
+            <div
+              *ngIf="
+                trialBalanceForm.get('toDate')?.invalid &&
+                trialBalanceForm.get('toDate')?.touched
+              "
+              class="text-danger small"
+            >
+              مطلوب
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="trialBalanceForm.invalid"
+          (click)="applyTrialBalanceFilter()"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#trialBalanceReportModal"
+        >
+          <i class="fa-solid fa-eye mx-2"></i>
+          عرض التقرير
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetTrialBalanceFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="trialBalanceReportModal"
+  tabindex="-1"
+  aria-labelledby="trialBalanceReportModalLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center text-white">
+        <h5 class="modal-title fw-bold" id="trialBalanceReportModalLabel">
+          تقرير ميزان المراجعة
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div
+          *ngIf="trialBalanceData?.length; else noData"
+          id="printTrialBalance"
+        >
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle text-center">
+              <thead>
+                <tr>
+                  <th rowspan="2" class="align-middle">رقم الحساب</th>
+                  <th rowspan="2" class="align-middle">اسم الحساب</th>
+                  <th colspan="2" class="text-secondary text-center">
+                    رصيد أول المدة
+                  </th>
+                  <th colspan="2" class="text-info text-center">
+                    الحركة خلال الفترة
+                  </th>
+                  <th colspan="2" class="text-warning text-center">الرصيد</th>
+                </tr>
+                <tr>
+                  <th class="table-secondary">مدين</th>
+                  <th class="table-secondary">دائن</th>
+                  <th class="table-info">مدين</th>
+                  <th class="table-info">دائن</th>
+                  <th class="table-warning">مدين</th>
+                  <th class="table-warning">دائن</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr *ngFor="let item of trialBalanceData" class="fw-semibold">
+                  <td>{{ item.accountNumber }}</td>
+                  <td class="text-end">{{ item.accountName }}</td>
+
+                  <td class="text-end num-col">
+                    {{ item.openingDebit | number : "1.2-2" }}
+                  </td>
+                  <td class="text-end num-col">
+                    {{ item.openingCredit | number : "1.2-2" }}
+                  </td>
+
+                  <td class="text-end text-info fw-semibold num-col">
+                    {{ item.totalDebit | number : "1.2-2" }}
+                  </td>
+                  <td class="text-end text-info fw-semibold num-col">
+                    {{ item.totalCredit | number : "1.2-2" }}
+                  </td>
+
+                  <td
+                    class="text-end fw-bold num-col"
+                    [class.text-success]="item.balanceDebit > 0"
+                    [class.text-danger]="item.balanceCredit > 0"
+                  >
+                    {{ item.balanceDebit | number : "1.2-2" }}
+                  </td>
+                  <td
+                    class="text-end fw-bold num-col"
+                    [class.text-success]="item.balanceCredit > 0"
+                    [class.text-danger]="item.balanceDebit > 0"
+                  >
+                    {{ item.balanceCredit | number : "1.2-2" }}
+                  </td>
+                </tr>
+
+                <tr class="table-primary fw-bold">
+                  <td colspan="2" class="text-center">الإجمالي</td>
+                  <td class="text-end">
+                    {{ getTotalOpeningDebit() | number : "1.2-2" }}
+                  </td>
+                  <td class="text-end">
+                    {{ getTotalOpeningCredit() | number : "1.2-2" }}
+                  </td>
+                  <td class="text-end">
+                    {{ getTotalDebit() | number : "1.2-2" }}
+                  </td>
+                  <td class="text-end">
+                    {{ getTotalCredit() | number : "1.2-2" }}
+                  </td>
+                  <td class="text-end">
+                    {{ getTotalBalanceDebit() | number : "1.2-2" }}
+                  </td>
+                  <td class="text-end">
+                    {{ getTotalBalanceCredit() | number : "1.2-2" }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <div class="alert alert-info text-center my-3">
+            لا توجد بيانات مطابقة للفلاتر المحددة
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetTrialBalanceFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #renderAccount let-account="account" let-level="level">
+  <tr
+    [ngClass]="{ 'table-light fw-semibold': level === 0, 'sub-row': level > 0 }"
+  >
+    <td [style.paddingLeft.px]="level * 25">{{ account.accountNumber }}</td>
+    <td class="text-end">{{ account.accountName }}</td>
+
+    <td class="text-end">{{ account.totalDebit | number : "1.2-2" }}</td>
+    <td class="text-end">{{ account.totalCredit | number : "1.2-2" }}</td>
+
+    <td class="text-end">{{ account.balanceDebit | number : "1.2-2" }}</td>
+    <td class="text-end">{{ account.balanceCredit | number : "1.2-2" }}</td>
+  </tr>
+
+  <ng-container *ngIf="account.subAccounts?.length">
+    <ng-container *ngFor="let sub of account.subAccounts">
+      <ng-container
+        *ngTemplateOutlet="
+          renderAccount;
+          context: { account: sub, level: level + 1 }
+        "
+      ></ng-container>
+    </ng-container>
+  </ng-container>
+</ng-template>
+
+<!-- ========================================================= تقرير ميزان المراجعة ===================================================================== -->
+
+<!-- ========================================================= تقرير ميزانية العمومية ================================================================== -->
+
+<div
+  class="modal fade"
+  id="balanceSheetFilterModal"
+  tabindex="-1"
+  aria-labelledby="balanceSheetFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="balanceSheetFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i> تقرير الميزانية
+          العمومية
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="balanceSheetForm">
+          <div class="mb-3">
+            <label>من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>إلى تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="toDate"
+              required
+            />
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          [disabled]="balanceSheetForm.invalid"
+          (click)="applyBalanceSheetFilter()"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#balanceSheetModal"
+        >
+          <i class="fa-solid fa-eye mx-2"></i>عرض التقرير
+        </button>
+        <button
+          class="btn btn-danger mx-2"
+          data-bs-dismiss="modal"
+          (click)="resetBalanceSheetFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="balanceSheetModal"
+  tabindex="-1"
+  aria-labelledby="balanceSheetModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="balanceSheetModalLabel">
+          <i class="fa-solid fa-scale-balanced mx-2 text-primary"></i>
+          تقرير الميزانية العمومية
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div *ngIf="balanceSheetData; else noData">
+          <div class="table-responsive mb-4">
+            <h5 class="text-primary mb-2">
+              <i class="fa-solid fa-landmark me-2"></i>
+              {{ balanceSheetData.assets.sectionName }}
+            </h5>
+            <table class="table table-bordered text-center align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>رقم الحساب</th>
+                  <th>اسم الحساب</th>
+                  <th>مدين</th>
+                  <th>دائن</th>
+                  <th>الرصيد</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let acc of balanceSheetData.assets.accounts">
+                  <td>{{ acc.accountNumber }}</td>
+                  <td>{{ acc.accountName }}</td>
+                  <td>{{ acc.debit | number : "1.2-2" }}</td>
+                  <td>{{ acc.credit | number : "1.2-2" }}</td>
+                  <td
+                    [class.text-success]="acc.balance >= 0"
+                    [class.text-danger]="acc.balance < 0"
+                  >
+                    {{ acc.balance | number : "1.2-2" }}
+                  </td>
+                </tr>
+                <tr class="table-primary fw-bold">
+                  <td colspan="4">
+                    إجمالي {{ balanceSheetData.assets.sectionName }}
+                  </td>
+                  <td>
+                    {{
+                      balanceSheetData.assets.totalBalance | number : "1.2-2"
+                    }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-responsive mb-4">
+            <h5 class="text-danger mb-2">
+              <i class="fa-solid fa-hand-holding-dollar me-2"></i>
+              {{ balanceSheetData.liabilities.sectionName }}
+            </h5>
+            <table class="table table-bordered text-center align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>رقم الحساب</th>
+                  <th>اسم الحساب</th>
+                  <th>مدين</th>
+                  <th>دائن</th>
+                  <th>الرصيد</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let acc of balanceSheetData.liabilities.accounts">
+                  <td>{{ acc.accountNumber }}</td>
+                  <td>{{ acc.accountName }}</td>
+                  <td>{{ acc.debit | number : "1.2-2" }}</td>
+                  <td>{{ acc.credit | number : "1.2-2" }}</td>
+                  <td
+                    [class.text-success]="acc.balance >= 0"
+                    [class.text-danger]="acc.balance < 0"
+                  >
+                    {{ acc.balance | number : "1.2-2" }}
+                  </td>
+                </tr>
+                <tr class="table-primary fw-bold">
+                  <td colspan="4">
+                    إجمالي {{ balanceSheetData.liabilities.sectionName }}
+                  </td>
+                  <td>
+                    {{
+                      balanceSheetData.liabilities.totalBalance
+                        | number : "1.2-2"
+                    }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-responsive mb-4">
+            <h5 class="text-warning mb-2">
+              <i class="fa-solid fa-person-circle-check me-2"></i>
+              {{ balanceSheetData.equity.sectionName }}
+            </h5>
+            <table class="table table-bordered text-center align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>رقم الحساب</th>
+                  <th>اسم الحساب</th>
+                  <th>مدين</th>
+                  <th>دائن</th>
+                  <th>الرصيد</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td colspan="4" class="fw-bold text-center">
+                    رصيد حقوق الملكية
+                  </td>
+                  <td class="fw-bold text-success">
+                    {{
+                      balanceSheetData.equity.totalBalance | number : "1.2-2"
+                    }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-responsive mt-4">
+            <table class="table table-bordered text-center align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>البند</th>
+                  <th>القيمة</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>إجمالي الأصول</td>
+                  <td>{{ balanceSheetData.totalAssets | number : "1.2-2" }}</td>
+                </tr>
+                <tr>
+                  <td>إجمالي الخصوم وحقوق الملكية</td>
+                  <td>
+                    {{
+                      balanceSheetData.totalLiabilitiesAndEquity
+                        | number : "1.2-2"
+                    }}
+                  </td>
+                </tr>
+                <tr
+                  [class.table-success]="balanceSheetData.isBalanced"
+                  [class.table-danger]="!balanceSheetData.isBalanced"
+                  class="fw-bold"
+                >
+                  <td>هل الميزانية متوازنة؟</td>
+                  <td>
+                    {{ balanceSheetData.isBalanced ? "نعم ✅" : "لا ❌" }}
+                    <br />
+                    <small
+                      >نسبة التطابق:
+                      {{
+                        balanceSheetData.balanceMatchRatio | number : "1.2-2"
+                      }}%</small
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x mb-2"></i>
+            <p>لا توجد نتائج مطابقة للفلاتر المحددة</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetBalanceSheetFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= تقرير ميزانية العمومية ================================================================== -->
+
+<!-- ========================================================= تقرير تحليل المالي ================================================================== -->
+
+<div
+  class="modal fade"
+  id="financialAnalysisFilterModal"
+  tabindex="-1"
+  aria-labelledby="financialAnalysisFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="financialAnalysisFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i> تقرير التحليل
+          المالي
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="financialAnalysisForm">
+          <div class="mb-3">
+            <label>من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>إلى تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="toDate"
+              required
+            />
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          [disabled]="financialAnalysisForm.invalid"
+          (click)="applyFinancialAnalysisFilter()"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#financialAnalysisModal"
+        >
+          <i class="fa-solid fa-eye mx-2"></i> عرض التقرير
+        </button>
+        <button
+          class="btn btn-danger mx-2"
+          data-bs-dismiss="modal"
+          (click)="resetFinancialAnalysisFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="financialAnalysisModal"
+  tabindex="-1"
+  aria-labelledby="financialAnalysisModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="financialAnalysisModalLabel">
+          <i class="fa-solid fa-chart-line text-primary mx-2"></i> التحليل
+          المالي
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div
+          class="container-fluid"
+          id="printFinancialAnalysisContainer"
+          *ngIf="financialAnalysisData; else noData"
+        >
+          <div class="table-responsive">
+            <table class="table table-bordered text-center align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>المؤشر</th>
+                  <th>القيمة</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>إجمالي الإيرادات</td>
+                  <td>
+                    {{ financialAnalysisData.totalRevenue | number : "1.2-2" }}
+                    جنيه
+                  </td>
+                </tr>
+                <tr>
+                  <td>إجمالي المصروفات</td>
+                  <td>
+                    {{ financialAnalysisData.totalExpenses | number : "1.2-2" }}
+                    جنيه
+                  </td>
+                </tr>
+                <tr>
+                  <td>صافي الربح</td>
+                  <td class="fw-bold">
+                    {{ financialAnalysisData.netProfit | number : "1.2-2" }}
+                    جنيه
+                  </td>
+                </tr>
+                <tr>
+                  <td>إجمالي الأصول</td>
+                  <td>
+                    {{ financialAnalysisData.totalAssets | number : "1.2-2" }}
+                    جنيه
+                  </td>
+                </tr>
+                <tr>
+                  <td>إجمالي الخصوم</td>
+                  <td>
+                    {{
+                      financialAnalysisData.totalLiabilities | number : "1.2-2"
+                    }}
+                    جنيه
+                  </td>
+                </tr>
+                <tr>
+                  <td>حقوق الملكية</td>
+                  <td>
+                    {{ financialAnalysisData.totalEquity | number : "1.2-2" }}
+                    جنيه
+                  </td>
+                </tr>
+                <tr>
+                  <td>نسبة هامش الربح الصافي</td>
+                  <td>
+                    {{ financialAnalysisData.netProfitMargin | number : "1.2" }}
+                    %
+                  </td>
+                </tr>
+                <tr>
+                  <td>العائد على الأصول (ROA)</td>
+                  <td>
+                    {{ financialAnalysisData.returnOnAssets | number : "1.2" }}
+                    %
+                  </td>
+                </tr>
+                <tr>
+                  <td>نسبة المديونية إلى حقوق الملكية</td>
+                  <td>
+                    {{
+                      financialAnalysisData.debtToEquityRatio | number : "1.2-2"
+                    }}
+                    %
+                  </td>
+                </tr>
+                <tr>
+                  <td>النسبة الجارية</td>
+                  <td>
+                    {{ financialAnalysisData.currentRatio | number : "1.2-2" }}
+                    %
+                  </td>
+                </tr>
+                <tr>
+                  <td>النسبة السريعة</td>
+                  <td>
+                    {{ financialAnalysisData.quickRatio | number : "1.2-2" }} %
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div
+            *ngIf="financialAnalysisData.notes.length > 0"
+            class="alert alert-warning mt-4"
+          >
+            <i class="fa-solid fa-circle-info mx-2"></i>
+            <ul class="mb-0">
+              <li *ngFor="let note of financialAnalysisData.notes">
+                {{ note }}
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <div class="text-center text-muted py-4">
+            <i class="fa-solid fa-circle-exclamation fa-2x mb-2"></i>
+            <p>لا توجد بيانات متاحة</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetFinancialAnalysisFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= تقرير تحليل المالي ================================================================== -->
+
+<!-- ========================================================= تقرير قائمة الدخل ================================================================== -->
+
+<div
+  class="modal fade"
+  id="incomeStatementFilterModal"
+  tabindex="-1"
+  aria-labelledby="incomeStatementFilterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="incomeStatementFilterModalLabel">
+          <i class="fa-solid fa-filter mx-2 text-primary"></i> تقرير قائمة الدخل
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="incomeStatementForm" class="row p-0">
+          <div class="mb-3">
+            <label>من تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="fromDate"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label>إلى تاريخ</label>
+            <input
+              type="date"
+              class="form-control"
+              formControlName="toDate"
+              required
+            />
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          [disabled]="incomeStatementForm.invalid"
+          (click)="applyIncomeStatementFilter()"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#incomeStatementModal"
+        >
+          <i class="fa-solid fa-eye mx-2"></i>عرض التقرير
+        </button>
+        <button
+          class="btn btn-danger mx-2"
+          data-bs-dismiss="modal"
+          (click)="resetIncomeStatementFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="incomeStatementModal"
+  tabindex="-1"
+  aria-labelledby="incomeStatementModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="incomeStatementModalLabel">
+          <i class="fa-solid fa-chart-line mx-2 text-success"></i>
+          تقرير قائمة الدخل
+        </h5>
+      </div>
+
+      <div class="modal-body">
+        <div
+          id="printIncomeStatementSection"
+          *ngIf="incomeStatementData?.groups?.length; else noData"
+        >
+          <div *ngFor="let group of incomeStatementData.groups" class="mb-4">
+            <h5
+              [class.text-success]="group.groupName.includes('إيراد')"
+              [class.text-danger]="group.groupName.includes('مصروف')"
+              class="mb-2"
+            >
+              <i
+                class="fa-solid"
+                [ngClass]="
+                  group.groupName.includes('إيراد')
+                    ? 'fa-coins'
+                    : 'fa-money-bill-transfer'
+                "
+              ></i>
+              {{ group.groupName }}
+            </h5>
+
+            <div class="table-responsive">
+              <table class="table table-bordered text-center align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>رقم الحساب</th>
+                    <th>اسم الحساب</th>
+                    <th>مدين</th>
+                    <th>دائن</th>
+                    <th>الرصيد</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngIf="!group.accounts?.length">
+                    <td colspan="5" class="text-muted">لا توجد بيانات</td>
+                  </tr>
+
+                  <tr *ngFor="let acc of group.accounts">
+                    <td>{{ acc.accountNumber }}</td>
+                    <td>{{ acc.accountName }}</td>
+                    <td>{{ acc.debit | number : "1.2-2" }}</td>
+                    <td>{{ acc.credit | number : "1.2-2" }}</td>
+                    <td
+                      [class.text-success]="
+                        group.groupName.includes('إيراد') && acc.credit > 0
+                      "
+                      [class.text-danger]="
+                        group.groupName.includes('مصروف') && acc.debit > 0
+                      "
+                    >
+                      {{
+                        acc.credit > 0
+                          ? (acc.credit | number : "1.2-2")
+                          : (acc.debit | number : "1.2-2")
+                      }}
+                    </td>
+                  </tr>
+
+                  <tr class="table-primary fw-bold">
+                    <td colspan="4">إجمالي {{ group.groupName }}</td>
+                    <td>{{ group.total | number : "1.2-2" }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="table-responsive mt-4">
+            <table class="table table-bordered text-center align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>البند</th>
+                  <th>القيمة</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>إجمالي الإيرادات</td>
+                  <td class="text-success fw-semibold">
+                    {{ incomeStatementData.totalRevenue | number : "1.2-2" }}
+                    جنيه
+                  </td>
+                </tr>
+                <tr>
+                  <td>إجمالي المصروفات</td>
+                  <td class="text-danger fw-semibold">
+                    {{ incomeStatementData.totalExpenses | number : "1.2-2" }}
+                    جنيه
+                  </td>
+                </tr>
+                <tr>
+                  <td>صافي الربح / (الخسارة)</td>
+                  <td
+                    [class.text-success]="incomeStatementData.netProfit >= 0"
+                    [class.text-danger]="incomeStatementData.netProfit < 0"
+                  >
+                    {{ incomeStatementData.netProfit | number : "1.2-2" }} جنيه
+                  </td>
+                </tr>
+                <tr>
+                  <td>هامش الربح (Profit Margin)</td>
+                  <td class="fw-semibold text-primary">
+                    {{ incomeStatementData.profitMargin }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <ng-template #noData>
+          <div class="text-center py-4 text-muted">
+            <i class="fa-solid fa-circle-exclamation fa-2x mb-2"></i>
+            <p>لا توجد نتائج مطابقة للفلاتر المحددة</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetIncomeStatementFilter()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= تقرير قائمة الدخل ================================================================== -->

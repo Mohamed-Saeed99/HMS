@@ -11,6 +11,7 @@ namespace mogaHMS.Domain.Contracts.Emergency
         public string PatientName { get; set; } = default!;
         public string? Phone { get; set; }
         public Gender Gender { get; set; }
+        public EmergencySeverity Severity { get; set; }
         public string ChiefComplaint { get; set; } = default!;
         public string? CompanionName { get; set; }
         public string? CompanionPhone { get; set; }

@@ -1,9 +1,12 @@
 using Hangfire;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.FileProviders;
 using mogaHMS.API;
 using mogaHMS.Domain;
+using mogaHMS.Domain.Common;
 using mogaHMS.Infrastructure;
 using mogaHMS.Services;
+using mogaHMS.Services.Hubs;
 using Swashbuckle.AspNetCore.Filters;
 using System.Text.Json.Serialization;
 OfficeOpenXml.ExcelPackage.LicenseContext = OfficeOpenXml.LicenseContext.NonCommercial;
@@ -56,7 +59,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(
             "http://localhost:4200",
-            "https://localhost:4200"
+            "https://localhost:4200",
+            "https://hms.mogasoft.net"
         )
         .AllowAnyHeader()
         .AllowAnyMethod()
@@ -70,8 +74,11 @@ var app = builder.Build();
 
 app.UseCors("AllowFrontend");
 
+//if (app.Environment.IsDevelopment())
+//{
 app.UseSwagger();
-app.UseSwaggerUI();
+    app.UseSwaggerUI();
+//}
 
 app.UseStaticFiles();
 
@@ -88,12 +95,27 @@ app.UseStaticFiles(new StaticFileOptions
     RequestPath = "/uploads"
 });
 
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    
+    var roles = DefaultRoles.All.Select(r => r.Name);
+
+    foreach (var roleName in roles)
+    {
+        if (!await roleManager.RoleExistsAsync(roleName))
+        {
+            await roleManager.CreateAsync(new IdentityRole(roleName));
+        }
+    }
+}
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
-//app.MapHub<NotificationsHub>("/hubs/notifications");
+app.MapHub<NotificationsHub>("/hubs/notifications");
 app.UseHangfireDashboard("/hangfire");
 
 app.Run();

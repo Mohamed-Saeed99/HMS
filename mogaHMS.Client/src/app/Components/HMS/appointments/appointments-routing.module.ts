@@ -8,15 +8,40 @@ import { AppointmentEditComponent } from './appointment-edit/appointment-edit.co
 import { authGuard } from '../../../Auth/auth.guard';
 
 const routes: Routes = [
-  { path: 'list', component: AppointmentListComponent, canActivate:[authGuard],data: { pageName: 'AppointmentList' } },
-  { path: 'detail/:id', component: AppointmentDetailComponent, canActivate:[authGuard],data: { pageName: 'AppointmentList' } },
-  { path: 'add', component: AppointmentFormComponent, canActivate:[authGuard],data: { pageName: 'AppointmentList' } },
-  { path: 'edit/:id', component: AppointmentEditComponent, canActivate:[authGuard],data: { pageName: 'AppointmentList' } },
-  { path: "settings", component: AppointmetSettingsComponent, canActivate:[authGuard],data: { pageName: 'AppointmentList' } },
+  {
+    path: '',
+    component: AppointmentListComponent,
+    canActivate: [authGuard],
+    data: { pageName: 'AppointmentList' },
+  },
+  {
+    path: 'detail/:id',
+    component: AppointmentDetailComponent,
+    canActivate: [authGuard],
+    data: { pageName: 'AppointmentList' },
+  },
+  {
+    path: 'add',
+    component: AppointmentFormComponent,
+    canActivate: [authGuard],
+    data: { pageName: 'AppointmentList' },
+  },
+  {
+    path: 'edit/:id',
+    component: AppointmentEditComponent,
+    canActivate: [authGuard],
+    data: { pageName: 'AppointmentList' },
+  },
+  {
+    path: 'settings',
+    component: AppointmetSettingsComponent,
+    canActivate: [authGuard],
+    data: { pageName: 'AppointmentList' },
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class AppointmentsRoutingModule { }
+export class AppointmentsRoutingModule {}

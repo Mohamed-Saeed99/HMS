@@ -2,12 +2,14 @@
 using Microsoft.AspNetCore.Mvc;
 using mogaHMS.Domain.Contracts.Emergency;
 using mogaHMS.Domain.Interfaces.Emergency;
+using mogaHMS.Domain.Wrappers;
+using mogaHMS.Services.Services.EmergencyModule;
 
 namespace mogaHMS.API.Controllers;
 
 [ApiController]
 [Route("api/emergency")]
-public class EmergencyController : ControllerBase
+public class EmergencyController : SecureApiController
 {
     private readonly IEmergencyService _service;
 
@@ -50,8 +52,19 @@ public class EmergencyController : ControllerBase
         => Ok(await _service.GetByIdAsync(id, cancellationToken));
 
     [HttpGet("active")]
-    public async Task<IActionResult> GetActive(
-        CancellationToken cancellationToken)
-        => Ok(await _service.GetActiveAsync(cancellationToken));
+    public async Task<IActionResult> GetActive([FromQuery] SearchRequest request, CancellationToken cancellationToken)
+    {
+        var result = await _service.GetActiveAsync(request, cancellationToken);
+        return Ok(result);
+    }
+
+
+
+    [HttpGet("summary")]
+    public async Task<IActionResult> GetSummary(CancellationToken cancellationToken)
+    {
+        var result = await _service.GetEmergencySummaryAsync(cancellationToken);
+        return Ok(result);
+    }
 }
 

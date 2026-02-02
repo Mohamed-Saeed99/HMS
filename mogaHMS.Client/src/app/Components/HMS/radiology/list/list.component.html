@@ -1,0 +1,523 @@
+<main id="list-radiology">
+  <!-- <p-toast position="top-left"></p-toast> -->
+  <div class="container-fluid">
+    <!-- <app-breadcrumb [TitleList]="TitleList"></app-breadcrumb> -->
+    <!-- <div class="row mt-4 mb-3">
+      <div class="col-lg-2" *ngFor="let status of emergencyStatus">
+        <div
+          class="card text-white p-3 text-center"
+          [ngStyle]="{ 'background-image': status.color }"
+          style="cursor: pointer"
+        >
+          <h4>{{ status.name }}</h4>
+          <p class="mt-0">{{ status.count }}</p>
+
+          <div
+            class="percentage d-flex align-items-center justify-content-center gap-1"
+          >
+            <p class="m-0">—</p>
+          </div>
+        </div>
+      </div>
+    </div> -->
+
+    <div class="table-card border radius-10 overflow-hidden shadow-sm">
+      <div
+        class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+      >
+        <div class="col-md-8 mb-2">
+          <div class="d-flex align-items-center gap-2 btn-parent">
+            <button
+              class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+              routerLink="/hms/radiology/add-radiology-order"
+            >
+              <i class="fas fa-plus-circle"></i>
+              <span>إضافة حجز</span>
+            </button>
+            <button
+              class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+              (click)="isFilter = !isFilter"
+              [attr.aria-expanded]="!isFilter"
+            >
+              <i class="uil uil-filter"></i>
+              <span class="navbar-brand m-0"
+                >{{ isFilter ? "عرض" : "اخفاء" }} الفلاتر</span
+              >
+            </button>
+          </div>
+        </div>
+        <!-- <div class="col-md-4 mb-2" *ngIf="total > 0">
+          <app-pagination
+            (pageChanged)="onPageChange($event)"
+            [currentPage]="pagingFilterModel.currentPage"
+            [pageSize]="pagingFilterModel.pageSize"
+            [totalCount]="total"
+          ></app-pagination>
+        </div> -->
+        <div
+          class="col-md-12 mt-3"
+          #collapse="ngbCollapse"
+          [(ngbCollapse)]="isFilter"
+        >
+          <div class="d-flex align-items-center">
+            <ng-container>
+              <app-filters
+                [searchPlaceholder]="'أدخل إسم المريض أو رقم الهاتف ...'"
+                [categoryName]="'Type'"
+                (filterChanged)="filterChecked($event)"
+              ></app-filters>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+      <div class="p-3 bg-white">
+        <div class="table-responsive shadow-sm radius-10">
+          <table
+            class="table table-card-table table-borderless table-hover bg-transparent m-0"
+          >
+            <thead>
+              <tr>
+                <th>رقم الحالة</th>
+                <th>اسم المريض</th>
+                <th>وقت الوصول</th>
+                <th>نوع الأشعة</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+
+            <tbody *ngIf="radiologyOrders">
+              <tr
+                *ngFor="let order of radiologyOrders"
+                (click)="openOrderDetails(order.id)"
+              >
+                <td class="fw-bold">
+                  {{ order.radiologyNumber }}
+                </td>
+
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="avatar-circle">
+                      {{ order.patientName?.charAt(0) }}
+                    </div>
+                    <span class="fw-bold">{{ order.patientName }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  {{ order.createdOn | date: "shortTime" }}
+                </td>
+
+                <td>
+                  {{ order?.medicalServiceName || "غير محدد" }}
+                </td>
+                <td>
+                  <p
+                    class="text-white status-pill ng-star-inserted"
+                    [ngStyle]="{
+                      backgroundColor: getStatusColor(order.status),
+                      width: 'fit-content',
+                    }"
+                  >
+                    {{ order.status }}
+                  </p>
+                </td>
+              </tr>
+            </tbody>
+            <tbody *ngIf="radiologyOrders?.length == 0">
+              <tr>
+                <td colspan="6" class="text-center">
+                  لا يوجد حالات طوارئ حاليًا
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div
+          class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+        >
+          <div class="col-md-8 mb-2"></div>
+          <div class="col-md-4 mb-2" *ngIf="total > 0">
+            <app-pagination
+              (pageChanged)="onPageChange($event)"
+              [currentPage]="pagingFilterModel.currentPage"
+              [pageSize]="pagingFilterModel.pageSize"
+              [totalCount]="total"
+            ></app-pagination>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="bookingDetailsModal"
+  tabindex="-1"
+  aria-labelledby="bookingDetailsLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="bookingDetailsLabel">تفاصيل الحجز</h5>
+      </div>
+
+      <div id="pdfContent" class="modal-body p-4 print-section">
+        <div class="row mb-3">
+          <h4>👤 بيانات المريض</h4>
+
+          <div class="col-lg-4">
+            <strong>اسم المريض:</strong>
+            {{ orderDetails?.patientName || "---" }}
+          </div>
+
+          <div class="col-lg-4">
+            <strong>الرقم الطبي:</strong>
+            {{ orderDetails?.patientId || "---" }}
+          </div>
+
+          <div class="col-lg-4">
+            <strong>رقم الطلب:</strong>
+            {{ orderDetails?.radiologyNumber || "---" }}
+          </div>
+
+          <div class="col-lg-4">
+            <strong>تاريخ الإنشاء:</strong>
+            {{ orderDetails?.createdOn | date: "yyyy-MM-dd" }}
+          </div>
+
+          <div class="col-lg-4">
+            <strong>الحالة:</strong>
+            {{ orderDetails?.status }}
+          </div>
+
+          <div class="col-lg-4">
+            <strong>طريقة الدفع:</strong>
+            {{ orderDetails?.paymentMethod | paymentMethod }}
+          </div>
+        </div>
+
+        <hr />
+
+        <h4 class="mb-3">🧪 الخدمات المطلوبة</h4>
+
+        <div class="table-responsive shadow-sm radius-10">
+          <table class="table table-borderless table-hover">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>اسم الخدمة</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr *ngFor="let s of orderDetails?.services; let i = index">
+                <td>{{ i + 1 }}</td>
+                <td>{{ s.serviceName }}</td>
+                <td *ngIf="orderDetails?.status !== 'مكتمل'">
+                  <button
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="openAddResultModal(s)"
+                    data-bs-dismiss="modal"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addResultModal"
+                  >
+                    إضافة نتيجة
+                  </button>
+                </td>
+              </tr>
+
+              <tr *ngIf="!orderDetails?.services?.length">
+                <td colspan="2" class="text-center text-muted">
+                  لا توجد خدمات
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <hr />
+
+        <h4 class="mb-3">🩻 نتائج الأشعة</h4>
+
+        <div *ngIf="orderDetails?.results?.length; else noResults">
+          <div
+            class="card mb-3 shadow-sm"
+            *ngFor="let r of orderDetails.results"
+            [ngClass]="r.isAbnormal ? 'border-danger' : 'border-success'"
+          >
+            <div class="card-body">
+              <!-- Service & Status -->
+              <div
+                class="d-flex justify-content-between align-items-center mb-2"
+              >
+                <h5 class="mb-0">{{ r.serviceName }}</h5>
+
+                <span
+                  class="badge px-3 py-2"
+                  [ngClass]="r.isAbnormal ? 'bg-danger' : 'bg-success'"
+                >
+                  {{ r.isAbnormal ? "غير طبيعي" : "طبيعي" }}
+                </span>
+              </div>
+
+              <!-- Result Date -->
+              <p class="text-muted mb-3">
+                <i class="fa fa-calendar-alt me-1"></i>
+                تاريخ النتيجة:
+                {{ r.resultDate | date: "yyyy-MM-dd HH:mm" }}
+              </p>
+
+              <!-- Attachments -->
+              <div *ngIf="r.attachments?.length; else noAttachments">
+                <strong class="d-block mb-2">📎 المرفقات</strong>
+
+                <ul class="list-unstyled mb-0">
+                  <li
+                    *ngFor="let a of r.attachments"
+                    class="d-flex align-items-center mb-2"
+                  >
+                    <i
+                      class="fa me-2 text-secondary"
+                      [ngClass]="getFileIcon(a.contentType)"
+                    ></i>
+
+                    <a
+                      [href]="a.filePath"
+                      [attr.download]="a.fileName"
+                      class="text-decoration-none fw-medium"
+                    >
+                      {{ a.fileName }}
+                    </a>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- No Attachments -->
+              <ng-template #noAttachments>
+                <p class="text-muted fst-italic mb-0">
+                  لا توجد مرفقات لهذه النتيجة
+                </p>
+              </ng-template>
+            </div>
+          </div>
+        </div>
+
+        <!-- No Results -->
+        <ng-template #noResults>
+          <p class="text-muted fst-italic">لم يتم تسجيل نتائج الأشعة بعد</p>
+        </ng-template>
+
+        <!-- <h4 class="mb-3">
+                    💶 بيانات الدفع</h4>
+                <div class="row mb-3">
+                    <div class="col-lg-4">
+                        <strong class="strong">طريقة الدفع:</strong> <span class="span"> {{ orderDetails?.paymentMethod || '---' }}</span>
+                    </div>
+                    <div class="col-lg-4">
+                        <strong class="strong">قيمة الكشف:</strong> <span class="span"> {{ orderDetails?.medicalServicePrice || '---' }} جنيه</span>
+                    </div>
+                    <div class="col-lg-4">
+                        <strong class="strong">تم الدفع:</strong> <span class="span"> {{ orderDetails?.isPaid ? 'نعم' : 'لا' }}</span>
+                    </div>
+                </div> -->
+
+        <!-- <hr> -->
+      </div>
+      <div class="modal-footer row justify-content-center gap-2">
+        <div class="col-2" *ngIf="orderDetails?.status === 'قيد الانتظار'">
+          <button
+            class="btn btn-outline-warning col-12"
+            (click)="checkInAppointment(orderDetails.id)"
+          >
+            تسجيل حضور
+          </button>
+        </div>
+
+        <!-- <div class="col-2" *ngIf="orderDetails?.status === 'داخل المعمل'">
+          <button
+            class="btn btn-success col-12"
+            (click)="completeAppointment(orderDetails.id)"
+          >
+            إكمال الحجز
+          </button>
+        </div> -->
+
+        <div class="col-2" *ngIf="orderDetails?.status === 'داخل قسم الأشعة'">
+          <button
+            class="btn btn-warning col-12"
+            (click)="analyseAppointment(orderDetails.id)"
+          >
+            بدأ الأشعة
+          </button>
+        </div>
+
+        <!-- <div class="col-2" *ngIf="orderDetails?.status === 'جاري الأشعة'">
+          <button
+            class="btn btn-warning col-12"
+            (click)="analyseAppointment(orderDetails.id)"
+          >
+            انهاء الأشعة
+          </button>
+        </div> -->
+
+        <div
+          class="col-2"
+          *ngIf="
+            orderDetails?.status === 'قيد الانتظار' ||
+            orderDetails?.status === 'داخل المعمل'
+          "
+        >
+          <button
+            class="btn btn-outline-success col-12"
+            [routerLink]="['/hms/appointments/edit', orderDetails.id]"
+          >
+            تعديل الحجز
+          </button>
+        </div>
+
+        <div
+          class="col-2"
+          *ngIf="
+            orderDetails?.status == 'داخل المعمل' &&
+            orderDetails?.status == 'قيد الانتظار'
+          "
+        >
+          <button
+            class="btn btn-outline-danger col-12"
+            (click)="deleteAppointment(orderDetails.id)"
+          >
+            حذف الحجز
+          </button>
+        </div>
+
+        <!-- <div class="col-2">
+          <button
+            class="btn btn-outline-primary col-12"
+            (click)="exportToPDF()"
+          >
+            تحويل إلى PDF
+          </button>
+        </div> -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="addResultModal"
+  tabindex="-1"
+  aria-labelledby="addResultModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addResultModalLabel">
+          🧪 إضافة نتيجة أشعة
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+
+      <form
+        [formGroup]="addResultsForm"
+        (ngSubmit)="addResults(orderDetails.id)"
+      >
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">اسم الأشعة</label>
+            <input
+              type="text"
+              class="form-control"
+              [value]="selectedService?.serviceName"
+              disabled
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">اسم منفذ الأشعة</label>
+            <select
+              name="doctorsLab"
+              id="doctorsLab"
+              formControlName="performedById"
+              class="form-select shadow-none"
+            >
+              <option selected disabled value="">اختر اسم المنفذ</option>
+              <option [ngValue]="doc.id" *ngFor="let doc of doctors">
+                {{ doc.fullName }}
+              </option>
+            </select>
+          </div>
+
+          <div class="row">
+            <div class="col-md-12 mb-3">
+              <label class="form-label">التشخيص</label>
+              <input
+                type="text"
+                class="form-control shadow-none"
+                formControlName="diagnosis"
+              />
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <label class="form-label">النصائح</label>
+              <input
+                type="text"
+                class="form-control shadow-none"
+                formControlName="recommendations"
+              />
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <label class="form-label">غير طبيعي؟</label>
+              <select
+                class="form-select shadow-none"
+                formControlName="isAbnormal"
+              >
+                <option selected disabled [ngValue]="null">اختر</option>
+                <option [ngValue]="false">طبيعي</option>
+                <option [ngValue]="true">غير طبيعي</option>
+              </select>
+            </div>
+
+            <div class="col-md-12 mb-3">
+              <label class="form-label">الملفات</label>
+              <input
+                type="file"
+                class="form-control shadow-none"
+                multiple
+                (change)="onFilesSelected($event)"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-center gap-2">
+          <button
+            type="submit"
+            class="btn btn-success"
+            [disabled]="addResultsForm.invalid"
+          >
+            حفظ النتيجة
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            data-bs-dismiss="modal"
+          >
+            إلغاء
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,33 +1,77 @@
-import { Component, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  EventEmitter,
+  HostListener,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+} from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 import { Notifications } from '../../Models/HMS/notifications';
 import { NotificationsService } from '../../Services/HMS/notifications.service';
-import { NotificationHubService } from '../../Services/HMS/notification-hub.service';
+
+import { animate, style, transition, trigger } from '@angular/animations';
+declare var bootstrap: any;
 
 @Component({
   selector: 'app-header',
   templateUrl: './header.component.html',
-  styleUrls: ['./header.component.css']
+  styleUrls: ['./header.component.css'],
+  animations: [
+    trigger('dropdownAnimation', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateY(-10px)' }),
+        animate(
+          '150ms ease-out',
+          style({ opacity: 1, transform: 'translateY(0)' }),
+        ),
+      ]),
+      transition(':leave', [
+        animate(
+          '120ms ease-in',
+          style({ opacity: 0, transform: 'translateY(-10px)' }),
+        ),
+      ]),
+    ]),
+  ],
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit, OnDestroy {
+  userId!: string;
+  userName!: string;
+  userData!: any;
+  //
+  routeNow: string = '';
   currentDate: string = '';
   userProfileImage: string = 'assets/vendors/imgs/avatar.png';
   searchQuery: string = '';
-  routeNow: string = '';
   @Input() isCollapsed: boolean = false;
   @Output() sidebarToggled = new EventEmitter<boolean>();
+  @ViewChild('notificationWrapper') notificationWrapper!: ElementRef;
+  @HostListener('document:click', ['$event'])
   activeMenu: string | null = null;
   activeSubmenuRoute: string = '';
-  // 
-  notifications: Notifications[] = [];
+  //
+  notifications: any[] = [];
   private subscriptions: Subscription[] = [];
-
-  // 
   showNotifications = false;
-
-
-  constructor(private router: Router ,  private notificationsService: NotificationsService, private notificationHubService: NotificationHubService) {}
+  unreadCount: number = 0;
+  allNotifications: any[] = [];
+  showAllModal = false;
+  private destroy$ = new Subject<void>();
+  RoleName: string | null = null;
+  constructor(
+    private router: Router,
+    private notificationsService: NotificationsService,
+    private cdr: ChangeDetectorRef,
+  ) {
+    this.userId = sessionStorage.getItem('userId')!;
+    this.userName = sessionStorage.getItem('fullName')!;
+  }
 
   ngOnInit(): void {
     this.setCurrentDate();
@@ -37,18 +81,11 @@ export class HeaderComponent {
         this.routeNow = this.getArabicRouteName(event.url);
       }
     });
-    const sub1 = this.notificationsService.getNotifications().subscribe(data => {
-      this.notifications = data;
-    });
-    const userId = Number(sessionStorage.getItem('userId'));
-    if (userId) {
-      this.notificationHubService.startConnection(userId);
-    }
-    const sub2 = this.notificationHubService.notifications$.subscribe(latestList => {
-      this.notifications = latestList;
-    });
 
-    this.subscriptions.push(sub1, sub2);
+    this.userId = sessionStorage.getItem('userId')!;
+    this.userName = sessionStorage.getItem('fullName')!;
+
+    this.initializeNotifications();
   }
 
   setCurrentDate(): void {
@@ -82,21 +119,59 @@ export class HeaderComponent {
         return 'لوحة البيانات';
       case '/hms/patients/list':
         return 'إدارة المرضى';
-      case '/hms/patients/add':
-        return 'إضافة مريض';
-      case '/hms/appointments/list':
-        return 'المواعيد والحجز ';
+      case '/hms/admissions':
+        return 'العيادات الداخلية';
+      case '/hms/admissions/add-admission':
+        return 'العيادات الداخلية';
+      case '/hms/appointments':
+        return 'العيادات الخارجية';
       case '/hms/appointments/add':
-        return 'إضافة حجز';
-      case '/hms/appointments/settings':
-        return 'إعدادات الحجوزات';
-      case '/hms/emergency/emergency-reception':
-        return 'الطوارئ والاستقبال' ;
+        return 'العيادات الخارجية';
+      case '/hms/emergency':
+        return 'الطوارئ والاستقبال';
+      case '/hms/emergency/add-emergency':
+        return 'الطوارئ والاستقبال';
+      case '/hms/lab':
+        return 'معمل التحاليل';
+      case '/hms/lab/add-lab-order':
+        return 'معمل التحاليل';
+      case '/hms/radiology':
+        return 'مركز الأشعة';
+      case '/hms/radiology/add-radiology-order':
+        return 'مركز الأشعة';
       case '/hms/staff/list':
         return 'إدارة الموظفين';
       case '/hms/staff/add':
         return 'إضافة موظف';
-      case 'hms/staff/department-admin':
+      case '/hms/purchases':
+        return 'إدارة المشتريات';
+      case '/hms/purchases/purchase-requests':
+        return 'طلبات الشراء';
+      case '/hms/purchases/price-quotes':
+        return 'عروض الأسعار';
+      case '/hms/purchases/purchase-orders':
+        return 'أوامر التوريد';
+      case '/hms/stores-actions':
+        return 'إدارة المخازن';
+      case '/hms/stores-actions/receive-vouchers':
+        return 'أذون الإستلام';
+      case '/hms/stores-actions/issue-requests':
+        return 'طلبات الصرف';
+      case '/hms/stores-actions/issue-vouchers':
+        return 'أذون الصرف';
+      case '/hms/finance-managment':
+        return 'الادارة المالية';
+      case '/hms/finance-managment/treasury-index':
+        return 'حركة الخزينة';
+      case '/hms/finance-managment/add-notice':
+        return 'اشعار اضافة';
+      case '/hms/finance-managment/deduct-notice':
+        return 'اشعار خصم';
+      case '/hms/finance-managment/journal-entries':
+        return 'قيود اليومية';
+      case '/hms/staff':
+        return 'الموارد البشرية';
+      case '/hms/staff/department-admin':
         return 'إدارة الأقسام';
       case '/hms/staff/job-levels':
         return 'إدارة المستويات الوظيفية';
@@ -104,22 +179,54 @@ export class HeaderComponent {
         return 'إدارة التصنيف الوظيفي';
       case '/hms/staff/job-management':
         return 'إدارة الوظائف';
+      case '/hms/staff/vacations':
+        return 'إدارة الاجازات';
+      case '/hms/staff/penalties':
+        return 'إدارة الجزاءات';
+      case '/hms/staff/attendance':
+        return 'إدارة الحضور والانصراف';
       case '/hms/reports':
         return 'التقارير';
-      case '/hms/settings/doctors':
+      case '/hms/system-settings':
+        return 'إعدادات النظام';
+      case '/hms/system-settings/insurance-companies':
+        return 'شركات التأمين';
+      case '/hms/system-settings/insurance-companies/add-company':
+        return 'إضافة شركة تأمين';
+      case '/hms/system-settings/suppliers':
+        return 'الموردين';
+      case '/hms/system-settings/medical-departments':
+        return 'الأقسام الطبية';
+      case '/hms/system-settings/medical-services':
+        return 'الخدمات الطبية';
+      case '/hms/system-settings/doctors':
         return 'إعدادات الأطباء';
-      case '/hms/settings/doctors-list':
-        return 'إدارة الأطباء';
+      case '/hms/system-settings/doctors/add-doctor':
+        return 'إضافة طبيب';
+      case '/hms/system-settings/floors':
+        return 'الطوابق';
+      case '/hms/system-settings/rooms':
+        return 'الغرف';
+      case '/hms/system-settings/beds':
+        return 'الأسرة';
+      case '/hms/system-settings/main-groups':
+        return 'إدارة المجموعات الرئيسية';
+      case '/hms/system-settings/item-groups':
+        return 'إدارة محموعات الأصناف';
+      case '/hms/system-settings/units':
+        return 'إدارة الوحدات';
+      case '/hms/system-settings/items':
+        return 'إدارة الأصناف';
       case '/hms/settings/medical-services-list':
         return 'إدارة الخدمات الطبية';
       case '/hms/settings/medical-departments-list':
         return 'إدارة الأقسام';
-      case '/hms/settings/account-tree':
-        return 'شجرة الحسابات'
-      case 'hms/settings/cost-center-tree':
-        return 'مراكز التكلفة'
-      case 'hms/fin-tree/year-fin-settings':
-        return 'إعدادات السنة المالية'
+      case '/hms/system-settings/chart-of-accounts':
+        return 'شجرة الحسابات';
+      case '/hms/system-settings/cost-centers':
+        return 'مراكز التكلفة';
+      case '/hms/system-settings/fiscal-years':
+        return 'إعدادات السنة المالية';
       case '/hms/staff/progression':
         return 'إدارة التدرج الوظيفي';
       case '/hms/staff/classification':
@@ -128,21 +235,13 @@ export class HeaderComponent {
         return 'إدارة التأمينات';
       case '/hms/insurance/add-insurance':
         return 'إضافة وكيل تأمين';
-      case '/hms/fin-tree/main-groups':
-        return 'المجموعات الرئيسية';
-      case '/hms/fin-tree/items-group':
-        return 'مجموعة الأصناف';
-      case '/hms/fin-tree/items':
-        return 'الأصناف';
-      case '/hms/fin-tree/units':
-        return 'وحدات الأصناف';
       case '/hms/fin-tree/providers':
         return 'الموردين';
       case '/hms/fin-tree/clients':
         return 'العملاء';
-      case '/hms/fin-tree/boxes':
+      case '/hms/system-settings/treasuries':
         return 'الخزائن';
-      case '/hms/fin-tree/banks':
+      case '/hms/system-settings/banks':
         return 'البنوك';
       case '/hms/fin-tree/accounts':
         return 'الحسابات العامة';
@@ -152,13 +251,13 @@ export class HeaderComponent {
         return 'أذون الصرف';
       case '/hms/fin-tree/issue-request':
         return 'طلبات الصرف';
-      case '/hms/fin-tree/fetch-inventory':
+      case '/hms/stores-actions/stock-count':
         return 'جرد المخازن';
       case '/hms/fin-tree/treasury':
         return 'حركة الخزينة';
-      case '/hms/fin-tree/treasury/supply-receipt':
+      case '/hms/finance-managment/treasury/supply-receipt':
         return 'إيصال توريد';
-      case '/hms/fin-tree/treasury/exchange-permission':
+      case '/hms/finance-managment/treasury/exchange-permission':
         return 'إذن صرف نقدي';
       case '/hms/fin-tree/bank':
         return 'حركة البنوك';
@@ -174,11 +273,13 @@ export class HeaderComponent {
         return 'طلبات شراء';
       case '/hms/fin-tree/offers':
         return 'عروض أسعار';
-      case '/hms/fin-tree/stores':
+      case '/hms/system-settings/stores':
         return 'المخازن';
-      case '/hms/fin-tree/stores-types':
+      case '/hms/system-settings/store-types':
         return 'أنواع المخازن';
-      
+      case '/hms/system-settings/apps-management':
+        return 'إدارة الصلاحيات';
+
       default:
         console.warn('No matching route found for:', path);
         return 'Infinity Clinic';
@@ -194,12 +295,8 @@ export class HeaderComponent {
     this.activeMenu = menu;
     this.activeSubmenuRoute = this.router.url;
   }
-  // 
-  toggleNotifications() {
-    this.showNotifications = !this.showNotifications;
-  }
+  //
 
-  @HostListener('document:click', ['$event'])
   handleClickOutside(event: Event) {
     const target = event.target as HTMLElement;
     const bellClicked = target.closest('.fa-bell');
@@ -208,8 +305,77 @@ export class HeaderComponent {
       this.showNotifications = false;
     }
   }
-  ngOnDestroy(): void {
-    this.subscriptions.forEach(s => s.unsubscribe());
-    this.notificationHubService.stopConnection();
+  // notification
+
+  private initializeNotifications(): void {
+    setTimeout(() => {
+      const userId = sessionStorage.getItem('userId');
+      if (!userId) {
+        return;
+      }
+      this.notificationsService
+        .startConnection()
+        .then(() => {})
+        .catch((err) => console.error(' startConnection error:', err));
+
+      this.notificationsService.unreadCount$
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((count) => {
+          this.unreadCount = count;
+        });
+
+      this.notificationsService.notifications$
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((list) => {
+          this.notifications = list;
+          this.allNotifications = list;
+          this.cdr.detectChanges();
+        });
+    }, 100);
+  }
+
+  openNotification(n: any) {
+    if (!n.isRead) {
+      this.notificationsService.markAsRead(n.id);
+    }
+
+    if (n.url) {
+      this.router.navigate([n.url]);
+      this.showNotifications = false;
+    }
+  }
+  markAllNotificationsAsRead() {
+    this.notificationsService.markAllAsRead();
+  }
+
+  toggleNotifications() {
+    this.showNotifications = !this.showNotifications;
+  }
+
+  openAllNotifications() {
+    const modal = new bootstrap.Modal(
+      document.getElementById('notificationModal')!,
+    );
+    modal.show();
+  }
+
+  closeAllModal() {
+    this.showAllModal = false;
+  }
+
+  @HostListener('document:click', ['$event'])
+  onClickOutside(event: Event) {
+    if (
+      this.showNotifications &&
+      this.notificationWrapper &&
+      !this.notificationWrapper.nativeElement.contains(event.target)
+    ) {
+      this.showNotifications = false;
+    }
+  }
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.notificationsService.stopConnection();
   }
 }

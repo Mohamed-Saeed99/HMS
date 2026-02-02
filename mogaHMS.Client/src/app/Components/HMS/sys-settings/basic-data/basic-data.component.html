@@ -1,0 +1,150 @@
+<main id="settings-form">
+  <div class="container-fluid">
+    <form [formGroup]="settingsForm" class="form p-2" (ngSubmit)="onSubmit()">
+      <p-toast position="top-left"></p-toast>
+
+      <h4>⚙️ الإعدادات المحاسبية</h4>
+
+      <div class="row">
+        <!-- Shift Revenue Account -->
+        <div class="col-md-6 mt-3">
+          <label class="form-label">
+            حساب إيرادات الشيفت <span class="text-danger">*</span>
+          </label>
+          <ng-select
+            [items]="accounts"
+            bindLabel="nameAR"
+            bindValue="id"
+            placeholder="اختر الحساب"
+            formControlName="shiftRevenueAccountId"
+            class="text-end shadow-none w-100"
+            [searchable]="true"
+          ></ng-select>
+        </div>
+
+        <!-- Inventory Gain -->
+        <div class="col-md-6 mt-3">
+          <label class="form-label">
+            حساب أرباح فروق الجرد <span class="text-danger">*</span>
+          </label>
+          <ng-select
+            [items]="accounts"
+            bindLabel="nameAR"
+            bindValue="id"
+            placeholder="اختر الحساب"
+            formControlName="inventoryGainAccountId"
+            class="text-end shadow-none w-100"
+            [searchable]="true"
+          ></ng-select>
+        </div>
+
+        <!-- Inventory Loss -->
+        <div class="col-md-6 mt-3">
+          <label class="form-label">
+            حساب خسائر فروق الجرد <span class="text-danger">*</span>
+          </label>
+          <ng-select
+            [items]="accounts"
+            bindLabel="nameAR"
+            bindValue="id"
+            placeholder="اختر الحساب"
+            formControlName="inventoryLossAccountId"
+            class="text-end shadow-none w-100"
+            [searchable]="true"
+          ></ng-select>
+        </div>
+        <!-- Revenue Expenditure Account -->
+        <div class="col-md-6 mt-3">
+          <label class="form-label">
+            حساب الأرباح والخسائر <span class="text-danger">*</span>
+          </label>
+          <ng-select
+            [items]="accounts"
+            bindLabel="nameAR"
+            bindValue="id"
+            placeholder="اختر الحساب"
+            formControlName="revenueExpenditureAccountId"
+            class="text-end shadow-none w-100"
+            [searchable]="true"
+          ></ng-select>
+        </div>
+      </div>
+      <h4 class="mt-4">🏥 إعدادات التشغيل</h4>
+
+      <div class="row">
+        <!-- Main Store -->
+        <div class="col-md-4">
+          <label class="form-label">
+            المخزن الرئيسي <span class="text-danger">*</span>
+          </label>
+          <ng-select
+            [items]="accounts"
+            bindLabel="nameAR"
+            bindValue="id"
+            placeholder="اختر المخزن"
+            formControlName="mainStoreId"
+            class="shadow-none w-100"
+          ></ng-select>
+        </div>
+        <!-- Suppliers -->
+        <div class="col-md-4">
+          <label class="form-label">
+            حساب الموردين <span class="text-danger">*</span>
+          </label>
+          <ng-select
+            [items]="accounts"
+            bindLabel="nameAR"
+            bindValue="id"
+            placeholder="اختر الحساب"
+            formControlName="suppliersAccountId"
+            class="text-end shadow-none w-100"
+            [searchable]="true"
+          ></ng-select>
+        </div>
+
+        <!-- Doctors -->
+        <div class="col-md-4">
+          <label class="form-label">
+            حساب الأطباء <span class="text-danger">*</span>
+          </label>
+          <ng-select
+            [items]="accounts"
+            bindLabel="nameAR"
+            bindValue="id"
+            placeholder="اختر الحساب"
+            formControlName="doctorsAccountId"
+            class="text-end shadow-none w-100"
+            [searchable]="true"
+          ></ng-select>
+        </div>
+      </div>
+
+      <h4 class="mt-4">📊 إعدادات الأداء</h4>
+
+      <div class="row">
+        <div class="col-md-4">
+          <label class="form-label">
+            Benchmark <span class="text-danger">*</span>
+          </label>
+          <input
+            type="number"
+            class="form-control shadow-none"
+            formControlName="benchmark"
+            placeholder="أدخل قيمة Benchmark"
+          />
+        </div>
+      </div>
+
+      <div class="row justify-content-center gap-2 px-3 mt-4">
+        <button
+          type="submit"
+          [disabled]="settingsForm.invalid"
+          class="btn-blue col-2"
+        >
+          حفظ الإعدادات
+        </button>
+        <button type="reset" class="btn-outline-blue col-2">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</main>

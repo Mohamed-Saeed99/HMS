@@ -13,7 +13,10 @@ namespace mogaHMS.Domain.Contracts.Auth
         public string Token { get; set; }
         public int ExpiresIn { get; set; }
         public string FullName { get; set; }
-        public List<string>? Roles { get; set; }
+        public string Role { get; set; }
+        public List<string> Pages { get; set; }
+        public List<string> Features { get; set; }
+
     }
 
 }

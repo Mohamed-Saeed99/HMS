@@ -23,7 +23,8 @@ import { DayToArabicPipe } from '../Pipes/day-to-arabic.pipe';
 import { MedicalTypeToArabicPipe } from '../Pipes/medical-type-to-arabic.pipe';
 import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
 import { Time12Pipe } from '../Pipes/time12.pipe';
-
+import { PaymentMethodPipe } from '../Pipes/payment-method.pipe';
+import { PrintInvoiceComponent } from '../Components/HMS/appointments/print-invoice/print-invoice.component';
 
 @NgModule({
   declarations: [
@@ -39,6 +40,7 @@ import { Time12Pipe } from '../Pipes/time12.pipe';
     SpinnerComponent,
     EmptyDataComponent,
     GeneralSelectorComponent,
+    PrintInvoiceComponent,
     GoToAccountReportDirective,
     DropDownFormControlComponent,
     ColorWithStatusDirectiveDirective,
@@ -46,14 +48,15 @@ import { Time12Pipe } from '../Pipes/time12.pipe';
     TagComponent,
     DayToArabicPipe,
     Time12Pipe,
-    MedicalTypeToArabicPipe
+    MedicalTypeToArabicPipe,
+    PaymentMethodPipe,
   ],
   imports: [
     CommonModule,
     FormsModule,
     NgbModule,
     NgbPopoverModule,
-    NgxDaterangepickerMd.forRoot()
+    NgxDaterangepickerMd.forRoot(),
   ],
   exports: [
     AgePipe,
@@ -68,14 +71,16 @@ import { Time12Pipe } from '../Pipes/time12.pipe';
     EmptyDataComponent,
     GeneralSelectorComponent,
     GoToAccountReportDirective,
+    PrintInvoiceComponent,
     DropDownFormControlComponent,
     ColorWithStatusDirectiveDirective,
     WorkflowStatusDirective,
     TagComponent,
     DayToArabicPipe,
     Time12Pipe,
-    MedicalTypeToArabicPipe
+    MedicalTypeToArabicPipe,
+    PaymentMethodPipe,
   ],
-  providers: [DatePipe]
+  providers: [DatePipe, PaymentMethodPipe],
 })
-export class SharedModule { }
+export class SharedModule {}

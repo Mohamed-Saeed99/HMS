@@ -1,5 +1,12 @@
 import { Component, OnInit } from '@angular/core';
-import { AbstractControl, FormArray, FormBuilder, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormArray,
+  FormBuilder,
+  FormGroup,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ActivatedRoute, Router } from '@angular/router';
 import { StaffService } from '../../../../Services/HMS/staff.service';
@@ -8,7 +15,7 @@ import { AdmissionService } from '../../../../Services/HMS/admission.service';
 @Component({
   selector: 'app-doctors-settings-edit',
   templateUrl: './doctors-settings-edit.component.html',
-  styleUrl: './doctors-settings-edit.component.css'
+  styleUrl: './doctors-settings-edit.component.css',
 })
 export class DoctorsSettingsEditComponent implements OnInit {
   doctorForm!: FormGroup;
@@ -35,17 +42,30 @@ export class DoctorsSettingsEditComponent implements OnInit {
     private router: Router
   ) {
     const minBirthDate = new Date(1920, 0, 1);
-    const maxBirthDate = new Date(2025 , 0 , 1);
+    const maxBirthDate = new Date(2025, 0, 1);
 
     this.doctorId = this.activ.snapshot.queryParamMap.get('id');
 
     this.doctorForm = this.fb.group({
       FullName: ['', [Validators.required]],
-      NationalId: ['', [Validators.required, Validators.pattern(/^[0-9]{14}$/)]],
+      NationalId: [
+        '',
+        [Validators.required, Validators.pattern(/^[0-9]{14}$/)],
+      ],
       Gender: ['', [Validators.required]],
-      DateOfBirth: ['', [Validators.required, this.minDateValidator(minBirthDate), this.maxDateValidator(maxBirthDate)]],
+      DateOfBirth: [
+        '',
+        [
+          Validators.required,
+          this.minDateValidator(minBirthDate),
+          this.maxDateValidator(maxBirthDate),
+        ],
+      ],
       MaritalStatus: ['', [Validators.required]],
-      Phone: ['', [Validators.required, Validators.pattern(/^01[0125][0-9]{8}$/)]],
+      Phone: [
+        '',
+        [Validators.required, Validators.pattern(/^01[0125][0-9]{8}$/)],
+      ],
       Email: ['', [Validators.required, Validators.email]],
       Address: ['', [Validators.required]],
       DepartmentId: ['', [Validators.required]],
@@ -54,43 +74,44 @@ export class DoctorsSettingsEditComponent implements OnInit {
       Status: ['', [Validators.required]],
       StartDate: ['', [Validators.required]],
       Notes: [''],
-      Price: ['', [Validators.required]],
+      Percentage: [
+        50,
+        [Validators.required, Validators.min(0), Validators.max(100)],
+      ],
       DoctorSchedules: this.fb.array([]),
     });
-
   }
 
   ngOnInit(): void {
     this.getDeps();
     this.addSchedule();
-    if (this.doctorId)
-      this.getDoctorById(this.doctorId);
+    // if (this.doctorId) this.getDoctorById(this.doctorId);
   }
-  
-    minDateValidator(minDate: Date): ValidatorFn {
-      return (control: AbstractControl): { [key: string]: any } | null => {
-        if (!control.value) {
-          return null;
-        }
-        const inputDate = new Date(control.value);
-        if (inputDate < minDate) {
-          return { minDate: { value: control.value } };
-        }
+
+  minDateValidator(minDate: Date): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      if (!control.value) {
         return null;
-      };
-    }
-    maxDateValidator(maxDate: Date): ValidatorFn {
-      return (control: AbstractControl): { [key: string]: any } | null => {
-        if (!control.value) {
-          return null;
-        }
-        const inputDate = new Date(control.value);
-        if (inputDate > maxDate) {
-          return { maxDate: { value: control.value } };
-        }
+      }
+      const inputDate = new Date(control.value);
+      if (inputDate < minDate) {
+        return { minDate: { value: control.value } };
+      }
+      return null;
+    };
+  }
+  maxDateValidator(maxDate: Date): ValidatorFn {
+    return (control: AbstractControl): { [key: string]: any } | null => {
+      if (!control.value) {
         return null;
-      };
-    }
+      }
+      const inputDate = new Date(control.value);
+      if (inputDate > maxDate) {
+        return { maxDate: { value: control.value } };
+      }
+      return null;
+    };
+  }
   get schedules(): FormArray {
     return this.doctorForm.get('DoctorSchedules') as FormArray;
   }
@@ -120,54 +141,60 @@ export class DoctorsSettingsEditComponent implements OnInit {
 
   getDeps() {
     this.admissionService.getDepartments().subscribe((res) => {
-      this.departments = res.results;
+      this.departments = res.result.data;
       console.log(this.departments);
     });
   }
 
-  getDoctorById(id: number) {
-    this.staffService.getDoctorById(id).subscribe((data) => {
-      let doctor = data.results;
-      console.log(doctor);
-      this.doctorForm.patchValue({
-        FullName: doctor.fullName,
-        NationalId: doctor.nationalId,
-        Gender: doctor.gender,
-        DateOfBirth: doctor.dateOfBirth,
-        MaritalStatus: doctor.maritalStatus,
-        Phone: doctor.phone,
-        Email: doctor.email,
-        Address: doctor.address,
-        DepartmentId: doctor.departmentId,
-        Degree: doctor.degree,
-        Status: doctor.status === 'Suspended' ? 'Inactive' : 'Active',
-        StartDate: doctor.startDate,
-        Notes: doctor.notes,
-        Price: doctor.price,
-      });
-      this.patchDoctorSchedules(doctor.doctorSchedules);
-    });
-  }
+  // getDoctorById(id: number) {
+  //   this.staffService.getDoctorById(id).subscribe((res) => {
+  //     let doctor = res.result;
+  //     console.log(doctor);
+  //     this.doctorForm.patchValue({
+  //       FullName: doctor.fullName,
+  //       NationalId: doctor.nationalId,
+  //       Gender: doctor.gender,
+  //       DateOfBirth: doctor.dateOfBirth,
+  //       MaritalStatus: doctor.maritalStatus,
+  //       Phone: doctor.phone,
+  //       Email: doctor.email,
+  //       Address: doctor.address,
+  //       DepartmentId: doctor.departmentId,
+  //       Degree: doctor.degree,
+  //       Status: doctor.status === 'Suspended' ? 'Inactive' : 'Active',
+  //       StartDate: doctor.startDate,
+  //       Notes: doctor.notes,
+  //       Percentage: doctor.percentage,
+  //     });
+  //     this.patchDoctorSchedules(doctor.doctorSchedules);
+  //   });
+  // }
 
-  patchDoctorSchedules(schedules: any[]) {
-    const formArray = this.schedules;
-    formArray.clear();
+  // patchDoctorSchedules(schedules: any[]) {
+  //   const formArray = this.schedules;
+  //   formArray.clear();
 
-    if (schedules && schedules.length > 0) {
-      schedules.forEach((schedule) => {
-        formArray.push(
-          this.fb.group({
-            weekDay: [schedule.weekDay || '', Validators.required],
-            startTime: [this.formatTime(schedule.startTime) || '', Validators.required],
-            endTime: [this.formatTime(schedule.endTime) || '', Validators.required],
-            capacity: [schedule.capacity || '', Validators.required],
-          })
-        );
-      });
-    } else {
-      this.addSchedule();
-    }
-  }
+  //   if (schedules && schedules.length > 0) {
+  //     schedules.forEach((schedule) => {
+  //       formArray.push(
+  //         this.fb.group({
+  //           weekDay: [schedule.weekDay || '', Validators.required],
+  //           startTime: [
+  //             this.formatTime(schedule.startTime) || '',
+  //             Validators.required,
+  //           ],
+  //           endTime: [
+  //             this.formatTime(schedule.endTime) || '',
+  //             Validators.required,
+  //           ],
+  //           capacity: [schedule.capacity || '', Validators.required],
+  //         })
+  //       );
+  //     });
+  //   } else {
+  //     this.addSchedule();
+  //   }
+  // }
 
   formatTime(timeString: string): string {
     if (!timeString) return '';
@@ -190,14 +217,13 @@ export class DoctorsSettingsEditComponent implements OnInit {
     if (!this.doctorId) {
       this.staffService.postDoctor(formData).subscribe({
         next: (res) => {
-
           this.messageService.add({
             severity: 'success',
             summary: 'عملية ناجحة',
             detail: 'تمت إضافة الطبيب بنجاح',
           });
           setTimeout(() => {
-            this.router.navigate(['/hms/settings/doctors-list']);
+            this.router.navigate(['/hms/system-settings/doctors']);
           }, 1000);
         },
         error: (err) => {
@@ -212,16 +238,20 @@ export class DoctorsSettingsEditComponent implements OnInit {
     } else {
       this.staffService.putDoctor(formData, this.doctorId).subscribe({
         next: (res: any) => {
-          console.log(res);
-          console.log('Sent Data:' , formData);
-          this.messageService.add({
-            severity: 'success',
-            summary: 'عملية ناجحة',
-            detail: 'تم تحديث بيانات الطبيب بنجاح',
-          });
-          setTimeout(() => {
-            this.router.navigate(['/hms/settings/doctors-list']);
-          }, 1000);
+          if (res.isSuccess == false) {
+            console.log(res);
+            console.log('Sent Data:', formData);
+            this.messageService.add({
+              severity: 'success',
+              summary: 'عملية ناجحة',
+              detail: 'تم تحديث بيانات الطبيب بنجاح',
+            });
+            setTimeout(() => {
+              this.router.navigate(['/hms/system-settings/doctors']);
+            }, 1000);
+          } else {
+            console.log(res);
+          }
         },
         error: (err) => {
           console.error('Error:', err);
@@ -267,12 +297,26 @@ export class DoctorsSettingsEditComponent implements OnInit {
     }
   }
 
-  buildFormData(formData: any, data: any, parentKey: any = null, key: any = null) {
-    if (data instanceof File)
-      formData.append(key, data);
-    else if (data && typeof data === 'object' && !(data instanceof Date) && !(data instanceof File)) {
-      Object.keys(data).forEach(key => {
-        this.buildFormData(formData, data[key], parentKey ? `${parentKey}[${key}]` : key, key);
+  buildFormData(
+    formData: any,
+    data: any,
+    parentKey: any = null,
+    key: any = null
+  ) {
+    if (data instanceof File) formData.append(key, data);
+    else if (
+      data &&
+      typeof data === 'object' &&
+      !(data instanceof Date) &&
+      !(data instanceof File)
+    ) {
+      Object.keys(data).forEach((key) => {
+        this.buildFormData(
+          formData,
+          data[key],
+          parentKey ? `${parentKey}[${key}]` : key,
+          key
+        );
       });
     } else {
       const value = data == null ? '' : data;
@@ -281,11 +325,32 @@ export class DoctorsSettingsEditComponent implements OnInit {
     }
   }
 
+  addAllDays() {
+    this.schedules.clear();
+
+    const defaultStart = '18:00';
+    const defaultEnd = '21:00';
+    const defaultCapacity = 50;
+
+    this.days.forEach((day) => {
+      this.schedules.push(
+        this.fb.group({
+          weekDay: [day.value, Validators.required],
+          startTime: [defaultStart, Validators.required],
+          endTime: [defaultEnd, Validators.required],
+          capacity: [defaultCapacity, Validators.required],
+        })
+      );
+    });
+  }
+
   getAvailableDays(currentIndex: number): { value: string; label: string }[] {
     const selectedDays = this.schedules.controls
-      .map((ctrl, index) => index !== currentIndex ? ctrl.get('weekDay')?.value : null)
-      .filter(day => day);
+      .map((ctrl, index) =>
+        index !== currentIndex ? ctrl.get('weekDay')?.value : null
+      )
+      .filter((day) => day);
 
-    return this.days.filter(day => !selectedDays.includes(day.value));
+    return this.days.filter((day) => !selectedDays.includes(day.value));
   }
 }

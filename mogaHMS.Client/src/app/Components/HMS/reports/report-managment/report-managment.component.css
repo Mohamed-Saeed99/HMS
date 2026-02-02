@@ -1,0 +1,112 @@
+#reports {
+  min-height: 100vh;
+  .row {
+    padding: 20px;
+    .card {
+      min-height: 15vh;
+      background-color: var(--card-bg);
+      color: var(--text-color);
+      border: none;
+      border-radius: 16px !important;
+      box-shadow: none !important;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      &:hover {
+        background-color: var(--card-bg);
+        i {
+          color: var(--main-color);
+        }
+      }
+      h5 {
+        font-weight: 700;
+        margin-top: 10px;
+      }
+      i {
+        font-size: 25px;
+        color: var(--second-color);
+        background-color: #3d5da721;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 50px;
+        height: 50px;
+        padding: 10px;
+        border-radius: 50%;
+        transition: 0.3s;
+      }
+    }
+  }
+}
+
+.nav {
+  background-color: transparent;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 16px;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+}
+
+.nav-link {
+  color: var(--text-color);
+  border: 0;
+  padding-block: 12px !important;
+  font-size: 16px !important;
+}
+.nav-link:hover {
+  background-color: var(--bg-color);
+  border: 0;
+}
+.nav-link.active {
+  background-color: transparent;
+  color: var(--second-color);
+  font-weight: bold;
+  border: 0;
+  border-bottom: 2px solid var(--second-color) !important;
+}
+
+.nav-link.active .badge {
+  background-color: var(--card-bg);
+  font-weight: bold;
+  border-color: var(--second-color) !important;
+  color: var(--second-color) !important;
+}
+
+.table-header {
+  background: #007bff;
+}
+
+.details-container {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: all 0.4s ease;
+}
+.details-container.expanded {
+  max-height: 500px;
+  opacity: 1;
+}
+
+@media (max-width: 992px) {
+  .tab-button {
+    font-size: 12px !important;
+  }
+  .nav {
+    border: none !important;
+  }
+}
+
+.tabs-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabs-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.tabs-scroll::-webkit-scrollbar-thumb {
+  background-color: #cfd5ff;
+  border-radius: 4px;
+}

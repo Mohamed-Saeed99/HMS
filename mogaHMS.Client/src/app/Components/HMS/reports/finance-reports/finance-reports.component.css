@@ -1,0 +1,19 @@
+.compound-entry {
+  border-right: 5px solid var(--second-color) !important;
+}
+
+.normal-entry {
+  border-right: 5px solid var(--main-color) !important;
+}
+.num-col {
+  width: 140px;
+  min-width: 140px;
+  max-width: 140px;
+  white-space: nowrap;
+}
+@media (max-width: 768px) {
+  .num-col {
+    width: 100px;
+    min-width: 100px;
+  }
+}

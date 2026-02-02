@@ -1,13 +1,19 @@
 <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
-    <div class="input-group input-search">
-        <span class="input-group-text bg-light">
+  <div class="input-group input-search">
+    <span class="input-group-text bg-light">
       <button (click)="InputSearchChange()" class="border-0 bg-transparent">
         <i class="fas fa-search"></i>
       </button>
     </span>
-        <input [(ngModel)]="SearchText" (input)="InputSearchChange()" type="text" [placeholder]="searchPlaceholder" class="form-control">
-    </div>
-    <div class="selector-width" *ngIf="showSelector">
+    <input
+      [(ngModel)]="SearchText"
+      (input)="InputSearchChange()"
+      type="text"
+      [placeholder]="searchPlaceholder"
+      class="form-control"
+    />
+  </div>
+  <!-- <div class="selector-width" *ngIf="showSelector">
         <div ngbDropdown class="dropdown-as-input">
             <button type="button" style="padding-left: 80px;" id="dropdownBasic1" ngbDropdownToggle>
                 <span>{{selectedName}} <sup>*</sup>
@@ -23,30 +29,44 @@
                 </div>
             </div>
         </div>
+    </div> -->
+  <div class="d-flex align-items-center gap-2" *ngIf="showDateInput">
+    <div class="input-group input-search" style="width: 197px">
+      <span class="input-group-text bg-light">الشهر</span>
+      <input
+        type="month"
+        class="form-control"
+        [(ngModel)]="monthValue"
+        (change)="applyMonthFilter()"
+      />
     </div>
-    <div class="d-flex align-items-center gap-2" *ngIf="showDateInput">
-        <div class="input-group input-search" style="width: 197px;">
-            <span class="input-group-text bg-light">الشهر</span>
-            <input type="month" class="form-control" [(ngModel)]="monthValue" (change)="applyMonthFilter()" />
-        </div>
+  </div>
+  <div class="d-flex align-items-center gap-2" *ngIf="showDateRangeInput">
+    <div class="input-group input-search" style="width: 180px">
+      <span class="input-group-text bg-light">من</span>
+      <input type="month" class="form-control" [(ngModel)]="fromMonth" />
     </div>
-    <div class="d-flex align-items-center gap-2" *ngIf="showDateRangeInput">
-        <div class="input-group input-search" style="width: 180px;">
-            <span class="input-group-text bg-light">من</span>
-            <input type="month" class="form-control" [(ngModel)]="fromMonth" />
-        </div>
-        <div class="input-group input-search" style="width: 180px;">
-            <span class="input-group-text bg-light">إلى</span>
-            <input type="month" class="form-control" [(ngModel)]="toMonth" />
-        </div>
+    <div class="input-group input-search" style="width: 180px">
+      <span class="input-group-text bg-light">إلى</span>
+      <input type="month" class="form-control" [(ngModel)]="toMonth" />
+    </div>
 
-        <button class="btn btn-sm btn-outline-primary" (click)="applyMonthRangeFilter()" [disabled]="!fromMonth || !toMonth">تطبيق</button>
-    </div>
+    <button
+      class="btn btn-sm btn-outline-primary"
+      (click)="applyMonthRangeFilter()"
+      [disabled]="!fromMonth || !toMonth"
+    >
+      تطبيق
+    </button>
+  </div>
 
-    <div>
-        <button class="button-table-action btn-edit d-flex align-items-center justify-content-center gap-2" (click)="RemoveAllFilters()">
-            <i class="uil uil-eye"></i>
-            <span>إظهار الكل</span>
-        </button>
-    </div>
+  <div>
+    <button
+      class="button-table-action btn-edit d-flex align-items-center justify-content-center gap-2"
+      (click)="RemoveAllFilters()"
+    >
+      <i class="uil uil-eye"></i>
+      <span>إظهار الكل</span>
+    </button>
+  </div>
 </div>

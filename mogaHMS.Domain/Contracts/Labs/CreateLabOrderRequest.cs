@@ -1,4 +1,5 @@
-﻿using System;
+﻿using mogaHMS.Domain.Entities;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,7 +9,27 @@ namespace mogaHMS.Domain.Contracts.Labs
 {
     public class CreateLabOrderRequest
     {
-        public int EncounterId { get; set; }
-        public List<int> LabTestIds { get; set; } = new();
+        public string PatientName { get; set; } = default!;
+        public string? PatientPhone { get; set; }
+        public Gender Gender { get; set; }
+
+        public PaymentMethodType? PaymentMethod { get; set; }
+
+        public List<int> MedicalServiceIds { get; set; } = new();
+
+        public int? InsuranceCompanyId { get; set; }
+        public int? InsuranceCategoryId { get; set; }
+        public string? InsuranceNumber { get; set; }
+
+        public string? Notes { get; set; }
     }
+    public class UpdateLabStatusRequest
+    {
+        public LabStatus Status { get; set; }
+    }
+    public class CancelLabOrderRequest
+    {
+        public string CancellationReason { get; set; } = string.Empty;
+    }
+
 }

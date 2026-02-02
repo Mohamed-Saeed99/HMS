@@ -5,30 +5,38 @@ import html2canvas from 'html2canvas';
 @Component({
   selector: 'app-print-invoice',
   templateUrl: './print-invoice.component.html',
-  styleUrls: ['./print-invoice.component.css']
+  styleUrls: ['./print-invoice.component.css'],
 })
 export class PrintInvoiceComponent {
   @ViewChild('printSection', { static: false }) printSectionRef!: ElementRef;
   @Input() invoiceData: any;
   @Input() appointmentsSelected: any;
-  userName = sessionStorage.getItem('firstName') + ' ' + sessionStorage.getItem('lastName');
+  userName = sessionStorage.getItem('fullName');
   currentDate = new Date();
 
   downloadPDF() {
-    if (!this.printSectionRef) {
-      console.error('printSectionRef مش موجود!');
-      return;
-    }
+    const element = this.printSectionRef?.nativeElement;
+    if (!element) return;
 
-    const DATA = this.printSectionRef.nativeElement;
-    html2canvas(DATA, { scale: 2 }).then(canvas => {
-      const fileWidth = 210;
-      const fileHeight = (canvas.height * fileWidth) / canvas.width;
-      const FILEURI = canvas.toDataURL('image/png');
-      const PDF = new jsPDF('p', 'mm', 'a4');
+    html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      allowTaint: false,
+      backgroundColor: '#ffffff',
+    }).then((canvas) => {
+      if (!canvas || canvas.width === 0) {
+        console.error('Canvas فاضي');
+        return;
+      }
 
-      PDF.addImage(FILEURI, 'PNG', 0, 0, fileWidth, fileHeight);
-      PDF.save('invoice.pdf');
+      const imgData = canvas.toDataURL('image/png', 1.0);
+      const pdf = new jsPDF('p', 'mm', 'a4');
+
+      const pdfWidth = 210;
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save('تذكرة_حجز.pdf');
     });
   }
 }

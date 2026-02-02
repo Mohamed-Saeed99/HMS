@@ -1,0 +1,958 @@
+<main id="issue-items">
+  <div class="container-fluid">
+    <!-- <div class="p-3 mt-4">
+            <form [formGroup]="filterForm" (ngSubmit)="applyFilters()" class="p-3 border rounded">
+                <div class="row justify-content-between align-items-center">
+                    <div class="row col-md-8">
+                        <div class="col-md-3">
+                            <select formControlName="type" name="" id="" class="form-select text-end shadow-none">
+                                <option selected disabled value="">اختر نوع الإضافة</option>
+                                <option value="">فاتورة مورد</option>
+                                <option value="">زيادة جرد مخازن</option>
+                                <option value="">إستلام منتج جاهز</option>
+                                <option value="">تحويلات بين المخازن</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select formControlName="responsible" name="" id="" class="form-select text-end shadow-none">
+                                <option selected disabled value="">اختر اسم المخزن</option>
+                                <option value="">المخزن</option>
+                                <option value="">المخزن</option>
+                                <option value="">المخزن</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <input type="text" formControlName="SearchText" placeholder="ابحث بإستخدام إذن الإضافة أو رقم الفاتورة" class="form-control text-end shadow-none" />
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex justify-content-end align-items-center">
+                        <button type="submit" class="btn-blue w-100 mx-2">
+                            بحث <i class="fa fa-search me-1"></i>
+                        </button>
+                        <button data-bs-toggle="modal" data-bs-target="#addPermissionModal" type="button" class="btn-red w-100 mx-2">
+                            جديد <i class="fa fa-plus me-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div> -->
+    <div
+      class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+    >
+      <div class="col-md-8 mb-2">
+        <div class="d-flex align-items-center gap-2">
+          <button
+            class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+            data-bs-toggle="modal"
+            data-bs-target="#addPermissionModal"
+          >
+            <i class="fas fa-plus-circle"></i>
+            <span>إضافة إذن صرف</span>
+          </button>
+          <button
+            class="btn btn-success d-flex align-items-center gap-2 border rounded px-3"
+            (click)="isFilter = !isFilter"
+            [attr.aria-expanded]="!isFilter"
+          >
+            <i class="uil uil-filter"></i>
+            <span class="navbar-brand m-0"
+              >{{ isFilter ? "عرض" : "اخفاء" }} الفلاتر</span
+            >
+          </button>
+        </div>
+      </div>
+      <!-- <div class="col-md-4 mb-2" *ngIf="total > 0">
+        <app-pagination
+          (pageChanged)="onPageChange($event)"
+          [currentPage]="pagingFilterModel.currentPage"
+          [pageSize]="pagingFilterModel.pageSize"
+          [totalCount]="total"
+        ></app-pagination>
+      </div> -->
+      <div
+        class="col-md-12 mt-3"
+        #collapse="ngbCollapse"
+        [(ngbCollapse)]="isFilter"
+      >
+        <div class="d-flex align-items-center">
+          <ng-container>
+            <app-filters
+              [filterData]="allItems"
+              [filterPlaceholder]="'المخزن'"
+              [searchPlaceholder]="
+                'ابحث بإستخدام إذن الصرف أو رقم الفاتورة ...'
+              "
+              [categoryName]="'Type'"
+              (filterChanged)="filterChecked($event)"
+            ></app-filters>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover mt-4">
+        <thead>
+          <tr>
+            <th>إذن الصرف</th>
+            <th>التاريخ</th>
+            <th>نوع الصرف</th>
+            <th>يصرف إلى</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody *ngIf="adds?.length > 0">
+          <tr
+            *ngFor="
+              let add of adds
+                | paginate
+                  : {
+                      id: 'paginate',
+                      itemsPerPage: pagingFilterModel.pageSize,
+                      currentPage: pagingFilterModel.currentPage,
+                      totalItems: total,
+                    }
+            "
+            (click)="openMaterialIssuePermissionDetails(add.id)"
+            style="cursor: pointer"
+          >
+            <td class="fw-bold">{{ add.permissionNumber }}</td>
+            <td>{{ add.permissionDate | date: "yyyy-MM-dd" }}</td>
+            <td>{{ getDisbursementTypeArabic(add.type) }}</td>
+            <td>{{ add.targetName }}</td>
+            <td>
+              <button
+                type="button"
+                class="btn btn-primary mx-2"
+                (click)="rePrintPermission(add.id); $event.stopPropagation()"
+              >
+                <i class="fa fa-print"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-warning mx-2"
+                [disabled]="userRole === 'Employee'"
+                (click)="editPermission(add.id); $event.stopPropagation()"
+              >
+                <i class="fa fa-edit"></i>
+              </button>
+              <button
+                type="button"
+                class="btn btn-danger mx-2"
+                [disabled]="userRole === 'Employee'"
+                (click)="deletePermission(add.id); $event.stopPropagation()"
+              >
+                <i class="fa fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+        <tbody *ngIf="adds?.length === 0">
+          <tr>
+            <td colspan="8" class="text-center text-muted">
+              لا يوجد أذون صرف حتى الآن
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div
+      class="align-items-center border-bottom d-flex flex-wrap justify-content-between p-3 table-card-title bg-light"
+    >
+      <div class="col-md-8 mb-2"></div>
+      <div class="col-md-4 mb-2" *ngIf="total > 0">
+        <app-pagination
+          (pageChanged)="onPageChange($event)"
+          [currentPage]="pagingFilterModel.currentPage"
+          [pageSize]="pagingFilterModel.pageSize"
+          [totalCount]="total"
+        ></app-pagination>
+      </div>
+    </div>
+
+    <div class="col-lg-12">
+      <div
+        *ngIf="total > 16"
+        class="pagination-container my-0 px-3 d-flex justify-content-center align-items-center"
+      >
+        <div class="my-pagination">
+          <pagination-controls
+            id="paginate"
+            (pageChange)="onPageChange($event)"
+            (pageBoundsCorrection)="onPageChange($event)"
+            [maxSize]="16"
+            [directionLinks]="true"
+            [autoHide]="true"
+            [responsive]="true"
+            previousLabel=""
+            nextLabel=""
+            screenReaderPageLabel="page"
+            screenReaderCurrentLabel="You're on page"
+          >
+          </pagination-controls>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div
+  class="modal fade"
+  id="addPermissionModal"
+  tabindex="-1"
+  aria-labelledby="addPermissionModalLabel"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="addPermissionModalLabel">
+          {{ isEditMode ? "تعديل إذن صرف" : "إذن صرف جديد" }}
+        </h5>
+      </div>
+      <div
+        class="modal-body"
+        style="
+          background-image: url(&quot;assets/vendors/imgs/pattern.png&quot;);
+          background-size: cover;
+        "
+      >
+        <form [formGroup]="addPermissionForm" (ngSubmit)="addPermission()">
+          <div class="p-3 mb-3">
+            <div class="row gy-3">
+              <div class="col-md-3">
+                <label class="form-label">التاريخ</label>
+                <input
+                  type="date"
+                  class="form-control shadow-none text-end"
+                  formControlName="permissionDate"
+                />
+
+                <div
+                  class="text-danger"
+                  *ngIf="
+                    addPermissionForm.get('permissionDate')?.errors?.[
+                      'notToday'
+                    ] && addPermissionForm.get('permissionDate')?.touched
+                  "
+                >
+                  لا يمكن اختيار تاريخ سابق
+                </div>
+              </div>
+
+              <div class="col-md-3">
+                <label class="form-label">رقم طلب الصرف</label>
+                <!-- <input type="text" class="form-control shadow-none text-end" formControlName="documentNumber" /> -->
+                <ng-select
+                  [items]="allRequests"
+                  bindLabel="number"
+                  bindValue="id"
+                  placeholder="اختر طلب الصرف"
+                  formControlName="disbursementRequestId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                >
+                </ng-select>
+
+                <div
+                  class="text-danger"
+                  *ngIf="
+                    addPermissionForm.get('disbursementRequestId')?.errors?.[
+                      'required'
+                    ] && addPermissionForm.get('disbursementRequestId')?.touched
+                  "
+                >
+                  الرجاء اختيار رقم طلب الصرف
+                </div>
+              </div>
+
+              <div class="col-lg-2">
+                <label class="form-label"
+                  >نوع الصرف
+                  <span class="text-danger fw-bold fs-5">*</span></label
+                >
+                <select
+                  class="form-select shadow-none text-end"
+                  formControlName="type"
+                  (change)="onTypeChange()"
+                >
+                  <option disabled selected [value]="null">
+                    اختر نوع الصرف
+                  </option>
+                  <option value="StoreTransfer">تحويل مخازن</option>
+                  <option value="DepartmentTransfer">صرف أقسام</option>
+                  <option value="DoctorTransfer">صرف لطبيب</option>
+                </select>
+
+                <div
+                  class="text-danger"
+                  *ngIf="
+                    addPermissionForm.get('type')?.errors?.['required'] &&
+                    addPermissionForm.get('type')?.touched
+                  "
+                >
+                  الرجاء اختيار نوع الصرف
+                </div>
+              </div>
+
+              <div class="col-md-2">
+                <label class="form-label">صرف من</label>
+                <ng-select
+                  [items]="stores"
+                  bindLabel="name"
+                  bindValue="id"
+                  placeholder="اختر المخزن"
+                  formControlName="storeId"
+                  [searchable]="true"
+                  class="text-end w-100"
+                  (change)="onStoreSelect()"
+                >
+                </ng-select>
+              </div>
+
+              <div class="col-lg-2">
+                <label class="form-label"
+                  >صرف إلى
+                  <span class="text-danger fw-bold fs-5">*</span></label
+                >
+                <ng-select
+                  [items]="targetOptions"
+                  bindLabel="name"
+                  bindValue="id"
+                  placeholder="اختر صرف إلى"
+                  formControlName="targetId"
+                  class="text-end shadow-none w-100"
+                  [searchable]="true"
+                >
+                </ng-select>
+
+                <div
+                  class="text-danger"
+                  *ngIf="
+                    addPermissionForm.get('targetId')?.errors?.['required'] &&
+                    addPermissionForm.get('targetId')?.touched
+                  "
+                >
+                  الرجاء اختيار صرف إلى
+                </div>
+              </div>
+
+              <div formArrayName="items">
+                <div
+                  class="row mb-3"
+                  *ngFor="let item of items.controls; let i = index"
+                  [formGroupName]="i"
+                >
+                  <div class="col-md-2">
+                    <label class="form-label">الصنف</label>
+                    <!-- <select class="form-select shadow-none" formControlName="itemId">
+                                      <option disabled selected value="">اختر الصنف</option>
+                                      <option *ngFor="let i of allItems" [value]="i.id">{{ i.nameAr }}</option>
+                                    </select> -->
+                    <ng-select
+                      [items]="allItems"
+                      bindLabel="name"
+                      bindValue="id"
+                      placeholder="اختر الصنف"
+                      formControlName="itemId"
+                      class="text-end shadow-none w-100"
+                      [searchable]="true"
+                    >
+                    </ng-select>
+                  </div>
+                  <!--
+                                  <div class="col-md-2">
+                                    <label class="form-label">الوحدة</label>
+                                    <select class="form-select shadow-none" formControlName="unit">
+                                        <option value="" selected disabled>اختر الوحدة</option>
+                                        <option value="لتر">لتر</option>
+                                        <option value="كجم">كجم</option>
+                                        <option value="قطعة">قطعة</option>
+                                    </select>
+                                  </div> -->
+
+                  <div class="col-md-2">
+                    <label class="form-label">الكمية</label>
+                    <input
+                      type="number"
+                      class="form-control shadow-none"
+                      formControlName="quantity"
+                      min="1"
+                    />
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label">التكلفة</label>
+                    <input
+                      type="number"
+                      class="form-control shadow-none bg-light"
+                      formControlName="unitPrice"
+                      readonly
+                    />
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label">الإجمالي</label>
+                    <input
+                      type="number"
+                      class="form-control shadow-none bg-light"
+                      formControlName="totalPrice"
+                      readonly
+                    />
+                  </div>
+
+                  <div
+                    class="col-md-2"
+                    *ngIf="addPermissionForm.get('storeId')?.value"
+                  >
+                    <label
+                      class="form-label"
+                      [ngClass]="
+                        item.get('quantity')?.value >
+                        item.get('availableQuantity')?.value
+                          ? 'text-danger'
+                          : item.get('quantity')?.value ==
+                              item.get('availableQuantity')?.value
+                            ? 'text-warning'
+                            : 'text-success'
+                      "
+                    >
+                      الكمية المتاحة
+                    </label>
+
+                    <input
+                      type="number"
+                      class="form-control shadow-none bg-light"
+                      formControlName="availableQuantity"
+                      readonly
+                    />
+                  </div>
+
+                  <div class="col-md-1 d-flex align-items-end">
+                    <button
+                      type="button"
+                      class="btn btn-danger"
+                      (click)="removeItemRow(i)"
+                      *ngIf="items.length > 1"
+                    >
+                      <i class="fa fa-trash"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="text-start mb-3">
+                  <button
+                    type="button"
+                    class="btn btn-success"
+                    (click)="addItemRow()"
+                  >
+                    <i class="fa fa-plus"></i> إضافة صنف
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-md-12">
+                <label class="form-label">ملاحظات</label>
+                <textarea
+                  rows="3"
+                  class="form-control shadow-none text-end"
+                  formControlName="notes"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center">
+            <button
+              type="submit"
+              class="btn-blue px-5"
+              [disabled]="addPermissionForm.invalid"
+            >
+              إضافة إذن
+            </button>
+            <button
+              class="btn-red mx-2"
+              data-bs-dismiss="modal"
+              (click)="resetForm()"
+            >
+              خروج
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  id="printablePermission"
+  dir="rtl"
+  class="rounded shadow px-4 my-4 bg-white"
+  style="max-width: 900px; margin: auto"
+>
+  <div class="border rounded p-2 mt-2">
+    <div class="d-flex justify-content-evenly align-items-center">
+      <img
+        src="assets/vendors/imgs/logo.png"
+        alt="logo"
+        style="height: 100px"
+      />
+      <!-- <h4 style="font-weight: bold;">إذن صرف رقم <span class="text-primary">{{ documentNumber || '---' }}</span></h4> -->
+      <h5 class="fw-bold mb-1">
+        إذن صرف <span class="text-primary"> {{ documentNumber }}</span>
+      </h5>
+    </div>
+    <div class="row mt-3">
+      <div class="col-md-6 mb-2">
+        <strong>التاريخ:</strong> {{ printedPermissionData?.restrictionDate }}
+      </div>
+      <div class="col-md-6 mb-2">
+        <strong>رقم طلب الصرف:</strong>
+        {{ printedPermissionData?.disbursementRequestNumber }}
+      </div>
+      <div class="col-md-6 mb-2"><strong>صرف من:</strong> {{ storeName }}</div>
+      <div class="col-md-6 mb-2"><strong>صرف إلى:</strong> {{ depName }}</div>
+    </div>
+
+    <table class="table table-bordered mt-3">
+      <thead>
+        <tr>
+          <th>م</th>
+          <th>الصنف</th>
+          <th>الكمية</th>
+          <th>الوحدة</th>
+          <th>السعر</th>
+          <th>الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of printedPermissionData?.items; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ printedPermissionData?.itemsNames[i] }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.unit }}</td>
+          <td>{{ item.unitPrice | number: "1.2-2" }} ج.م</td>
+          <td>{{ item.totalPrice | number: "1.2-2" }} ج.م</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="mt-3">
+      <strong>ملاحظات:</strong> {{ printedPermissionData?.notes || "---" }}
+    </div>
+
+    <div class="row text-center mt-5">
+      <div class="col-md-6">
+        <p>أمين المخزن</p>
+        <p>-------------------</p>
+      </div>
+      <div class="col-md-6">
+        <p>المستلم</p>
+        <p>-------------------</p>
+      </div>
+    </div>
+    <hr class="my-4" />
+    <div class="row">
+      <div class="col-6">
+        <p><strong>المستخدم:</strong> {{ username }}</p>
+      </div>
+      <div class="col-6">
+        <p><strong>التاريخ:</strong> {{ today }}</p>
+      </div>
+    </div>
+  </div>
+  <div style="page-break-before: always"></div>
+  <div class="border rounded p-2 mt-2">
+    <div class="d-flex justify-content-evenly align-items-center">
+      <img
+        src="assets/vendors/imgs/logo.png"
+        alt="logo"
+        style="height: 100px"
+      />
+      <h5 class="fw-bold mb-1">
+        قيد رقم
+        <span class="text-primary">
+          {{ printedPermissionData?.restrictionNumber }}</span
+        >
+      </h5>
+    </div>
+    <div class="container-fluid">
+      <div class="row mt-4" style="font-size: 16px">
+        <div class="col-6">
+          <p>
+            <strong>التاريخ:</strong>
+            {{ printedPermissionData?.restrictionDate }}
+          </p>
+        </div>
+        <div class="col-6">
+          <p>
+            <strong>التوجيه المحاسبي:</strong>
+            {{ printedPermissionData?.accountingGuidanceName || "--" }}
+          </p>
+        </div>
+      </div>
+
+      <table class="table table-bordered mt-4">
+        <thead class="bg-primary text-white">
+          <tr>
+            <th>م</th>
+            <th>التفاصيل</th>
+            <th>القيمة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>من حــ\ {{ printedPermissionData?.from }}</td>
+            <td>{{ printedPermissionData?.amount | number: "1.2-2" }} ج.م</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>إلى حــ\ {{ printedPermissionData?.to }}</td>
+            <td>{{ printedPermissionData?.amount | number: "1.2-2" }} ج.م</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <hr class="my-4" />
+      <div class="row">
+        <div class="col-12">
+          <p>
+            <strong>ملاحظات:</strong> {{ printedPermissionData?.notes || "-" }}
+          </p>
+        </div>
+      </div>
+      <hr class="my-4" />
+      <div class="row">
+        <div class="col-6">
+          <p><strong>المستخدم:</strong> {{ username }}</p>
+        </div>
+        <div class="col-6">
+          <p><strong>التاريخ:</strong> {{ today }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  id="rePrintablePermission"
+  dir="rtl"
+  class="rounded shadow px-4 my-4 bg-white"
+  style="max-width: 900px; margin: auto"
+>
+  <div class="border rounded p-2 mt-2">
+    <div class="d-flex justify-content-evenly align-items-center">
+      <img
+        src="assets/vendors/imgs/logo.png"
+        alt="logo"
+        style="height: 100px"
+      />
+      <!-- <h4 style="font-weight: bold;">إذن صرف رقم <span class="text-primary">{{ documentNumber || '---' }}</span></h4> -->
+      <h5 class="fw-bold mb-1">
+        إذن صرف
+        <span class="text-primary">
+          {{ dataForRePrint?.permissionNumber }}</span
+        >
+      </h5>
+    </div>
+    <div class="row mt-3">
+      <div class="col-md-6 mb-2">
+        <strong>التاريخ:</strong> {{ dataForRePrint?.permissionDate }}
+      </div>
+      <div class="col-md-6 mb-2">
+        <strong>رقم طلب الصرف:</strong>
+        {{ dataForRePrint?.disbursementRequestNumber }}
+      </div>
+      <div class="col-md-6 mb-2">
+        <strong>صرف من:</strong> {{ dataForRePrint?.storeName }}
+      </div>
+      <div class="col-md-6 mb-2">
+        <strong>صرف إلى:</strong> {{ dataForRePrint?.jobDepartmentName }}
+      </div>
+    </div>
+
+    <table class="table table-bordered mt-3">
+      <thead>
+        <tr>
+          <th>م</th>
+          <th>الصنف</th>
+          <th>الكمية</th>
+          <th>الوحدة</th>
+          <th>السعر</th>
+          <th>الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of dataForRePrint?.items; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ dataForRePrint?.itemsNames[i] }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.unit }}</td>
+          <td>{{ item.unitPrice | number: "1.2-2" }} ج.م</td>
+          <td>{{ item.totalPrice | number: "1.2-2" }} ج.م</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="mt-3">
+      <strong>ملاحظات:</strong> {{ dataForRePrint?.notes || "---" }}
+    </div>
+
+    <div class="row text-center mt-5">
+      <div class="col-md-6">
+        <p>أمين المخزن</p>
+        <p>-------------------</p>
+      </div>
+      <div class="col-md-6">
+        <p>المستلم</p>
+        <p>-------------------</p>
+      </div>
+    </div>
+    <hr class="my-4" />
+    <div class="row">
+      <div class="col-6">
+        <p><strong>المستخدم:</strong> {{ username }}</p>
+      </div>
+      <div class="col-6">
+        <p><strong>التاريخ:</strong> {{ today }}</p>
+      </div>
+    </div>
+  </div>
+  <div style="page-break-before: always"></div>
+  <div class="border rounded p-2 mt-2">
+    <div class="d-flex justify-content-evenly align-items-center">
+      <img
+        src="assets/vendors/imgs/logo.png"
+        alt="logo"
+        style="height: 100px"
+      />
+      <h5 class="fw-bold mb-1">
+        قيد رقم
+        <span class="text-primary">
+          {{ dataForRePrint?.disbursementRequestNumber }}</span
+        >
+      </h5>
+    </div>
+    <div class="container-fluid">
+      <div class="row mt-4" style="font-size: 16px">
+        <div class="col-6">
+          <p><strong>التاريخ:</strong> {{ dataForRePrint?.permissionDate }}</p>
+        </div>
+        <div class="col-6">
+          <p>
+            <strong>التوجيه المحاسبي:</strong>
+            {{ dataForRePrint?.accountingGuidanceName || "--" }}
+          </p>
+        </div>
+      </div>
+
+      <table class="table table-bordered mt-4">
+        <thead class="bg-primary text-white">
+          <tr>
+            <th>م</th>
+            <th>التفاصيل</th>
+            <th>القيمة</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>من حــ\ {{ dataForRePrint?.from }}</td>
+            <td>{{ dataForRePrint?.amount | number: "1.2-2" }} ج.م</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>إلى حــ\ {{ dataForRePrint?.to }}</td>
+            <td>{{ dataForRePrint?.amount | number: "1.2-2" }} ج.م</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <hr class="my-4" />
+      <div class="row">
+        <div class="col-12">
+          <p><strong>ملاحظات:</strong> {{ dataForRePrint?.notes || "-" }}</p>
+        </div>
+      </div>
+      <hr class="my-4" />
+      <div class="row">
+        <div class="col-6">
+          <p><strong>المستخدم:</strong> {{ username }}</p>
+        </div>
+        <div class="col-6">
+          <p><strong>التاريخ:</strong> {{ today }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div
+  class="modal fade"
+  id="materialIssuePermissionDetailsModal"
+  tabindex="-1"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <img
+        src="assets/vendors/imgs/pattern.png"
+        alt=""
+        class="img-fluid img-details"
+      />
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title">تفاصيل إذن الصرف</h5>
+      </div>
+      <div class="modal-body p-4" *ngIf="selectedMaterialIssuePermission">
+        <h4>🧾 بيانات الإذن</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>رقم الإذن:</strong>
+            <span>
+              {{ selectedMaterialIssuePermission.permissionNumber || "---" }}
+            </span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>التاريخ:</strong>
+            <span>
+              {{
+                selectedMaterialIssuePermission.permissionDate
+                  | date: "yyyy/MM/dd HH:mm"
+              }}
+            </span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>نوع الصرف:</strong>
+            <span>
+              {{
+                getDisbursementTypeArabic(selectedMaterialIssuePermission.type)
+              }}
+            </span>
+          </div>
+        </div>
+
+        <hr />
+        <h4>🏬 بيانات المخزن</h4>
+        <div class="row mb-3">
+          <div class="col-lg-6">
+            <strong>اسم المخزن:</strong>
+            <span>
+              {{ selectedMaterialIssuePermission.storeName || "---" }}
+            </span>
+          </div>
+
+          <div class="col-lg-6">
+            <strong>يصرف إلى:</strong>
+            <span>
+              {{ selectedMaterialIssuePermission.targetName || "---" }}
+            </span>
+          </div>
+        </div>
+        <hr />
+        <h4>📦 الأصناف</h4>
+        <div class="table-responsive mb-3">
+          <table class="table table-bordered text-center">
+            <thead class="table-light">
+              <tr>
+                <th>الصنف</th>
+                <th>الوحدة</th>
+                <th>الكمية</th>
+                <th>سعر الوحدة</th>
+                <th>الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of selectedMaterialIssuePermission.items">
+                <td class="text-center">{{ item.itemName }}</td>
+                <td class="text-center">{{ item.unit }}</td>
+                <td class="text-center">{{ item.quantity }}</td>
+                <td class="text-center">
+                  {{ item.unitPrice | number: "1.2-2" }}
+                </td>
+                <td class="text-center">
+                  {{ item.quantity * item.unitPrice | number: "1.2-2" }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <hr />
+        <h4>👤 بيانات الإنشاء</h4>
+        <div class="row mb-3">
+          <div class="col-lg-4">
+            <strong>تم الإنشاء بواسطة:</strong>
+            <span>
+              {{ selectedMaterialIssuePermission.createdBy?.name || "---" }}
+            </span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>تاريخ الإنشاء:</strong>
+            <span>
+              {{
+                selectedMaterialIssuePermission.createdOn
+                  | date: "yyyy/MM/dd HH:mm"
+              }}
+            </span>
+          </div>
+
+          <div class="col-lg-4">
+            <strong>آخر تعديل:</strong>
+            <span>
+              {{
+                selectedMaterialIssuePermission.updatedOn
+                  | date: "yyyy/MM/dd HH:mm"
+              }}
+            </span>
+          </div>
+        </div>
+
+        <hr />
+        <h4>📝 ملاحظات</h4>
+        <p class="text-muted">
+          {{ selectedMaterialIssuePermission.notes || "لا يوجد ملاحظات" }}
+        </p>
+      </div>
+      <div class="modal-footer row">
+        <div class="col-3 m-0">
+          <button
+            class="btn col-12 btn-outline-primary"
+            (click)="rePrintPermission(selectedMaterialIssuePermission.id)"
+          >
+            طباعة
+          </button>
+        </div>
+
+        <div class="col-3 m-0">
+          <button
+            class="btn col-12 btn-outline-warning"
+            [disabled]="userRole === 'Employee'"
+            (click)="editPermission(selectedMaterialIssuePermission.id)"
+            data-bs-dismiss="modal"
+          >
+            تعديل
+          </button>
+        </div>
+
+        <div class="col-3 m-0">
+          <button
+            class="btn col-12 btn-outline-danger"
+            [disabled]="userRole === 'Employee'"
+            (click)="deletePermission(selectedMaterialIssuePermission.id)"
+            data-bs-dismiss="modal"
+          >
+            حذف
+          </button>
+        </div>
+
+        <div class="col-3 m-0">
+          <button class="btn-red col-12" data-bs-dismiss="modal">خروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

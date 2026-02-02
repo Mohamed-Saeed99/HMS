@@ -1,0 +1,1047 @@
+<div class="col-12">
+  <h4 class="fw-bold border-bottom pb-2">
+    <i class="fa-solid text-blue fa-boxes-stacked mx-2"></i> التقارير المخزنية
+  </h4>
+</div>
+
+<div class="row">
+  <div
+    class="col-lg-4 mt-3"
+    *ngFor="
+      let report of [
+        {
+          key: 'stockBalance',
+          modal: '#storeMovementFilter',
+          icon: 'fa-warehouse',
+          title: 'حركة المخزن'
+        },
+        {
+          key: 'itemMovement',
+          modal: '#itemMovementFilter',
+          icon: 'fa-arrows-left-right',
+          title: 'حركة الأصناف'
+        },
+        {
+          key: 'stagnentItems',
+          modal: '#stagnentItems',
+          icon: 'fa-box-open',
+          title: 'الأصناف الراكدة'
+        },
+        {
+          key: 'itemOrderLimitFilter',
+          modal: '#itemOrderLimitFilter',
+          icon: 'fa-repeat',
+          title: 'حد إعادة الطلب'
+        },
+        {
+          key: 'damaged',
+          modal: '#storeIssuedFilterModal',
+          icon: 'fa-ban',
+          title: 'المنصرف'
+        },
+        {
+          key: 'storeRate',
+          modal: '#storeRateFilter',
+          icon: 'fa-scale-balanced',
+          title: 'تقييم المخزون'
+        }
+      ]
+    "
+  >
+    <a
+      (click)="openReport(report)"
+      data-bs-toggle="modal"
+      [attr.data-bs-target]="report.modal"
+      class="card text-decoration-none"
+    >
+      <div class="card-body">
+        <i class="fa-solid {{ report.icon }} fa-2x mb-2"></i>
+        <h5 class="card-title">{{ report.title }}</h5>
+      </div>
+    </a>
+  </div>
+</div>
+<!-- ============================================================== تقرير حركة المخزن  =============================================================-->
+
+<div
+  class="modal fade"
+  id="storeMovementFilter"
+  tabindex="-1"
+  aria-labelledby="storeMovementFilterLabel"
+  aria-hidden="true"
+>
+  <div
+    class="modal-dialog moda-lg modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="storeMovementFilterLabel">
+          <i class="fa-solid fa-filter text-primary mx-2"></i>
+          تقرير حركة المخزن
+        </h5>
+      </div>
+      <div class="modal-body" id="printStoreMovement">
+        <form [formGroup]="storeMovementForm">
+          <div class="mt-3">
+            <label class="form-label" for="fromDate">من تاريخ</label>
+            <input
+              type="date"
+              id="fromDate"
+              formControlName="fromDate"
+              class="form-control"
+            />
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="toDate">إلى تاريخ</label>
+            <input
+              type="date"
+              id="toDate"
+              formControlName="toDate"
+              class="form-control"
+            />
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="storeId">اسم المخزن</label>
+            <select id="storeId" formControlName="storeId" class="form-select">
+              <option selected disabled [value]="null">اختر المخزن</option>
+              <option *ngFor="let store of stores" [ngValue]="store.id">
+                {{ store.name }}
+              </option>
+            </select>
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="mainGroupId"
+              >اسم المجموعة الرئيسية</label
+            >
+            <select
+              id="mainGroupId"
+              formControlName="mainGroupId"
+              class="form-select"
+            >
+              <option selected value="">اختر المجموعة الرئيسية</option>
+              <option
+                *ngFor="let mainGroup of mainGroups"
+                [ngValue]="mainGroup.id"
+              >
+                {{ mainGroup.name }}
+              </option>
+            </select>
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="itemGroupId"
+              >اسم مجموعة الأصناف</label
+            >
+            <select
+              id="itemGroupId"
+              formControlName="itemGroupId"
+              class="form-select"
+            >
+              <option selected value="">اختر مجموعة الأصناف</option>
+              <option
+                *ngFor="let itemGroup of itemGroups"
+                [ngValue]="itemGroup.id"
+              >
+                {{ itemGroup.name }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#storeMovementReportModal"
+          (click)="getStoreMovement()"
+          [disabled]="storeMovementForm.invalid"
+        >
+          <i class="fa fa-eye me-2"></i> عرض النتائج
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetStoreMovementForm()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="storeMovementReportModal"
+  tabindex="-1"
+  aria-hidden="true"
+  dir="rtl"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title text-center">تقرير حركة {{ storeName }}</h5>
+      </div>
+      <div class="modal-body" id="printStoreMovementReport">
+        <ng-container *ngIf="storeMovementData?.length; else noData">
+          <div *ngFor="let mainGroup of storeMovementData">
+            <h5 class="text-primary mt-3">{{ mainGroup.mainGroupName }}</h5>
+            <div class="mb-2">
+              <small>
+                <strong>أحدث إذن إستلام:</strong>
+                {{ mainGroup.lastReceiptPermissionNumber }}
+                <br />
+                <strong>أحدث إذن صرف:</strong>
+                {{ mainGroup.materialIssuePermissionNumber }}
+              </small>
+            </div>
+
+            <div *ngFor="let itemGroup of mainGroup.itemGroups" class="mb-4">
+              <h6 class="text-success">{{ itemGroup.itemGroupName }}</h6>
+
+              <div class="table-responsive">
+                <table
+                  class="table table-bordered table-striped text-center align-middle"
+                >
+                  <thead class="table-secondary">
+                    <tr>
+                      <th>رقم الصنف</th>
+                      <th>اسم الصنف</th>
+                      <th>رصيد أول المدة</th>
+                      <th>الكمية المستلمة</th>
+                      <th>الكمية المنصرفة</th>
+                      <th>رصيد الصنف</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of itemGroup.items">
+                      <td>{{ item.itemId }}</td>
+                      <td>{{ item.itemName }}</td>
+                      <td>{{ item.openingBalance }}</td>
+                      <td>{{ item.receivedBalance }}</td>
+                      <td>{{ item.issueBalance }}</td>
+                      <td>{{ item.totalBalance }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #noData>
+          <div class="text-center text-muted py-4">
+            <i class="fa-solid fa-circle-exclamation fa-2x mb-2"></i>
+            <p>لا توجد بيانات متاحة</p>
+          </div>
+        </ng-template>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">طباعة</button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetStoreMovementForm()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================== تقرير حركة المخزن  =============================================================-->
+
+<!-- ============================================================== تقرير حركة الصنف  =============================================================-->
+
+<div
+  class="modal fade"
+  id="itemMovementFilter"
+  tabindex="-1"
+  aria-labelledby="itemMovementModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="itemMovementModalLabel">
+          <i class="fa-solid fa-filter text-primary mx-2"></i>
+          تقرير حركة الأصناف
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="itemMovementForm" (ngSubmit)="getItemMovement()">
+          <div>
+            <label class="form-label" for="fromDate">من تاريخ</label>
+            <input
+              type="date"
+              id="fromDate"
+              formControlName="fromDate"
+              class="form-control"
+            />
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="toDate">إلى تاريخ</label>
+            <input
+              type="date"
+              id="toDate"
+              formControlName="toDate"
+              class="form-control"
+            />
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="itemId">اسم الصنف</label>
+            <select
+              id="itemId"
+              formControlName="itemId"
+              class="form-select shadow-none"
+            >
+              <option selected disabled [value]="null">اختر الصنف</option>
+              <option *ngFor="let item of items" [ngValue]="item.id">
+                {{ item.name }}
+              </option>
+            </select>
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="storeId">اسم المخزن</label>
+            <select
+              id="storeId"
+              formControlName="storeId"
+              class="form-select shadow-none"
+            >
+              <option selected disabled [value]="null">اختر المخزن</option>
+              <option *ngFor="let store of stores" [ngValue]="store.id">
+                {{ store.name }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#itemMovementReportModal"
+          (click)="getItemMovement()"
+          [disabled]="itemMovementForm.invalid"
+        >
+          <i class="fa fa-eye me-2"></i> عرض النتائج
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetItemMovementForm()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="itemMovementReportModal"
+  tabindex="-1"
+  aria-hidden="true"
+  dir="rtl"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header justify-content-center text-white">
+        <h5 class="modal-title">
+          تقرير حركة الصنف - {{ itemMovementData?.itemName }}
+        </h5>
+      </div>
+      <div class="modal-body" *ngIf="itemMovementData" id="printMovementItem">
+        <div class="row p-1">
+          <div class="col-lg-3">
+            <p><strong>اسم المخزن:</strong> {{ itemMovementData.storeName }}</p>
+          </div>
+          <div class="col-lg-3">
+            <p>
+              <strong>المجموعة:</strong> {{ itemMovementData.itemGroupName }}
+            </p>
+          </div>
+          <div class="col-lg-3">
+            <p><strong>الوحدة:</strong> {{ itemMovementData.itemUnit }}</p>
+          </div>
+          <div class="col-lg-3">
+            <p>
+              <strong>رصيد أول المدة:</strong>
+              {{ itemMovementData.previousBalance }}
+            </p>
+          </div>
+        </div>
+
+        <hr />
+
+        <div *ngIf="itemMovementData.itemReceipts?.length">
+          <h5 class="text-success">الكميات المستلمة</h5>
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-secondary">
+              <tr class="text-start">
+                <th>رقم الإذن</th>
+                <th>رقم المستند</th>
+                <th>التاريخ</th>
+                <th>النوع</th>
+                <th>الكمية</th>
+                <th>السعر للوحدة</th>
+                <th>الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let receipt of itemMovementData.itemReceipts">
+                <td>{{ receipt.receiptNumber }}</td>
+                <td>{{ receipt.documentNumber }}</td>
+                <td>{{ receipt.date }}</td>
+                <td>{{ getType(receipt.receiptType) }}</td>
+                <td>{{ receipt.totalReceiptsQuantity | number : "1.2-2" }}</td>
+                <td>{{ receipt.unitPrice | number : "1.2-2" }} جنيه</td>
+                <td>{{ receipt.totalPrice | number : "1.2-2" }} جنيه</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div *ngIf="itemMovementData.itemIssues?.length">
+          <h5 class="text-danger mt-4">الكميات المنصرفة</h5>
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-secondary">
+              <tr class="text-start">
+                <th>رقم الإذن</th>
+                <th>التاريخ</th>
+                <th>النوع</th>
+                <th>الكمية</th>
+                <th>السعر للوحدة</th>
+                <th>الإجمالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let issue of itemMovementData.itemIssues">
+                <td>{{ issue.issueId }}</td>
+                <td>{{ issue.date }}</td>
+                <td>{{ getType(issue.issueType) }}</td>
+                <td>{{ issue.totalIssuesQuantity | number : "1.2-2" }}</td>
+                <td>{{ issue.unitPrice | number : "1.2-2" }} جنيه</td>
+                <td>{{ issue.totalPrice | number : "1.2-2" }} جنيه</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-4">
+          <p>
+            <strong>إجمالي الكمية المستلمة:</strong>
+            {{ itemMovementData.totalItemReceipts }}
+          </p>
+          <p>
+            <strong>إجمالي الكمية المنصرفة:</strong>
+            {{ itemMovementData.totalItemIssues }}
+          </p>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">طباعة</button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetItemMovementForm()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================== تقرير حركة الصنف  =============================================================-->
+
+<div
+  class="modal fade"
+  id="stagnentItemsModal"
+  tabindex="-1"
+  aria-hidden="true"
+  dir="rtl"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title fw-bold">تقرير الأصناف الراكدة</h5>
+      </div>
+
+      <div class="modal-body" id="printSegmentItems">
+        <div
+          *ngIf="inactiveItems && inactiveItems.length > 0"
+          class="table-responsive"
+        >
+          <table class="table table-bordered text-center align-middle">
+            <thead class="table-primary">
+              <tr>
+                <!-- <th>#</th> -->
+                <th>اسم الصنف</th>
+                <th>المجموعة</th>
+                <th>الوحدة</th>
+                <th>نوع الركود</th>
+                <!-- <th>آخر استخدام</th> -->
+                <!-- <th>أيام منذ آخر استخدام</th> -->
+                <th>آخر فاتورة بيع</th>
+                <th>عدد المبيعات (سنة)</th>
+                <th>آخر تصنيع</th>
+                <th>مرات الاستخدام في تصنيع</th>
+                <th>الرصيد الحالي</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let item of inactiveItems; let i = index"
+                [class.table-warning]="
+                  item.daysSinceLastUse && item.daysSinceLastUse > 180
+                "
+              >
+                <!-- <td>{{ i + 1 }}</td> -->
+                <td class="text-start">{{ item.itemName }}</td>
+                <td>{{ item.groupName || "-" }}</td>
+                <td>{{ item.unitName || "-" }}</td>
+
+                <td
+                  data-bs-toggle="tooltip"
+                  data-bs-placement="top"
+                  data-bs-title="كلا النشاطين تشير إلى عدم وجود استخدام للصنف في المبيعات أو تصنيع"
+                >
+                  <span
+                    class="badge"
+                    [ngClass]="{
+                      'bg-danger': item.inactivityType === 'كلا النشاطين',
+                      'bg-warning': item.inactivityType === 'مبيعات فقط',
+                      'bg-info': item.inactivityType === 'تصنيع فقط'
+                    }"
+                  >
+                    {{ item.inactivityType }}
+                  </span>
+                </td>
+                <!-- <td>
+                  {{
+                    item.lastUsedDate
+                      ? (item.lastUsedDate | date : "dd/MM/yyyy")
+                      : "—"
+                  }}
+                </td> -->
+                <!-- <td>
+                  <span
+                    *ngIf="item.daysSinceLastUse"
+                    class="badge"
+                    [ngClass]="{
+                      'bg-danger': item.daysSinceLastUse > 180,
+                      'bg-warning':
+                        item.daysSinceLastUse > 90 &&
+                        item.daysSinceLastUse <= 180,
+                      'bg-info': item.daysSinceLastUse <= 90
+                    }"
+                  >
+                    {{ item.daysSinceLastUse }} يوم
+                  </span>
+                  <span *ngIf="!item.daysSinceLastUse" class="text-muted"
+                    >—</span
+                  >
+                </td> -->
+                <td>
+                  {{
+                    item.lastInvoiceDate
+                      ? (item.lastInvoiceDate | date : "dd/MM/yyyy")
+                      : "—"
+                  }}
+                </td>
+                <td>
+                  <span class="badge bg-secondary">{{
+                    item.salesCountLastYear
+                  }}</span>
+                </td>
+                <td>
+                  {{
+                    item.lastManufacturingDate
+                      ? (item.lastManufacturingDate | date : "dd/MM/yyyy")
+                      : "—"
+                  }}
+                </td>
+                <td>
+                  <span class="badge bg-secondary">{{
+                    item.manufacturingUsageCount
+                  }}</span>
+                </td>
+                <td>
+                  {{ item.currentBalance | number : "1.2-2" }}
+                </td>
+              </tr>
+              <tr class="table-info fw-bold">
+                <td colspan="8">الإجمالي</td>
+                <td>{{ getTotalCurrentBalance() | number : "1.2-2" }}</td>
+                <td colspan="1"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div
+          *ngIf="!inactiveItems || inactiveItems.length === 0"
+          class="text-muted text-center py-4"
+        >
+          <i class="fa-solid fa-circle-exclamation fa-2x"></i>
+          <p>لا توجد أصناف راكدة في أي مخزن</p>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button
+          class="btn btn-primary"
+          [disabled]="!inactiveItems || inactiveItems.length === 0"
+          (click)="downloadPdf()"
+        >
+          <i class="bi bi-printer"></i> طباعة
+        </button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="itemOrderLimitFilter"
+  tabindex="-1"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">تقرير حد الطلب</h5>
+      </div>
+      <div class="modal-body">
+        <label for="storeSelect" class="form-label">اختر المخزن:</label>
+        <ng-select
+          id="storeSelect"
+          [(ngModel)]="selectedStoreId"
+          placeholder="اختر المخزن"
+          [items]="stores"
+          bindLabel="name"
+          bindValue="id"
+        ></ng-select>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="!selectedStoreId"
+          (click)="loadItemOrderLimit()"
+        >
+          عرض التقرير
+        </button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="itemOrderLimit"
+  tabindex="-1"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          تقرير حد الطلب - مخزن {{ selectedStoreName }}
+        </h5>
+      </div>
+
+      <div class="modal-body" id="printReOrderLimit">
+        <div *ngFor="let main of itemLimitData">
+          <h5 class="mt-3 text-info">
+            المجموعة الرئيسية: {{ main.mainGroupName }}
+          </h5>
+          <div *ngFor="let group of main.itemGroups">
+            <h6 class="mt-2 text-success">
+              مجموعة الأصناف: {{ group.itemGroupName }}
+            </h6>
+
+            <table class="table table-bordered">
+              <thead class="table-primary">
+                <tr>
+                  <th>رقم الصنف</th>
+                  <th>اسم الصنف</th>
+                  <th>حد الطلب</th>
+                  <th>الرصيد</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let item of group.items"
+                  [ngClass]="{
+                    'table-danger': item.balance < item.orderLimit,
+                    'table-warning': item.balance === item.orderLimit
+                  }"
+                >
+                  <td>{{ item.itemId }}</td>
+                  <td>{{ item.itemName }}</td>
+                  <td>{{ item.orderLimit }}</td>
+                  <td>{{ item.balance }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="row text-center mt-4">
+          <div class="col-lg-4 mb-2">
+            إجمالي الأصناف :
+            <b>{{ reportSummary?.totalItems }} أصناف</b>
+          </div>
+          <div class="col-lg-4 mb-2 text-danger">
+            أقل من الحد :
+            <b>{{ reportSummary?.belowLimitCount }} أصناف</b>
+          </div>
+          <div class="col-lg-4 mb-2">
+            المجموعات المتأثرة :
+            <b>{{ reportSummary?.affectedGroups }} مجموعات</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" (click)="downloadPdf()">
+          <i class="fa fa-print me-2"></i> طباعة التقرير
+        </button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="storeIssuedFilterModal"
+  tabindex="-1"
+  aria-labelledby="storeIssuedFilterLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="storeIssuedFilterLabel">
+          تقرير المنصرف من المخزن
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="storeIssuedForm">
+          <div>
+            <label class="form-label" for="fromDate">من تاريخ</label>
+            <input
+              type="date"
+              id="fromDate"
+              formControlName="fromDate"
+              class="form-control"
+            />
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="toDate">إلى تاريخ</label>
+            <input
+              type="date"
+              id="toDate"
+              formControlName="toDate"
+              class="form-control"
+            />
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="storeId">اسم المخزن</label>
+            <select id="storeId" formControlName="storeId" class="form-select">
+              <option selected disabled [value]="null">اختر المخزن</option>
+              <option *ngFor="let store of stores" [value]="store.id">
+                {{ store.name }}
+              </option>
+            </select>
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="type">نوع الصرف</label>
+            <select id="type" formControlName="type" class="form-select">
+              <option selected disabled value="">اختر نوع الصرف</option>
+              <option value="Sales">مبيعات</option>
+              <option value="Return">مرتجع</option>
+              <option value="Transfer">تحويل لمخزن اخر</option>
+              <option value="Waste">هالك</option>
+              <option value="Department">صرف أقسام</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#storeIssuedReportModal"
+          (click)="getStoreIssuedReport()"
+          [disabled]="storeIssuedForm.invalid"
+        >
+          <i class="fa fa-eye me-2"></i> عرض النتائج
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetStoreIssuedForm()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="storeIssuedReportModal"
+  tabindex="-1"
+  aria-hidden="true"
+  dir="rtl"
+>
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div #printSection>
+        <div class="modal-header justify-content-center">
+          <h5 class="modal-title fw-bold" id="employeePunishmentsLabel">
+            نتائج تقرير المنصرف
+          </h5>
+        </div>
+
+        <div class="modal-body" *ngIf="storeIssuedData?.items?.length > 0">
+          <table
+            class="table table-bordered table-striped text-center align-middle"
+          >
+            <thead class="table-secondary">
+              <tr class="text-start" style="text-wrap: nowrap">
+                <th>رقم إذن الصرف</th>
+                <th>التاريخ</th>
+                <th>اسم الصنف</th>
+                <th>الكمية</th>
+                <th>الإجمالي</th>
+                <th>نوع الصرف</th>
+                <th>ملاحظات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of storeIssuedData?.items">
+                <td>{{ item.permissionNumber }}</td>
+                <td>{{ item.date | date : "yyyy/MM/dd" }}</td>
+                <td>{{ item.itemName }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.totalPrice | number : "1.2-2" }}</td>
+                <td>{{ item.issueType }}</td>
+                <td>{{ item.notes }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="row text-center">
+            <div class="col-lg-6">
+              <h6>إجمالي الكمية المنصرفة</h6>
+              <p class="fw-bold">
+                {{ storeIssuedData?.totalIssuedQuantity }}
+              </p>
+            </div>
+            <div class="col-lg-6">
+              <h6>إجمالي القيمة</h6>
+              <p class="fw-bold">
+                {{ storeIssuedData?.totalIssuedValue | number : "1.2-2" }} جنيه
+              </p>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="storeIssuedData?.items?.length === 0">
+          <div class="text-muted">
+            <p class="text-center">لا توجد نتائج</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">طباعة</button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetStoreIssuedForm()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="storeRateFilter"
+  tabindex="-1"
+  aria-labelledby="storeRateFilterLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header justify-content-center">
+        <h5 class="modal-title" id="storeRateFilterLabel">
+          تقرير تقييم المخزن
+        </h5>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="storeRateForm">
+          <div>
+            <label class="form-label" for="fromDate">من تاريخ</label>
+            <input
+              type="date"
+              id="fromDate"
+              formControlName="fromDate"
+              class="form-control"
+            />
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="toDate">إلى تاريخ</label>
+            <input
+              type="date"
+              id="toDate"
+              formControlName="toDate"
+              class="form-control"
+            />
+          </div>
+          <div class="mt-3">
+            <label class="form-label" for="storeId">اسم المخزن</label>
+            <select
+              id="storeId"
+              formControlName="storeId"
+              class="form-select shadow-none"
+            >
+              <option selected disabled [value]="null">اختر المخزن</option>
+              <option *ngFor="let store of stores" [ngValue]="store.id">
+                {{ store.name }}
+              </option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-bs-dismiss="modal"
+          data-bs-toggle="modal"
+          data-bs-target="#storeRateReportModal"
+          (click)="getStoreRate()"
+          [disabled]="storeRateForm.invalid"
+        >
+          <i class="fa fa-eye me-2"></i> عرض النتائج
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetStoreRateForm()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade"
+  id="storeRateReportModal"
+  tabindex="-1"
+  aria-hidden="true"
+  data-bs-backdrop="static"
+  data-bs-keyboard="false"
+>
+  <div
+    class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered"
+  >
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title text-center">تقييم المخزون</h5>
+      </div>
+
+      <div class="modal-body" id="printStoreRate">
+        <div *ngFor="let main of storeRateData">
+          <h5 class="mt-4 text-primary">{{ main.mainGroupName }}</h5>
+
+          <div *ngFor="let group of main.itemGroups">
+            <h6 class="mt-3 text-success">
+              مجموعة الأصناف: {{ group.itemGroupName }}
+            </h6>
+
+            <table class="table table-bordered">
+              <thead class="table-primary">
+                <tr>
+                  <th>رقم الصنف</th>
+                  <th>اسم الصنف</th>
+                  <th>رصيد الصنف</th>
+                  <th>القيمة الإجمالية</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let item of group.items"
+                  [ngClass]="{
+                    'table-danger': item.balance < 10,
+                    'table-warning': item.balance >= 10 && item.balance <= 50
+                  }"
+                >
+                  <td>{{ item.itemId }}</td>
+                  <td>{{ item.itemName }}</td>
+                  <td>{{ item.balance }}</td>
+                  <td>{{ item.totalAmount | number : "1.2-2" }} جنيه</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-center">
+        <button class="btn btn-primary" (click)="downloadPdf()">طباعة</button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          data-bs-dismiss="modal"
+          (click)="resetStoreRateForm()"
+        >
+          إغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
